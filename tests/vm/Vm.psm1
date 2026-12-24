@@ -6,8 +6,7 @@
 #   Save-VmScreen -Path x.png                   what the screen shows
 # Every function takes -Name: Reset-TestVm -Name winshear-test-2 makes a second machine from the same base, to test two things at once (4 GB of memory each).
 Set-StrictMode -Version 1; $ErrorActionPreference = 'Stop'; $ProgressPreference = 'SilentlyContinue'
-$script:Name = 'winshear-test'; $script:Home1 = 'C:\winshear-vm'   # -Folder of New-TestVm; an existing machine knows its own
-if ($x = @(Get-VM 'winshear-test*' -ErrorAction SilentlyContinue)[0]) { $script:Home1 = Split-Path $x.Path }
+$script:Name = 'winshear-test'; $script:Home1 = $env:WINSHEAR_VM_DIR ?? 'C:\winshear-vm'
 $script:Repo = (Resolve-Path "$PSScriptRoot\..\..").Path
 
 function Get-VmCredential {
@@ -59,10 +58,10 @@ function Set-TestVm {
     Set-VMVideo $Name -HorizontalResolution 1280 -VerticalResolution 800 -ResolutionType Single
 }
 
-function New-TestVm([Parameter(Mandatory)][string]$Iso, [string]$Folder = $Home1, [string]$Language = (Get-UICulture).Name, [int]$MemoryGB = 8, [int]$Cpu = 6) {
+function New-TestVm([Parameter(Mandatory)][string]$Iso, [string]$Language = (Get-UICulture).Name, [int]$MemoryGB = 8, [int]$Cpu = 6) {
     if (Get-VM $Name -ErrorAction SilentlyContinue) { throw "$Name already exists" }
     # -Language must be the one of the ISO, or setup stops and asks
-    $script:Home1 = (New-Item -ItemType Directory -Force $Folder).FullName
+    [void](New-Item -ItemType Directory -Force $Home1)
     $c = Get-VmCredential; $answer = "$Home1\answer"; New-Item -ItemType Directory -Force $answer | Out-Null
     [IO.File]::ReadAllText("$PSScriptRoot\autounattend.xml").Replace('{{PASSWORD}}', $c.GetNetworkCredential().Password).Replace('{{LANGUAGE}}', $Language) | Set-Content "$answer\autounattend.xml" -Encoding utf8
     New-Iso $answer "$Home1\answer.iso"; Remove-Item $answer -Recurse
