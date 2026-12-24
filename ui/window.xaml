@@ -131,10 +131,10 @@
   <Style x:Key="Rows" TargetType="ListBox">
     <Setter Property="Background" Value="Transparent"/><Setter Property="Foreground" Value="{DynamicResource Text}"/><Setter Property="BorderThickness" Value="0"/><Setter Property="Padding" Value="28,0,14,0"/>
     <Setter Property="ItemContainerStyle" Value="{StaticResource RowItem}"/><Setter Property="KeyboardNavigation.TabNavigation" Value="Continue"/>
-    <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled"/><Setter Property="FocusVisualStyle" Value="{StaticResource Focus}"/>
+    <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled"/><Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Visible"/><Setter Property="FocusVisualStyle" Value="{StaticResource Focus}"/>
     <Setter Property="VirtualizingPanel.ScrollUnit" Value="Pixel"/><Setter Property="VirtualizingPanel.VirtualizationMode" Value="Recycling"/><Setter Property="TextSearch.TextPath" Value="Title"/>
     <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBox">
-      <ScrollViewer Focusable="False" CanContentScroll="True" VerticalScrollBarVisibility="Auto"><ItemsPresenter Margin="{TemplateBinding Padding}"/></ScrollViewer>
+      <ScrollViewer Focusable="False" CanContentScroll="True" VerticalScrollBarVisibility="{TemplateBinding ScrollViewer.VerticalScrollBarVisibility}"><ItemsPresenter Margin="{TemplateBinding Padding}"/></ScrollViewer>
     </ControlTemplate></Setter.Value></Setter>
   </Style>
 
@@ -171,7 +171,7 @@
       <StackPanel Grid.Column="1" Margin="0,13,12,14">
         <TextBlock Text="{Binding Title}" TextWrapping="Wrap" FontWeight="SemiBold" LineHeight="20"/>
         <TextBlock Text="{Binding Desc}" Style="{StaticResource SecText}" FontSize="13" LineHeight="19" Margin="0,2,0,0"/>
-        <TextBlock x:Name="lose" FontSize="13" TextWrapping="Wrap" LineHeight="19" Margin="0,6,0,0"><Run Text="{DynamicResource s.lose}" FontWeight="SemiBold" Foreground="{DynamicResource Warn}"/> <Run Text="{Binding Breaks, Mode=OneWay}"/></TextBlock>
+        <TextBlock x:Name="lose" FontSize="13" TextWrapping="Wrap" LineHeight="19" Margin="0,6,0,0"><Run Text="{Binding BreaksTitle, Mode=OneWay}" FontWeight="SemiBold" Foreground="{DynamicResource Warn}"/> <Run Text="{Binding Breaks, Mode=OneWay}"/></TextBlock>
         <TextBlock x:Name="undo" FontSize="13" TextWrapping="Wrap" LineHeight="19" Margin="0,6,0,0"><Run Text="{Binding UndoTitle, Mode=OneWay}" FontWeight="SemiBold" Foreground="{DynamicResource Warn}"/> <Run Text="{Binding Undo, Mode=OneWay}"/></TextBlock>
       </StackPanel>
       <StackPanel Grid.Column="2" Margin="0,14,4,0" Width="132">
@@ -239,8 +239,8 @@
       <Grid.ColumnDefinitions><ColumnDefinition Width="44"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
       <Border x:Name="pill" Width="3" Height="16" CornerRadius="1.5" Background="{DynamicResource Accent}" HorizontalAlignment="Left" Visibility="Hidden"/>
       <TextBlock Style="{StaticResource StateIcon}" HorizontalAlignment="Center"/>
-      <TextBlock Grid.Column="1" Text="{Binding Title}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,6" LineHeight="18"/>
-      <TextBlock Grid.Column="2" Text="{Binding StateText}" Style="{StaticResource Small}" VerticalAlignment="Center" Margin="8,0,12,0"/>
+      <TextBlock Grid.Column="1" Text="{Binding Title}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,6,10,6" LineHeight="18"/>
+      <TextBlock Grid.Column="2" Text="{Binding StateText}" Style="{StaticResource Small}" VerticalAlignment="Center" Margin="0,0,12,0"/>
     </Grid></Border></StackPanel>
     <DataTemplate.Triggers>
       <DataTrigger Binding="{Binding Header}" Value="gap"><Setter TargetName="gap" Property="Visibility" Value="Visible"/></DataTrigger>
@@ -286,7 +286,7 @@
       <TextBlock Text="{DynamicResource s.app}" FontSize="16" FontWeight="SemiBold" Margin="13,0,0,1" VerticalAlignment="Center"/>
     </StackPanel>
     <Button x:Name="Language" DockPanel.Dock="Bottom" Style="{StaticResource Quiet}" HorizontalAlignment="Left" Margin="2,8,0,0" Content="{DynamicResource s.otherLanguage}"/>
-    <ListBox x:Name="Nav" Style="{StaticResource Rows}" Padding="0" ItemTemplate="{StaticResource NavRow}" ItemContainerStyle="{StaticResource NavItem}" AutomationProperties.Name="{DynamicResource s.menu}"/>
+    <ListBox x:Name="Nav" ScrollViewer.VerticalScrollBarVisibility="Auto" Style="{StaticResource Rows}" Padding="0" ItemTemplate="{StaticResource NavRow}" ItemContainerStyle="{StaticResource NavItem}" AutomationProperties.Name="{DynamicResource s.menu}"/>
   </DockPanel>
 
   <Grid Grid.Column="1"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
@@ -297,7 +297,7 @@
     </DockPanel></Border>
 
     <!-- start -->
-    <ScrollViewer x:Name="PageStart" Grid.Row="1" VerticalScrollBarVisibility="Auto" Focusable="False"><StackPanel Margin="28,20,28,20">
+    <ScrollViewer x:Name="PageStart" Grid.Row="1" VerticalScrollBarVisibility="Visible" Focusable="False"><StackPanel Margin="28,20,14,20">
       <TextBlock x:Name="HeadStart" Style="{StaticResource H1}" Focusable="True" Text="{DynamicResource s.start.title}"/>
       <TextBlock Style="{StaticResource SecText}" Text="{DynamicResource s.start.sub}" Margin="0,4,0,18"/>
       <StackPanel x:Name="Presets"><RadioButton Style="{StaticResource Preset}"/><RadioButton Style="{StaticResource Preset}"/><RadioButton Style="{StaticResource Preset}"/><RadioButton Style="{StaticResource Preset}"/></StackPanel>

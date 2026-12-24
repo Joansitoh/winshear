@@ -728,6 +728,7 @@ function Invoke-WinshearApply {
         $rank = @{ appx = 0; procedure = 1; capability = 2; feature = 3; task = 4; registry = 5; service = 6 }
         $results = foreach ($e in ($all | Sort-Object { ($_.actions | ForEach-Object { $rank[[string]$_.type] } | Measure-Object -Maximum).Maximum }, id)) {
             $n++
+            if ($OnProgress) { & $OnProgress $n $all.Count $e $null | Out-Null }   # starting; the call with a result follows
             $done = @(if (Test-Applies $e) { foreach ($a in @($e.actions | Sort-Object { $rank[[string]$_.type] })) { if (Test-Applies $a) { Invoke-Action $e $a $run } } })
             $s = @($done | ForEach-Object { $_.State })
             $bad = @($s -eq 'failed').Count

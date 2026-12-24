@@ -28,15 +28,15 @@ namespace WinshearUi {
     public bool Open { get { return o; } set { if (o != value) { o = value; Changed(); } } }
     public bool CanTick { get; set; }
     public string Id { get; set; } public string Title { get; set; } public string Desc { get; set; } public string Breaks { get; set; }
-    public string Undo { get; set; } public string UndoTitle { get; set; } public string Level { get; set; } public string LevelText { get; set; }
+    public string BreaksTitle { get; set; } public string Undo { get; set; } public string UndoTitle { get; set; } public string Level { get; set; } public string LevelText { get; set; }
     public string State { get; set; } public string StateText { get; set; } public string Icon { get; set; } public string Tone { get; set; }
     public string Header { get; set; } public string HeaderNote { get; set; } public string Proof { get; set; } public string Find { get; set; }
     // What a screen reader says
     public string About { get; set; } public string On { get; set; } public string Off { get; set; }
     public string Spoken { get { return CanTick && On != "" ? (Checked ? On : Off) + ". " + About : About; } }
-    public object[] Lines { get; set; } public string[] Links { get; set; } public object Data { get; set; }
+    public Row[] Lines { get; set; } public string[] Links { get; set; } public object Data { get; set; }
     public Geometry Gone { get; set; } public Geometry Kept { get; set; }
-    public Row() { Id = Title = Desc = Breaks = Undo = UndoTitle = Level = LevelText = State = StateText = Icon = Tone = Header = HeaderNote = Proof = Find = About = On = Off = ""; }
+    public Row() { Id = Title = Desc = Breaks = BreaksTitle = Undo = UndoTitle = Level = LevelText = State = StateText = Icon = Tone = Header = HeaderNote = Proof = Find = About = On = Off = ""; }
     public override string ToString() { return Title; }
   }
   public static class Native {
@@ -64,6 +64,7 @@ function Get-Reason([string]$text) {
     $text
 }
 function ConvertTo-Plain([string]$s) { ($s.Normalize([Text.NormalizationForm]::FormD) -replace '\p{Mn}').ToLowerInvariant() }
+# Rows go to WPF in typed arrays: inside PowerShell's own wrapper they would not report their changes.
 function New-Row([hashtable]$with) { $r = New-Object WinshearUi.Row; foreach ($k in $with.Keys) { $r.$k = $with[$k] }; $r }
 
 # ---------- window ----------
@@ -192,7 +193,7 @@ $work = {
         Import-Module $global:engine
         if (-not $global:byId) { $list = @(Get-WinshearCatalog); $global:byId = @{}; foreach ($e in $list) { $global:byId[$e.id] = $e } }
         switch ($verb) {
-            'load' { Send @{ t = 'catalog'; items = $list } }
+            'load' { for ($i = 0; $i -lt $list.Count; $i += 25) { Send @{ t = 'entries'; items = $list[$i..($i + 24)] } }; Send @{ t = 'catalog' } }
             'scan' {
                 # Quick ones first: Windows needs seconds the first time it is asked for apps, capabilities or features.
                 $slow = @{ appx = 1; procedure = 2; capability = 3; feature = 4 }
@@ -229,7 +230,8 @@ function Receive-Work {
     while ($n -lt 60 -and $queue.TryDequeue([ref]$m)) {
         $n++
         switch ($m.t) {
-            'catalog' { Set-Catalog $m.items; $touched = $true }
+            'entries' { Add-Entries $m.items; $n = 60 }   # one batch at a time, so the window stays quick
+            'catalog' { Complete-Catalog; $touched = $true }
             'status' { $r = $rowById[$m.id]; $r.State = $m.status; Set-StateLook $r; $r.Changed(); $script:scanned++; $touched = $true }
             'history' { $script:history = @($m.items); Show-History }
             'step' { Add-Step $m }
@@ -251,7 +253,7 @@ function Receive-Work {
 
 # ---------- entries ----------
 
-$rows = @(); $rowById = @{}; $history = @(); $inList = @(); $scanned = 0; $scanTotal = 0
+$rows = @(); $loaded = @(); $rowById = @{}; $history = @(); $inList = @(); $scanned = 0; $scanTotal = 0
 $levels = 'safe', 'balanced', 'strong', 'extreme', 'optional'
 
 function Set-StateLook($r) {
@@ -261,12 +263,13 @@ function Set-StateLook($r) {
     $r.StateText = Get-Text "st.$s"
     $r.Tone = if ($s -eq 'applied') { 'good' } elseif ($s -in 'absent', 'unsupported', 'unreadable', 'pending') { 'dim' } else { '' }
     $r.Icon = [string][char]$(if ($s -eq 'applied') { 0xE73E } else { 0xE738 })
-    $r.About = @($r.Title, $r.StateText, $r.LevelText, $r.Desc, $(if ($r.Breaks) { "$(Get-Text 'lose') $($r.Breaks)" }), "$($r.UndoTitle) $($r.Undo)".Trim() | Where-Object { $_ }) -join '. '
+    $r.About = @($r.Title, $r.StateText, $r.LevelText, $r.Desc, $(if ($r.Breaks) { "$($r.BreaksTitle) $($r.Breaks)" }), "$($r.UndoTitle) $($r.Undo)".Trim() | Where-Object { $_ } | ForEach-Object { $_.TrimEnd('.') }) -join '. '
 }
 function Set-RowText($r) {
     $e = $r.Data
     $r.Title = $e.title.$Lang; $r.Desc = $e.desc.$Lang; $r.Breaks = $e.breaks.$Lang; $r.Undo = $e.undoNote.$Lang
     $r.UndoTitle = if ($e.undo -in 'none', 'partial') { Get-Text "undo.$($e.undo)" } else { '' }
+    $r.BreaksTitle = Get-Text $(if ($e.security) { 'risk' } else { 'lose' })
     $r.LevelText = Get-Text $(if ($e.security) { 'securityLevel' } else { $e.level })
     $r.On = Get-Text 'ticked'; $r.Off = Get-Text 'unticked'
     $r.Find = ConvertTo-Plain "$($r.Title) $($r.Desc) $($e.id)"
@@ -280,8 +283,11 @@ function Set-RowDetails($r) {
     $r.Links = [string[]]@($v.refs | Where-Object { $_ -match '^https?://[^\s"]+$' })
 }
 
-function Set-Catalog($items) {
-    $script:rows = @(foreach ($e in $items) { $r = New-Object WinshearUi.Row; $r.Id = $e.id; $r.Level = $e.level; $r.State = 'pending'; $r.Data = $e; Set-RowText $r; $rowById[$e.id] = $r; $r })
+function Add-Entries($items) {
+    $script:loaded += @(foreach ($e in $items) { $r = New-Object WinshearUi.Row; $r.Id = $e.id; $r.Level = $e.level; $r.State = 'pending'; $r.Data = $e; Set-RowText $r; $rowById[$e.id] = $r; $r })
+}
+function Complete-Catalog {
+    $script:rows = $loaded
     Show-Menu
     $script:scanTotal = $rows.Count; $script:scanned = 0
     Start-Work 'scan' @($rows | ForEach-Object { $_.Id })
@@ -299,7 +305,7 @@ function Set-Preset([string]$name) {
 }
 
 function Confirm-Security($r) {
-    Show-Dialog (Get-Text 'sec.ask') @($r.Title, $r.Desc, $(if ($r.Breaks) { "$(Get-Text 'lose') $($r.Breaks)" })) (Get-Text 'sec.yes') (Get-Text 'sec.no')
+    Show-Dialog (Get-Text 'sec.ask') @($r.Title, $r.Desc, $(if ($r.Breaks) { "$($r.BreaksTitle) $($r.Breaks)" })) (Get-Text 'sec.yes') (Get-Text 'sec.no')
 }
 function Set-Tick($r, [bool]$on) {
     # $on is what the person just asked for
@@ -325,10 +331,10 @@ function Open-Selection([string]$file) {
 
 # ---------- menu and pages ----------
 
-$page = 'Start'; $filling = $false
+$page = 'Start'; $filling = $false; $from = 'start'
 
 function Show-Menu {
-    $keep = if ($ui.Nav.SelectedItem) { $ui.Nav.SelectedItem.Id } else { 'start' }
+    $keep = if ($ui.Nav.SelectedItem) { $ui.Nav.SelectedItem.Id } elseif ($page -eq 'Start') { 'start' } else { '' }
     $items = @(
         , @('start', (Get-Text 'nav.start'), 'E80F', '')
         if ($rows) {
@@ -343,17 +349,18 @@ function Show-Menu {
         , @('undo', (Get-Text 'nav.undo'), 'E7A7', '')
     ) | ForEach-Object { New-Row @{ Id = $_[0]; Title = $_[1]; About = $_[1]; Icon = [string][char][Convert]::ToInt32($_[2], 16); Header = $_[3]; Tone = $(if ($_[0] -eq 'security') { 'warn' } else { '' }) } }
     $script:filling = $true
-    $ui.Nav.ItemsSource = [object[]]$items
+    $ui.Nav.ItemsSource = [WinshearUi.Row[]]$items
     Select-Menu $keep
 }
 function Select-Menu([string]$id) {
-    # without opening the page
+    # without opening the page; '' selects nothing
     $script:filling = $true
-    $ui.Nav.SelectedItem = @(@($ui.Nav.ItemsSource | Where-Object { $_.Id -eq $id }) + $ui.Nav.ItemsSource[0])[0]
+    $ui.Nav.SelectedIndex = ([string[]]@($ui.Nav.ItemsSource | ForEach-Object { $_.Id })).IndexOf($id)
     $script:filling = $false
 }
 
 function Show-Page([string]$name, [switch]$Focus) {
+    if ($name -in 'Review', 'Run') { if ($ui.Nav.SelectedItem) { $script:from = $ui.Nav.SelectedItem.Id }; Select-Menu '' }   # not a place in the menu
     $script:page = $name
     foreach ($p in 'Start', 'List', 'Review', 'Run', 'Undo') { $ui["Page$p"].Visibility = if ($p -eq $name) { 'Visible' } else { 'Collapsed' } }
     $bar = if ($name -in 'Review', 'Run') { $name } else { 'Pick' }
@@ -365,7 +372,7 @@ function Show-Selected {
 }
 
 function Set-Rows($box, $items) {
-    $box.ItemsSource = [object[]]@($items)
+    $box.ItemsSource = [WinshearUi.Row[]]@($items)
     if ($box.Items.Count) { $box.SelectedIndex = 0; $box.ScrollIntoView($box.Items[0]) }
 }
 
@@ -376,7 +383,7 @@ function Show-List {
     [Windows.Automation.AutomationProperties]::SetName($ui.List, $ui.HeadList.Text)
     $terms = @((ConvertTo-Plain $ui.Search.Text).Split(' ') | Where-Object { $_ })
     $found = @(foreach ($r in $inList) { $ok = $true; foreach ($t in $terms) { if (-not $r.Find.Contains($t)) { $ok = $false; break } }; if ($ok) { $r } })
-    $found = @($found | Sort-Object { if ($all) { $_.Data.areaTitle.$Lang } }, { $levels.IndexOf($_.Level) }, Title)
+    $found = @($found | Sort-Object { if ($all) { $_.Data.areaTitle.$Lang } }, { $levels.IndexOf($_.Level) }, { -not $_.CanTick }, Title)   # what can still be done comes first
     $last = ''
     foreach ($r in $found) {
         $h = if ($all) { $r.Data.areaTitle.$Lang } elseif ($security) { '' } else { Get-Text $r.Level }
@@ -435,12 +442,12 @@ function Set-Language([string]$to) {
     $i = 0
     foreach ($b in $ui.Presets.Children) {
         $l = $levels[$i++]; $kept = 16 - $texts.presets.$l
-        $b.DataContext = New-Row @{ Id = $l; Title = Get-Text $l; Desc = Get-Text "$l.gain"; Breaks = Get-Text "$l.lose"; Header = $(if ($l -eq 'balanced') { Get-Text 'suggested' } else { '' })
-            Kept = Get-Tiles (0..($kept - 1)) 4 9 12 0.5; Gone = Get-Tiles ($kept..15) 4 9 12 0.5 }
+        $b.DataContext = [WinshearUi.Row](New-Row @{ Id = $l; Title = Get-Text $l; Desc = Get-Text "$l.gain"; Breaks = Get-Text "$l.lose"; Header = $(if ($l -eq 'balanced') { Get-Text 'suggested' } else { '' })
+            Kept = Get-Tiles (0..($kept - 1)) 4 9 12 0.5; Gone = Get-Tiles ($kept..15) 4 9 12 0.5 })
     }
     foreach ($r in $rows) { Set-RowText $r }
     Show-Menu; Show-History; Update-Counts
-    if ($page -eq 'List') { Show-List } elseif ($page -eq 'Review') { Show-Review } elseif ($page -eq 'Run') { Show-Selected }
+    if ($page -eq 'List') { Show-List } elseif ($page -eq 'Review') { Show-Review } elseif ($page -eq 'Run') { Select-Menu 'start'; Show-Selected }
 }
 
 # ---------- before applying ----------
@@ -464,10 +471,10 @@ function Update-Facts {
     $facts = @(
         , @(0xE8FD, '', (Get-Count 'fact.count' $n))
         if ($lose) { , @(0xE7BA, 'warn', (Get-Count 'fact.lose' $lose)) } else { , @(0xE73E, 'good', (Get-Text 'fact.lose.none')) }
-        if ($none + $part) { , @(0xE7A7, 'warn', (Get-Text 'fact.undo.some' $none $part)) } else { , @(0xE7A7, 'good', (Get-Text 'fact.undo.all')) }
+        if ($none + $part) { , @(0xE7A7, 'warn', (@($(if ($none) { Get-Text 'fact.undo.none' $none }), $(if ($part) { Get-Text 'fact.undo.part' $part }) | Where-Object { $_ }) -join '. ')) } else { , @(0xE7A7, 'good', (Get-Text 'fact.undo.all')) }
         , @(0xE777, '', (Get-Text "fact.$(Get-Restart @($t | ForEach-Object { $_.Data.restart }))"))
     )
-    $ui.Facts.ItemsSource = [object[]]@($facts | ForEach-Object { New-Row @{ Icon = [string][char]$_[0]; Tone = $_[1]; Title = $_[2] } })
+    $ui.Facts.ItemsSource = [WinshearUi.Row[]]@($facts | ForEach-Object { New-Row @{ Icon = [string][char]$_[0]; Tone = $_[1]; Title = $_[2] } })
     $ui.Apply.Content = if ($readOnly -or $pc.Elevated) { Get-Count 'apply' $n } else { Get-Text 'elevate' }
     $ui.Apply.IsEnabled = $n -gt 0 -and -not $readOnly
     $ui.Point.IsEnabled = $pc.Elevated -and -not $readOnly
@@ -490,7 +497,7 @@ $running = $null; $results = $null; $restart = 'none'; $force = @()
 function Start-Run([string]$verb) {
     # shows the page; the caller starts the work
     $script:running = $verb; $script:restart = 'none'; $script:force = @()
-    $script:results = New-Object 'Collections.ObjectModel.ObservableCollection[object]'; $ui.RunList.ItemsSource = $results
+    $script:results = New-Object 'Collections.ObjectModel.ObservableCollection[WinshearUi.Row]'; $ui.RunList.ItemsSource = $results
     $ui.HeadRun.Text = Get-Text "run.$verb"; $ui.RunText.Text = Get-Text 'run.prepare'; $ui.RunBar.Value = 0; $ui.RunBar.Visibility = 'Visible'
     foreach ($b in 'Restart', 'Done', 'GoUndo', 'Force') { $ui[$b].Visibility = 'Collapsed' }; $ui.WaitText.Visibility = 'Visible'
     $ui.Nav.IsEnabled = $false; $ui.Language.IsEnabled = $false
@@ -531,6 +538,7 @@ function Show-Finished($m) {
         $script:force = @($m.results | Where-Object { $_.Status -eq 'changed-since' } | ForEach-Object { $_.Entry } | Select-Object -Unique)
         $values = @($m.results | Where-Object { $_.Status -eq 'restored' -and $rowById[$_.Entry] } | ForEach-Object { $rowById[$_.Entry].Data.restart })
     } else { $values = @($m.results | ForEach-Object { $_.Restart }) }
+    if ($m.verb -eq 'apply') { foreach ($b in $ui.Presets.Children) { $b.IsChecked = $false } }   # the next round starts clean
     $order = 'res.failed', 'res.changed', 'res.done', 'res.restored', 'res.same'
     $all = @($all | Sort-Object { $order.IndexOf($_.Level) }, Title); $last = ''; $n = @{}
     foreach ($r in $all) {
@@ -618,7 +626,7 @@ $ui.Clear.add_Click({ foreach ($b in $ui.Presets.Children) { $b.IsChecked = $fal
 $ui.Save.add_Click({ $d = New-Object Microsoft.Win32.SaveFileDialog; $d.Filter = "$(Get-Text 'file')|*.json"; $d.FileName = Get-Text 'file.name'; if ($d.ShowDialog($window)) { Save-Selection $d.FileName } })
 $ui.Load.add_Click({ $d = New-Object Microsoft.Win32.OpenFileDialog; $d.Filter = "$(Get-Text 'file')|*.json"; if ($d.ShowDialog($window)) { Open-Selection $d.FileName } })
 $ui.Review.add_Click({ Show-Review })
-$ui.Back.add_Click({ Show-Selected })
+$ui.Back.add_Click({ Select-Menu $from; Show-Selected })
 $ui.Elevate.add_Click({ Restart-Elevated })
 $ui.Apply.add_Click({
     if ($readOnly) { return }
@@ -683,7 +691,7 @@ function Save-Tour([string]$tag) {
     Select-Menu 'area:apps'; Show-Selected; Save-Picture "$tag-2-area"
     Select-Menu 'area:telemetry'; Show-Selected; Switch-Row $ui.List.Items[0]; Save-Picture "$tag-3-details"; $ui.List.Items[0].Open = $false
     Select-Menu 'security'; Show-Selected; Save-Picture "$tag-4-security"
-    Save-Dialog "$tag-5-confirm" (New-Dialog (Get-Text 'sec.ask') @($ui.List.Items[0].Title, $ui.List.Items[0].Desc, "$(Get-Text 'lose') $($ui.List.Items[0].Breaks)") (Get-Text 'sec.yes') (Get-Text 'sec.no'))
+    Save-Dialog "$tag-5-confirm" (New-Dialog (Get-Text 'sec.ask') @($ui.List.Items[0].Title, $ui.List.Items[0].Desc, "$($ui.List.Items[0].BreaksTitle) $($ui.List.Items[0].Breaks)") (Get-Text 'sec.yes') (Get-Text 'sec.no'))
     Set-Preset 'strong'; Show-Review; Save-Picture "$tag-6-review"; Set-Preset 'balanced'
 
     $t = @(Get-Ticked); $i = 0

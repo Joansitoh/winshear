@@ -91,6 +91,11 @@ function Test-OtherBrowser([string]$sid) {
     $false
 }
 
+function Find-EdgeSetup([string]$product) {
+    # The registered version can lag behind the one on disk while an update is under way, so take the newest that is really there.
+    @(Get-ChildItem -Path "$X86\Microsoft\$product\Application\*\Installer\setup.exe" -ErrorAction SilentlyContinue | Sort-Object { [version]$_.Directory.Parent.Name } -Descending)[0].FullName
+}
+
 function Get-WebViewVersion {
     foreach ($p in 'SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate', 'SOFTWARE\Microsoft\EdgeUpdate') {
         $k = [Microsoft.Win32.Registry]::LocalMachine.OpenSubKey("$p\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}")
@@ -228,7 +233,7 @@ $script:Procedures = @{
             param($x, $sid)
             $r = & $RegistryType.Read (New-RegAction $x.path $x.name 'DWord' $x.value) $sid
             $m = try { Get-MpComputerStatus -ErrorAction Stop } catch { $null }
-            $live = if ($m) { if ($m.PSObject.Properties[$x.status]) { $m.($x.status) } else { (Get-MpPreference).($x.status) } }
+            $live = if ($m) { if ($m.PSObject.Properties[$x.status]) { $m.($x.status) } else { try { (Get-MpPreference -ErrorAction Stop).($x.status) } catch { $null } } }
             $r | Add-Member mode ([string]$m.AMRunningMode); $r | Add-Member live $live; $r | Add-Member tamper ([bool]$m.IsTamperProtected)
             $r
         }
@@ -261,7 +266,7 @@ $script:Procedures = @{
             $u = @('SOFTWARE\WOW6432Node\Microsoft', 'SOFTWARE\Microsoft' | ForEach-Object { (Get-ItemProperty "HKLM:\$_\Windows\CurrentVersion\Uninstall\Microsoft Edge" -ErrorAction SilentlyContinue).UninstallString } | Where-Object { $_ })[0]
             if (-not $u) { throw 'Edge has no uninstall entry on this PC.' }
             if ($u -notmatch '(?i)^"?([a-z]:\\[^"]+\\setup\.exe)"?\s*(.*)$') { throw "Edge has an uninstaller of a kind not known here: $u" }
-            $exe = $Matches[1]; $arguments = $Matches[2]
+            $exe = $Matches[1]; $arguments = $Matches[2]; if (-not (Test-Path -LiteralPath $exe)) { $exe = Find-EdgeSetup 'Edge' }
             $stub = "$env:SystemRoot\SystemApps\Microsoft.MicrosoftEdge_8wekyb3d8bbwe"; $madeDir = $false; $madeFile = $false
             Use-EdgeUninstallPermit {
                 try {
@@ -269,13 +274,18 @@ $script:Procedures = @{
                     if (-not (Test-Path -LiteralPath $stub)) { [void](New-Item -ItemType Directory $stub); $madeDir = $true }
                     if (-not (Test-Path -LiteralPath "$stub\MicrosoftEdge.exe")) { [void](New-Item -ItemType File "$stub\MicrosoftEdge.exe"); $madeFile = $true }
                     Get-Process msedge -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
-                    [void](Invoke-Program $exe $arguments, '--force-uninstall' 300 0, 19, 29)
+                    [void](Invoke-Program $exe $arguments, '--force-uninstall', '--silent' 300 0, 19, 29)   # without --silent it waits for an answer nobody sees
                 } finally {
                     if ($madeDir) { Remove-Item -LiteralPath $stub -Recurse -Force } elseif ($madeFile) { Remove-Item -LiteralPath "$stub\MicrosoftEdge.exe" -Force }
                 }
             }
             $end = [DateTime]::UtcNow.AddSeconds(60)
             while ((Test-Path -LiteralPath "$X86\Microsoft\Edge\Application\msedge.exe") -and [DateTime]::UtcNow -lt $end) { Start-Sleep 1 }
+            # the matching Store package would register a dead Edge for new users
+            try {
+                Get-AppxProvisionedPackage -Online | Where-Object { $_.DisplayName -eq 'Microsoft.MicrosoftEdge.Stable' } | Remove-AppxProvisionedPackage -Online | Out-Null
+                Get-AppxPackage -AllUsers Microsoft.MicrosoftEdge.Stable | Remove-AppxPackage -AllUsers
+            } catch { Add-Note "Edge's Store package stays: $($_.Exception.Message)" }
         }
         Undo = {
             param($x, $s)
@@ -295,10 +305,10 @@ $script:Procedures = @{
         Test = { param($x, $s) if ($s.core.installed) { 'off' } else { 'on' } }
         Set  = {
             param($x)
-            $exe = "$X86\Microsoft\EdgeWebView\Application\$(Get-WebViewVersion)\Installer\setup.exe"
+            $exe = Find-EdgeSetup 'EdgeWebView'; if (-not $exe) { throw 'Its uninstaller is not on this PC.' }
             Use-EdgeUninstallPermit {
                 Get-Process msedgewebview2 -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
-                [void](Invoke-Program $exe '--uninstall', '--msedgewebview', '--system-level', '--force-uninstall' 300 0, 19, 29)
+                [void](Invoke-Program $exe '--uninstall', '--msedgewebview', '--system-level', '--force-uninstall', '--silent' 300 0, 19, 29)
             }
         }
         Undo = {
