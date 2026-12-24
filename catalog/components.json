@@ -1849,6 +1849,84 @@
           "https://support.microsoft.com/en-gb/topic/microsoft-edge-game-assist-faq-22516b07-16af-412e-a8e2-c0276ac5de1a"
         ]
       }
+    },
+    {
+      "id": "components.temp-files",
+      "title": {
+        "en": "Delete old temporary files and crash dumps",
+        "es": "Borrar archivos temporales y volcados antiguos"
+      },
+      "desc": {
+        "en": "Deletes temporary files and crash reports that nothing has touched for a week, yours and Windows' own. Newer ones and those in use stay.",
+        "es": "Borra los archivos temporales y los informes de errores que nada ha tocado en una semana, los tuyos y los de Windows. Los más recientes y los que están en uso se quedan."
+      },
+      "level": "strong",
+      "risk": "medium",
+      "security": false,
+      "undo": "none",
+      "undoNote": {
+        "en": "Deleted files do not come back.",
+        "es": "Los archivos borrados no vuelven."
+      },
+      "breaks": {
+        "en": "If you left something of yours in a temporary folder, it is deleted too. After a crash there is less to examine.",
+        "es": "Si dejaste algo tuyo en una carpeta temporal, también se borra. Tras un fallo habrá menos datos que analizar."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "procedure",
+          "name": "temp-files",
+          "args": {
+            "days": 7
+          }
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Microsoft: \"You can safely delete temporary files that haven't been modified within the last week.\"",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/cleanmgr"
+        ]
+      }
+    },
+    {
+      "id": "components.old-drivers",
+      "title": {
+        "en": "Delete old copies of drivers",
+        "es": "Borrar copias antiguas de controladores"
+      },
+      "desc": {
+        "en": "Windows keeps previous versions of the drivers you update; graphics ones take hundreds of MB each. Deletes those with a newer version installed that no device uses.",
+        "es": "Windows guarda las versiones anteriores de los controladores que actualizas; los de gráficos ocupan cientos de MB cada una. Borra las que tienen una versión más nueva instalada y no usa ningún dispositivo."
+      },
+      "level": "optional",
+      "risk": "medium",
+      "security": false,
+      "undo": "none",
+      "undoNote": {
+        "en": "To go back to an older driver you have to download it from its maker.",
+        "es": "Para volver a un controlador anterior tendrás que descargarlo del fabricante."
+      },
+      "breaks": {
+        "en": "\"Roll back driver\" in Device Manager stops working for those devices.",
+        "es": "«Revertir al controlador anterior» del Administrador de dispositivos deja de funcionar para esos dispositivos."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "procedure",
+          "name": "old-drivers",
+          "args": {}
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Microsoft documents /force as the way to delete a package that is in use; it is never used here. Not tested yet on a full Windows.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows-hardware/drivers/devtest/pnputil-command-syntax"
+        ]
+      }
     }
   ],
   "rejected": [

@@ -55,6 +55,7 @@ $words = @{
     unsupported = (T 'not for this Windows' 'no es para este Windows'); unknown = (T 'needs administrator' 'requiere administrador'); failed = (T 'FAILED' 'FALLÓ')
     restored = (T 'restored' 'restaurado'); manual = (T 'you have to do it' 'tienes que hacerlo tú'); 'changed-since' = (T 'changed since, left alone' 'cambiado después, no se toca')
 }
+function Get-Size([long]$b) { if ($b -ge 1000MB) { '{0:n1} GB' -f ($b / 1GB) } else { '{0:n0} MB' -f ($b / 1MB) } }
 function Show-Entry($e, $status) {
     $flags = @(if ($e.security) { T 'LOWERS SECURITY' 'BAJA LA SEGURIDAD' }; if ($e.undo -eq 'none') { T 'CANNOT BE UNDONE' 'NO SE PUEDE DESHACER' } elseif ($e.undo -eq 'partial') { T 'undo is partial' 'se deshace en parte' })
     "  $($e.id)  $($e.title.$Lang)$(if ($status) { "  [$($words[$status])]" })$(if ($flags) { "  ($($flags -join '; '))" })"
@@ -96,7 +97,7 @@ try {
     }
     if ($Command -in 'status', 'preview' -or -not $Yes) {
         $st = @($picked | Get-WinshearStatus)
-        if ($Command -ne 'status') { $st = @($st | Where-Object { $_.Status -in 'available', 'partial', 'unknown' }) }
+        if ($Command -ne 'status') { $st = @($st | Where-Object { $_.Status -in 'available', 'partial', 'unknown' }); foreach ($s in $st) { $s | Add-Member Space ([long]($s.Entry | Get-WinshearSpace)) } }
         if ($Json -and $Command -ne 'apply') {
             Out @($st | ForEach-Object { [ordered]@{ id = $_.Id; status = $_.Status; level = $_.Entry.level; actions = @($_.Details | ForEach-Object { [ordered]@{ action = Get-ActionText $_.Action; state = $_.State; error = $_.Error } }) } })
             exit 0
@@ -107,6 +108,7 @@ try {
                 Show-Entry $s.Entry $s.Status
                 $s.Details | Where-Object { $_.Error } | ForEach-Object { "      ! $(Say $_.Error)" }
                 if ($Command -ne 'status') {
+                    if ($s.Space -ge 1MB) { "      $(T 'Frees about' 'Libera unos') $(Get-Size $s.Space)" }
                     if ($s.Entry.breaks) { "      $(T 'You lose' 'Pierdes'): $($s.Entry.breaks.$Lang)" }
                     if ($s.Entry.undoNote) { "      $(T 'Undo' 'Deshacer'): $($s.Entry.undoNote.$Lang)" }
                     $s.Details | Where-Object { $_.State -eq 'off' } | ForEach-Object { "      - $(Get-ActionText $_.Action)" }

@@ -336,20 +336,21 @@ function Get-TaskFolder([string]$path) {
     try { $script:Cache.Scheduler.GetFolder($p) } catch { $null }   # no such folder
 }
 
-function Invoke-AsSystem([string]$exe, [string]$arguments) {
+function Invoke-AsSystem([string]$exe, [string]$arguments, [string]$user, [int]$seconds = 60) {
     # Some of Windows' own tasks only obey SYSTEM. Runs one command as SYSTEM through a task of our own that is deleted right after.
+    # With $user (the SID of someone signed in) it runs as that person instead, without administrator rights.
     $name = "winshear-$([guid]::NewGuid().ToString('N'))"
     $root = Get-TaskFolder '\'
     $d = $script:Cache.Scheduler.NewTask(0)
-    $d.Principal.UserId = 'S-1-5-18'; $d.Principal.RunLevel = 1
-    $d.Settings.DisallowStartIfOnBatteries = $false; $d.Settings.StopIfGoingOnBatteries = $false; $d.Settings.ExecutionTimeLimit = 'PT2M'
+    if ($user) { $d.Principal.UserId = $user; $d.Principal.LogonType = 3; $d.Principal.RunLevel = 0 } else { $d.Principal.UserId = 'S-1-5-18'; $d.Principal.RunLevel = 1 }
+    $d.Settings.DisallowStartIfOnBatteries = $false; $d.Settings.StopIfGoingOnBatteries = $false; $d.Settings.ExecutionTimeLimit = "PT$($seconds + 60)S"
     $x = $d.Actions.Create(0); $x.Path = $exe; $x.Arguments = $arguments
-    $t = $root.RegisterTaskDefinition($name, $d, 6, $null, $null, 5)
+    $t = $root.RegisterTaskDefinition($name, $d, 6, $null, $null, $(if ($user) { 3 } else { 5 }))
     try {
         [void]$t.Run($null)
-        $end = [DateTime]::UtcNow.AddSeconds(60)
+        $end = [DateTime]::UtcNow.AddSeconds($seconds)
         do { Start-Sleep -Milliseconds 200; $r = $t.LastTaskResult } while ([DateTime]::UtcNow -lt $end -and ($t.State -eq 4 -or $r -in 267011, 267009))
-        if ($r -ne 0) { throw "As SYSTEM, $exe ended with code $r" }
+        if ($r -ne 0) { throw "As $(if ($user) { 'the signed-in user' } else { 'SYSTEM' }), $exe ended with code $r" }
     } finally { $root.DeleteTask($name, 0) }
 }
 
@@ -684,6 +685,41 @@ function Get-WinshearStatus {
     }
 }
 
+# ---------- disk space ----------
+
+function Get-FolderSize([string]$path, [int]$olderThanDays = 0) {
+    # Bytes under a folder. Links are not followed. Files that share their data are counted each time, so it is an approximation.
+    $sum = [long]0; $limit = [DateTime]::UtcNow.AddDays(-$olderThanDays); $todo = New-Object Collections.Generic.Stack[string]; $todo.Push($path)
+    while ($todo.Count) {
+        try {
+            foreach ($i in (New-Object IO.DirectoryInfo $todo.Pop()).EnumerateFileSystemInfos()) {
+                if ($i.Attributes -band [IO.FileAttributes]::ReparsePoint) { continue }
+                if ($i -is [IO.DirectoryInfo]) { $todo.Push($i.FullName) }
+                elseif (-not $olderThanDays -or ($i.LastWriteTimeUtc -lt $limit -and $i.CreationTimeUtc -lt $limit)) { $sum += $i.Length }
+            }
+        } catch { }   # no permission, or gone meanwhile
+    }
+    $sum
+}
+
+function Get-WinshearSpace {
+    <# About how many bytes an entry would free on this PC now; 0 when it frees none or it cannot be told. Reads only. #>
+    param([Parameter(Mandatory, ValueFromPipeline)]$Entry)
+    process {
+        $sum = [long]0
+        if (Test-Applies $Entry) {
+            foreach ($a in $Entry.actions) {
+                if (-not (Test-Applies $a)) { continue }
+                if ($a.type -eq 'appx') {
+                    # Windows' own protected apps leave their files behind
+                    foreach ($p in (Get-AppxCache).Appx) { if ($p.Name -like $a.name -and @($p.Users).Count -and -not $p.Kept -and $p.Location) { $sum += Get-FolderSize $p.Location } }
+                } elseif ($a.type -eq 'procedure') { $x = Get-Procedure $a; if ($x.Space) { try { $sum += [long](& $x.Space $a.args (Get-WinshearContext).UserSid) } catch { } } }
+            }
+        }
+        $sum
+    }
+}
+
 # ---------- apply ----------
 
 function Enter-Exclusive {
@@ -902,4 +938,4 @@ function Get-WinshearMeasure {
     }
 }
 
-Export-ModuleMember -Function Get-WinshearContext, Get-WinshearCatalog, Select-WinshearEntry, Get-WinshearStatus, Invoke-WinshearApply, Invoke-WinshearUndo, Get-WinshearHistory, Get-WinshearMeasure, Get-ActionText
+Export-ModuleMember -Function Get-WinshearContext, Get-WinshearCatalog, Select-WinshearEntry, Get-WinshearStatus, Get-WinshearSpace, Invoke-WinshearApply, Invoke-WinshearUndo, Get-WinshearHistory, Get-WinshearMeasure, Get-ActionText

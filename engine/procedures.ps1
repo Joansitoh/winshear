@@ -3,6 +3,7 @@
 # Each procedure: Read (args, sid) -> state with .core (what undo must bring back, comparable), Test (args, state) -> on|off|absent|unknown,
 # Set (args, state, sid), Undo (args, state, sid) and, when undo cannot give the exact same state, Back (args, state, now) -> bool.
 # Read must never change anything: it also runs on PCs where the user only looks.
+# Space (args, sid), optional: about how many bytes it would free.
 # OneWay = $true: maintenance with nothing to put back. It is not written to the journal, and counts as done for the rest of the session.
 
 # ---- helper: a procedure made of ordinary registry values that are computed when it runs ----
@@ -168,6 +169,57 @@ function Assert-NoPendingUpdate {
     if (Test-Path 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Component Based Servicing\RebootPending') { throw 'Windows has an update waiting for a restart. Restart first, then try again.' }
 }
 
+# Runs as the signed-in person, without administrator rights: someone else's program could swap a folder in there for a link to
+# another place while we delete, and with their own rights that gains them nothing. Newer files and open ones stay.
+$CleanUserTemp = @'
+$limit = [DateTime]::UtcNow.AddDays(-DAYS)
+foreach ($root in "$env:LOCALAPPDATA\Temp", "$env:LOCALAPPDATA\CrashDumps") {
+    if (-not (Test-Path -LiteralPath $root)) { continue }
+    $dirs = New-Object Collections.Generic.List[string]; $todo = New-Object Collections.Generic.Stack[string]; $todo.Push($root)
+    while ($todo.Count) {
+        try {
+            foreach ($i in (New-Object IO.DirectoryInfo $todo.Pop()).GetFileSystemInfos()) {
+                if ($i.Attributes -band 1024) { continue }
+                if ($i -is [IO.DirectoryInfo]) { if ($i.CreationTimeUtc -lt $limit) { $dirs.Add($i.FullName) }; $todo.Push($i.FullName) }
+                elseif ($i.LastWriteTimeUtc -lt $limit -and $i.CreationTimeUtc -lt $limit) { try { $i.Attributes = 'Normal'; $i.Delete() } catch { } }
+            }
+        } catch { }
+    }
+    for ($n = $dirs.Count - 1; $n -ge 0; $n--) { try { [IO.Directory]::Delete($dirs[$n], $false) } catch { } }
+}
+exit 0
+'@
+
+function Get-SystemLeftovers([int]$days) {
+    # Old files of Windows' own temporary and crash folders. Anyone may create folders in Windows\Temp, so only those made by Windows or an administrator are entered.
+    $limit = [DateTime]::UtcNow.AddDays(-$days); $todo = New-Object Collections.Generic.Stack[string]
+    foreach ($r in 'Temp', 'Minidump', 'LiveKernelReports') { $todo.Push("$env:SystemRoot\$r") }
+    $dump = Get-Item -LiteralPath "$env:SystemRoot\MEMORY.DMP" -Force -ErrorAction SilentlyContinue; if ($dump -and $dump.LastWriteTimeUtc -lt $limit) { $dump }
+    while ($todo.Count) {
+        try { $all = (New-Object IO.DirectoryInfo $todo.Pop()).GetFileSystemInfos() } catch { continue }
+        foreach ($i in $all) {
+            if ($i.Attributes -band [IO.FileAttributes]::ReparsePoint) { continue }
+            if ($i -is [IO.DirectoryInfo]) {
+                try { $o = $i.GetAccessControl('Owner').GetOwner([Security.Principal.SecurityIdentifier]).Value } catch { continue }
+                if ($o -in 'S-1-5-18', 'S-1-5-32-544' -or $o -like 'S-1-5-80-*') { $todo.Push($i.FullName) }
+            } elseif ($i.LastWriteTimeUtc -lt $limit -and $i.CreationTimeUtc -lt $limit) { $i }
+        }
+    }
+}
+
+function Get-TempSpace([int]$days, [string]$sid) {
+    $p = "$(Get-UserProfile $sid)\AppData\Local"
+    (Get-FolderSize "$p\Temp" $days) + (Get-FolderSize "$p\CrashDumps" $days) + [long](Get-SystemLeftovers $days | Measure-Object Length -Sum).Sum
+}
+
+function Get-OldDrivers {
+    # Driver packages that came after Windows, are not used by any device and have a newer version of themselves installed.
+    $used = @(Get-CimInstance Win32_PnPSignedDriver | ForEach-Object { $_.InfName })
+    Get-WindowsDriver -Online | Where-Object { -not $_.Inbox } | Group-Object { "$(Split-Path $_.OriginalFileName -Leaf)|$($_.ProviderName)|$($_.ClassGuid)" } | Where-Object Count -gt 1 | ForEach-Object {
+        $_.Group | Sort-Object Date, { [version]$_.Version } -Descending | Select-Object -Skip 1 | Where-Object { $_.Driver -notin $used }
+    }
+}
+
 $script:Procedures = @{
 
     'hibernation' = @{   # args: { state: "off" }
@@ -189,6 +241,7 @@ $script:Procedures = @{
             elseif ($s.core.type -eq 1) { [void](Invoke-Program $p '/hibernate', '/type', 'reduced' 60) }
         }
         Back = { param($x, $s, $now) $now.core.on -eq $s.core.on }
+        Space = { (Get-Item -LiteralPath "$env:SystemDrive\hiberfil.sys" -Force -ErrorAction SilentlyContinue).Length }
     }
 
     'pin-feature-version' = @{   # stay on the Windows version installed now
@@ -261,6 +314,7 @@ $script:Procedures = @{
     }
 
     'edge-uninstall' = @{   # keeps the profile (bookmarks, passwords), Edge Update and WebView2
+        Space = { Get-FolderSize "$X86\Microsoft\Edge" }
         Read = {
             param($x)
             [pscustomobject]@{ core = [pscustomobject]@{ installed = Test-Path -LiteralPath "$X86\Microsoft\Edge\Application\msedge.exe" } }
@@ -308,6 +362,7 @@ $script:Procedures = @{
     }
 
     'webview2-uninstall' = @{
+        Space = { Get-FolderSize "$X86\Microsoft\EdgeWebView" }
         Read = { param($x) [pscustomobject]@{ core = [pscustomobject]@{ installed = [bool](Get-WebViewVersion) } } }
         Test = { param($x, $s) if ($s.core.installed) { 'off' } else { 'on' } }
         Set  = {
@@ -327,6 +382,7 @@ $script:Procedures = @{
 
     'onedrive-uninstall' = @{   # the program only; the OneDrive folder and its files stay where they are
         PerUser = $true
+        Space = { param($x, $sid) if (Get-OneDriveInstall $sid) { (Get-FolderSize "$(Get-UserProfile $sid)\AppData\Local\Microsoft\OneDrive") + (Get-FolderSize "$env:ProgramFiles\Microsoft OneDrive") } }
         # ponytail: accounts created later get OneDrive again from the default profile; clean that hive too if someone asks
         Read = { param($x, $sid) $i = Get-OneDriveInstall $sid; [pscustomobject]@{ core = [pscustomobject]@{ scope = $i.scope }; uninstall = $i.uninstall } }
         Test = { param($x, $s) if ($s.core.scope) { 'off' } else { 'on' } }
@@ -368,6 +424,7 @@ $script:Procedures = @{
 
     'previous-windows' = @{   # C:\Windows.old, through Windows' own cleaner
         OneWay = $true
+        Space = { Get-FolderSize "$env:SystemDrive\Windows.old" }
         Read = { param($x) [pscustomobject]@{ core = [pscustomobject]@{ present = Test-Path -LiteralPath "$env:SystemDrive\Windows.old" } } }
         Test = { param($x, $s) if ($s.core.present) { 'off' } else { 'absent' } }
         Set  = { param($x) Assert-NoPendingUpdate; [void](Invoke-Program "$env:SystemRoot\System32\cleanmgr.exe" '/autoclean' 1800) }
@@ -401,6 +458,35 @@ $script:Procedures = @{
             param($x)
             if ((New-Object IO.DriveInfo $env:SystemDrive).AvailableFreeSpace -lt 8GB) { throw 'It needs 8 GB free to expand the Windows files again.' }
             [void](Invoke-Program "$env:SystemRoot\System32\compact.exe" '/CompactOS:never' 3600)
+        }
+    }
+
+    'temp-files' = @{   # args: { days }: temporary files and crash dumps nobody has touched in that time
+        OneWay = $true
+        Read  = { param($x, $sid) [pscustomobject]@{ core = [pscustomobject]@{ clean = [bool]$script:Ran['temp'] -or (Get-TempSpace $x.days $sid) -lt 10MB } } }
+        Test  = { param($x, $s) if ($s.core.clean) { 'on' } else { 'off' } }
+        Space = { param($x, $sid) if (-not $script:Ran['temp']) { Get-TempSpace $x.days $sid } }
+        Set   = {
+            param($x, $s, $sid)
+            $was = Get-TempSpace $x.days $sid
+            $code = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($CleanUserTemp.Replace('DAYS', [string][int]$x.days)))
+            Invoke-AsSystem "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe" "-NoProfile -NonInteractive -WindowStyle Hidden -EncodedCommand $code" $sid 900
+            foreach ($i in Get-SystemLeftovers $x.days) { try { $i.Attributes = 'Normal'; $i.Delete() } catch { } }
+            if ((Get-TempSpace $x.days $sid) -gt $was / 2) { throw 'Most of these files could not be deleted: programs have them open.' }
+            $script:Ran['temp'] = $true
+        }
+    }
+
+    'old-drivers' = @{
+        OneWay = $true
+        Read  = { param($x) [pscustomobject]@{ core = $(if ((Get-WinshearContext).Elevated) { [pscustomobject]@{ old = @(Get-OldDrivers | ForEach-Object { $_.Driver } | Sort-Object) } }) } }
+        Test  = { param($x, $s) if (-not $s.core) { 'unknown' } elseif ($script:Ran['drivers'] -or -not @($s.core.old).Count) { 'on' } else { 'off' } }
+        Space = { param($x) if ((Get-WinshearContext).Elevated) { $n = [long]0; foreach ($d in Get-OldDrivers) { $n += Get-FolderSize (Split-Path $d.OriginalFileName) }; $n } }
+        Set   = {
+            param($x, $s)
+            # without /force: Windows itself refuses when a device still uses it, even one that is unplugged
+            foreach ($d in $s.core.old) { try { [void](Invoke-Program "$env:SystemRoot\System32\pnputil.exe" '/delete-driver', $d 120 0, 3010) } catch { Add-Note "$d`: still in use, so it stays" } }
+            $script:Ran['drivers'] = $true
         }
     }
 }

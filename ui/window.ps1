@@ -27,7 +27,7 @@ namespace WinshearUi {
     bool c, o;
     public bool Checked { get { return c; } set { if (c != value) { c = value; Changed(); } } }
     public bool Open { get { return o; } set { if (o != value) { o = value; Changed(); } } }
-    public bool CanTick { get; set; }
+    public bool CanTick { get; set; } public long Space { get; set; }
     public string Id { get; set; } public string Title { get; set; } public string Desc { get; set; } public string Breaks { get; set; }
     public string BreaksTitle { get; set; } public string Undo { get; set; } public string UndoTitle { get; set; } public string Level { get; set; } public string LevelText { get; set; }
     public string State { get; set; } public string StateText { get; set; } public string Icon { get; set; } public string Tone { get; set; }
@@ -57,6 +57,7 @@ function Get-Text([string]$key) {
     $t = $script:words[$key]; if ($null -eq $t) { throw "No text '$key' in strings.json" }
     if ($args.Count) { $t -f $args } else { $t }
 }
+function Get-Size([long]$b) { if ($b -ge 1000MB) { '{0:n1} GB' -f ($b / 1GB) } else { '{0:n0} MB' -f ($b / 1MB) } }   # in the numbers of the window's language
 function Get-Count([string]$key, [int]$n) { Get-Text "$key.$(if ($n -eq 1) { 'one' } else { 'many' })" $n }
 function ConvertTo-Plain([string]$s) { ($s.Normalize([Text.NormalizationForm]::FormD) -replace '\p{Mn}').ToLowerInvariant() }
 # Rows go to WPF in typed arrays: inside PowerShell's own wrapper they would not report their changes.
@@ -193,7 +194,13 @@ $work = {
                 # Quick ones first: Windows needs seconds the first time it is asked for apps, capabilities or features.
                 $slow = @{ appx = 1; procedure = 2; capability = 3; feature = 4 }
                 $todo = @($arg | ForEach-Object { $global:byId[$_] } | Sort-Object { ($_.actions | ForEach-Object { [int]$slow[[string]$_.type] } | Measure-Object -Maximum).Maximum })
-                foreach ($e in $todo) { if ($global:control.Stop) { break }; $s = $e | Get-WinshearStatus; Send @{ t = 'status'; id = $s.Id; status = $s.Status } }
+                foreach ($e in $todo) {
+                    if ($global:control.Stop) { break }
+                    $s = $e | Get-WinshearStatus
+                    # What it would free here; only entries that delete something are worth the look
+                    $b = if ($s.Status -in 'available', 'partial', 'unknown' -and @($e.actions | Where-Object { $_.type -in 'appx', 'procedure' }).Count) { $e | Get-WinshearSpace } else { 0 }
+                    Send @{ t = 'status'; id = $s.Id; status = $s.Status; space = $b }
+                }
             }
             'apply' {
                 $w = $null
@@ -228,7 +235,7 @@ function Receive-Work {
         switch ($m.t) {
             'entries' { Add-Entries $m.items; $n = 60 }   # one batch at a time, so the window stays quick
             'catalog' { Complete-Catalog; $touched = $true }
-            'status' { $r = $rowById[$m.id]; $r.State = $m.status; Set-StateLook $r; $r.Changed(); $script:scanned++; $touched = $true }
+            'status' { $r = $rowById[$m.id]; $r.State = $m.status; $r.Space = $m.space; Set-StateLook $r; $r.Changed(); $script:scanned++; $touched = $true }
             'history' { $script:history = @($m.items); Show-History }
             'step' { Add-Step $m }
             'finished' { Show-Finished $m }
@@ -257,6 +264,7 @@ function Set-StateLook($r) {
     if ($s -eq 'unknown' -and $pc.Elevated) { $s = 'unreadable' }
     $r.CanTick = $s -in 'available', 'partial', 'unknown', 'pending'
     $r.StateText = Get-Text "st.$s"
+    $r.LevelText = Get-Text $(if ($r.Data.security) { 'securityLevel' } else { $r.Level }); if ($r.CanTick -and $r.Space -ge 1MB) { $r.LevelText = "$($r.LevelText)  $([char]0xB7)  $(Get-Size $r.Space)" }
     $r.Tone = if ($s -eq 'applied') { 'good' } elseif ($s -in 'absent', 'unsupported', 'unreadable', 'pending') { 'dim' } else { '' }
     $r.Icon = [string][char]$(if ($s -eq 'applied') { 0xE73E } else { 0xE738 })
     $r.About = @($r.Title, $r.StateText, $r.LevelText, $r.Desc, $(if ($r.Breaks) { "$($r.BreaksTitle) $($r.Breaks)" }), "$($r.UndoTitle) $($r.Undo)".Trim() | Where-Object { $_ } | ForEach-Object { $_.TrimEnd('.') }) -join '. '
@@ -266,7 +274,6 @@ function Set-RowText($r) {
     $r.Title = $e.title.$Lang; $r.Desc = $e.desc.$Lang; $r.Breaks = $e.breaks.$Lang; $r.Undo = $e.undoNote.$Lang
     $r.UndoTitle = if ($e.undo -in 'none', 'partial') { Get-Text "undo.$($e.undo)" } else { '' }
     $r.BreaksTitle = Get-Text $(if ($e.security) { 'risk' } else { 'lose' })
-    $r.LevelText = Get-Text $(if ($e.security) { 'securityLevel' } else { $e.level })
     $r.On = Get-Text 'ticked'; $r.Off = Get-Text 'unticked'
     $r.Find = ConvertTo-Plain "$($r.Title) $($r.Desc) $($e.id)"
     if ($r.Open) { Set-RowDetails $r }
@@ -400,19 +407,19 @@ function Update-ListText {
 }
 
 function Update-Counts {
-    $n = 0; $by = @{}; $can = 0; $did = 0; $level = @{}
+    $n = 0; $by = @{}; $can = 0; $did = 0; $level = @{}; $space = [long]0; $room = @{}
     foreach ($r in $rows) {
         if ($r.State -eq 'applied') { $did++ }
         if (-not $r.CanTick) { continue }
-        $can++; if (-not $r.Data.security) { $level[$r.Level]++ }
-        if ($r.Checked) { $n++; $k = if ($r.Data.security) { 'security' } else { "area:$($r.Data.area)" }; $by[$k]++ }
+        $can++; if (-not $r.Data.security) { $level[$r.Level]++; $room[$r.Level] += $r.Space }
+        if ($r.Checked) { $n++; $space += $r.Space; $k = if ($r.Data.security) { 'security' } else { "area:$($r.Data.area)" }; $by[$k]++ }
     }
     foreach ($i in $ui.Nav.ItemsSource) {
         $c = [string]$by[$i.Id]
         if ($i.StateText -ne $c) { $i.StateText = $c; $i.About = if ($c) { "$($i.Title), $(Get-Count 'pick' $c)" } else { $i.Title }; $i.Changed() }
     }
     $busy = $scanTotal -gt 0 -or -not $rows
-    $ui.PickText.Text = if ($n) { Get-Count 'pick' $n } else { Get-Text 'pick.none' }
+    $ui.PickText.Text = if ($n) { "$(Get-Count 'pick' $n)$(if ($space -ge 1MB) { " $([char]0xB7) $(Get-Size $space)" })" } else { Get-Text 'pick.none' }
     $ui.Scan.Visibility = if ($busy) { 'Visible' } else { 'Collapsed' }
     if ($busy) {
         $ui.ScanBar.Maximum = [Math]::Max(1, $scanTotal); $ui.ScanBar.Value = $scanned
@@ -421,10 +428,10 @@ function Update-Counts {
     $ui.Review.IsEnabled = $n -gt 0 -and -not $busy
     $ui.Clear.IsEnabled = $n -gt 0; $ui.Save.IsEnabled = $n -gt 0; $ui.Load.IsEnabled = [bool]$rows
     $ui.PcText.Text = if ($busy) { '' } else { Get-Text 'pc' "$(if ($pc.Build -ge 22000) { 11 } else { 10 }) $($pc.Version)" $pc.Build $did $can }
-    $c = 0
+    $c = 0; $g = [long]0
     foreach ($b in $ui.Presets.Children) {
-        $p = $b.DataContext; $c += $level[$p.Id]
-        $p.StateText = if ($rows) { Get-Count 'preset' $c } else { '' }
+        $p = $b.DataContext; $c += $level[$p.Id]; $g += $room[$p.Id]
+        $p.StateText = if ($rows) { "$(Get-Count 'preset' $c)$(if ($g -ge 1MB -and -not $busy) { "`n$(Get-Text 'preset.space' (Get-Size $g))" })" } else { '' }
         $p.About = @($p.Title, $p.Header, $p.StateText, "$(Get-Text 'gain'): $($p.Desc)", "$(Get-Text 'lose.short'): $($p.Breaks)" | Where-Object { $_ }) -join '. '
         $p.Changed()
     }
@@ -434,7 +441,7 @@ function Update-Counts {
 function Set-Language([string]$to) {
     $script:Lang = $to; $script:words = @{}
     foreach ($p in $texts.$to.PSObject.Properties) { $t = ([string]$p.Value).Replace('{app}', $appName); $script:words[$p.Name] = $t; $window.Resources["s.$($p.Name)"] = $t }
-    $window.Resources['s.app'] = $appName; $window.Language = [Windows.Markup.XmlLanguage]::GetLanguage($to)
+    $window.Resources['s.app'] = $appName; $window.Language = [Windows.Markup.XmlLanguage]::GetLanguage($to); [Threading.Thread]::CurrentThread.CurrentCulture = [Globalization.CultureInfo]::GetCultureInfo($(if ($to -eq 'es') { 'es-ES' } else { 'en-US' }))
     $ui.NoticeText.Text = Get-Text $(if ($readOnly) { 'notice.readonly' } else { 'notice.user' })
     if ($pcWarning) { $ui.NoticeText.Text = "$(Get-Reason $pcWarning) $(if ($readOnly -or -not $pc.Elevated) { $ui.NoticeText.Text })".Trim() }
     $i = 0
@@ -470,6 +477,7 @@ function Update-Facts {
         , @(0xE8FD, '', (Get-Count 'fact.count' $n))
         if ($lose) { , @(0xE7BA, 'warn', (Get-Count 'fact.lose' $lose)) } else { , @(0xE73E, 'good', (Get-Text 'fact.lose.none')) }
         if ($none + $part) { , @(0xE7A7, 'warn', (@($(if ($none) { Get-Text 'fact.undo.none' $none }), $(if ($part) { Get-Text 'fact.undo.part' $part }) | Where-Object { $_ }) -join '. ')) } else { , @(0xE7A7, 'good', (Get-Text 'fact.undo.all')) }
+        if (($g = ($t | Measure-Object Space -Sum).Sum) -ge 1MB) { , @(0xEDA2, 'good', (Get-Text 'fact.space' (Get-Size $g))) }
         , @(0xE777, '', (Get-Text "fact.$(Get-Restart @($t | ForEach-Object { $_.Data.restart }))"))
     )
     $ui.Facts.ItemsSource = [WinshearUi.Row[]]@($facts | ForEach-Object { New-Row @{ Icon = [string][char]$_[0]; Tone = $_[1]; Title = $_[2] } })
