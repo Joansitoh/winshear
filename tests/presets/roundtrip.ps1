@@ -20,7 +20,7 @@ $lost = @($h0.Keys | Where-Object { $h0[$_] -and -not $h1[$_] }); if ($lost) { $
 $u = @(Invoke-WinshearUndo)
 Say "undone: $(($u | Group-Object Status | ForEach-Object { "$($_.Count) $($_.Name)" }) -join ', ')"
 $u | Where-Object { $_.Status -notin 'restored', 'already' } | ForEach-Object { "       $($_.Status) $($_.Entry) $(Get-ActionText $_.Action): $($_.Error)" }
-$now = Picture; $diff = @($was.Keys + $now.Keys | Select-Object -Unique | Where-Object { [string]$was[$_] -cne [string]$now[$_] -and $_ -ne 'key|HKLM\SOFTWARE\Policies\Microsoft\Windows Defender' })   # Defender itself adds a "Policy Manager" key there
+$now = Picture; $diff = @($was.Keys + $now.Keys | Select-Object -Unique | Where-Object { [string]$was[$_] -cne [string]$now[$_] -and $_ -notin 'key|HKLM\SOFTWARE\Policies\Microsoft\Windows Defender', 'key|HKLM\SOFTWARE\Policies\Microsoft\Dsh' })   # Defender adds a "Policy Manager" key to the first; UCPD does not let the second go, empty
 if ($diff) { $fail++; Say "FAIL: $($diff.Count) targets differ after undo"; $diff | Select-Object -First 25 | ForEach-Object { "       $_`: [$($was[$_] -replace '\s+', ' ')] -> [$($now[$_] -replace '\s+', ' ')]" } } else { Say "identical after undo: all $($was.Count) targets" }
 $h2 = Health; $lost = @($h0.Keys | Where-Object { $h0[$_] -and -not $h2[$_] }); if ($lost) { $fail++; Say "FAIL: after undo still lost $($lost -join ', ')" }
 [ordered]@{ set = $Set; build = "$($ctx.Build).$($ctx.Revision)"; edition = $ctx.Edition; skipped = $Skip; targets = $was.Count; differences = $diff; before = $m0; after = $m1; health = $h1

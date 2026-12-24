@@ -3,16 +3,15 @@
 Import-Module C:\repo\engine\winshear.psm1
 $fail = 0; $cat = @(Get-WinshearCatalog)
 function Check($name, $ok, $more) { if ($ok) { "ok    $name  $more" } else { "FAIL  $name  $more"; $script:fail++ } }
-function Dump($key) { (cmd /c "reg query ""$key"" /s 2>nul" | Out-String).Trim() }
+function Dump($key) { (cmd /c "reg query ""$key"" /s 2>nul" | Where-Object { $_ -match '\sREG_' } | Out-String).Trim() }   # values only: Windows keeps the empty key
 $dsh = 'HKLM\SOFTWARE\Policies\Microsoft\Dsh'; $pol = "$env:SystemRoot\System32\GroupPolicy\Machine\Registry.pol"
 # a policy somebody already had in the file must survive all of it
 & (Get-Module winshear) { Set-LocalPolicy 'SOFTWARE\Policies\winshear-test' 'mine' 7 }
 Check 'a policy arrives through the file' ((Get-ItemProperty HKLM:\SOFTWARE\Policies\winshear-test -ErrorAction SilentlyContinue).mine -eq 7)
 $was = Dump $dsh
-$direct = $true; try { New-Item "HKLM:\SOFTWARE\Policies\Microsoft\Dsh" -Force -ErrorAction Stop | New-ItemProperty -Name AllowNewsAndInterests -Value 1 -PropertyType DWord -ErrorAction Stop | Out-Null; Remove-Item "HKLM:\SOFTWARE\Policies\Microsoft\Dsh" -Recurse } catch { $direct = $false }
-"note  this Windows $(if ($direct) { 'lets' } else { 'does not let' }) a program write the widgets policy"
 $both = @($cat | Where-Object id -in 'shell.widgets', 'shell.lockscreen-widgets')
-$r = @(Invoke-WinshearApply $both); Check 'widgets policies applied' (-not @($r | Where-Object Status -ne 'applied').Count) "$($r.Status) $($r.Errors)"
+$r = @(Invoke-WinshearApply $both)
+Check 'widgets policies applied' (-not @($r | Where-Object Status -ne 'applied').Count) "$($r.Status) $($r.Errors)"
 Check 'Windows shows it' ((Dump $dsh) -match 'AllowNewsAndInterests\s+REG_DWORD\s+0x0')
 Check 'a second run changes nothing' (-not @(Invoke-WinshearApply $both | Where-Object Status -ne 'already').Count)
 $u = @(Invoke-WinshearUndo); Check 'undone' (-not @($u | Where-Object Status -ne 'restored').Count) "$($u.Status) $($u.Error)"

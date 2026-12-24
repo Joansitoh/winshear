@@ -175,7 +175,7 @@ function Remove-CreatedKeys($r, [string]$from) {
     $p = $r.Sub
     while ($p.Length -ge $from.Length -and "$p\" -like "$([Management.Automation.WildcardPattern]::Escape($from))\*") {
         $k = $r.Hive.OpenSubKey($p)
-        if ($k) { $busy = $k.SubKeyCount + $k.ValueCount; $k.Close(); if ($busy) { return }; $r.Hive.DeleteSubKey($p, $false) }
+        if ($k) { $busy = $k.SubKeyCount + $k.ValueCount; $k.Close(); if ($busy) { return }; try { $r.Hive.DeleteSubKey($p, $false) } catch { if (Test-Denied $_) { return }; throw } }   # UCPD keeps its keys; an empty one does nothing
         $i = $p.LastIndexOf('\'); if ($i -lt 0) { return }; $p = $p.Substring(0, $i)
     }
 }
