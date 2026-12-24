@@ -28,8 +28,15 @@ $mutex = [Threading.Mutex]::new($false, 'winshear-sandbox')
 try { [void]$mutex.WaitOne() } catch [Threading.AbandonedMutexException] { }
 $id = $null
 try {
-    $raw = wsb start --raw 2>&1 | Out-String
-    try { $id = ($raw | ConvertFrom-Json).Id } catch { throw "Sandbox did not start (is one already open?): $raw" }
+    # The mutex only covers this project. A sandbox opened by anything else on the PC is left alone and waited for.
+    $giveUp = (Get-Date).AddMinutes(30)
+    while (-not $id) {
+        $raw = wsb start --raw 2>&1 | Out-String
+        try { $id = ($raw | ConvertFrom-Json).Id } catch {
+            if ($raw -notmatch 'APPSINGLEUSE' -or (Get-Date) -gt $giveUp) { throw "Sandbox did not start (is one already open?): $raw" }
+            Start-Sleep 10
+        }
+    }
     foreach ($s in @($repo, 'C:\repo'), @($OutDir, 'C:\out', '--allow-write')) {
         $r = wsb share --id $id -f $s[0] -s $s[1] @($s | Select-Object -Skip 2) --raw 2>&1 | Out-String
         if ($LASTEXITCODE) { throw "Could not share $($s[0]): $r" }

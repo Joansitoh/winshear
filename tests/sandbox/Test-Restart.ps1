@@ -14,7 +14,7 @@ function Exec([string]$command, [string]$login = 'ExistingLogin') { if ((wsb exe
 function Wait-Login { $end = (Get-Date).AddSeconds(120); do { if ((Get-Date) -gt $end) { throw 'Nobody is signed in after 120 s: Windows did not start properly' }; Start-Sleep 3 } until ((Exec 'cmd /c exit 0') -eq 0) }
 function Restart-Guest { [void](Exec 'cmd /c shutdown /r /t 0' 'System'); Start-Sleep 12; Wait-Login; "restarted $(Get-Date -f T)" }
 try {
-    $id = (wsb start --raw | ConvertFrom-Json).Id
+    for ($i = 0; -not $id; $i++) { try { $id = (wsb start --raw 2>&1 | Out-String | ConvertFrom-Json).Id } catch { if ($i -ge 180) { throw }; Start-Sleep 10 } }   # another program may have one open
     wsb share --id $id -f $repo -s C:\repo --raw | Out-Null; wsb share --id $id -f $out -s C:\out --allow-write --raw | Out-Null
     Start-Process wsb -ArgumentList "connect --id $id" -WindowStyle Minimized; Wait-Login
     $bad = 0

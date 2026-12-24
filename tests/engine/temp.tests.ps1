@@ -12,7 +12,7 @@ Put 'C:\precious\keep.bin' $true; cmd /c mklink /J "$t\link" C:\precious | Out-N
 Put "$w\oldwin.bin" $true; Put "$w\foreign\old.bin" $true; icacls "$w\foreign" /setowner '*S-1-5-32-545' | Out-Null
 (Get-Item "$t\olddir\sub").CreationTime = $old; (Get-Item "$t\olddir").CreationTime = $old
 $lock = [IO.File]::Open("$t\locked.bin", 'Open', 'Read', 'None')
-$e = Get-WinshearCatalog | Where-Object id -eq 'components.temp-files'
+$e = Get-WinshearCatalog | Where-Object id -eq 'disk.temp-files'
 $b = $e | Get-WinshearSpace; Check 'says how much' ($b -ge 34MB -and $b -lt 60MB) "$([int]($b / 1MB)) MB"
 $r = Invoke-WinshearApply $e; $lock.Close(); Check 'applied' ($r.Status -eq 'applied') "$($r.Errors)"
 foreach ($p in "$t\old1.bin", "$t\olddir", "$t\mixed\old3.bin", "$t\readonly.bin", "$w\oldwin.bin") { Check "gone: $(Split-Path $p -Leaf)" (-not (Test-Path $p)) }

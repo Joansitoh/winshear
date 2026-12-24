@@ -1,0 +1,434 @@
+{
+  "area": "disk",
+  "title": {
+    "en": "Disk",
+    "es": "Disco"
+  },
+  "entries": [
+    {
+      "id": "disk.temp-files",
+      "title": {
+        "en": "Delete old temporary files and crash dumps",
+        "es": "Borrar archivos temporales y volcados antiguos"
+      },
+      "desc": {
+        "en": "Deletes temporary files and crash reports that nothing has touched for a week, yours and Windows' own. Newer ones and those in use stay.",
+        "es": "Borra los archivos temporales y los informes de errores que nada ha tocado en una semana, los tuyos y los de Windows. Los más recientes y los que están en uso se quedan."
+      },
+      "level": "strong",
+      "risk": "medium",
+      "security": false,
+      "undo": "none",
+      "undoNote": {
+        "en": "Deleted files do not come back.",
+        "es": "Los archivos borrados no vuelven."
+      },
+      "breaks": {
+        "en": "If you left something of yours in a temporary folder, it is deleted too. After a crash there is less to examine.",
+        "es": "Si dejaste algo tuyo en una carpeta temporal, también se borra. Tras un fallo habrá menos datos que analizar."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "procedure",
+          "name": "temp-files",
+          "args": {
+            "days": 7
+          }
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Microsoft: \"You can safely delete temporary files that haven't been modified within the last week.\"",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/cleanmgr"
+        ]
+      }
+    },
+    {
+      "id": "disk.recycle-bin",
+      "title": {
+        "en": "Empty the recycle bin",
+        "es": "Vaciar la papelera"
+      },
+      "desc": {
+        "en": "Deletes for good what you have in the recycle bin, on every drive.",
+        "es": "Borra para siempre lo que tienes en la papelera, en todas las unidades."
+      },
+      "level": "optional",
+      "risk": "high",
+      "security": false,
+      "undo": "none",
+      "undoNote": {
+        "en": "What was in the bin does not come back.",
+        "es": "Lo que había en la papelera no vuelve."
+      },
+      "breaks": {
+        "en": "You can no longer get back what was in it. Look inside first.",
+        "es": "Ya no podrás recuperar lo que haya dentro. Échale antes un vistazo."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "procedure",
+          "name": "recycle-bin",
+          "args": {}
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Same as emptying it by hand: it uses Windows' own Clear-RecycleBin.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.management/clear-recyclebin"
+        ]
+      }
+    },
+    {
+      "id": "disk.browser-cache",
+      "title": {
+        "en": "Empty the cache of your browsers",
+        "es": "Vaciar la caché de los navegadores"
+      },
+      "desc": {
+        "en": "Deletes pictures and pages that Edge, Chrome, Brave and Firefox keep to load faster. Your history, passwords and open sessions stay.",
+        "es": "Borra imágenes y páginas que Edge, Chrome, Brave y Firefox guardan para cargar antes. Tu historial, tus contraseñas y tus sesiones abiertas se quedan."
+      },
+      "level": "optional",
+      "risk": "low",
+      "security": false,
+      "undo": "none",
+      "undoNote": {
+        "en": "Nothing to undo: it fills up again as you browse.",
+        "es": "No hay nada que deshacer: se vuelve a llenar al navegar."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "procedure",
+          "name": "browser-cache",
+          "args": {}
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Edge itself can empty the same cache each time it closes, apart from the rest of the browsing data. Only cache folders are touched here. The gain is temporary.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies/clearcachedimagesandfilesonexit"
+        ]
+      }
+    },
+    {
+      "id": "disk.delivery-cache",
+      "title": {
+        "en": "Delete updates kept to share with other PCs",
+        "es": "Borrar actualizaciones guardadas para compartir con otros PC"
+      },
+      "desc": {
+        "en": "Empties the Delivery Optimization cache. Windows downloads again what it needs.",
+        "es": "Vacía la caché de Optimización de distribución. Windows volverá a descargar lo que necesite."
+      },
+      "level": "strong",
+      "risk": "low",
+      "security": false,
+      "undo": "none",
+      "undoNote": {
+        "en": "Nothing to undo: Windows fills it again when it needs to.",
+        "es": "No hay nada que deshacer: Windows la vuelve a llenar cuando lo necesita."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "procedure",
+          "name": "delivery-cache",
+          "args": {}
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Delete-DeliveryOptimizationCache is Microsoft's own command for this.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/deployment/do/waas-delivery-optimization-monitor"
+        ]
+      }
+    },
+    {
+      "id": "disk.optimize",
+      "title": {
+        "en": "Optimize the drives now",
+        "es": "Optimizar las unidades ahora"
+      },
+      "desc": {
+        "en": "Tells each SSD which space is free (TRIM) and defragments hard disks. Windows does this by itself every week: it only helps if that has not run for a while.",
+        "es": "Avisa a cada SSD de qué espacio está libre (TRIM) y desfragmenta los discos duros. Windows ya lo hace solo cada semana: solo ayuda si lleva tiempo sin hacerlo."
+      },
+      "level": "optional",
+      "risk": "low",
+      "security": false,
+      "undo": "none",
+      "undoNote": {
+        "en": "Nothing to undo: no file changes.",
+        "es": "No hay nada que deshacer: ningún archivo cambia."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "procedure",
+          "name": "optimize-drives",
+          "args": {}
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Optimize-Volume without options runs the default operation of each kind of disk: retrim on SSDs with TRIM, analyze and defragment on hard disks.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/powershell/module/storage/optimize-volume?view=windowsserver2025-ps"
+        ]
+      }
+    },
+    {
+      "id": "disk.disk-cleanup",
+      "title": {
+        "en": "Clear temporary files and old logs",
+        "es": "Borrar archivos temporales y registros antiguos"
+      },
+      "desc": {
+        "en": "Runs the Windows Disk Cleanup with a safe list. It never touches your downloads or the Recycle Bin.",
+        "es": "Ejecuta el Liberador de espacio de Windows con una lista segura. Nunca toca tus descargas ni la papelera."
+      },
+      "level": "optional",
+      "risk": "low",
+      "security": false,
+      "undo": "none",
+      "undoNote": {
+        "en": "Deleted temporary files do not come back. Windows recreates what it needs.",
+        "es": "Los archivos temporales borrados no vuelven. Windows recrea los que necesita."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "procedure",
+          "name": "disk-cleanup",
+          "args": {}
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "cleanmgr /sagerun with chosen handlers. A one-off gain: the caches fill up again.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/cleanmgr"
+        ]
+      }
+    },
+    {
+      "id": "disk.component-cleanup",
+      "title": {
+        "en": "Clean up old Windows Update files",
+        "es": "Limpiar archivos antiguos de Windows Update"
+      },
+      "desc": {
+        "en": "Deletes old copies of Windows parts that updates have replaced. Windows does this by itself after 30 days; this does it now.",
+        "es": "Borra copias antiguas de partes de Windows ya sustituidas por actualizaciones. Windows lo hace solo a los 30 días; esto lo hace ya."
+      },
+      "level": "optional",
+      "risk": "low",
+      "security": false,
+      "undo": "none",
+      "undoNote": {
+        "en": "The old copies are gone for good, but Windows does not need them.",
+        "es": "Las copias antiguas se pierden para siempre, pero Windows no las necesita."
+      },
+      "breaks": {
+        "en": "You can no longer uninstall the updates it has cleaned up.",
+        "es": "Ya no podrás desinstalar las actualizaciones que haya limpiado."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "procedure",
+          "name": "component-cleanup",
+          "args": {
+            "resetBase": false
+          }
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "DISM /StartComponentCleanup, the documented way. It can take many minutes.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/clean-up-the-winsxs-folder?view=windows-11"
+        ]
+      }
+    },
+    {
+      "id": "disk.component-cleanup-deep",
+      "title": {
+        "en": "Clean up update files completely",
+        "es": "Limpiar a fondo los archivos de actualizaciones"
+      },
+      "desc": {
+        "en": "Like the normal clean-up, and also drops what is needed to uninstall the updates you already have.",
+        "es": "Como la limpieza normal, pero además elimina lo necesario para desinstalar las actualizaciones que ya tienes."
+      },
+      "level": "optional",
+      "risk": "medium",
+      "security": false,
+      "undo": "none",
+      "undoNote": {
+        "en": "Installed updates become permanent.",
+        "es": "Las actualizaciones instaladas pasan a ser permanentes."
+      },
+      "breaks": {
+        "en": "If an update gives you trouble, you cannot uninstall it any more.",
+        "es": "Si una actualización te da problemas, ya no podrás desinstalarla."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "procedure",
+          "name": "component-cleanup",
+          "args": {
+            "resetBase": true
+          }
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "DISM /StartComponentCleanup /ResetBase. Microsoft: existing updates cannot be uninstalled afterwards.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/clean-up-the-winsxs-folder?view=windows-11"
+        ]
+      }
+    },
+    {
+      "id": "disk.previous-windows",
+      "title": {
+        "en": "Delete the previous version of Windows",
+        "es": "Borrar la versión anterior de Windows"
+      },
+      "desc": {
+        "en": "Deletes Windows.old and other files left over from an upgrade. Windows does it by itself after 10 days.",
+        "es": "Borra Windows.old y otros restos de una actualización de versión. Windows lo hace solo a los 10 días."
+      },
+      "level": "optional",
+      "risk": "medium",
+      "security": false,
+      "undo": "none",
+      "undoNote": {
+        "en": "It cannot be recovered. Check Windows.old for files of yours first.",
+        "es": "No se puede recuperar. Mira antes si hay archivos tuyos en Windows.old."
+      },
+      "breaks": {
+        "en": "You cannot go back to the previous version, and any file still inside Windows.old is lost.",
+        "es": "No podrás volver a la versión anterior y se pierde cualquier archivo que quede en Windows.old."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "procedure",
+          "name": "previous-windows",
+          "args": {}
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "cleanmgr /autoclean is documented to delete the files left behind after an upgrade.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/cleanmgr",
+          "https://support.microsoft.com/en-us/windows/deployment/install-upgrade/delete-your-previous-version-of-windows"
+        ]
+      }
+    },
+    {
+      "id": "disk.compact-os",
+      "title": {
+        "en": "Compress Windows files",
+        "es": "Comprimir los archivos de Windows"
+      },
+      "desc": {
+        "en": "Stores Windows files compressed to free a few GB. Meant for PCs with small disks.",
+        "es": "Guarda comprimidos los archivos de Windows para liberar unos GB. Pensado para PC con poco disco."
+      },
+      "level": "optional",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "breaks": {
+        "en": "Windows works a little more to read its files. On a slow PC you may notice it.",
+        "es": "Windows trabaja un poco más al leer sus archivos. En un PC lento puede notarse."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "procedure",
+          "name": "compact-os",
+          "args": {
+            "state": "always"
+          }
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Compact.exe /CompactOS:always. Microsoft gives about 3.7 GB on x64 in 1607; updates keep working.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/compact-os?view=windows-11"
+        ]
+      }
+    },
+    {
+      "id": "disk.old-drivers",
+      "title": {
+        "en": "Delete old copies of drivers",
+        "es": "Borrar copias antiguas de controladores"
+      },
+      "desc": {
+        "en": "Windows keeps previous versions of the drivers you update; graphics ones take hundreds of MB each. Deletes those with a newer version installed that no device uses.",
+        "es": "Windows guarda las versiones anteriores de los controladores que actualizas; los de gráficos ocupan cientos de MB cada una. Borra las que tienen una versión más nueva instalada y no usa ningún dispositivo."
+      },
+      "level": "optional",
+      "risk": "medium",
+      "security": false,
+      "undo": "none",
+      "undoNote": {
+        "en": "To go back to an older driver you have to download it from its maker.",
+        "es": "Para volver a un controlador anterior tendrás que descargarlo del fabricante."
+      },
+      "breaks": {
+        "en": "\"Roll back driver\" in Device Manager stops working for those devices.",
+        "es": "«Revertir al controlador anterior» del Administrador de dispositivos deja de funcionar para esos dispositivos."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "procedure",
+          "name": "old-drivers",
+          "args": {}
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Microsoft documents /force as the way to delete a package that is in use; it is never used here. Not tested yet on a full Windows.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows-hardware/drivers/devtest/pnputil-command-syntax"
+        ]
+      }
+    }
+  ],
+  "rejected": [
+    {
+      "targets": [
+        "other|thumbnail, icon and shader caches"
+      ],
+      "why": "placebo",
+      "reason": "They are rebuilt at once, more slowly than leaving them: nothing is gained.",
+      "refs": []
+    },
+    {
+      "targets": [
+        "other|registry cleaners"
+      ],
+      "why": "placebo",
+      "reason": "A few orphan keys take no noticeable space or time, and deleting a wrong one breaks programs. We found no measurement of any gain.",
+      "refs": []
+    }
+  ]
+}

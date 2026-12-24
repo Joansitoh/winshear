@@ -529,6 +529,7 @@ function Set-Feature([string]$name, [string]$state) {
 
 $script:Procedures = @{}
 . ([scriptblock]::Create([IO.File]::ReadAllText((Join-Path $PSScriptRoot 'procedures.ps1'))))   # not by path: brackets in a folder name would be read as a pattern
+. ([scriptblock]::Create([IO.File]::ReadAllText((Join-Path $PSScriptRoot 'disk.ps1'))))
 
 function Get-Procedure($a) { $p = $script:Procedures[[string]$a.name]; if (-not $p) { throw "Unknown procedure '$($a.name)'" }; $p }
 
@@ -689,6 +690,9 @@ function Get-WinshearStatus {
 
 function Get-FolderSize([string]$path, [int]$olderThanDays = 0) {
     # Bytes under a folder. Links are not followed. Files that share their data are counted each time, so it is an approximation.
+    # Remembered until something is changed: the state and the space of an entry ask for the same folders.
+    if (-not $script:Cache.Sizes) { $script:Cache.Sizes = @{} }
+    $known = $script:Cache.Sizes["$path|$olderThanDays"]; if ($null -ne $known) { return $known }
     $sum = [long]0; $limit = [DateTime]::UtcNow.AddDays(-$olderThanDays); $todo = New-Object Collections.Generic.Stack[string]; $todo.Push($path)
     while ($todo.Count) {
         try {
@@ -699,6 +703,7 @@ function Get-FolderSize([string]$path, [int]$olderThanDays = 0) {
             }
         } catch { }   # no permission, or gone meanwhile
     }
+    $script:Cache.Sizes["$path|$olderThanDays"] = $sum
     $sum
 }
 
@@ -761,7 +766,7 @@ function Invoke-Action($entry, $a, $run) {
             if (-not (Test-SameState $saved.before $before)) { $oneWay = $true; throw 'Its current value cannot be saved exactly, so it is left alone.' }
             Write-Journal $record; [void]$run.Open.Add($record)
         }
-        & $t.Set $a $before $sid | Out-Null
+        try { & $t.Set $a $before $sid | Out-Null } finally { $script:Cache.Remove('Sizes') }
         if ((& $t.Test $a (& $t.Read $a $sid)) -notin 'on', 'absent') { throw 'The change did not take: Windows or another program keeps the previous value.' }
         if (-not $oneWay) { Write-Journal @{ ref = $seq; is = 'done' } }
         $r.State = 'on'
@@ -938,4 +943,4 @@ function Get-WinshearMeasure {
     }
 }
 
-Export-ModuleMember -Function Get-WinshearContext, Get-WinshearCatalog, Select-WinshearEntry, Get-WinshearStatus, Get-WinshearSpace, Invoke-WinshearApply, Invoke-WinshearUndo, Get-WinshearHistory, Get-WinshearMeasure, Get-ActionText
+Export-ModuleMember -Function Get-WinshearContext, Get-WinshearCatalog, Select-WinshearEntry, Get-WinshearStatus, Get-WinshearSpace, Invoke-WinshearApply, Invoke-WinshearUndo, Get-WinshearHistory, Get-WinshearMeasure, Get-WinshearDisk, Test-WinshearVolume, Start-WinshearScan, Get-ActionText

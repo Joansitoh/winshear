@@ -169,13 +169,13 @@ function Assert-NoPendingUpdate {
     if (Test-Path 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Component Based Servicing\RebootPending') { throw 'Windows has an update waiting for a restart. Restart first, then try again.' }
 }
 
-# Runs as the signed-in person, without administrator rights: someone else's program could swap a folder in there for a link to
-# another place while we delete, and with their own rights that gains them nothing. Newer files and open ones stay.
-$CleanUserTemp = @'
+# Deletes files as the signed-in person, without administrator rights: someone else's program could swap a folder in there for a link to
+# another place while we delete, and with their own rights that gains them nothing. Newer files and open ones stay. Links are not followed.
+$UserCleaner = @'
 $limit = [DateTime]::UtcNow.AddDays(-DAYS)
-foreach ($root in "$env:LOCALAPPDATA\Temp", "$env:LOCALAPPDATA\CrashDumps") {
-    if (-not (Test-Path -LiteralPath $root)) { continue }
-    $dirs = New-Object Collections.Generic.List[string]; $todo = New-Object Collections.Generic.Stack[string]; $todo.Push($root)
+foreach ($pattern in @(ROOTS)) { foreach ($root in @(Get-Item -Path ([Environment]::ExpandEnvironmentVariables($pattern)) -Force -ErrorAction SilentlyContinue)) {
+    if ($root -isnot [IO.DirectoryInfo] -or ($root.Attributes -band 1024)) { continue }
+    $dirs = New-Object Collections.Generic.List[string]; $todo = New-Object Collections.Generic.Stack[string]; $todo.Push($root.FullName)
     while ($todo.Count) {
         try {
             foreach ($i in (New-Object IO.DirectoryInfo $todo.Pop()).GetFileSystemInfos()) {
@@ -186,9 +186,33 @@ foreach ($root in "$env:LOCALAPPDATA\Temp", "$env:LOCALAPPDATA\CrashDumps") {
         } catch { }
     }
     for ($n = $dirs.Count - 1; $n -ge 0; $n--) { try { [IO.Directory]::Delete($dirs[$n], $false) } catch { } }
-}
+} }
 exit 0
 '@
+
+function Remove-UserFiles([string[]]$patterns, [int]$days, [string]$sid) {
+    $roots = ($patterns | ForEach-Object { "'$($_.Replace("'", "''"))'" }) -join ', '
+    $code = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($UserCleaner.Replace('DAYS', [string]$days).Replace('ROOTS', $roots)))
+    Invoke-AsSystem "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe" "-NoProfile -NonInteractive -WindowStyle Hidden -EncodedCommand $code" $sid 900
+}
+
+function Get-UserFilesSpace([string[]]$patterns, [int]$days, [string]$sid) {
+    $home1 = Get-UserProfile $sid; $n = [long]0
+    foreach ($p in $patterns) {
+        $p = $p -replace '(?i)%LOCALAPPDATA%', "$home1\AppData\Local".Replace('$', '$$') -replace '(?i)%APPDATA%', "$home1\AppData\Roaming".Replace('$', '$$')
+        foreach ($d in @(Get-Item -Path $p -Force -ErrorAction SilentlyContinue)) { if ($d -is [IO.DirectoryInfo]) { $n += Get-FolderSize $d.FullName $days } }
+    }
+    $n
+}
+
+$TempFolders = '%LOCALAPPDATA%\Temp', '%LOCALAPPDATA%\CrashDumps'
+# Only what a browser downloads again by itself. Never history, cookies, passwords, sessions or the data sites keep.
+$BrowserCaches = @{
+    msedge = '%LOCALAPPDATA%\Microsoft\Edge\User Data\*\Cache', '%LOCALAPPDATA%\Microsoft\Edge\User Data\*\Code Cache', '%LOCALAPPDATA%\Microsoft\Edge\User Data\*\GPUCache'
+    chrome = '%LOCALAPPDATA%\Google\Chrome\User Data\*\Cache', '%LOCALAPPDATA%\Google\Chrome\User Data\*\Code Cache', '%LOCALAPPDATA%\Google\Chrome\User Data\*\GPUCache'
+    brave = '%LOCALAPPDATA%\BraveSoftware\Brave-Browser\User Data\*\Cache', '%LOCALAPPDATA%\BraveSoftware\Brave-Browser\User Data\*\Code Cache', '%LOCALAPPDATA%\BraveSoftware\Brave-Browser\User Data\*\GPUCache'
+    firefox = @('%LOCALAPPDATA%\Mozilla\Firefox\Profiles\*\cache2')
+}
 
 function Get-SystemLeftovers([int]$days) {
     # Old files of Windows' own temporary and crash folders. Anyone may create folders in Windows\Temp, so only those made by Windows or an administrator are entered.
@@ -208,8 +232,7 @@ function Get-SystemLeftovers([int]$days) {
 }
 
 function Get-TempSpace([int]$days, [string]$sid) {
-    $p = "$(Get-UserProfile $sid)\AppData\Local"
-    (Get-FolderSize "$p\Temp" $days) + (Get-FolderSize "$p\CrashDumps" $days) + [long](Get-SystemLeftovers $days | Measure-Object Length -Sum).Sum
+    (Get-UserFilesSpace $TempFolders $days $sid) + [long](Get-SystemLeftovers $days | Measure-Object Length -Sum).Sum
 }
 
 function Get-OldDrivers {
@@ -469,9 +492,9 @@ $script:Procedures = @{
         Set   = {
             param($x, $s, $sid)
             $was = Get-TempSpace $x.days $sid
-            $code = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($CleanUserTemp.Replace('DAYS', [string][int]$x.days)))
-            Invoke-AsSystem "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe" "-NoProfile -NonInteractive -WindowStyle Hidden -EncodedCommand $code" $sid 900
+            Remove-UserFiles $TempFolders $x.days $sid
             foreach ($i in Get-SystemLeftovers $x.days) { try { $i.Attributes = 'Normal'; $i.Delete() } catch { } }
+            $script:Cache.Remove('Sizes')
             if ((Get-TempSpace $x.days $sid) -gt $was / 2) { throw 'Most of these files could not be deleted: programs have them open.' }
             $script:Ran['temp'] = $true
         }
@@ -487,6 +510,51 @@ $script:Procedures = @{
             # without /force: Windows itself refuses when a device still uses it, even one that is unplugged
             foreach ($d in $s.core.old) { try { [void](Invoke-Program "$env:SystemRoot\System32\pnputil.exe" '/delete-driver', $d 120 0, 3010) } catch { Add-Note "$d`: still in use, so it stays" } }
             $script:Ran['drivers'] = $true
+        }
+    }
+
+    'browser-cache' = @{
+        OneWay = $true
+        Read  = { param($x, $sid) [pscustomobject]@{ core = [pscustomobject]@{ clean = [bool]$script:Ran['browsers'] -or (Get-UserFilesSpace @($BrowserCaches.Values | ForEach-Object { $_ }) 0 $sid) -lt 20MB } } }
+        Test  = { param($x, $s) if ($s.core.clean) { 'on' } else { 'off' } }
+        Space = { param($x, $sid) if (-not $script:Ran['browsers']) { Get-UserFilesSpace @($BrowserCaches.Values | ForEach-Object { $_ }) 0 $sid } }
+        Set   = {
+            param($x, $s, $sid)
+            $open = @($BrowserCaches.Keys | Where-Object { Get-Process $_ -ErrorAction SilentlyContinue })
+            $todo = @($BrowserCaches.Keys | Where-Object { $_ -notin $open } | ForEach-Object { $BrowserCaches[$_] })
+            if ($todo) { Remove-UserFiles $todo 0 $sid }
+            if ($open) { throw "Close these browsers and try again: $(($open | Sort-Object) -join ', ')" }
+            $script:Ran['browsers'] = $true
+        }
+    }
+
+    'recycle-bin' = @{   # the signed-in person's, on every drive
+        OneWay = $true
+        Read  = { param($x, $sid) [pscustomobject]@{ core = [pscustomobject]@{ bytes = & $script:Procedures['recycle-bin'].Space $x $sid } } }
+        Test  = { param($x, $s) if ($s.core.bytes -gt 0) { 'off' } else { 'on' } }
+        Space = { param($x, $sid) $n = [long]0; foreach ($d in [IO.DriveInfo]::GetDrives()) { if ($d.DriveType -eq 'Fixed' -and $d.IsReady) { $n += (Get-ChildItem -LiteralPath "$($d.Name)`$Recycle.Bin\$sid" -Force -ErrorAction SilentlyContinue | Where-Object Name -like '$R*' | ForEach-Object { if ($_.PSIsContainer) { Get-FolderSize $_.FullName } else { $_.Length } } | Measure-Object -Sum).Sum } }; $n }
+        Set   = { param($x) if (-not (Get-WinshearContext).SameUser) { throw 'The recycle bin belongs to the signed-in user: run winshear from that account.' }; Clear-RecycleBin -Force -ErrorAction SilentlyContinue }
+    }
+
+    'delivery-cache' = @{   # updates kept to share with other PCs
+        OneWay = $true
+        Read  = { param($x) [pscustomobject]@{ core = $(if ((Get-WinshearContext).Elevated) { [pscustomobject]@{ bytes = [long]((Get-DeliveryOptimizationStatus -ErrorAction SilentlyContinue | Measure-Object FileSizeInCache -Sum).Sum) } }) } }
+        Test  = { param($x, $s) if (-not $s.core) { 'unknown' } elseif ($script:Ran['delivery'] -or $s.core.bytes -lt 1MB) { 'on' } else { 'off' } }
+        Space = { if ((Get-WinshearContext).Elevated) { [long]((Get-DeliveryOptimizationStatus -ErrorAction SilentlyContinue | Measure-Object FileSizeInCache -Sum).Sum) } }
+        Set   = { Delete-DeliveryOptimizationCache -Force; $script:Ran['delivery'] = $true }
+    }
+
+    'optimize-drives' = @{   # Windows picks what suits each disk: TRIM on an SSD, defragmenting on a hard disk
+        OneWay = $true
+        Read  = { [pscustomobject]@{ core = [pscustomobject]@{ done = [bool]$script:Ran['optimize'] } } }
+        Test  = { param($x, $s) if ($s.core.done) { 'on' } else { 'off' } }
+        Set   = {
+            $bad = @()
+            foreach ($v in Get-Volume | Where-Object { $_.DriveLetter -and [string]$_.DriveType -eq 'Fixed' -and [string]$_.FileSystemType -in 'NTFS', 'ReFS' }) {
+                try { Optimize-Volume -DriveLetter $v.DriveLetter -ErrorAction Stop } catch { $bad += "$($v.DriveLetter): $($_.Exception.Message)" }
+            }
+            if ($bad) { throw "Windows could not optimize every drive. $($bad -join ' ')" }
+            $script:Ran['optimize'] = $true
         }
     }
 }
