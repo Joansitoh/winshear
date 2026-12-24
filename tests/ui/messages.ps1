@@ -50,6 +50,11 @@ foreach ($f in 'winshear.psm1', 'procedures.ps1') {
 Test-Message 'app without a Store page' 'Some.App: other accounts on this PC had it too. Each has to install it from the Store' 'Some.App'
 Test-Message 'task refused' 'Some task: As SYSTEM, C:\Windows\System32\schtasks.exe ended with code 1' 'Some task', 'C:\Windows\System32\schtasks.exe'
 
+# Clean-ups never reach the undo history, so their entries must say that they cannot be undone
+$oneWay = [regex]::Matches([IO.File]::ReadAllText("$root\engine\procedures.ps1"), "(?m)^    '([\w-]+)' = @\{[^\r\n]*\r?\n\s+OneWay = \`$true") | ForEach-Object { $_.Groups[1].Value }
+if (-not $oneWay) { Bad 'no clean-up procedures found' }
+foreach ($c in Get-ChildItem "$root\catalog\*.json") { foreach ($e in ([IO.File]::ReadAllText($c.FullName) | ConvertFrom-Json).entries) { if ($e.undo -ne 'none' -and @($e.actions | Where-Object { $_.type -eq 'procedure' -and $_.name -in $oneWay })) { Bad "$($e.id) promises an undo" } } }
+
 if ($n -lt 60) { Bad "only $n messages found: the search is broken" }
 foreach ($e in $texts.engine) { if (-not $used[$e.match]) { Bad "no engine message uses the entry $($e.match)" } }
 if ((Get-Reason 'Acceso denegado: C:\x' 'es') -ne 'Acceso denegado: C:\x') { Bad "Windows' own texts must stay as they are" }

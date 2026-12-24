@@ -708,29 +708,52 @@ function Save-Tour([string]$tag) {
         $i++
         if ($i -eq 4) { New-FakeResult $r 'failed' 'The change did not take: Windows or another program keeps the previous value.' }
         elseif ($i -eq 9) { New-FakeResult $r 'partial' 'Its current state cannot be read, so it is left alone.' }
-        elseif ($i -eq 6) { New-FakeResult $r 'applied' '' 'X: takes effect after a restart' }
+        elseif ($i -eq 6) { New-FakeResult $r 'applied' '' 'DiagTrack: takes effect after a restart' }
         elseif ($i % 11 -eq 0) { New-FakeResult $r 'already' } else { New-FakeResult $r 'applied' }
     })
-    Start-Run 'apply'
-    for ($n = 1; $n -le 14; $n++) { Add-Step ([pscustomobject]@{ verb = 'apply'; n = $n; of = $t.Count; id = $fake[$n - 1].Id; res = $fake[$n - 1] }) }
-    Save-Picture "$tag-7-applying"
-    Show-Finished ([pscustomobject]@{ verb = 'apply'; results = $fake; warnings = @('No restore point: off') }); Save-Picture "$tag-8-results"
-
     $real = $script:history
     $script:history = @(
         [pscustomobject]@{ Run = '20261224-174630'; Time = '2026-12-24T17:46:30'; Changes = 12; Entries = @($t[0..4] | ForEach-Object { $_.Id }) }
         [pscustomobject]@{ Run = '20261203-091200'; Time = '2026-12-03T09:12:00'; Changes = 1; Entries = @($t[7].Id) }
         [pscustomobject]@{ Run = '20261118-201500'; Time = '2026-11-18T20:15:00'; Changes = 64; Entries = @($t[10..30] | ForEach-Object { $_.Id }) }
     )
+    Start-Run 'apply'
+    for ($n = 1; $n -le 14; $n++) { Add-Step ([pscustomobject]@{ verb = 'apply'; n = $n; of = $t.Count; id = $fake[$n - 1].Id; res = $fake[$n - 1] }) }
+    Save-Picture "$tag-7-applying"
+    Show-Finished ([pscustomobject]@{ verb = 'apply'; results = $fake; warnings = @('No restore point: off') }); Save-Picture "$tag-8-results"
+
     Show-History; $ui.UndoList.Items[0].Open = $true; Select-Menu 'undo'; Show-Selected; Save-Picture "$tag-9-undo"
     Save-Dialog "$tag-10-undo-confirm" (New-Dialog (Get-Text 'undo.ask') @(Get-UndoText $ui.UndoList.Items[2]) (Get-Text 'undo.yes') (Get-Text 'cancel'))
-    Start-Run 'undo'
+    $script:forced = $false; Start-Run 'undo'
     $i = 0
     Show-Finished ([pscustomobject]@{ verb = 'undo'; warnings = @(); results = @(foreach ($r in $t[0..9]) { $i++
-        $s = if ($i -in 2, 5) { 'changed-since' } elseif ($i -eq 8) { 'already' } else { 'restored' }
-        [pscustomobject]@{ Entry = $r.Id; Action = $r.Data.actions[0]; Status = $s; Error = $(if ($s -eq 'changed-since') { 'Something else changed it after winshear did, so it is left alone.' }); Notes = @() } }) })
+        $s = if ($i -in 2, 5) { 'changed-since' } elseif ($i -eq 8) { 'already' } elseif ($i -in 3, 7) { 'manual' } else { 'restored' }
+        [pscustomobject]@{ Entry = $r.Id; Action = $r.Data.actions[0]; Status = $s; Error = $(switch ($i) { { $_ -in 2, 5 } { 'Something else changed it after winshear did, so it is left alone.' }; 3 { $manual[0] }; 7 { $manual[1] } }); Notes = @() } }) })
     Save-Picture "$tag-11-undone"
+    if ($forget.Count -ne 2 -or $ui.Manual.Visibility -ne 'Visible') { throw 'What only the person can do is not offered' }
+    Save-Dialog "$tag-12-forget-confirm" (New-Dialog (Get-Text 'forget.title') @(Get-Text 'forget.text') (Get-Text 'forget') (Get-Text 'cancel'))
+    $script:forced = $true; Start-Run 'undo'
+    Show-Finished ([pscustomobject]@{ verb = 'undo'; warnings = @(); results = @(foreach ($n in 0, 1) { [pscustomobject]@{ Entry = $t[$n].Id; Action = $t[$n].Data.actions[0]; Status = 'manual'; Error = $manual[$n]; Notes = @() } }) })
+    Save-Picture "$tag-13-forgotten"
+    if ($forget -or $ui.Manual.Visibility -eq 'Visible') { throw 'It still asks about what was just taken off the list' }
+    $script:forced = $false
     $script:history = $real; Show-History; Select-Menu 'start'; Show-Selected
+}
+$manual = 'Clipchamp.Clipchamp: the Store could not install it (code 5). Link: https://apps.microsoft.com/detail/9P1J8S7CCWWT', 'Microsoft.549981C3F5F10: its files are gone and it is not in the Store. It comes back with a Windows repair install.'
+function Test-SavedList {
+    # Exact ids are ticked, also those that cannot be undone; each one that lowers security asks first; a * ticks nothing.
+    $can = @($rows | Where-Object { $_.CanTick })
+    $safe = @($can | Where-Object { -not $_.Data.security -and $_.Data.undo -eq 'full' })[0].Id; $none = @($can | Where-Object { -not $_.Data.security -and $_.Data.undo -eq 'none' })[0].Id; $risky = @($can | Where-Object { $_.Data.security })[0..1].Id
+    $file = Join-Path $Capture 'list.json'; $script:asked = @()
+    $want = @($safe, $none) + $risky | Sort-Object
+    [IO.File]::WriteAllText($file, (ConvertTo-Json (@('*', 'security.*', $safe, $none) + $risky)))
+    Open-Selection $file
+    $got = @($rows | Where-Object { $_.Checked } | ForEach-Object { $_.Id } | Sort-Object)
+    if ("$got" -ne "$want" -or $want.Count -ne 4) { throw "A saved list ticked '$got' instead of '$want'" }
+    if (@($asked -eq (Get-Text 'sec.ask')).Count -ne 2) { throw 'A saved list did not ask about each entry that lowers security' }
+    Save-Selection $file; $ui.Clear.RaiseEvent((New-Object Windows.RoutedEventArgs ([Windows.Controls.Primitives.ButtonBase]::ClickEvent))); Open-Selection $file
+    if ("$(@($rows | Where-Object { $_.Checked } | ForEach-Object { $_.Id } | Sort-Object))" -ne "$want") { throw 'A list does not come back as it was saved' }
+    foreach ($r in $rows) { $r.Checked = $false }
 }
 function Invoke-Capture {
     $script:Capture = (New-Item -ItemType Directory -Force $Capture).FullName; $script:broken = 0
@@ -738,6 +761,7 @@ function Invoke-Capture {
     $window.Width = 1160; $window.Height = 800; $window.Show()
     Wait-Ui { $rows -and $scanned -gt 60 }; Save-Picture 'looking'
     Wait-Ui { -not $job -and $scanTotal -eq 0 -and $queue.IsEmpty }
+    Test-SavedList
     foreach ($l in 'es', 'en') { foreach ($m in 'light', 'dark') { Set-Language $l; Set-Appearance $m; Save-Tour "$l-$m" } }
     # 200 % on a small screen, and the high contrast colours
     Set-Language 'es'; Set-Appearance 'light'; $window.Width = 960; $window.Height = 540; Save-Picture 'small-start' $ui.Root 2
@@ -753,8 +777,8 @@ function Invoke-Capture {
 [void][WinshearUi.Native]::SetCurrentProcessExplicitAppUserModelID($appName)
 Set-Language $Lang
 Set-Appearance (Get-Appearance)
-$ui.Notice.Visibility = if ($readOnly -or -not $pc.Elevated) { 'Visible' } else { 'Collapsed' }
-$ui.Elevate.Visibility = if ($readOnly) { 'Collapsed' } else { 'Visible' }
+$ui.Notice.Visibility = if ($readOnly -or -not $pc.Elevated -or $pcWarning) { 'Visible' } else { 'Collapsed' }
+$ui.Elevate.Visibility = if ($readOnly -or $pc.Elevated) { 'Collapsed' } else { 'Visible' }
 $area = [Windows.SystemParameters]::WorkArea
 $window.Width = [Math]::Min(1160, $area.Width * 0.94); $window.Height = [Math]::Min(800, $area.Height * 0.94)
 
