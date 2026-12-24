@@ -101,6 +101,15 @@ function Find-EdgeSetup([string]$product) {
     @(Get-ChildItem -Path "$X86\Microsoft\$product\Application\*\Installer\setup.exe" -ErrorAction SilentlyContinue | Sort-Object { [version]$_.Directory.Parent.Name } -Descending)[0].FullName
 }
 
+function Invoke-EdgeSetup([scriptblock]$find, [string[]]$arguments) {
+    # Code 60: Edge is updating itself, usual on a PC just turned on, and its setup runs one at a time. The update moves setup.exe, so it is looked for each time.
+    $end = [DateTime]::UtcNow.AddMinutes(8)
+    while ((Invoke-Program (& $find) $arguments 300 0, 19, 29, 60) -eq 60) {
+        if ([DateTime]::UtcNow -gt $end) { throw 'Edge is updating itself. Wait a few minutes and try again.' }
+        Start-Sleep 10
+    }
+}
+
 function Get-WebViewVersion {
     foreach ($p in 'SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate', 'SOFTWARE\Microsoft\EdgeUpdate') {
         $k = [Microsoft.Win32.Registry]::LocalMachine.OpenSubKey("$p\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}")
@@ -351,7 +360,7 @@ $script:Procedures = @{
             $u = @('SOFTWARE\WOW6432Node\Microsoft', 'SOFTWARE\Microsoft' | ForEach-Object { (Get-ItemProperty "HKLM:\$_\Windows\CurrentVersion\Uninstall\Microsoft Edge" -ErrorAction SilentlyContinue).UninstallString } | Where-Object { $_ })[0]
             if (-not $u) { throw 'Edge has no uninstall entry on this PC.' }
             if ($u -notmatch '(?i)^"?([a-z]:\\[^"]+\\setup\.exe)"?\s*(.*)$') { throw "Edge has an uninstaller of a kind not known here: $u" }
-            $exe = $Matches[1]; $arguments = $Matches[2]; if (-not (Test-Path -LiteralPath $exe)) { $exe = Find-EdgeSetup 'Edge' }
+            $exe = $Matches[1]; $arguments = $Matches[2]
             $stub = "$env:SystemRoot\SystemApps\Microsoft.MicrosoftEdge_8wekyb3d8bbwe"; $madeDir = $false; $madeFile = $false
             Use-EdgeUninstallPermit {
                 try {
@@ -359,7 +368,7 @@ $script:Procedures = @{
                     if (-not (Test-Path -LiteralPath $stub)) { [void](New-Item -ItemType Directory $stub); $madeDir = $true }
                     if (-not (Test-Path -LiteralPath "$stub\MicrosoftEdge.exe")) { [void](New-Item -ItemType File "$stub\MicrosoftEdge.exe"); $madeFile = $true }
                     Get-Process msedge -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
-                    [void](Invoke-Program $exe $arguments, '--force-uninstall', '--silent' 300 0, 19, 29)   # no window, no questions
+                    Invoke-EdgeSetup { if (Test-Path -LiteralPath $exe) { $exe } else { Find-EdgeSetup 'Edge' } } $arguments, '--force-uninstall', '--silent'   # no window, no questions
                 } finally {
                     if ($madeDir) { Remove-Item -LiteralPath $stub -Recurse -Force } elseif ($madeFile) { Remove-Item -LiteralPath "$stub\MicrosoftEdge.exe" -Force }
                 }
@@ -392,10 +401,10 @@ $script:Procedures = @{
         Test = { param($x, $s) if ($s.core.installed) { 'off' } else { 'on' } }
         Set  = {
             param($x)
-            $exe = Find-EdgeSetup 'EdgeWebView'; if (-not $exe) { throw 'Its uninstaller is not on this PC.' }
+            if (-not (Find-EdgeSetup 'EdgeWebView')) { throw 'Its uninstaller is not on this PC.' }
             Use-EdgeUninstallPermit {
                 Get-Process msedgewebview2 -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
-                [void](Invoke-Program $exe '--uninstall', '--msedgewebview', '--system-level', '--force-uninstall', '--silent' 300 0, 19, 29)
+                Invoke-EdgeSetup { Find-EdgeSetup 'EdgeWebView' } '--uninstall', '--msedgewebview', '--system-level', '--force-uninstall'   # it refuses --silent (code 53) and asks nothing
             }
         }
         Undo = {

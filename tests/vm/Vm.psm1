@@ -6,7 +6,7 @@
 Set-StrictMode -Version 1; $ErrorActionPreference = 'Stop'; $ProgressPreference = 'SilentlyContinue'
 $script:Name = 'winshear-test'; $script:Home1 = 'C:\winshear-vm'   # -Folder of New-TestVm; an existing machine knows its own
 if ($x = Get-VM $Name -ErrorAction SilentlyContinue) { $script:Home1 = Split-Path $x.Path }
- $script:Repo = (Resolve-Path "$PSScriptRoot\..\..").Path
+$script:Repo = (Resolve-Path "$PSScriptRoot\..\..").Path
 
 function Get-VmCredential {
     # A throwaway password for a throwaway machine, kept in the folder only the owner can read
@@ -41,12 +41,14 @@ function Save-VmScreen([Parameter(Mandatory)][string]$Path, [int]$Width = 1280, 
 }
 
 function Wait-TestVm([int]$Minutes = 10) {
-    # Until someone is signed in and the desktop is there
-    $end = (Get-Date).AddMinutes($Minutes)
+    # Until tester's own desktop has been there for 20 seconds. Setup shows an explorer of another account, and then updates and restarts.
+    $end = (Get-Date).AddMinutes($Minutes); $since = $null
     while ($true) {
-        try { if (Invoke-Command -VMName $Name -Credential (Get-VmCredential) -ErrorAction Stop { [bool](Get-Process explorer -ErrorAction SilentlyContinue) }) { return } } catch { }
+        $there = try { Invoke-Command -VMName $Name -Credential (Get-VmCredential) -ErrorAction Stop {
+                (Get-ItemProperty HKLM:\SYSTEM\Setup).OOBEInProgress -ne 1 -and @(Get-Process explorer -IncludeUserName -ErrorAction SilentlyContinue | Where-Object UserName -like '*\tester').Count -gt 0 } } catch { $false }
+        if (-not $there) { $since = $null } elseif (-not $since) { $since = Get-Date } elseif (((Get-Date) - $since).TotalSeconds -ge 20) { return }
         if ((Get-Date) -gt $end) { throw "The machine is not ready after $Minutes minutes" }
-        Start-Sleep 5
+        Start-Sleep 4
     }
 }
 
@@ -70,7 +72,12 @@ function Complete-TestVm {
     # After the first sign-in: takes the discs out and keeps this state
     Wait-TestVm 45
     Get-VMDvdDrive $Name | Remove-VMDvdDrive; Remove-Item "$Home1\answer.iso" -ErrorAction SilentlyContinue
-    Start-Sleep 60   # first start: Windows is still settling
+    Invoke-Command -VMName $Name -Credential (Get-VmCredential) {
+        powercfg.exe /change monitor-timeout-ac 0; powercfg.exe /change standby-timeout-ac 0   # a dark screen stops the shell and gives black pictures
+        # Edge starts updating itself at the first start and blocks its own removal meanwhile
+        $end = (Get-Date).AddMinutes(25); $quiet = 0
+        while ($quiet -lt 9 -and (Get-Date) -lt $end) { Start-Sleep 10; if (Get-Process setup, MicrosoftEdge_X64_*, MicrosoftEdge_ARM64_* -ErrorAction SilentlyContinue) { $quiet = 0 } else { $quiet++ } }
+    }
     Checkpoint-VM $Name -SnapshotName clean
 }
 
@@ -82,8 +89,13 @@ function Reset-TestVm([string]$Checkpoint = 'clean') {
 
 function Restart-TestVm { Invoke-Command -VMName $Name -Credential (Get-VmCredential) { shutdown.exe /r /t 0 }; Start-Sleep 15; Wait-TestVm }
 
+function Connect-Vm {
+    # Refused now and then for some seconds, above all just after a checkpoint
+    for ($i = 1; ; $i++) { try { return New-PSSession -VMName $Name -Credential (Get-VmCredential) -ErrorAction Stop } catch { if ($i -ge 10) { throw }; Start-Sleep 4 } }
+}
+
 function Invoke-TestVm([Parameter(Mandatory)][string]$Script, [string[]]$Arguments, [string]$OutDir = "$Repo\out\vm", [int]$Minutes = 30, [switch]$Keep) {   # -Keep: leave what earlier steps wrote in C:\out
-    $s = New-PSSession -VMName $Name -Credential (Get-VmCredential)
+    $s = Connect-Vm
     try {
         $zip = "$env:TEMP\winshear-repo.zip"; git -C $Repo archive --format=zip -o $zip "$(git -C $Repo stash create)$(if (-not (git -C $Repo status --porcelain -uno)) { 'HEAD' })"
         Copy-Item $zip -Destination C:\repo.zip -ToSession $s -Force
@@ -93,14 +105,14 @@ function Invoke-TestVm([Parameter(Mandatory)][string]$Script, [string[]]$Argumen
         Invoke-Command -Session $s {
             param($f, $a, $l)
             Remove-Item C:\run.exit -ErrorAction SilentlyContinue
-            "@powershell -NoProfile -ExecutionPolicy Bypass -File ""C:\repo\$f"" $a > ""$l"" 2>&1`r`n@echo %errorlevel%> C:\run.exit" | Set-Content C:\run.cmd -Encoding ascii
+            "@powershell -NoProfile -ExecutionPolicy Bypass -File ""C:\repo\$f"" $a > ""$l"" 2>&1`r`n@>C:\run.exit echo %errorlevel%" | Set-Content C:\run.cmd -Encoding ascii
             $do = New-ScheduledTaskAction -Execute conhost.exe -Argument '--headless cmd.exe /c C:\run.cmd'
             $who = New-ScheduledTaskPrincipal -UserId "$env:COMPUTERNAME\tester" -LogonType Interactive -RunLevel Highest
             $how = New-ScheduledTaskSettingsSet -ExecutionTimeLimit 0 -AllowStartIfOnBatteries -Priority 4
             Register-ScheduledTask -TaskName winshear-run -Action $do -Principal $who -Settings $how -Force | Start-ScheduledTask
         } -ArgumentList $rel, ($Arguments -join ' '), $log
         $end = (Get-Date).AddMinutes($Minutes); $code = ''
-        while (-not $code) { Start-Sleep 3; if ((Get-Date) -gt $end) { $code = 'timeout' } else { $code = [string](Invoke-Command -Session $s { Get-Content C:\run.exit -ErrorAction SilentlyContinue }) } }
+        while (-not $code) { Start-Sleep 3; if ((Get-Date) -gt $end) { $code = 'timeout' } else { if ($s.State -ne 'Opened') { Remove-PSSession $s; $s = Connect-Vm }; try { $code = [string](Invoke-Command -Session $s { Get-Content C:\run.exit -ErrorAction SilentlyContinue }) } catch { } } }
         New-Item -ItemType Directory -Force $OutDir | Out-Null; Copy-Item C:\out\* -Destination $OutDir -FromSession $s -Recurse -Force
         [pscustomobject]@{ Script = $rel; ExitCode = $code; Log = Join-Path $OutDir (Split-Path $log -Leaf) }
     } finally { Remove-PSSession $s }
