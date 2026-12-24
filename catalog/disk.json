@@ -98,8 +98,8 @@
       "security": false,
       "undo": "none",
       "undoNote": {
-        "en": "Nothing to undo: it fills up again as you browse.",
-        "es": "No hay nada que deshacer: se vuelve a llenar al navegar."
+        "en": "It fills up again as you browse.",
+        "es": "Se vuelve a llenar al navegar."
       },
       "restart": "none",
       "actions": [
@@ -132,8 +132,8 @@
       "security": false,
       "undo": "none",
       "undoNote": {
-        "en": "Nothing to undo: Windows fills it again when it needs to.",
-        "es": "No hay nada que deshacer: Windows la vuelve a llenar cuando lo necesita."
+        "en": "Windows downloads it again if it needs it.",
+        "es": "Windows la descargará otra vez si la necesita."
       },
       "restart": "none",
       "actions": [
@@ -166,8 +166,8 @@
       "security": false,
       "undo": "none",
       "undoNote": {
-        "en": "Nothing to undo: no file changes.",
-        "es": "No hay nada que deshacer: ningún archivo cambia."
+        "en": "There is nothing to put back: no file changes.",
+        "es": "Tampoco hace falta: ningún archivo cambia."
       },
       "restart": "none",
       "actions": [
@@ -188,8 +188,8 @@
     {
       "id": "disk.disk-cleanup",
       "title": {
-        "en": "Clear temporary files and old logs",
-        "es": "Borrar archivos temporales y registros antiguos"
+        "en": "Run Windows' own Disk Clean-up with a safe list",
+        "es": "Pasar el Liberador de espacio de Windows con una lista segura"
       },
       "desc": {
         "en": "Runs the Windows Disk Cleanup with a safe list. It never touches your downloads or the Recycle Bin.",

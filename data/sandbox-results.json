@@ -2,7 +2,7 @@
  "extreme": {
   "build": "26100.10251",
   "edition": "Enterprise",
-  "targets": 539,
+  "targets": 538,
   "differencesAfterUndo": [],
   "health": {
    "explorer": true,
@@ -254,6 +254,12 @@
    "components.system-take-a-test": [
     "applied",
     "restored"
+   ],
+   "disk.delivery-cache": [
+    "already"
+   ],
+   "disk.temp-files": [
+    "already"
    ],
    "gaming.hibernation": [
     "already"
@@ -1092,8 +1098,20 @@
     "applied",
     "restored"
    ],
-   "components.previous-windows": [
+   "disk.browser-cache": [
+    "already"
+   ],
+   "disk.old-drivers": [
+    "already"
+   ],
+   "disk.optimize": [
     "absent"
+   ],
+   "disk.previous-windows": [
+    "absent"
+   ],
+   "disk.recycle-bin": [
+    "already"
    ],
    "security.defender-cloud": [
     "absent"
