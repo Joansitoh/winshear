@@ -10,6 +10,8 @@ Without arguments it opens the window. From the command line:
   winshear.ps1 history                       runs that can be undone
   winshear.ps1 undo    [-Run r] [-Only y]    put back what was there before (everything, back to before a run, or some entries)
   winshear.ps1 measure                       processes, services, memory and disk in use (reads only)
+  winshear.ps1 disk                          health of each disk and room on each drive (reads only)
+  winshear.ps1 scan    [-Path C:\]           the folders, two levels deep, and the files that take the most (reads only)
 Presets: safe, balanced, strong, extreme. Each includes the previous ones. None lowers security: those entries only run when named with -Only.
 Exit code: 0 all good, 1 something failed, 2 wrong use or refused.
 .PARAMETER Only
@@ -23,9 +25,9 @@ Results as JSON, for scripts.
 #>
 [CmdletBinding()]
 param(
-    [Parameter(Position = 0)][ValidateSet('gui', 'list', 'status', 'preview', 'apply', 'undo', 'history', 'measure')][string]$Command = 'gui',
+    [Parameter(Position = 0)][ValidateSet('gui', 'list', 'status', 'preview', 'apply', 'undo', 'history', 'measure', 'disk', 'scan')][string]$Command = 'gui',
     [ValidateSet('safe', 'balanced', 'strong', 'extreme')][string]$Preset,
-    [string[]]$Only, [string[]]$Skip, [string]$Run,
+    [string[]]$Only, [string[]]$Skip, [string]$Run, [string]$Path = "$env:SystemDrive\",
     [switch]$Yes, [switch]$Force, [switch]$Json, [switch]$NoRestorePoint,
     [ValidateSet('en', 'es')][string]$Lang
 )
@@ -41,8 +43,9 @@ if ($PSVersionTable.PSEdition -eq 'Core' -or ([Environment]::Is64BitOperatingSys
 }
 if (-not $Lang) { $Lang = if ((Get-UICulture).TwoLetterISOLanguageName -in 'es', 'ca', 'gl', 'eu') { 'es' } else { 'en' } }
 Import-Module "$PSScriptRoot\engine\winshear.psm1"
-. "$PSScriptRoot\ui\messages.ps1"   # Get-Reason
+. "$PSScriptRoot\ui\messages.ps1"   # Get-Reason, Get-Size, Get-DiskReason
 $es = $Lang -eq 'es' -and -not $Json   # scripts always get English
+[Threading.Thread]::CurrentThread.CurrentCulture = [Globalization.CultureInfo]::GetCultureInfo($(if ($es) { 'es-ES' } else { 'en-US' }))   # numbers like the words
 function T($en, $sp) { if ($es) { $sp } else { $en } }
 function Say([string]$text) { if ($Json) { $text } else { Get-Reason $text $Lang } }
 filter Show-Warning { if ($_ -is [Management.Automation.WarningRecord]) { [Console]::Error.WriteLine((Say $_.Message)) } else { $_ } }   # use after 3>&1
@@ -55,7 +58,6 @@ $words = @{
     unsupported = (T 'not for this Windows' 'no es para este Windows'); unknown = (T 'needs administrator' 'requiere administrador'); failed = (T 'FAILED' 'FALLÓ')
     restored = (T 'restored' 'restaurado'); manual = (T 'you have to do it' 'tienes que hacerlo tú'); 'changed-since' = (T 'changed since, left alone' 'cambiado después, no se toca')
 }
-function Get-Size([long]$b) { if ($b -ge 1000MB) { '{0:n1} GB' -f ($b / 1GB) } else { '{0:n0} MB' -f ($b / 1MB) } }
 function Show-Entry($e, $status) {
     $flags = @(if ($e.security) { T 'LOWERS SECURITY' 'BAJA LA SEGURIDAD' }; if ($e.undo -eq 'none') { T 'CANNOT BE UNDONE' 'NO SE PUEDE DESHACER' } elseif ($e.undo -eq 'partial') { T 'undo is partial' 'se deshace en parte' })
     "  $($e.id)  $($e.title.$Lang)$(if ($status) { "  [$($words[$status])]" })$(if ($flags) { "  ($($flags -join '; '))" })"
@@ -65,6 +67,45 @@ try {
     [void](Get-WinshearContext 3>&1 | Show-Warning)
     switch ($Command) {
         'measure' { Out (Get-WinshearMeasure); exit 0 }
+        'disk' {
+            $disks = @(Get-WinshearDisk)
+            foreach ($d in $disks) { foreach ($p in 'Wear', 'Temperature', 'Hours', 'Trim') { if ($null -eq $d.$p) { $d.$p = $null } } }   # an empty answer would print as {}
+            if ($Json) { Out $disks; exit 0 }
+            $w = $texts.$(if ($es) { 'es' } else { 'en' })
+            foreach ($d in $disks) {
+                $kind = if ($d.Media -in 'SSD', 'HDD') { $d.Media.ToLower() } else { 'other' }
+                "`n$($d.Name)  ($($w."disk.$kind"), $($d.Bus), $(Get-Size $d.Size))  $($w."disk.$($d.Verdict)")"
+                Get-DiskReason $d | ForEach-Object { "  ! $_" }
+                $mute = if ((Get-WinshearContext).Elevated) { $w.'disk.mute' } else { $words.unknown }
+                "  $($w.'disk.temp'): $(if ($d.Temperature) { "$($d.Temperature) °C" } else { $mute })"
+                "  $($w.'disk.wear'): $(if ($null -ne $d.Wear) { '{0:p0}' -f ($d.Wear / 100) } elseif ($kind -eq 'hdd') { $w.'disk.wear.hdd' } else { $mute })"
+                "  $($w.'disk.hours'): $(if ($d.Hours) { '{0:n0}' -f $d.Hours } else { $mute })"
+                foreach ($v in $d.Volumes) { "  $($v.Letter):  $($w.'vol.text' -f (Get-Size ($v.Size - $v.Free)), (Get-Size $v.Free), (Get-Size $v.Size))$(if ($v.Full) { "  ($($w.'vol.full'))" })" }
+            }
+            exit 0
+        }
+        'scan' {
+            $scan = Start-WinshearScan $Path -Biggest 20
+            try { while (-not $scan.Done) { Start-Sleep -Milliseconds 200; if (-not $Json) { Write-Progress -Activity $Path -Status ("{0:n0} $(T 'files' 'archivos'), {1}" -f $scan.Files, (Get-Size $scan.Bytes)) } } } finally { $scan.Stop() }   # also on Ctrl+C
+            if ($scan.Error) { throw $scan.Error }
+            if ($Json) {
+                $pick = { param($f, $n) [ordered]@{ path = $f.Path; size = $f.Size; files = $f.Files; denied = $f.Denied } + $(if ($n) { @{ folders = @($f.Folders | Select-Object -First $n | ForEach-Object { & $pick $_ 0 }) } } else { @{} }) }
+                Out ([ordered]@{ path = $scan.Root.Path; files = $scan.Files; size = $scan.Bytes; denied = $scan.Denied; folders = @($scan.Root.Folders | Select-Object -First 20 | ForEach-Object { & $pick $_ 10 }); biggest = @($scan.Biggest | ForEach-Object { [ordered]@{ path = $_.Path; size = $_.Size; changed = $_.Changed.ToString('s') } }) })
+                exit 0
+            }
+            Write-Progress -Activity $Path -Completed
+            "{0}  {1}, {2:n0} {3}" -f $scan.Root.Path, (Get-Size $scan.Bytes), $scan.Files, (T 'files' 'archivos')
+            if ($scan.Denied) { "$(T 'Folders without permission to look inside' 'Carpetas sin permiso para mirar dentro'): $('{0:n0}' -f $scan.Denied)" }
+            if ($scan.Root.Folders) { "`n$(T 'Largest folders' 'Carpetas más grandes')" }
+            foreach ($f in $scan.Root.Folders | Select-Object -First 20) {
+                if (-not $f.Size) { continue }
+                "{0,10}  {1}" -f (Get-Size $f.Size), $f.Path
+                foreach ($k in $f.Folders | Select-Object -First 5) { if ($k.Size -ge $f.Size * 0.02) { "{0,16}  {1}" -f (Get-Size $k.Size), $k.Name } }
+            }
+            if ($scan.Biggest) { "`n$(T 'Largest files' 'Archivos más grandes')" }
+            foreach ($b in $scan.Biggest) { "{0,10}  {1:d}  {2}" -f (Get-Size $b.Size), $b.Changed, $b.Path }
+            exit 0
+        }
         'history' {
             $h = @(Get-WinshearHistory)
             if ($Json) { Out $h } elseif ($h) { $h | ForEach-Object { "$($_.Run)  $($_.Time)  $($_.Changes) $(T 'changes' 'cambios')  $($_.Entries -join ', ')" } } else { T 'Nothing to undo.' 'No hay nada que deshacer.' }
@@ -99,7 +140,7 @@ try {
         $st = @($picked | Get-WinshearStatus)
         if ($Command -ne 'status') { $st = @($st | Where-Object { $_.Status -in 'available', 'partial', 'unknown' }); foreach ($s in $st) { $s | Add-Member Space ([long]($s.Entry | Get-WinshearSpace)) } }
         if ($Json -and $Command -ne 'apply') {
-            Out @($st | ForEach-Object { [ordered]@{ id = $_.Id; status = $_.Status; level = $_.Entry.level; actions = @($_.Details | ForEach-Object { [ordered]@{ action = Get-ActionText $_.Action; state = $_.State; error = $_.Error } }) } })
+            Out @($st | ForEach-Object { [ordered]@{ id = $_.Id; status = $_.Status; level = $_.Entry.level; space = $_.Space; actions = @($_.Details | ForEach-Object { [ordered]@{ action = Get-ActionText $_.Action; state = $_.State; error = $_.Error } }) } })
             exit 0
         }
         $st | Group-Object { $_.Entry.area } | ForEach-Object {
@@ -116,6 +157,7 @@ try {
             }
         }
         "`n" + (($st | Group-Object Status | ForEach-Object { "$($_.Count) $($words[$_.Name])" }) -join ', ')
+        if ($Command -ne 'status' -and ($sum = ($st | Measure-Object Space -Sum).Sum) -ge 1MB) { "$(T 'In all, frees about' 'En total libera unos') $(Get-Size $sum)" }
         if ($Command -ne 'apply') { exit 0 }
         if (-not $st) { T 'Nothing left to do.' 'No queda nada por hacer.'; exit 0 }
     }

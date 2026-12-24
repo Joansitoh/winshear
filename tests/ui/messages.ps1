@@ -17,7 +17,7 @@ function Test-Message([string]$where, [string]$text, [string[]]$keep) {
     for ($t = $text; $t; $t = if ($t -match '(?s)^.+?: (.+)$') { $Matches[1] }) { foreach ($e in $texts.engine) { if ([regex]::IsMatch($t, $e.match, 'IgnoreCase, CultureInvariant, Singleline')) { $used[$e.match] = 1; return } } }
 }
 
-foreach ($f in 'winshear.psm1', 'procedures.ps1') {
+foreach ($f in 'winshear.psm1', 'procedures.ps1', 'disk.ps1') {
     $errors = $null
     $ast = [Management.Automation.Language.Parser]::ParseFile("$root\engine\$f", [ref]$null, [ref]$errors)
     if ($errors) { Bad "$f does not parse"; continue }
@@ -50,6 +50,7 @@ foreach ($f in 'winshear.psm1', 'procedures.ps1') {
 # Texts the engine puts together from two pieces
 Test-Message 'app without a Store page' 'Some.App: other accounts on this PC had it too. Each has to install it from the Store' 'Some.App'
 Test-Message 'task refused' 'Some task: As SYSTEM, C:\Windows\System32\schtasks.exe ended with code 1' 'Some task', 'C:\Windows\System32\schtasks.exe'
+Test-Message 'clean-up refused' 'As the signed-in user, C:\Windows\System32\powershell.exe ended with code 1' 'C:\Windows\System32\powershell.exe'
 
 # Clean-ups never reach the undo history, so their entries must say that they cannot be undone
 $oneWay = [regex]::Matches([IO.File]::ReadAllText("$root\engine\procedures.ps1"), "(?m)^    '([\w-]+)' = @\{[^\r\n]*\r?\n\s+OneWay = \`$true") | ForEach-Object { $_.Groups[1].Value }

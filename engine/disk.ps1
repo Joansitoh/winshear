@@ -20,13 +20,14 @@ function Get-WinshearDisk {
                 Healthy = [string]$_.HealthStatus -eq 'Healthy'; Full = $_.SizeRemaining -lt $_.Size * 0.1; System = "$($_.DriveLetter):" -eq $env:SystemDrive } })
         if (@($v | Where-Object { -not $_.Healthy }).Count) { $why += 'volume' }
         if (@($v | Where-Object { $_.Full }).Count) { $why += 'full' }
-        $media = [string]$d.MediaType
+        $media = [string]$d.MediaType; $wear = $hot = $hours = $cut = $null   # really null, or JSON shows them as {}
+        if ($media -eq 'SSD') { $cut = $trim; if ($null -ne $c.Wear) { $wear = [int]$c.Wear } }
+        # 0 is what many disks answer when they do not know
+        if ($c.Temperature) { $hot = [int]$c.Temperature }; if ($c.PowerOnHours) { $hours = [int]$c.PowerOnHours }
         [pscustomobject]@{
             Number = [int]$d.DeviceId; Name = ([string]$d.FriendlyName).Trim(); Media = $media; Bus = [string]$d.BusType; Size = [long]$d.Size
             Verdict = $(if ('health' -in $why) { 'bad' } elseif ($why) { 'watch' } else { 'good' }); Reasons = $why
-            # 0 is what many disks answer when they do not know
-            Wear = $(if ($media -eq 'SSD' -and $null -ne $c.Wear) { [int]$c.Wear }); Temperature = $(if ($c.Temperature) { [int]$c.Temperature }); Hours = $(if ($c.PowerOnHours) { [int]$c.PowerOnHours })
-            Trim = $(if ($media -eq 'SSD') { $trim }); Volumes = $v
+            Wear = $wear; Temperature = $hot; Hours = $hours; Trim = $cut; Volumes = $v
         }
     }
 }

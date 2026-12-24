@@ -525,7 +525,7 @@ $script:Procedures = @{
             $open = @($BrowserCaches.Keys | Where-Object { Get-Process $_ -ErrorAction SilentlyContinue })
             $todo = @($BrowserCaches.Keys | Where-Object { $_ -notin $open } | ForEach-Object { $BrowserCaches[$_] })
             if ($todo) { Remove-UserFiles $todo 0 $sid }
-            if ($open) { throw "Close these browsers and try again: $(($open | Sort-Object) -join ', ')" }
+            if ($open) { $names = @{ msedge = 'Edge'; chrome = 'Chrome'; brave = 'Brave'; firefox = 'Firefox' }; throw "Close these browsers and try again: $(($open | ForEach-Object { $names[$_] } | Sort-Object) -join ', ')" }
             $script:Ran['browsers'] = $true
         }
     }
