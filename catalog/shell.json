@@ -1,0 +1,4280 @@
+{
+  "area": "shell",
+  "title": {
+    "en": "Ads, Start, taskbar and Explorer",
+    "es": "Anuncios, Inicio, barra de tareas y Explorador"
+  },
+  "entries": [
+    {
+      "id": "shell.silent-app-installs",
+      "title": {
+        "en": "Stop Windows installing promoted apps on its own",
+        "es": "Impedir que Windows instale solo apps promocionadas"
+      },
+      "desc": {
+        "en": "Turns off the per-user switches that let Windows download suggested apps and games without asking.",
+        "es": "Apaga los interruptores de tu usuario que permiten a Windows descargar apps y juegos sugeridos sin preguntar."
+      },
+      "level": "safe",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+          "name": "SilentInstalledAppsEnabled",
+          "kind": "DWord",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+          "name": "PreInstalledAppsEnabled",
+          "kind": "DWord",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+          "name": "PreInstalledAppsEverEnabled",
+          "kind": "DWord",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+          "name": "OemPreInstalledAppsEnabled",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "observed",
+        "note": "Undocumented ContentDeliveryManager values, mapped to silent/pre-installed app delivery. Windows 10 and 11.",
+        "refs": []
+      }
+    },
+    {
+      "id": "shell.consumer-features",
+      "title": {
+        "en": "Turn off Microsoft consumer experiences",
+        "es": "Desactivar las experiencias de consumidor de Microsoft"
+      },
+      "desc": {
+        "en": "Group policy that stops promoted apps, Start suggestions and account-based consumer content.",
+        "es": "Directiva que bloquea las apps promocionadas, las sugerencias en Inicio y el contenido de consumidor ligado a tu cuenta."
+      },
+      "level": "safe",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "editions": [
+        "Enterprise",
+        "EnterpriseS",
+        "Education",
+        "IoTEnterprise",
+        "IoTEnterpriseS"
+      ],
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\CloudContent",
+          "name": "DisableWindowsConsumerFeatures",
+          "kind": "DWord",
+          "value": 1
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\CloudContent",
+          "name": "DisableConsumerAccountStateContent",
+          "kind": "DWord",
+          "value": 1
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\CloudContent",
+          "name": "DisableCloudOptimizedContent",
+          "kind": "DWord",
+          "value": 1
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Microsoft documents all three as Enterprise/Education only; Home and Pro ignore them (the per-user entries cover those).",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-experience"
+        ]
+      }
+    },
+    {
+      "id": "shell.windows-tips",
+      "title": {
+        "en": "No Windows tips and suggestion pop-ups",
+        "es": "Sin consejos ni sugerencias emergentes de Windows"
+      },
+      "desc": {
+        "en": "Turns off \"Get tips and suggestions when using Windows\".",
+        "es": "Desactiva \"Obtener consejos y sugerencias al usar Windows\"."
+      },
+      "level": "safe",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+          "name": "SoftLandingEnabled",
+          "kind": "DWord",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+          "name": "SubscribedContent-338389Enabled",
+          "kind": "DWord",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\CloudContent",
+          "name": "DisableSoftLanding",
+          "kind": "DWord",
+          "value": 1
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\CloudContent",
+          "name": "DisableGetStarted",
+          "kind": "DWord",
+          "value": 1
+        }
+      ],
+      "evidence": {
+        "kind": "observed",
+        "note": "SubscribedContent-338389 is the Settings tips toggle (Windows 10 and 11). DisableSoftLanding is the documented policy, Enterprise/Education only.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-experience"
+        ]
+      }
+    },
+    {
+      "id": "shell.welcome-experience",
+      "title": {
+        "en": "No \"welcome\" full-screen pages after updates",
+        "es": "Sin pantallas de bienvenida tras las actualizaciones"
+      },
+      "desc": {
+        "en": "Turns off the page that advertises new features after an update or at sign-in.",
+        "es": "Desactiva la página que anuncia novedades tras una actualización o al iniciar sesión."
+      },
+      "level": "safe",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+          "name": "SubscribedContent-310093Enabled",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "observed",
+        "note": "Windows 10 and 11.",
+        "refs": []
+      }
+    },
+    {
+      "id": "shell.scoobe",
+      "title": {
+        "en": "No \"Let's finish setting up your PC\" screen",
+        "es": "Sin la pantalla \"Terminemos de configurar tu PC\""
+      },
+      "desc": {
+        "en": "Stops the recurring full-screen prompt to sign in, back up to OneDrive or buy services.",
+        "es": "Quita el aviso recurrente a pantalla completa para iniciar sesión, hacer copia en OneDrive o contratar servicios."
+      },
+      "level": "safe",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\UserProfileEngagement",
+          "name": "ScoobeSystemSettingEnabled",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "observed",
+        "note": "Matches the \"Suggest ways to finish setting up this device\" toggle in Settings > System > Notifications. Windows 10 1903 and later.",
+        "refs": []
+      }
+    },
+    {
+      "id": "shell.settings-suggestions",
+      "title": {
+        "en": "No suggested content inside Settings",
+        "es": "Sin contenido sugerido dentro de Configuración"
+      },
+      "desc": {
+        "en": "Removes the promotions for Microsoft 365, OneDrive and apps shown in the Settings app.",
+        "es": "Quita las promociones de Microsoft 365, OneDrive y apps que aparecen en Configuración."
+      },
+      "level": "safe",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+          "name": "SubscribedContent-338393Enabled",
+          "kind": "DWord",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+          "name": "SubscribedContent-353694Enabled",
+          "kind": "DWord",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+          "name": "SubscribedContent-353696Enabled",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "observed",
+        "note": "The three values behind \"Show me suggested content in the Settings app\" (Windows 10 1803 and later).",
+        "refs": []
+      }
+    },
+    {
+      "id": "shell.settings-account-ads",
+      "title": {
+        "en": "No Microsoft account and Microsoft 365 banners in Settings",
+        "es": "Sin anuncios de cuenta Microsoft y Microsoft 365 en Configuración"
+      },
+      "desc": {
+        "en": "Policy that turns off cloud account content such as subscription offers on the Settings home page.",
+        "es": "Directiva que apaga el contenido de cuenta en la nube, como las ofertas de suscripción de la portada de Configuración."
+      },
+      "level": "safe",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "builds": {
+        "min": 22000
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\SystemSettings\\AccountNotifications",
+          "name": "EnableAccountNotifications",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "observed",
+        "note": "Value behind the Microsoft account notification switch in Settings. Windows 11.",
+        "refs": []
+      }
+    },
+    {
+      "id": "shell.start-suggestions",
+      "title": {
+        "en": "No suggested apps in the Start menu",
+        "es": "Sin apps sugeridas en el menú Inicio"
+      },
+      "desc": {
+        "en": "Turns off \"Show suggestions occasionally in Start\".",
+        "es": "Desactiva \"Mostrar sugerencias ocasionalmente en Inicio\"."
+      },
+      "level": "safe",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+          "name": "SystemPaneSuggestionsEnabled",
+          "kind": "DWord",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+          "name": "SubscribedContent-338388Enabled",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "observed",
+        "note": "The Windows 10 Start suggestions toggle. Harmless on Windows 11, where the switch is Start_IrisRecommendations.",
+        "refs": []
+      }
+    },
+    {
+      "id": "shell.start-iris",
+      "title": {
+        "en": "No tips and promoted apps in Start recommendations",
+        "es": "Sin consejos ni apps promocionadas en las recomendaciones de Inicio"
+      },
+      "desc": {
+        "en": "Turns off \"Show recommendations for tips, shortcuts, new apps and more\".",
+        "es": "Desactiva \"Mostrar recomendaciones de sugerencias, accesos directos, nuevas apps y más\"."
+      },
+      "level": "safe",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "builds": {
+        "min": 22621
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+          "name": "Start_IrisRecommendations",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Microsoft lists this value as the Start recommendations toggle on Windows 11.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/apps/develop/settings/settings-windows-11"
+        ]
+      }
+    },
+    {
+      "id": "shell.start-account-nags",
+      "title": {
+        "en": "No account reminders in the Start menu",
+        "es": "Sin recordatorios de cuenta en el menú Inicio"
+      },
+      "desc": {
+        "en": "Turns off the badges and pop-ups on your profile picture in Start (backup, storage, subscriptions).",
+        "es": "Desactiva las insignias y avisos sobre tu foto de perfil en Inicio (copia de seguridad, almacenamiento, suscripciones)."
+      },
+      "level": "safe",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "builds": {
+        "min": 22621
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+          "name": "Start_AccountNotifications",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "observed",
+        "note": "The \"Show account-related notifications\" toggle, Windows 11 22621.1928 and later.",
+        "refs": []
+      }
+    },
+    {
+      "id": "shell.explorer-sync-ads",
+      "title": {
+        "en": "No OneDrive and Office ads inside File Explorer",
+        "es": "Sin anuncios de OneDrive y Office en el Explorador de archivos"
+      },
+      "desc": {
+        "en": "Turns off \"sync provider notifications\", the banners shown above your files.",
+        "es": "Desactiva las \"notificaciones del proveedor de sincronización\", los carteles que salen encima de tus archivos."
+      },
+      "level": "safe",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "explorer",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+          "name": "ShowSyncProviderNotifications",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "observed",
+        "note": "Same switch as Folder Options > View > Show sync provider notifications.",
+        "refs": []
+      }
+    },
+    {
+      "id": "shell.suggested-toasts",
+      "title": {
+        "en": "No \"Suggested\" notifications",
+        "es": "Sin notificaciones de \"Sugerencias\""
+      },
+      "desc": {
+        "en": "Silences the notification sender Windows uses to advertise its own services.",
+        "es": "Silencia el remitente de notificaciones que Windows usa para anunciar sus servicios."
+      },
+      "level": "safe",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Notifications\\Settings\\Windows.SystemToast.Suggested",
+          "name": "Enabled",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "observed",
+        "note": "Per-sender notification switch, same as turning it off in Settings > Notifications.",
+        "refs": []
+      }
+    },
+    {
+      "id": "shell.backup-reminder",
+      "title": {
+        "en": "No Windows Backup reminders",
+        "es": "Sin recordatorios de Copia de seguridad de Windows"
+      },
+      "desc": {
+        "en": "Silences the notifications asking you to turn on backup to OneDrive.",
+        "es": "Silencia los avisos que te piden activar la copia en OneDrive."
+      },
+      "level": "balanced",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Notifications\\Settings\\Windows.SystemToast.BackupReminder",
+          "name": "Enabled",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "observed",
+        "note": "Per-sender notification switch.",
+        "refs": []
+      }
+    },
+    {
+      "id": "shell.lockscreen-tips",
+      "title": {
+        "en": "No tips or ads on the lock screen",
+        "es": "Sin consejos ni anuncios en la pantalla de bloqueo"
+      },
+      "desc": {
+        "en": "Keeps your lock screen picture but removes \"fun facts, tips and more\".",
+        "es": "Mantiene la imagen de bloqueo pero quita las \"curiosidades, sugerencias y más\"."
+      },
+      "level": "safe",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+          "name": "RotatingLockScreenOverlayEnabled",
+          "kind": "DWord",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+          "name": "SubscribedContent-338387Enabled",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "observed",
+        "note": "The lock screen tips toggle; 338387 is the content subscription behind it.",
+        "refs": []
+      }
+    },
+    {
+      "id": "shell.timeline-suggestions",
+      "title": {
+        "en": "No suggestions in Timeline (Windows 10)",
+        "es": "Sin sugerencias en la Línea de tiempo (Windows 10)"
+      },
+      "desc": {
+        "en": "Turns off suggestions shown in Task View on Windows 10.",
+        "es": "Desactiva las sugerencias de la Vista de tareas en Windows 10."
+      },
+      "level": "safe",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "builds": {
+        "max": 19045
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+          "name": "SubscribedContent-353698Enabled",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "observed",
+        "note": "Timeline was removed in Windows 11.",
+        "refs": []
+      }
+    },
+    {
+      "id": "shell.online-tips",
+      "title": {
+        "en": "No online tips and help in Settings",
+        "es": "Sin consejos ni ayuda en línea en Configuración"
+      },
+      "desc": {
+        "en": "Settings stops fetching tips and help panels from Microsoft.",
+        "es": "Configuración deja de descargar consejos y paneles de ayuda de Microsoft."
+      },
+      "level": "balanced",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer",
+          "name": "AllowOnlineTips",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Listed in Microsoft's \"Manage connections\" guide.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services"
+        ]
+      }
+    },
+    {
+      "id": "shell.ink-suggested-apps",
+      "title": {
+        "en": "No app ads in the pen menu",
+        "es": "Sin apps anunciadas en el menú del lápiz"
+      },
+      "desc": {
+        "en": "Stops Windows Ink Workspace recommending Store apps.",
+        "es": "El área de trabajo de Windows Ink deja de recomendar apps de la Store."
+      },
+      "level": "safe",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\WindowsInkWorkspace",
+          "name": "AllowSuggestedAppsInWindowsInkWorkspace",
+          "kind": "DWord",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\PenWorkspace",
+          "name": "PenWorkspaceAppSuggestionsEnabled",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "observed",
+        "note": "Documented policy name in WindowsInkWorkspace.admx; the per-user value is the Settings toggle.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-windowsinkworkspace"
+        ]
+      }
+    },
+    {
+      "id": "shell.spotlight-features",
+      "title": {
+        "en": "Turn off all Windows Spotlight",
+        "es": "Desactivar todo Windows Spotlight"
+      },
+      "desc": {
+        "en": "No rotating lock screen or desktop pictures and no content downloaded for them.",
+        "es": "Sin fondos rotativos en el bloqueo ni en el escritorio, y sin descargar contenido para ellos."
+      },
+      "level": "optional",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "breaks": {
+        "en": "The lock screen stops changing its picture daily.",
+        "es": "La pantalla de bloqueo deja de cambiar de foto cada día."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Policies\\Microsoft\\Windows\\CloudContent",
+          "name": "DisableWindowsSpotlightFeatures",
+          "kind": "DWord",
+          "value": 1
+        },
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Policies\\Microsoft\\Windows\\CloudContent",
+          "name": "DisableThirdPartySuggestions",
+          "kind": "DWord",
+          "value": 1
+        },
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+          "name": "RotatingLockScreenEnabled",
+          "kind": "DWord",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+          "name": "ContentDeliveryAllowed",
+          "kind": "DWord",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+          "name": "FeatureManagementEnabled",
+          "kind": "DWord",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager",
+          "name": "SubscribedContentEnabled",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "The policy is documented (Enterprise/Education only); the per-user values do the job on Home and Pro.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-experience"
+        ]
+      }
+    },
+    {
+      "id": "shell.desktop-spotlight",
+      "title": {
+        "en": "No Spotlight wallpaper on the desktop",
+        "es": "Sin fondo de Spotlight en el escritorio"
+      },
+      "desc": {
+        "en": "Removes the Spotlight collection and its \"Learn about this picture\" desktop icon.",
+        "es": "Quita la colección Spotlight y su icono \"Más información sobre esta imagen\" del escritorio."
+      },
+      "level": "optional",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "builds": {
+        "min": 22000
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Policies\\Microsoft\\Windows\\CloudContent",
+          "name": "DisableSpotlightCollectionOnDesktop",
+          "kind": "DWord",
+          "value": 1
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "CloudContent.admx policy; applies to Windows 11.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-experience"
+        ]
+      }
+    },
+    {
+      "id": "shell.tailored-content-oobe",
+      "title": {
+        "en": "No privacy setup screens for new users",
+        "es": "Sin pantallas de privacidad para usuarios nuevos"
+      },
+      "desc": {
+        "en": "New accounts skip the privacy questions at first sign-in; the Windows defaults apply until you change them.",
+        "es": "Las cuentas nuevas se saltan las preguntas de privacidad al entrar por primera vez; rigen los valores de Windows hasta que los cambies."
+      },
+      "level": "optional",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\OOBE",
+          "name": "DisablePrivacyExperience",
+          "kind": "DWord",
+          "value": 1
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Policy \"Don't launch privacy settings experience on user logon\".",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-privacy"
+        ]
+      }
+    },
+    {
+      "id": "shell.web-search",
+      "title": {
+        "en": "Start search shows only your PC, no web results",
+        "es": "La búsqueda de Inicio solo muestra tu PC, sin resultados web"
+      },
+      "desc": {
+        "en": "Removes Bing results and web suggestions from Start and taskbar search.",
+        "es": "Quita los resultados de Bing y las sugerencias web de la búsqueda."
+      },
+      "level": "safe",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "explorer",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Policies\\Microsoft\\Windows\\Explorer",
+          "name": "DisableSearchBoxSuggestions",
+          "kind": "DWord",
+          "value": 1
+        },
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Search",
+          "name": "BingSearchEnabled",
+          "kind": "DWord",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Search",
+          "name": "ConnectedSearchUseWeb",
+          "kind": "DWord",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Search",
+          "name": "DisableWebSearch",
+          "kind": "DWord",
+          "value": 1
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Search",
+          "name": "ConnectedSearchUseWebOverMeteredConnections",
+          "kind": "DWord",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\SearchSettings",
+          "name": "IsStoreSuggestionsEnabled",
+          "kind": "DWord",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\SearchSettings",
+          "name": "IsWebSuggestionsEnabled",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "ConnectedSearchUseWeb is documented but ignored on Pro; DisableSearchBoxSuggestions is what works there and on Home. BingSearchEnabled covers Windows 10 before 2004.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-search",
+          "https://learn.microsoft.com/en-us/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services"
+        ]
+      }
+    },
+    {
+      "id": "shell.search-highlights",
+      "title": {
+        "en": "No pictures and news in the search box",
+        "es": "Sin dibujos ni noticias en el cuadro de búsqueda"
+      },
+      "desc": {
+        "en": "Turns off \"search highlights\", the daily themed content in search.",
+        "es": "Desactiva los \"aspectos destacados de la búsqueda\", el contenido diario que aparece en ella."
+      },
+      "level": "safe",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Search",
+          "name": "EnableDynamicContentInWSB",
+          "kind": "DWord",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\SearchSettings",
+          "name": "IsDynamicSearchBoxEnabled",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "AllowSearchHighlights policy; Windows 10 19042.1620 and Windows 11 22000.1761 and later.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-search"
+        ]
+      }
+    },
+    {
+      "id": "shell.cloud-search",
+      "title": {
+        "en": "Search does not look in your cloud accounts",
+        "es": "La búsqueda no mira en tus cuentas en la nube"
+      },
+      "desc": {
+        "en": "Start search stops querying OneDrive, Outlook and work accounts.",
+        "es": "La búsqueda de Inicio deja de consultar OneDrive, Outlook y cuentas de trabajo."
+      },
+      "level": "balanced",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "breaks": {
+        "en": "Cloud files and emails no longer appear in Start search.",
+        "es": "Los archivos y correos en la nube dejan de aparecer en la búsqueda de Inicio."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Search",
+          "name": "AllowCloudSearch",
+          "kind": "DWord",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\SearchSettings",
+          "name": "IsMSACloudSearchEnabled",
+          "kind": "DWord",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\SearchSettings",
+          "name": "IsAADCloudSearchEnabled",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "AllowCloudSearch is documented for Pro and up; the SearchSettings values are the Settings toggles.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-search"
+        ]
+      }
+    },
+    {
+      "id": "shell.search-history",
+      "title": {
+        "en": "Do not remember what you search on this PC",
+        "es": "No recordar lo que buscas en este PC"
+      },
+      "desc": {
+        "en": "Turns off the on-device search history.",
+        "es": "Desactiva el historial de búsqueda del equipo."
+      },
+      "level": "optional",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\SearchSettings",
+          "name": "IsDeviceSearchHistoryEnabled",
+          "kind": "DWord",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\Explorer",
+          "name": "DisableSearchHistory",
+          "kind": "DWord",
+          "value": 1
+        }
+      ],
+      "evidence": {
+        "kind": "observed",
+        "note": "The \"Search history in this device\" toggle.",
+        "refs": []
+      }
+    },
+    {
+      "id": "shell.cortana",
+      "title": {
+        "en": "Turn off Cortana",
+        "es": "Desactivar Cortana"
+      },
+      "desc": {
+        "en": "Disables Cortana where it still exists (Windows 10 and early Windows 11). Microsoft retired the app in 2023.",
+        "es": "Desactiva Cortana donde aún existe (Windows 10 y primeros Windows 11). Microsoft retiró la app en 2023."
+      },
+      "level": "safe",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "builds": {
+        "max": 22631
+      },
+      "restart": "explorer",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Search",
+          "name": "AllowCortana",
+          "kind": "DWord",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Search",
+          "name": "AllowCortanaAboveLock",
+          "kind": "DWord",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Search",
+          "name": "CortanaConsent",
+          "kind": "DWord",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+          "name": "ShowCortanaButton",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "AllowCortana is a documented policy for all editions.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-experience",
+          "https://learn.microsoft.com/en-us/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services"
+        ]
+      }
+    },
+    {
+      "id": "shell.search-location",
+      "title": {
+        "en": "Search does not use your location",
+        "es": "La búsqueda no usa tu ubicación"
+      },
+      "desc": {
+        "en": "Stops search from reading the device location to rank results.",
+        "es": "La búsqueda deja de leer la ubicación del equipo para ordenar resultados."
+      },
+      "level": "balanced",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Search",
+          "name": "AllowSearchToUseLocation",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Documented policy.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-search"
+        ]
+      }
+    },
+    {
+      "id": "shell.widgets",
+      "title": {
+        "en": "Turn off Widgets and the news feed",
+        "es": "Desactivar los Widgets y el feed de noticias"
+      },
+      "desc": {
+        "en": "Removes the Widgets button, the panel and its news, for every user. Done by policy because Windows blocks changing the taskbar value directly.",
+        "es": "Quita el botón de Widgets, el panel y sus noticias para todos los usuarios. Se hace por directiva porque Windows bloquea cambiar el valor de la barra de tareas."
+      },
+      "level": "balanced",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "breaks": {
+        "en": "No widgets (weather, news, sports) on the taskbar.",
+        "es": "Sin widgets (tiempo, noticias, deportes) en la barra de tareas."
+      },
+      "builds": {
+        "min": 22000
+      },
+      "restart": "explorer",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Dsh",
+          "name": "AllowNewsAndInterests",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Windows 11 policy, Pro and up. Written successfully from PowerShell on build 26100 with the UCPD driver running.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-newsandinterests",
+          "https://learn.microsoft.com/en-us/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services"
+        ]
+      }
+    },
+    {
+      "id": "shell.lockscreen-widgets",
+      "title": {
+        "en": "No widgets on the lock screen",
+        "es": "Sin widgets en la pantalla de bloqueo"
+      },
+      "desc": {
+        "en": "Removes weather, news and finance cards from the lock screen.",
+        "es": "Quita las tarjetas de tiempo, noticias y finanzas de la pantalla de bloqueo."
+      },
+      "level": "balanced",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "builds": {
+        "min": 26100
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Dsh",
+          "name": "DisableWidgetsOnLockScreen",
+          "kind": "DWord",
+          "value": 1
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "DisableWidgetsOnLockScreen; Microsoft still lists it as Insider only.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-newsandinterests"
+        ]
+      }
+    },
+    {
+      "id": "shell.news-interests-win10",
+      "title": {
+        "en": "Remove \"News and interests\" from the Windows 10 taskbar",
+        "es": "Quitar \"Noticias e intereses\" de la barra de Windows 10"
+      },
+      "desc": {
+        "en": "Hides the weather and news button next to the clock.",
+        "es": "Oculta el botón de tiempo y noticias junto al reloj."
+      },
+      "level": "balanced",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "builds": {
+        "max": 19045
+      },
+      "restart": "explorer",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Feeds",
+          "name": "EnableFeeds",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Policy from the \"Manage connections\" guide. The per-user ShellFeedsTaskbarViewMode value is refused by the UCPD driver.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services",
+          "https://kolbi.cz/blog/2024/04/03/userchoice-protection-driver-ucpd-sys/"
+        ]
+      }
+    },
+    {
+      "id": "shell.start-recommended-policy",
+      "title": {
+        "en": "Hide the whole Recommended section of Start",
+        "es": "Ocultar por completo la sección Recomendados de Inicio"
+      },
+      "desc": {
+        "en": "Removes recent files and suggestions from Start. Windows documents it for Pro and up but many Pro PCs still show the section.",
+        "es": "Quita de Inicio los archivos recientes y sugerencias. Windows lo documenta para Pro y superiores, aunque en muchos Pro la sección sigue saliendo."
+      },
+      "level": "optional",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "builds": {
+        "min": 22621
+      },
+      "editions": [
+        "Enterprise",
+        "EnterpriseS",
+        "Education",
+        "IoTEnterprise",
+        "IoTEnterpriseS",
+        "Professional"
+      ],
+      "restart": "explorer",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\Explorer",
+          "name": "HideRecommendedSection",
+          "kind": "DWord",
+          "value": 1
+        },
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Policies\\Microsoft\\Windows\\Explorer",
+          "name": "HideRecommendedSection",
+          "kind": "DWord",
+          "value": 1
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "HideRecommendedSection, Windows 11 22621 and later. Reports say Pro ignores it in practice.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-start"
+        ]
+      }
+    },
+    {
+      "id": "shell.start-recommended-websites",
+      "title": {
+        "en": "No recommended websites in Start",
+        "es": "Sin sitios web recomendados en Inicio"
+      },
+      "desc": {
+        "en": "Stops Start suggesting websites based on your browsing.",
+        "es": "Inicio deja de sugerirte webs según tu navegación."
+      },
+      "level": "safe",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "builds": {
+        "min": 22621
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\Explorer",
+          "name": "HideRecommendedPersonalizedSites",
+          "kind": "DWord",
+          "value": 1
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Windows 11 22621.1928 and later.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-start"
+        ]
+      }
+    },
+    {
+      "id": "shell.start-recent-items",
+      "title": {
+        "en": "No recent files in Start, jump lists and Explorer",
+        "es": "Sin archivos recientes en Inicio, listas de accesos y Explorador"
+      },
+      "desc": {
+        "en": "Windows stops remembering the files you open in those places.",
+        "es": "Windows deja de recordar en esos sitios los archivos que abres."
+      },
+      "level": "optional",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "breaks": {
+        "en": "Jump lists and \"Recent\" stay empty, so reopening a file takes more steps.",
+        "es": "Las listas de accesos y \"Recientes\" quedan vacías; reabrir un archivo cuesta más."
+      },
+      "restart": "explorer",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+          "name": "Start_TrackDocs",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Microsoft's \"Manage connections\" guide gives this value to turn off recommendations.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services"
+        ]
+      }
+    },
+    {
+      "id": "shell.app-launch-tracking",
+      "title": {
+        "en": "Do not track which apps you open",
+        "es": "No registrar qué apps abres"
+      },
+      "desc": {
+        "en": "Turns off the tracking used for \"most used\" apps in Start and search ranking.",
+        "es": "Desactiva el registro que alimenta las apps \"más usadas\" de Inicio y el orden de la búsqueda."
+      },
+      "level": "optional",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+          "name": "Start_TrackProgs",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "observed",
+        "note": "The \"Let Windows track app launches\" privacy toggle.",
+        "refs": []
+      }
+    },
+    {
+      "id": "shell.start-most-used",
+      "title": {
+        "en": "Hide \"Most used\" apps in Start",
+        "es": "Ocultar las apps \"Más usadas\" en Inicio"
+      },
+      "desc": {
+        "en": "Removes the list of most used apps from the Start menu.",
+        "es": "Quita la lista de apps más usadas del menú Inicio."
+      },
+      "level": "optional",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "builds": {
+        "min": 22000
+      },
+      "restart": "explorer",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\Explorer",
+          "name": "ShowOrHideMostUsedApps",
+          "kind": "DWord",
+          "value": 2
+        },
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Start",
+          "name": "ShowFrequentList",
+          "kind": "DWord",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer",
+          "name": "NoStartMenuMFUprogramsList",
+          "kind": "DWord",
+          "value": 1
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "ShowOrHideMostUsedApps: 2 = hide. Windows 11.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-start"
+        ]
+      }
+    },
+    {
+      "id": "shell.start-recently-added",
+      "title": {
+        "en": "Hide \"Recently added\" apps in Start",
+        "es": "Ocultar las apps \"Agregadas recientemente\" en Inicio"
+      },
+      "desc": {
+        "en": "Start no longer lists newly installed apps at the top.",
+        "es": "Inicio deja de listar arriba las apps recién instaladas."
+      },
+      "level": "optional",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "explorer",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\Explorer",
+          "name": "HideRecentlyAddedApps",
+          "kind": "DWord",
+          "value": 1
+        },
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Start",
+          "name": "ShowRecentList",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "HideRecentlyAddedApps policy.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-start"
+        ]
+      }
+    },
+    {
+      "id": "shell.start-more-pins",
+      "title": {
+        "en": "More pinned apps, fewer recommendations in Start",
+        "es": "Más apps ancladas y menos recomendaciones en Inicio"
+      },
+      "desc": {
+        "en": "Selects the \"More pins\" layout.",
+        "es": "Elige el diseño \"Más anclados\"."
+      },
+      "level": "optional",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "builds": {
+        "min": 22000,
+        "max": 26199
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+          "name": "Start_Layout",
+          "kind": "DWord",
+          "value": 1
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Start_Layout: 0 default, 1 more pins, 2 more recommendations. Pre-25H2 Start menu.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/apps/develop/settings/settings-windows-11"
+        ]
+      }
+    },
+    {
+      "id": "shell.start-all-apps-list",
+      "title": {
+        "en": "Show all apps as a list in the new Start menu",
+        "es": "Ver todas las apps como lista en el nuevo Inicio"
+      },
+      "desc": {
+        "en": "Replaces the category view of the redesigned Start menu with a classic alphabetical list.",
+        "es": "Cambia la vista por categorías del Inicio rediseñado por una lista alfabética."
+      },
+      "level": "optional",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "builds": {
+        "min": 26100
+      },
+      "restart": "explorer",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Start",
+          "name": "AllAppsViewMode",
+          "kind": "DWord",
+          "value": 2
+        }
+      ],
+      "evidence": {
+        "kind": "observed",
+        "note": "0 category, 1 grid, 2 list. New Start menu of 25H2 (and late 24H2 updates).",
+        "refs": []
+      }
+    },
+    {
+      "id": "shell.start-phone-link",
+      "title": {
+        "en": "Remove the phone panel from Start",
+        "es": "Quitar el panel del teléfono del menú Inicio"
+      },
+      "desc": {
+        "en": "Hides the Phone Link side panel next to the Start menu.",
+        "es": "Oculta el panel lateral de Enlace Móvil junto al menú Inicio."
+      },
+      "level": "balanced",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "builds": {
+        "min": 26100
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Start\\Companions\\Microsoft.YourPhone_8wekyb3d8bbwe",
+          "name": "IsEnabled",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "observed",
+        "note": "Companion switch for the Phone Link package. Windows 11 24H2 and later.",
+        "refs": []
+      }
+    },
+    {
+      "id": "shell.taskbar-chat",
+      "title": {
+        "en": "Remove the Chat (Teams) button from the taskbar",
+        "es": "Quitar el botón de Chat (Teams) de la barra de tareas"
+      },
+      "desc": {
+        "en": "Hides the consumer Chat button on Windows 11 21H2/22H2.",
+        "es": "Oculta el botón de Chat personal en Windows 11 21H2/22H2."
+      },
+      "level": "safe",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "builds": {
+        "min": 22000,
+        "max": 22631
+      },
+      "restart": "explorer",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+          "name": "TaskbarMn",
+          "kind": "DWord",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Chat",
+          "name": "ChatIcon",
+          "kind": "DWord",
+          "value": 3
+        }
+      ],
+      "evidence": {
+        "kind": "observed",
+        "note": "The Chat button was removed from later Windows 11 builds.",
+        "refs": []
+      }
+    },
+    {
+      "id": "shell.meet-now",
+      "title": {
+        "en": "Remove \"Meet Now\" from the Windows 10 taskbar",
+        "es": "Quitar \"Reunirse ahora\" de la barra de Windows 10"
+      },
+      "desc": {
+        "en": "Hides the Skype Meet Now icon next to the clock.",
+        "es": "Oculta el icono de Skype junto al reloj."
+      },
+      "level": "safe",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "builds": {
+        "max": 19045
+      },
+      "restart": "explorer",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer",
+          "name": "HideSCAMeetNow",
+          "kind": "DWord",
+          "value": 1
+        },
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer",
+          "name": "HideSCAMeetNow",
+          "kind": "DWord",
+          "value": 1
+        },
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Policies\\Microsoft\\Windows\\Explorer",
+          "name": "HideSCAMeetNow",
+          "kind": "DWord",
+          "value": 1
+        }
+      ],
+      "evidence": {
+        "kind": "observed",
+        "note": "Policy value HideSCAMeetNow, Windows 10 20H2 and later.",
+        "refs": []
+      }
+    },
+    {
+      "id": "shell.task-view-button",
+      "title": {
+        "en": "Hide the Task View button",
+        "es": "Ocultar el botón Vista de tareas"
+      },
+      "desc": {
+        "en": "Removes the button; Win+Tab still works.",
+        "es": "Quita el botón; Win+Tab sigue funcionando."
+      },
+      "level": "balanced",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+          "name": "ShowTaskViewButton",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Documented taskbar setting. Writable with UCPD running.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/apps/develop/settings/settings-windows-11"
+        ]
+      }
+    },
+    {
+      "id": "shell.taskbar-search-hidden",
+      "title": {
+        "en": "Hide the search box from the taskbar",
+        "es": "Ocultar el buscador de la barra de tareas"
+      },
+      "desc": {
+        "en": "Search still works by pressing Win and typing.",
+        "es": "Puedes seguir buscando pulsando Win y escribiendo."
+      },
+      "level": "optional",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "explorer",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Search",
+          "name": "SearchboxTaskbarMode",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "observed",
+        "note": "0 hidden, 1 icon, 2 box. One report says build 26300 refuses this write (UCPD); it succeeded on 26100.",
+        "refs": []
+      }
+    },
+    {
+      "id": "shell.taskbar-align-left",
+      "title": {
+        "en": "Taskbar icons on the left",
+        "es": "Iconos de la barra de tareas a la izquierda"
+      },
+      "desc": {
+        "en": "Puts Start and pinned apps at the left corner, as in Windows 10.",
+        "es": "Pone Inicio y las apps ancladas en la esquina izquierda, como en Windows 10."
+      },
+      "level": "optional",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "builds": {
+        "min": 22000
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+          "name": "TaskbarAl",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "TaskbarAl: 0 left, 1 centre.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/apps/develop/settings/settings-windows-11"
+        ]
+      }
+    },
+    {
+      "id": "shell.taskbar-never-combine",
+      "title": {
+        "en": "Do not group taskbar windows",
+        "es": "No agrupar las ventanas en la barra de tareas"
+      },
+      "desc": {
+        "en": "Each window gets its own button with its title, on every monitor.",
+        "es": "Cada ventana tiene su propio botón con título, en todos los monitores."
+      },
+      "level": "optional",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "explorer",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+          "name": "TaskbarGlomLevel",
+          "kind": "DWord",
+          "value": 2
+        },
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+          "name": "MMTaskbarGlomLevel",
+          "kind": "DWord",
+          "value": 2
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "0 always combine, 1 when full, 2 never.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/apps/develop/settings/settings-windows-11",
+          "https://learn.microsoft.com/en-us/windows/apps/develop/settings/settings-common"
+        ]
+      }
+    },
+    {
+      "id": "shell.taskbar-end-task",
+      "title": {
+        "en": "Add \"End task\" to the taskbar right-click menu",
+        "es": "Añadir \"Finalizar tarea\" al clic derecho de la barra"
+      },
+      "desc": {
+        "en": "Lets you kill a frozen app without opening Task Manager.",
+        "es": "Permite cerrar una app colgada sin abrir el Administrador de tareas."
+      },
+      "level": "optional",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "builds": {
+        "min": 22631
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\TaskbarDeveloperSettings",
+          "name": "TaskbarEndTask",
+          "kind": "DWord",
+          "value": 1
+        }
+      ],
+      "evidence": {
+        "kind": "observed",
+        "note": "The \"End task\" option in Settings > System > For developers. Windows 11 22631 and later.",
+        "refs": []
+      }
+    },
+    {
+      "id": "shell.taskbar-clock-seconds",
+      "title": {
+        "en": "Show seconds in the taskbar clock",
+        "es": "Mostrar segundos en el reloj"
+      },
+      "desc": {
+        "en": "Uses a little more battery.",
+        "es": "Gasta algo más de batería."
+      },
+      "level": "optional",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "explorer",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+          "name": "ShowSecondsInSystemClock",
+          "kind": "DWord",
+          "value": 1
+        }
+      ],
+      "evidence": {
+        "kind": "observed",
+        "note": "Taskbar behaviour toggle; on Windows 11 from 22621.1928.",
+        "refs": []
+      }
+    },
+    {
+      "id": "shell.tray-show-all",
+      "title": {
+        "en": "Show all notification area icons",
+        "es": "Mostrar todos los iconos junto al reloj"
+      },
+      "desc": {
+        "en": "Nothing hides behind the arrow.",
+        "es": "Nada se esconde tras la flecha."
+      },
+      "level": "optional",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "explorer",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer",
+          "name": "EnableAutoTray",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "observed",
+        "note": "Windows 10 and Windows 11 21H2/22H2; later Windows 11 builds may ignore it.",
+        "refs": []
+      }
+    },
+    {
+      "id": "shell.people-button",
+      "title": {
+        "en": "Remove the People button (Windows 10)",
+        "es": "Quitar el botón Contactos (Windows 10)"
+      },
+      "desc": {
+        "en": "Hides \"My People\" from the taskbar.",
+        "es": "Oculta \"Mis contactos\" de la barra de tareas."
+      },
+      "level": "safe",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "builds": {
+        "max": 19045
+      },
+      "restart": "explorer",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\People",
+          "name": "PeopleBand",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "observed",
+        "note": "My People was removed after Windows 10.",
+        "refs": []
+      }
+    },
+    {
+      "id": "shell.file-extensions",
+      "title": {
+        "en": "Show file extensions",
+        "es": "Mostrar las extensiones de archivo"
+      },
+      "desc": {
+        "en": "You see that \"invoice.pdf.exe\" is a program, not a document.",
+        "es": "Ves que \"factura.pdf.exe\" es un programa y no un documento."
+      },
+      "level": "optional",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "explorer",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+          "name": "HideFileExt",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "observed",
+        "note": "Folder option \"Hide extensions for known file types\".",
+        "refs": []
+      }
+    },
+    {
+      "id": "shell.hidden-files",
+      "title": {
+        "en": "Show hidden files and folders",
+        "es": "Mostrar archivos y carpetas ocultos"
+      },
+      "desc": {
+        "en": "Protected system files stay hidden.",
+        "es": "Los archivos protegidos del sistema siguen ocultos."
+      },
+      "level": "optional",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "explorer",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+          "name": "Hidden",
+          "kind": "DWord",
+          "value": 1
+        }
+      ],
+      "evidence": {
+        "kind": "observed",
+        "note": "Folder option \"Show hidden files\".",
+        "refs": []
+      }
+    },
+    {
+      "id": "shell.system-files",
+      "title": {
+        "en": "Show protected system files",
+        "es": "Mostrar los archivos protegidos del sistema"
+      },
+      "desc": {
+        "en": "For advanced users; deleting these can break Windows.",
+        "es": "Para usuarios avanzados; borrarlos puede romper Windows."
+      },
+      "level": "optional",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "explorer",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+          "name": "ShowSuperHidden",
+          "kind": "DWord",
+          "value": 1
+        }
+      ],
+      "evidence": {
+        "kind": "observed",
+        "note": "Folder option \"Hide protected operating system files\".",
+        "refs": []
+      }
+    },
+    {
+      "id": "shell.explorer-this-pc",
+      "title": {
+        "en": "Open File Explorer on \"This PC\"",
+        "es": "Abrir el Explorador en \"Este equipo\""
+      },
+      "desc": {
+        "en": "Instead of Home or Quick access.",
+        "es": "En lugar de Inicio o Acceso rápido."
+      },
+      "level": "optional",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+          "name": "LaunchTo",
+          "kind": "DWord",
+          "value": 1
+        }
+      ],
+      "evidence": {
+        "kind": "observed",
+        "note": "1 This PC, 2 Home, 3 Downloads.",
+        "refs": []
+      }
+    },
+    {
+      "id": "shell.explorer-home",
+      "title": {
+        "en": "Remove \"Home\" from the Explorer sidebar",
+        "es": "Quitar \"Inicio\" del panel lateral del Explorador"
+      },
+      "desc": {
+        "en": "Hides the Home page with recent and recommended files.",
+        "es": "Oculta la página de inicio con archivos recientes y recomendados."
+      },
+      "level": "optional",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "builds": {
+        "min": 22621
+      },
+      "restart": "explorer",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Classes\\CLSID\\{f874310e-b6b7-47dc-bc84-b9e6b38f5903}",
+          "name": "System.IsPinnedToNameSpaceTree",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "observed",
+        "note": "Windows 11 22H2 and later. Combine with \"This PC\" as start page.",
+        "refs": []
+      }
+    },
+    {
+      "id": "shell.explorer-gallery",
+      "title": {
+        "en": "Remove \"Gallery\" from the Explorer sidebar",
+        "es": "Quitar \"Galería\" del panel lateral del Explorador"
+      },
+      "desc": {
+        "en": "Your photos stay where they are.",
+        "es": "Tus fotos siguen donde estaban."
+      },
+      "level": "optional",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "builds": {
+        "min": 22631
+      },
+      "restart": "explorer",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Classes\\CLSID\\{e88865ea-0e1c-4e20-9aa6-edcd0212c87c}",
+          "name": "System.IsPinnedToNameSpaceTree",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "observed",
+        "note": "Gallery exists from Windows 11 22631.",
+        "refs": []
+      }
+    },
+    {
+      "id": "shell.explorer-onedrive-sidebar",
+      "title": {
+        "en": "Hide OneDrive from the Explorer sidebar",
+        "es": "Ocultar OneDrive del panel lateral del Explorador"
+      },
+      "desc": {
+        "en": "OneDrive keeps syncing; only the shortcut goes.",
+        "es": "OneDrive sigue sincronizando; solo desaparece el acceso."
+      },
+      "level": "optional",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "explorer",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Classes\\CLSID\\{018D5C66-4533-4307-9B53-224DE2ED1FE6}",
+          "name": "System.IsPinnedToNameSpaceTree",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "observed",
+        "note": "Personal OneDrive namespace entry.",
+        "refs": []
+      }
+    },
+    {
+      "id": "shell.classic-context-menu",
+      "title": {
+        "en": "Classic right-click menu",
+        "es": "Menú contextual clásico"
+      },
+      "desc": {
+        "en": "Right click shows every option at once, without \"Show more options\".",
+        "es": "El clic derecho muestra todas las opciones sin pasar por \"Mostrar más opciones\"."
+      },
+      "level": "optional",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "builds": {
+        "min": 22000
+      },
+      "restart": "explorer",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Classes\\CLSID\\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\\InprocServer32",
+          "name": "",
+          "kind": "String",
+          "value": ""
+        }
+      ],
+      "evidence": {
+        "kind": "observed",
+        "note": "Windows 11 only. Undo removes the value that was added.",
+        "refs": []
+      }
+    },
+    {
+      "id": "shell.context-share",
+      "title": {
+        "en": "Remove \"Share\" from the right-click menu",
+        "es": "Quitar \"Compartir\" del menú contextual"
+      },
+      "desc": {
+        "en": "Blocks the modern Share entry.",
+        "es": "Bloquea la opción moderna de Compartir."
+      },
+      "level": "optional",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "explorer",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Shell Extensions\\Blocked",
+          "name": "{e2bf9676-5f8f-435c-97eb-11607a5bedf7}",
+          "kind": "String",
+          "value": ""
+        }
+      ],
+      "evidence": {
+        "kind": "observed",
+        "note": "Blocks the ModernSharing shell extension by CLSID instead of deleting its registration.",
+        "refs": []
+      }
+    },
+    {
+      "id": "shell.compact-view",
+      "title": {
+        "en": "Compact spacing in File Explorer",
+        "es": "Vista compacta en el Explorador"
+      },
+      "desc": {
+        "en": "Less padding between files, as in Windows 10.",
+        "es": "Menos separación entre archivos, como en Windows 10."
+      },
+      "level": "optional",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "builds": {
+        "min": 22000
+      },
+      "restart": "explorer",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+          "name": "UseCompactMode",
+          "kind": "DWord",
+          "value": 1
+        }
+      ],
+      "evidence": {
+        "kind": "observed",
+        "note": "Folder option \"Decrease space between items\".",
+        "refs": []
+      }
+    },
+    {
+      "id": "shell.item-check-boxes",
+      "title": {
+        "en": "No check boxes on files",
+        "es": "Sin casillas de selección en los archivos"
+      },
+      "desc": {
+        "en": "Hides the item check boxes.",
+        "es": "Oculta las casillas de los elementos."
+      },
+      "level": "optional",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "explorer",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+          "name": "AutoCheckSelect",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "observed",
+        "note": "Folder option \"Use check boxes to select items\".",
+        "refs": []
+      }
+    },
+    {
+      "id": "shell.full-path-title",
+      "title": {
+        "en": "Full folder path in Explorer title",
+        "es": "Ruta completa en el título del Explorador"
+      },
+      "desc": {
+        "en": "Shows where you are.",
+        "es": "Muestra dónde estás."
+      },
+      "level": "optional",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "explorer",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\CabinetState",
+          "name": "FullPath",
+          "kind": "DWord",
+          "value": 1
+        }
+      ],
+      "evidence": {
+        "kind": "observed",
+        "note": "Folder option \"Display the full path in the title bar\".",
+        "refs": []
+      }
+    },
+    {
+      "id": "shell.explorer-recent-frequent",
+      "title": {
+        "en": "No recent files or frequent folders in Quick access",
+        "es": "Sin archivos recientes ni carpetas frecuentes en Acceso rápido"
+      },
+      "desc": {
+        "en": "Quick access shows only what you pin.",
+        "es": "Acceso rápido muestra solo lo que anclas."
+      },
+      "level": "optional",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "explorer",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer",
+          "name": "ShowRecent",
+          "kind": "DWord",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer",
+          "name": "ShowFrequent",
+          "kind": "DWord",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer",
+          "name": "ShowCloudFilesInQuickAccess",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "observed",
+        "note": "Folder Options > General privacy check boxes.",
+        "refs": []
+      }
+    },
+    {
+      "id": "shell.explorer-recommendations",
+      "title": {
+        "en": "No recommended files in File Explorer",
+        "es": "Sin archivos recomendados en el Explorador"
+      },
+      "desc": {
+        "en": "Turns off the suggested files section in Explorer Home.",
+        "es": "Desactiva la sección de archivos sugeridos en Inicio del Explorador."
+      },
+      "level": "balanced",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "builds": {
+        "min": 22621
+      },
+      "restart": "explorer",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer",
+          "name": "ShowRecommendations",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "observed",
+        "note": "Explorer \"show recommendations\" option, Windows 11.",
+        "refs": []
+      }
+    },
+    {
+      "id": "shell.separate-process",
+      "title": {
+        "en": "Open each folder window in its own process",
+        "es": "Abrir cada ventana de carpeta en su propio proceso"
+      },
+      "desc": {
+        "en": "If one Explorer window hangs, the rest keep working; uses more memory.",
+        "es": "Si una ventana se cuelga, las demás siguen; usa más memoria."
+      },
+      "level": "optional",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+          "name": "SeparateProcess",
+          "kind": "DWord",
+          "value": 1
+        }
+      ],
+      "evidence": {
+        "kind": "observed",
+        "note": "Folder option.",
+        "refs": []
+      }
+    },
+    {
+      "id": "shell.internet-open-with",
+      "title": {
+        "en": "No \"Look for an app in the Store\" for unknown files",
+        "es": "Sin \"Buscar una app en la Store\" para archivos desconocidos"
+      },
+      "desc": {
+        "en": "The Open with dialog only offers programs you already have.",
+        "es": "El diálogo \"Abrir con\" solo ofrece programas que ya tienes."
+      },
+      "level": "balanced",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\Explorer",
+          "name": "NoUseStoreOpenWith",
+          "kind": "DWord",
+          "value": 1
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer",
+          "name": "NoInternetOpenWith",
+          "kind": "DWord",
+          "value": 1
+        }
+      ],
+      "evidence": {
+        "kind": "observed",
+        "note": "Policies \"Turn off access to the Store\" and \"Turn off Internet File Association service\" (both in Microsoft ADMX).",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services"
+        ]
+      }
+    },
+    {
+      "id": "shell.publishing-wizards",
+      "title": {
+        "en": "No online print and web publishing wizards",
+        "es": "Sin asistentes de impresión en línea ni publicación web"
+      },
+      "desc": {
+        "en": "Removes \"Order prints\" and \"Publish to the web\" tasks from Explorer.",
+        "es": "Quita las tareas \"Pedir copias\" y \"Publicar en la web\" del Explorador."
+      },
+      "level": "balanced",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer",
+          "name": "NoOnlinePrintsWizard",
+          "kind": "DWord",
+          "value": 1
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer",
+          "name": "NoPublishingWizard",
+          "kind": "DWord",
+          "value": 1
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer",
+          "name": "NoWebServices",
+          "kind": "DWord",
+          "value": 1
+        }
+      ],
+      "evidence": {
+        "kind": "observed",
+        "note": "Group Policy \"Turn off Order Prints / Publish to Web tasks\"; legacy features.",
+        "refs": []
+      }
+    },
+    {
+      "id": "shell.lockscreen",
+      "title": {
+        "en": "Skip the lock screen",
+        "es": "Saltar la pantalla de bloqueo"
+      },
+      "desc": {
+        "en": "Windows goes straight to the password box.",
+        "es": "Windows va directo a la contraseña."
+      },
+      "level": "optional",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\Personalization",
+          "name": "NoLockScreen",
+          "kind": "DWord",
+          "value": 1
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "\"Do not display the lock screen\" policy (ADMX ControlPanelDisplay); it has no effect where Ctrl+Alt+Del is required.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-controlpaneldisplay"
+        ]
+      }
+    },
+    {
+      "id": "shell.lockscreen-camera",
+      "title": {
+        "en": "No camera on the lock screen",
+        "es": "Sin cámara en la pantalla de bloqueo"
+      },
+      "desc": {
+        "en": "You cannot open the camera without signing in.",
+        "es": "No se puede abrir la cámara sin iniciar sesión."
+      },
+      "level": "optional",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\Personalization",
+          "name": "NoLockScreenCamera",
+          "kind": "DWord",
+          "value": 1
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "NoLockScreenCamera is a documented policy.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-devicelock"
+        ]
+      }
+    },
+    {
+      "id": "shell.lockscreen-notifications",
+      "title": {
+        "en": "Hide notification contents on the lock screen",
+        "es": "Ocultar las notificaciones en la pantalla de bloqueo"
+      },
+      "desc": {
+        "en": "Nobody reads your messages without signing in.",
+        "es": "Nadie lee tus mensajes sin iniciar sesión."
+      },
+      "level": "optional",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Notifications\\Settings",
+          "name": "NOC_GLOBAL_SETTING_ALLOW_TOASTS_ABOVE_LOCK",
+          "kind": "DWord",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Notifications\\Settings",
+          "name": "NOC_GLOBAL_SETTING_ALLOW_CRITICAL_TOASTS_ABOVE_LOCK",
+          "kind": "DWord",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\PushNotifications",
+          "name": "LockScreenToastEnabled",
+          "kind": "DWord",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\System",
+          "name": "DisableLockScreenAppNotifications",
+          "kind": "DWord",
+          "value": 1
+        }
+      ],
+      "evidence": {
+        "kind": "observed",
+        "note": "The lock screen notification toggles in Settings.",
+        "refs": []
+      }
+    },
+    {
+      "id": "shell.notification-sounds",
+      "title": {
+        "en": "Silent notifications",
+        "es": "Notificaciones sin sonido"
+      },
+      "desc": {
+        "en": "Notifications still appear, without sound.",
+        "es": "Las notificaciones salen, pero sin sonido."
+      },
+      "level": "optional",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Notifications\\Settings",
+          "name": "NOC_GLOBAL_SETTING_ALLOW_NOTIFICATION_SOUND",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "observed",
+        "note": "Global notification sound toggle.",
+        "refs": []
+      }
+    },
+    {
+      "id": "shell.all-toasts",
+      "title": {
+        "en": "Turn off all notification pop-ups",
+        "es": "Desactivar todas las notificaciones emergentes"
+      },
+      "desc": {
+        "en": "No app can show a pop-up.",
+        "es": "Ninguna app puede mostrar avisos emergentes."
+      },
+      "level": "optional",
+      "risk": "high",
+      "security": false,
+      "undo": "full",
+      "breaks": {
+        "en": "You miss calls, messages, reminders and alarms from apps.",
+        "es": "Te pierdes llamadas, mensajes, recordatorios y alarmas de las apps."
+      },
+      "restart": "signout",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\PushNotifications",
+          "name": "ToastEnabled",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "observed",
+        "note": "Master \"Notifications\" switch.",
+        "refs": []
+      }
+    },
+    {
+      "id": "shell.startup-app-toast",
+      "title": {
+        "en": "No \"an app was set to start automatically\" notices",
+        "es": "Sin avisos de \"una app se inicia automáticamente\""
+      },
+      "desc": {
+        "en": "Silences the startup app notifications.",
+        "es": "Silencia los avisos de apps de inicio."
+      },
+      "level": "optional",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Notifications\\Settings\\Windows.SystemToast.StartupApp",
+          "name": "Enabled",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "observed",
+        "note": "Per-sender notification switch.",
+        "refs": []
+      }
+    },
+    {
+      "id": "shell.security-maintenance-toast",
+      "title": {
+        "en": "Silence \"Security and Maintenance\" notifications",
+        "es": "Silenciar los avisos de \"Seguridad y mantenimiento\""
+      },
+      "desc": {
+        "en": "Stops reminders about backup, disk health and similar. They are also how Windows warns you of problems.",
+        "es": "Deja de avisar sobre copias, estado del disco y similares. También es como Windows te avisa de problemas."
+      },
+      "level": "optional",
+      "risk": "medium",
+      "security": true,
+      "undo": "full",
+      "breaks": {
+        "en": "You may not see warnings that protection or backup is off.",
+        "es": "Puedes no ver avisos de que la protección o la copia están apagadas."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Notifications\\Settings\\Windows.SystemToast.SecurityAndMaintenance",
+          "name": "Enabled",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "observed",
+        "note": "Per-sender notification switch.",
+        "refs": []
+      }
+    },
+    {
+      "id": "shell.animations",
+      "title": {
+        "en": "Fewer animations and effects",
+        "es": "Menos animaciones y efectos"
+      },
+      "desc": {
+        "en": "Turns off window and taskbar animations. Text smoothing and thumbnails stay.",
+        "es": "Quita las animaciones de ventanas y barra de tareas. Se mantienen el suavizado de texto y las miniaturas."
+      },
+      "level": "optional",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "signout",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Control Panel\\Desktop\\WindowMetrics",
+          "name": "MinAnimate",
+          "kind": "String",
+          "value": "0"
+        },
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+          "name": "TaskbarAnimations",
+          "kind": "DWord",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\VisualEffects",
+          "name": "VisualFXSetting",
+          "kind": "DWord",
+          "value": 3
+        },
+        {
+          "type": "registry",
+          "path": "HKCU\\Control Panel\\Desktop",
+          "name": "UserPreferencesMask",
+          "kind": "Binary",
+          "value": [
+            144,
+            18,
+            3,
+            128,
+            16,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+          "name": "ListviewAlphaSelect",
+          "kind": "DWord",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+          "name": "ListviewShadow",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "observed",
+        "note": "The \"custom\" set of Performance Options. UserPreferencesMask bytes 90 12 03 80 10 00 00 00 turn the animation bits off.",
+        "refs": []
+      }
+    },
+    {
+      "id": "shell.transparency",
+      "title": {
+        "en": "No transparency effects",
+        "es": "Sin efectos de transparencia"
+      },
+      "desc": {
+        "en": "Solid taskbar, Start and windows.",
+        "es": "Barra, Inicio y ventanas opacos."
+      },
+      "level": "optional",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
+          "name": "EnableTransparency",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Settings > Colors > Transparency effects.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/apps/develop/settings/settings-common"
+        ]
+      }
+    },
+    {
+      "id": "shell.dark-mode",
+      "title": {
+        "en": "Dark mode",
+        "es": "Modo oscuro"
+      },
+      "desc": {
+        "en": "Dark theme for Windows and apps.",
+        "es": "Tema oscuro para Windows y las apps."
+      },
+      "level": "optional",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "explorer",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
+          "name": "AppsUseLightTheme",
+          "kind": "DWord",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize",
+          "name": "SystemUsesLightTheme",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Settings > Personalization > Colors.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/apps/develop/settings/settings-common"
+        ]
+      }
+    },
+    {
+      "id": "shell.startup-sound",
+      "title": {
+        "en": "No startup sound",
+        "es": "Sin sonido de arranque"
+      },
+      "desc": {
+        "en": "Windows starts in silence.",
+        "es": "Windows arranca en silencio."
+      },
+      "level": "optional",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "reboot",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Authentication\\LogonUI\\BootAnimation",
+          "name": "DisableStartupSound",
+          "kind": "DWord",
+          "value": 1
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\EditionOverrides",
+          "name": "UserSetting_DisableStartupSound",
+          "kind": "DWord",
+          "value": 1
+        }
+      ],
+      "evidence": {
+        "kind": "observed",
+        "note": "The \"Play Windows startup sound\" check box.",
+        "refs": []
+      }
+    },
+    {
+      "id": "shell.wallpaper-quality",
+      "title": {
+        "en": "Do not recompress your wallpaper",
+        "es": "No recomprimir tu fondo de pantalla"
+      },
+      "desc": {
+        "en": "Keeps JPEG wallpapers at full quality.",
+        "es": "Mantiene los fondos JPEG a máxima calidad."
+      },
+      "level": "optional",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "signout",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Control Panel\\Desktop",
+          "name": "JPEGImportQuality",
+          "kind": "DWord",
+          "value": 100
+        }
+      ],
+      "evidence": {
+        "kind": "observed",
+        "note": "Windows re-encodes JPEG wallpapers at about 85 % unless this is set. Applies to wallpapers set afterwards.",
+        "refs": []
+      }
+    },
+    {
+      "id": "shell.logon-background-blur",
+      "title": {
+        "en": "Sharp background on the sign-in screen",
+        "es": "Fondo nítido en la pantalla de inicio de sesión"
+      },
+      "desc": {
+        "en": "Removes the blur behind the password box.",
+        "es": "Quita el desenfoque tras la contraseña."
+      },
+      "level": "optional",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\System",
+          "name": "DisableAcrylicBackgroundOnLogon",
+          "kind": "DWord",
+          "value": 1
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "\"Show clear logon background\" policy.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-logon"
+        ]
+      }
+    },
+    {
+      "id": "shell.verbose-status",
+      "title": {
+        "en": "Show what Windows is doing at startup and shutdown",
+        "es": "Mostrar qué hace Windows al arrancar y apagar"
+      },
+      "desc": {
+        "en": "Detailed messages instead of \"Please wait\".",
+        "es": "Mensajes detallados en vez de \"Espera\"."
+      },
+      "level": "optional",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System",
+          "name": "verbosestatus",
+          "kind": "DWord",
+          "value": 1
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "\"Display highly detailed status messages\" policy.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-logon"
+        ]
+      }
+    },
+    {
+      "id": "shell.snap-suggestions",
+      "title": {
+        "en": "No snap layout pop-ups",
+        "es": "Sin ventanitas de diseños de acoplamiento"
+      },
+      "desc": {
+        "en": "Hides the layout flyouts on the maximize button and the top edge; snapping with keys still works.",
+        "es": "Oculta los diseños del botón maximizar y del borde superior; acoplar con el teclado sigue funcionando."
+      },
+      "level": "optional",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "builds": {
+        "min": 22000
+      },
+      "restart": "explorer",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+          "name": "EnableSnapAssistFlyout",
+          "kind": "DWord",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+          "name": "EnableSnapBar",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "observed",
+        "note": "Settings > System > Multitasking > Snap windows. Windows 11.",
+        "refs": []
+      }
+    },
+    {
+      "id": "shell.snap-assist",
+      "title": {
+        "en": "Do not suggest a second window after snapping",
+        "es": "No sugerir otra ventana tras acoplar una"
+      },
+      "desc": {
+        "en": "Turns off Snap Assist.",
+        "es": "Desactiva el asistente de acoplamiento."
+      },
+      "level": "optional",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "explorer",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+          "name": "SnapAssist",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "observed",
+        "note": "Multitasking setting.",
+        "refs": []
+      }
+    },
+    {
+      "id": "shell.aero-shake",
+      "title": {
+        "en": "Shaking a window does not minimise the others",
+        "es": "Agitar una ventana no minimiza las demás"
+      },
+      "desc": {
+        "en": "Turns off \"title bar window shake\".",
+        "es": "Desactiva el \"agitar la barra de título\"."
+      },
+      "level": "optional",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+          "name": "DisallowShaking",
+          "kind": "DWord",
+          "value": 1
+        }
+      ],
+      "evidence": {
+        "kind": "observed",
+        "note": "Multitasking setting.",
+        "refs": []
+      }
+    },
+    {
+      "id": "shell.alt-tab-no-browser-tabs",
+      "title": {
+        "en": "Alt+Tab shows only windows, not browser tabs",
+        "es": "Alt+Tab muestra solo ventanas, no pestañas"
+      },
+      "desc": {
+        "en": "Edge tabs stop appearing as separate items.",
+        "es": "Las pestañas de Edge dejan de salir por separado."
+      },
+      "level": "optional",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+          "name": "MultiTaskingAltTabFilter",
+          "kind": "DWord",
+          "value": 3
+        }
+      ],
+      "evidence": {
+        "kind": "observed",
+        "note": "3 = windows only.",
+        "refs": []
+      }
+    },
+    {
+      "id": "shell.sticky-keys-prompt",
+      "title": {
+        "en": "No Sticky Keys pop-up when pressing Shift five times",
+        "es": "Sin ventana de Teclas especiales al pulsar Mayús cinco veces"
+      },
+      "desc": {
+        "en": "Turns off the keyboard shortcuts for Sticky Keys, Toggle Keys and high contrast. The features remain available in Settings.",
+        "es": "Desactiva los atajos de Teclas especiales, de alternancia y de contraste alto. Las funciones siguen en Configuración."
+      },
+      "level": "optional",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "signout",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Control Panel\\Accessibility\\StickyKeys",
+          "name": "Flags",
+          "kind": "String",
+          "value": "506"
+        },
+        {
+          "type": "registry",
+          "path": "HKCU\\Control Panel\\Accessibility\\ToggleKeys",
+          "name": "Flags",
+          "kind": "String",
+          "value": "58"
+        },
+        {
+          "type": "registry",
+          "path": "HKCU\\Control Panel\\Accessibility\\HighContrast",
+          "name": "Flags",
+          "kind": "String",
+          "value": "4194"
+        },
+        {
+          "type": "registry",
+          "path": "HKCU\\Control Panel\\Accessibility",
+          "name": "Warning Sounds",
+          "kind": "DWord",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "path": "HKCU\\Control Panel\\Accessibility",
+          "name": "Sound on Activation",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "observed",
+        "note": "Defaults are 510 and 62; clearing bit 4 removes the shortcut (SKF_HOTKEYACTIVE).",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/win32/api/winuser/ns-winuser-stickykeys"
+        ]
+      }
+    },
+    {
+      "id": "shell.autoplay",
+      "title": {
+        "en": "No AutoPlay when plugging in drives",
+        "es": "Sin reproducción automática al conectar unidades"
+      },
+      "desc": {
+        "en": "Windows does nothing on its own when you insert a USB stick or card.",
+        "es": "Windows no hace nada solo al insertar un USB o una tarjeta."
+      },
+      "level": "optional",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\AutoplayHandlers",
+          "name": "DisableAutoplay",
+          "kind": "DWord",
+          "value": 1
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Settings > AutoPlay, listed in Microsoft's settings reference.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/apps/develop/settings/settings-common"
+        ]
+      }
+    },
+    {
+      "id": "shell.first-logon-animation",
+      "title": {
+        "en": "No \"Hi, we are getting things ready\" for new users",
+        "es": "Sin la animación de bienvenida para usuarios nuevos"
+      },
+      "desc": {
+        "en": "New accounts reach the desktop without the intro animation.",
+        "es": "Las cuentas nuevas llegan al escritorio sin la animación."
+      },
+      "level": "optional",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System",
+          "name": "EnableFirstLogonAnimation",
+          "kind": "DWord",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Winlogon",
+          "name": "EnableFirstLogonAnimation",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "EnableFirstLogonAnimation policy.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-windowslogon"
+        ]
+      }
+    },
+    {
+      "id": "shell.restart-sign-in",
+      "title": {
+        "en": "Do not sign in automatically after an update restart",
+        "es": "No iniciar sesión sola tras reiniciar por actualización"
+      },
+      "desc": {
+        "en": "Windows stays at the sign-in screen until you type your password.",
+        "es": "Windows se queda en la pantalla de inicio hasta que escribas la contraseña."
+      },
+      "level": "optional",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System",
+          "name": "DisableAutomaticRestartSignOn",
+          "kind": "DWord",
+          "value": 1
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "ARSO policy.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-windowslogon"
+        ]
+      }
+    },
+    {
+      "id": "shell.taskbar-companion",
+      "title": {
+        "en": "Remove \"Ask Copilot\" from the taskbar",
+        "es": "Quitar \"Preguntar a Copilot\" de la barra de tareas"
+      },
+      "desc": {
+        "en": "Turns off the Copilot box that newer builds put in the taskbar search.",
+        "es": "Apaga el cuadro de Copilot que las versiones nuevas ponen en la búsqueda de la barra."
+      },
+      "level": "balanced",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "builds": {
+        "min": 26100
+      },
+      "restart": "explorer",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+          "name": "TaskbarCompanion",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "observed",
+        "note": "",
+        "refs": []
+      }
+    },
+    {
+      "id": "shell.notepad-ai",
+      "title": {
+        "en": "No AI features in Notepad",
+        "es": "Sin funciones de IA en el Bloc de notas"
+      },
+      "desc": {
+        "en": "Removes Write, Rewrite and Summarize from Notepad.",
+        "es": "Quita Escribir, Reescribir y Resumir del Bloc de notas."
+      },
+      "level": "balanced",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\WindowsNotepad",
+          "name": "DisableAIFeatures",
+          "kind": "DWord",
+          "value": 1
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Notepad policy DisableAIFeatures.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/client-management/manage-notepad"
+        ]
+      }
+    },
+    {
+      "id": "shell.notepad-store-banner",
+      "title": {
+        "en": "No Store advert inside Notepad",
+        "es": "Sin anuncio de la Store dentro del Bloc de notas"
+      },
+      "desc": {
+        "en": "Hides the banner that promotes the Store version of Notepad.",
+        "es": "Oculta el cartel que promociona la versión de la Store."
+      },
+      "level": "safe",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Notepad",
+          "name": "ShowStoreBanner",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "observed",
+        "note": "Banner present in the inbox notepad.exe of Windows 11.",
+        "refs": []
+      }
+    },
+    {
+      "id": "shell.scrollbars-always",
+      "title": {
+        "en": "Always show scroll bars",
+        "es": "Mostrar siempre las barras de desplazamiento"
+      },
+      "desc": {
+        "en": "Scroll bars no longer shrink when you are not using them.",
+        "es": "Las barras dejan de encogerse cuando no las usas."
+      },
+      "level": "optional",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "builds": {
+        "min": 22000
+      },
+      "restart": "signout",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Control Panel\\Accessibility",
+          "name": "DynamicScrollbars",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "observed",
+        "note": "Settings > Accessibility > Visual effects > Always show scrollbars.",
+        "refs": []
+      }
+    },
+    {
+      "id": "shell.touch-feedback",
+      "title": {
+        "en": "No circles when you touch the screen",
+        "es": "Sin círculos al tocar la pantalla"
+      },
+      "desc": {
+        "en": "Turns off touch and pen visual feedback.",
+        "es": "Desactiva el indicador visual del tacto y del lápiz."
+      },
+      "level": "optional",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "signout",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Control Panel\\Cursors",
+          "name": "ContactVisualization",
+          "kind": "DWord",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "path": "HKCU\\Control Panel\\Cursors",
+          "name": "GestureVisualization",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "observed",
+        "note": "Settings > Accessibility > Mouse pointer and touch.",
+        "refs": []
+      }
+    },
+    {
+      "id": "shell.shortcut-suffix",
+      "title": {
+        "en": "New shortcuts without the \"- Shortcut\" suffix",
+        "es": "Accesos directos nuevos sin el sufijo \"- Acceso directo\""
+      },
+      "desc": {
+        "en": "Only affects shortcuts created from now on.",
+        "es": "Solo afecta a los que crees a partir de ahora."
+      },
+      "level": "optional",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "signout",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer",
+          "name": "link",
+          "kind": "Binary",
+          "value": [
+            0,
+            0,
+            0,
+            0
+          ]
+        }
+      ],
+      "evidence": {
+        "kind": "observed",
+        "note": "Long-standing Explorer value.",
+        "refs": []
+      }
+    },
+    {
+      "id": "shell.last-active-click",
+      "title": {
+        "en": "Clicking a grouped app opens its last window",
+        "es": "Al pulsar una app agrupada se abre su última ventana"
+      },
+      "desc": {
+        "en": "One click instead of choosing from thumbnails.",
+        "es": "Un clic en vez de elegir entre miniaturas."
+      },
+      "level": "optional",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "explorer",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+          "name": "LastActiveClick",
+          "kind": "DWord",
+          "value": 1
+        }
+      ],
+      "evidence": {
+        "kind": "observed",
+        "note": "Explorer taskbar value.",
+        "refs": []
+      }
+    },
+    {
+      "id": "shell.live-tiles",
+      "title": {
+        "en": "Stop live tiles updating (Windows 10)",
+        "es": "Que los mosaicos de Inicio no se actualicen (Windows 10)"
+      },
+      "desc": {
+        "en": "Start tiles stay still.",
+        "es": "Los mosaicos se quedan fijos."
+      },
+      "level": "optional",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "builds": {
+        "max": 19045
+      },
+      "restart": "signout",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Policies\\Microsoft\\Windows\\CurrentVersion\\PushNotifications",
+          "name": "NoTileApplicationNotification",
+          "kind": "DWord",
+          "value": 1
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "\"Turn off tile notifications\" policy.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-wpn"
+        ]
+      }
+    },
+    {
+      "id": "shell.notification-center",
+      "title": {
+        "en": "Remove the notification centre",
+        "es": "Quitar el centro de notificaciones"
+      },
+      "desc": {
+        "en": "The panel behind the clock disappears; past notifications cannot be read.",
+        "es": "Desaparece el panel del reloj; no se pueden releer las notificaciones."
+      },
+      "level": "optional",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "breaks": {
+        "en": "Missed notifications and the calendar flyout are gone.",
+        "es": "Se pierden las notificaciones pasadas y el panel del calendario."
+      },
+      "restart": "explorer",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Policies\\Microsoft\\Windows\\Explorer",
+          "name": "DisableNotificationCenter",
+          "kind": "DWord",
+          "value": 1
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "\"Remove Notifications and Action Center\" policy.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-taskbar"
+        ]
+      }
+    },
+    {
+      "id": "shell.family-safety",
+      "title": {
+        "en": "Turn off Family Safety background tasks",
+        "es": "Desactivar las tareas de Protección infantil"
+      },
+      "desc": {
+        "en": "Only for PCs without child accounts.",
+        "es": "Solo para PCs sin cuentas infantiles."
+      },
+      "level": "optional",
+      "risk": "medium",
+      "security": true,
+      "undo": "full",
+      "breaks": {
+        "en": "Parental controls stop being applied to child accounts.",
+        "es": "El control parental deja de aplicarse a las cuentas de menores."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "task",
+          "path": "\\Microsoft\\Windows\\Shell\\",
+          "name": "FamilySafetyMonitor"
+        },
+        {
+          "type": "task",
+          "path": "\\Microsoft\\Windows\\Shell\\",
+          "name": "FamilySafetyRefreshTask"
+        },
+        {
+          "type": "task",
+          "path": "\\Microsoft\\Windows\\Shell\\",
+          "name": "FamilySafetyUpload"
+        }
+      ],
+      "evidence": {
+        "kind": "source",
+        "note": "Scheduled tasks named for Family Safety; disabling them stops their runs.",
+        "refs": []
+      }
+    },
+    {
+      "id": "shell.new-app-alert",
+      "title": {
+        "en": "No \"you have a new app that can open this file\" notices",
+        "es": "Sin avisos de \"tienes una app nueva que puede abrir este archivo\""
+      },
+      "desc": {
+        "en": "Stops that pop-up after installing programs.",
+        "es": "Quita ese aviso al instalar programas."
+      },
+      "level": "balanced",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\Explorer",
+          "name": "NoNewAppAlert",
+          "kind": "DWord",
+          "value": 1
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "\"Do not show the new application installed notification\" policy.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-windowsexplorer"
+        ]
+      }
+    },
+    {
+      "id": "shell.account-health-toast",
+      "title": {
+        "en": "No Microsoft account \"health\" notifications",
+        "es": "Sin notificaciones de \"estado\" de la cuenta Microsoft"
+      },
+      "desc": {
+        "en": "Silences the account prompts sent as notifications.",
+        "es": "Silencia los avisos de cuenta que llegan como notificación."
+      },
+      "level": "balanced",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Notifications\\Settings\\Windows.SystemToast.AccountHealth",
+          "name": "Enabled",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "observed",
+        "note": "Per-sender notification switch.",
+        "refs": []
+      }
+    },
+    {
+      "id": "shell.restart-apps",
+      "title": {
+        "en": "Do not reopen your apps after restarting",
+        "es": "No reabrir tus apps tras reiniciar"
+      },
+      "desc": {
+        "en": "Turns off \"Automatically save my restartable apps\".",
+        "es": "Desactiva \"Guardar mis aplicaciones reiniciables y reiniciarlas\"."
+      },
+      "level": "optional",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows NT\\CurrentVersion\\Winlogon",
+          "name": "RestartApps",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "observed",
+        "note": "Settings > Accounts > Sign-in options.",
+        "refs": []
+      }
+    }
+  ],
+  "rejected": [
+    {
+      "targets": [
+        "reg|*|hasLabel",
+        "reg|*|keyExistenceOnly",
+        "reg|*]\\r\\n*",
+        "reg|*|description*",
+        "reg|*\\u0027|*",
+        "reg|*\\u0022|*",
+        "reg|*|RegistryValueKind*",
+        "reg|*|*valueName*",
+        "reg|*|winreg.*",
+        "reg|*|null",
+        "reg|*|string.Empty*",
+        "reg|*|RunContext.User*",
+        "reg|*|*2>nul*",
+        "reg|HKCR\\...|*",
+        "reg|HKCU\\...*",
+        "reg|*{pair.Key}*",
+        "reg|*|state ? 1 : 0"
+      ],
+      "why": "not-a-change",
+      "reason": "Extraction artefacts: probe-manifest labels, escaped .reg text and code fragments, not registry values.",
+      "refs": []
+    },
+    {
+      "targets": [
+        "reg|HKCR\\*\\shell\\*",
+        "reg|HKCR\\Directory\\*",
+        "reg|HKCR\\Drive\\*",
+        "reg|HKCR\\DesktopBackground\\*",
+        "reg|HKCR\\LibraryFolder\\*",
+        "reg|HKCR\\Folder\\*",
+        "reg|HKCR\\exefile\\*",
+        "reg|HKCR\\Msi.Package\\*",
+        "reg|HKCR\\VBSFile\\*",
+        "reg|HKCR\\Microsoft.PowerShell*",
+        "reg|HKLM\\Software\\Classes\\*",
+        "reg|HKCU\\SOFTWARE\\Classes\\[*]\\*",
+        "reg|HKCU\\SOFTWARE\\Classes\\Directory\\*",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\CommandStore\\*",
+        "reg|HKLM\\*TakeOwnership*"
+      ],
+      "why": "out-of-scope",
+      "reason": "We add no menus of our own.",
+      "refs": []
+    },
+    {
+      "targets": [
+        "reg|HKCR\\*",
+        "reg|HKCU\\*\\FileExts\\*",
+        "reg|HKCU\\SOFTWARE\\Classes\\.*",
+        "reg|HKLM\\SOFTWARE\\RegisteredApplications|*",
+        "reg|HKLM\\*\\Capabilities|*"
+      ],
+      "why": "out-of-scope",
+      "reason": "File associations and classic Photo Viewer registration: a choice of default apps, not debloating.",
+      "refs": []
+    },
+    {
+      "targets": [
+        "reg|HKCU\\Software\\ExplorerPatcher|*",
+        "reg|HKLM\\SOFTWARE\\FSLogix\\*",
+        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\RunOnce|*",
+        "reg|HKLM\\*\\RunOnce|*"
+      ],
+      "why": "out-of-scope",
+      "reason": "Tool-private settings or third-party products.",
+      "refs": []
+    },
+    {
+      "targets": [
+        "reg|HKCU\\Control Panel\\International*"
+      ],
+      "why": "out-of-scope",
+      "reason": "Regional formats, keyboard and language preferences belong to the user.",
+      "refs": []
+    },
+    {
+      "targets": [
+        "reg|HKCU\\Control Panel\\Cursors|AppStarting",
+        "reg|HKCU\\Control Panel\\Cursors|Arrow",
+        "reg|HKCU\\Control Panel\\Cursors|Crosshair",
+        "reg|HKCU\\Control Panel\\Cursors|Hand",
+        "reg|HKCU\\Control Panel\\Cursors|Help",
+        "reg|HKCU\\Control Panel\\Cursors|IBeam",
+        "reg|HKCU\\Control Panel\\Cursors|No",
+        "reg|HKCU\\Control Panel\\Cursors|NWPen",
+        "reg|HKCU\\Control Panel\\Cursors|Scheme Source",
+        "reg|HKCU\\Control Panel\\Cursors|SizeAll",
+        "reg|HKCU\\Control Panel\\Cursors|SizeNESW",
+        "reg|HKCU\\Control Panel\\Cursors|SizeNS",
+        "reg|HKCU\\Control Panel\\Cursors|SizeNWSE",
+        "reg|HKCU\\Control Panel\\Cursors|SizeWE",
+        "reg|HKCU\\Control Panel\\Cursors|UpArrow",
+        "reg|HKCU\\Control Panel\\Cursors|Wait",
+        "reg|HKCU\\Control Panel\\Cursors|Person",
+        "reg|HKCU\\Control Panel\\Cursors|Pin",
+        "reg|HKCU\\Control Panel\\Cursors|(Default)",
+        "reg|HKCU\\Control Panel\\Desktop|wallpaper*",
+        "reg|HKCU\\Control Panel\\Desktop|TileWallpaper",
+        "reg|HKCU\\Control Panel\\Desktop|Transcoded*",
+        "reg|HKCU\\*\\Explorer\\Wallpapers|*",
+        "reg|HKCU\\*\\Explorer\\Accent|*",
+        "reg|HKCU\\Control Panel\\Personalization\\*",
+        "reg|HKCU\\*\\ContentDeliveryManager|SlideshowEnabled",
+        "reg|HKCU\\*\\Themes\\History*",
+        "reg|HKCU\\*\\Themes|*",
+        "reg|HKCU\\*\\ThemeManager|*",
+        "reg|HKLM\\*\\PersonalizationCSP|*",
+        "reg|HKU\\*\\Personalization|ThemeFile"
+      ],
+      "why": "out-of-scope",
+      "reason": "Cursor scheme, wallpaper, accent colour and theme files are personal looks a preset must not overwrite.",
+      "refs": []
+    },
+    {
+      "targets": [
+        "reg|*\\Explorer\\Taskband*",
+        "reg|*\\Explorer\\StuckRects3|*",
+        "reg|*|ConfigureStartPins*",
+        "reg|*|LockedStartLayout",
+        "reg|*|StartLayoutFile",
+        "task|\\Microsoft\\Windows\\Start Menu\\*",
+        "task|\\Microsoft\\Windows\\Shell\\*.xml"
+      ],
+      "why": "out-of-scope",
+      "reason": "Pinned items, Start layout files and taskbar layout are the user's; wiping them destroys their setup. Taskband Favorites is also protected by UCPD.",
+      "refs": []
+    },
+    {
+      "targets": [
+        "task|\\Microsoft\\Windows\\Explorer*",
+        "task|\\Microsoft\\Windows\\Themes\\*"
+      ],
+      "why": "not-a-change",
+      "reason": "Paths of files or folders that a script deletes or reads (icon cache, wallpaper cache, Start Menu shortcuts), mis-extracted as tasks.",
+      "refs": []
+    },
+    {
+      "targets": [
+        "reg|HKCU\\*\\Explorer\\User Shell Folders|*",
+        "reg|HKCU\\*\\Explorer\\Shell Folders|*",
+        "reg|HKCU\\Software\\Classes\\Local Settings\\*",
+        "reg|HKCU\\*\\FolderTypes\\*",
+        "reg|HKLM\\*\\Explorer\\FolderTypes|*",
+        "reg|HKCU\\*\\Explorer\\Search\\Preferences|*"
+      ],
+      "why": "out-of-scope",
+      "reason": "Known folder redirection and per-folder view state: changing it moves or re-sorts user data.",
+      "refs": []
+    },
+    {
+      "targets": [
+        "reg|HKLM\\*\\FolderDescriptions\\*",
+        "reg|HKLM\\*\\MyComputer\\NameSpace\\*",
+        "reg|HKLM\\*\\Desktop\\NameSpace*",
+        "reg|HKLM\\*\\Explorer\\Advanced\\NavPane\\*",
+        "reg|HKCU\\*\\HideDesktopIcons\\*",
+        "reg|HKCU\\*\\Explorer\\Desktop\\NameSpace\\*"
+      ],
+      "why": "out-of-scope",
+      "reason": "Hides user folders in This PC or in the file dialogs. Cosmetic, per-GUID and easy to mistake for lost files.",
+      "refs": []
+    },
+    {
+      "targets": [
+        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced|TaskbarDa",
+        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Feeds|ShellFeedsTaskbarViewMode"
+      ],
+      "why": "obsolete",
+      "reason": "The UCPD driver refuses writes to these from powershell.exe and reg.exe (tested on build 26100). The widgets and feeds policies do the job.",
+      "refs": [
+        "https://kolbi.cz/blog/2024/04/03/userchoice-protection-driver-ucpd-sys/"
+      ]
+    },
+    {
+      "targets": [
+        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager|RemediationRequired",
+        "reg|*|SearchboxTaskbarModeCache",
+        "reg|*|AppliedDPI",
+        "reg|HKCU\\*\\Explorer\\RunMRU|*",
+        "reg|HKCU\\*\\Explorer\\SyncRootManager|*"
+      ],
+      "why": "not-a-change",
+      "reason": "Windows caches or internal state that it rewrites itself.",
+      "refs": []
+    },
+    {
+      "targets": [
+        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager|DisableWindowsConsumerFeatures",
+        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager|DisableTailoredExperiencesWithDiagnosticData",
+        "reg|HKCU\\Software\\Policies\\Microsoft\\Windows\\CloudContent|DisableWindowsConsumerFeatures",
+        "reg|HKLM\\*\\CloudContent|DisableWindowsConsumerFeature",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\CloudContent|DisableWindowsSpotlightFeatures",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\CloudContent|DisableWindowsSpotlightOn*",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\CloudContent|DisableWindowsSpotlightWindowsWelcomeExperience",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\CloudContent|DisableThirdPartySuggestions"
+      ],
+      "why": "obsolete",
+      "reason": "Not a real switch for this: DisableWindowsConsumerFeatures only works as a machine policy, and the ContentDeliveryManager or HKCU copies are ignored.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-experience"
+      ]
+    },
+    {
+      "targets": [
+        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager|SubscribedContent-202914Enabled",
+        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager|SubscribedContent-280810Enabled",
+        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager|SubscribedContent-280811Enabled",
+        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager|SubscribedContent-280815Enabled",
+        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager|SubscribedContent-314559Enabled",
+        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager|SubscribedContent-314563Enabled",
+        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager|SubscribedContent-88000326Enabled"
+      ],
+      "why": "obsolete",
+      "reason": "Content ids for Windows 10 1507-1709 features (People, OneDrive sync promos, early Start suggestions) or unknown ids with no observed effect on supported builds.",
+      "refs": []
+    },
+    {
+      "targets": [
+        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Search|CanCortanaBeEnabled",
+        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Search|CortanaEnabled",
+        "reg|HKLM\\*|CortanaEnabled",
+        "reg|HKLM\\*|CortanaConsent",
+        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Search|DeviceHistoryEnabled",
+        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Search|HistoryViewEnabled",
+        "reg|HKCU\\*\\Windows Search|CortanaConsent",
+        "reg|HKCU\\*\\Windows Search|AllowCortana",
+        "reg|HKLM\\*\\Search|BingSearchEnabled",
+        "reg|HKLM\\*|BingSearchEnabled",
+        "reg|HKCU\\*\\Search|VoiceShortcut",
+        "reg|HKLM\\*\\Search|CortanaInAmbientMode",
+        "reg|HKCU\\*\\Search|DisableSearchBoxSuggestions",
+        "reg|HKCU\\Software\\Policies\\Microsoft\\Windows|DisableSearchBoxSuggestions",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\Explorer|DisableSearchBoxSuggestions"
+      ],
+      "why": "obsolete",
+      "reason": "Windows 10 My People, Cortana, Meet-era and tablet leftovers that no supported build reads or that duplicate the entries above.",
+      "refs": []
+    },
+    {
+      "targets": [
+        "service|WSearch",
+        "reg|HKLM\\*\\Windows Search|DisableSearch",
+        "reg|HKLM\\*\\Services\\WSearch|*"
+      ],
+      "why": "out-of-scope",
+      "reason": "Removes search altogether or disables the indexer: that breaks finding apps and files. Indexing is a performance decision, not a shell one.",
+      "refs": []
+    },
+    {
+      "targets": [
+        "service|TabletInputService"
+      ],
+      "why": "harmful",
+      "reason": "Text input, touch keyboard and input method components stop working (no typing in Start or Settings on touch devices).",
+      "refs": []
+    },
+    {
+      "targets": [
+        "service|Netlogon"
+      ],
+      "why": "harmful",
+      "reason": "Domain sign-in depends on it.",
+      "refs": []
+    },
+    {
+      "targets": [
+        "reg|HKLM\\*\\Explorer|NoDataExecutionPrevention",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System|DisableCAD",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System|EnableSecureUIAPaths",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System|EnableVirtualization",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System|FilterAdministratorToken",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System|EnableLinkedConnections",
+        "reg|HKLM\\*\\Winlogon|AutoAdminLogon",
+        "reg|HKLM\\*\\Winlogon|DefaultPassword",
+        "reg|HKLM\\*\\Winlogon|DefaultUserName",
+        "reg|HKLM\\*\\Winlogon|DefaultDomainName",
+        "reg|HKLM\\*\\Winlogon|AutoLogonCount",
+        "reg|HKLM\\*\\Winlogon|Userinit",
+        "reg|HKLM\\*\\Winlogon|DisableLockWorkstation",
+        "reg|HKLM\\*\\Winlogon|AutoRestartShell",
+        "reg|HKLM\\*\\FirewallPolicy\\*",
+        "reg|HKLM\\*\\Image File Execution Options\\*"
+      ],
+      "why": "harmful",
+      "reason": "Lowers or breaks a protection (DEP for Explorer, secure attention, UAC helpers, admin filtering).",
+      "refs": []
+    },
+    {
+      "targets": [
+        "reg|*\\Policies\\Explorer|DisallowRun*",
+        "reg|*\\DisallowRun|*",
+        "reg|*|SettingsPageVisibility",
+        "reg|*|NoStartMenuMorePrograms",
+        "reg|*|DisableTaskbarPosition",
+        "reg|*|DisableTaskbarSize",
+        "reg|*|ClassicShell",
+        "reg|*|NoCustomizeThisFolder",
+        "reg|*|NoNetConnectDisconnect",
+        "reg|*|NoReadingPane",
+        "reg|*|NoRecycleFiles",
+        "reg|*|NoTaskGrouping",
+        "reg|*|NoWindowMinimizingShortcuts",
+        "reg|*|NoChangingLockScreen",
+        "reg|*|NoChangingSoundScheme",
+        "reg|*|NoPinningStoreToTaskbar",
+        "reg|HKLM\\*\\Personalization|LockScreenOverlaysDisabled",
+        "reg|*|NoRemoteDestinations",
+        "reg|*|NoTrayItemsDisplay"
+      ],
+      "why": "out-of-scope",
+      "reason": "Restricts what the user may do (kiosk or school lockdown policies), which is not removing bloat.",
+      "refs": []
+    },
+    {
+      "targets": [
+        "reg|HKCU\\Control Panel\\UnsupportedHardwareNotificationCache|*",
+        "reg|*\\OOBE|BypassNRO*",
+        "reg|*\\OOBE|ProtectYourPC",
+        "reg|*\\OOBE|DisableOnline",
+        "reg|HKLM\\SYSTEM\\Setup\\*",
+        "reg|HKLM\\mount*",
+        "reg|HKLM\\defuser*",
+        "reg|HKU\\*"
+      ],
+      "why": "out-of-scope",
+      "reason": "Sends unsupported-hardware watermark suppression or OOBE network bypass: setup/installation tricks that belong to an install answer file, not to debloating an installed PC.",
+      "refs": []
+    },
+    {
+      "targets": [
+        "reg|HKLM\\*\\Explorer\\VolumeCaches\\*"
+      ],
+      "why": "not-a-change",
+      "reason": "Disk Cleanup profile flags set just before running cleanmgr; they are not a setting.",
+      "refs": []
+    },
+    {
+      "targets": [
+        "reg|HKLM\\*\\Explorer\\VisualEffects\\*"
+      ],
+      "why": "placebo",
+      "reason": "Performance-options defaults for new profiles; the live setting is what matters.",
+      "refs": []
+    },
+    {
+      "targets": [
+        "reg|HKCU\\Control Panel\\Desktop\\WindowMetrics|*Height",
+        "reg|HKCU\\Control Panel\\Desktop\\WindowMetrics|*Width",
+        "reg|HKCU\\Control Panel\\Desktop|LogPixels",
+        "reg|HKCU\\Control Panel\\Desktop|Win8DpiScaling",
+        "reg|HKCU\\Control Panel\\Desktop|EnablePerProcessSystemDPI",
+        "reg|HKCU\\Control Panel\\Desktop|CursorBlinkRate",
+        "reg|HKCU\\Control Panel\\Desktop|PreferredUILanguages",
+        "reg|HKCU\\Control Panel\\Desktop|PaintDesktopVersion",
+        "reg|HKCU\\Control Panel\\Desktop|AutoColorization",
+        "reg|HKCU\\Control Panel\\Desktop|DockMoving"
+      ],
+      "why": "out-of-scope",
+      "reason": "UI scaling, fonts, scroll bar and caption metrics are personal comfort settings.",
+      "refs": []
+    },
+    {
+      "targets": [
+        "reg|HKCU\\Control Panel\\Desktop|FontSmoothing",
+        "reg|HKCU\\Control Panel\\Desktop|DragFullWindows",
+        "reg|HKCU\\Control Panel\\Desktop|WindowArrangementActive",
+        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced|IconsOnly"
+      ],
+      "why": "harmful",
+      "reason": "Turning these off removes font smoothing, window dragging contents or the ability to snap windows, which most people read as something broken.",
+      "refs": []
+    },
+    {
+      "targets": [
+        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced|EnableTaskGroups",
+        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced|ExtendedUIHoverTime",
+        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced|FolderContentsInfoTip",
+        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced|HideDrivesWithNoMedia",
+        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced|HideMergeConflicts",
+        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced|IconSizePreference",
+        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced|MMTaskbarEnabled",
+        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced|MMTaskbarMode",
+        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced|NavPaneExpandToCurrentFolder",
+        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced|NavPaneShowAllCloudStates",
+        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced|NavPaneShowAllFolders",
+        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced|PersistBrowsers",
+        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced|SharingWizardOn",
+        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced|ShowDriveLettersFirst",
+        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced|ShowEncryptCompressedColor",
+        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced|ShowInfoTip",
+        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced|ShowNotificationIcon",
+        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced|ShowPreviewHandlers",
+        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced|ShowTypeOverlay",
+        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced|Start_PowerButtonAction",
+        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced|TaskbarBadges",
+        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced|TaskbarFlashing",
+        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced|TaskbarSd",
+        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced|TaskbarSn",
+        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced|TaskbarSmallIcons",
+        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced|TypeAhead",
+        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced|VirtualDesktopAltTabFilter",
+        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced|VirtualDesktopTaskbarFilter",
+        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced|DisableThumbnailCache",
+        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced|FileExplorerInTouchImprovement",
+        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced|ShouldPrelaunchFileExplorer",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\Explorer|DisableFileExplorerPrelaunch",
+        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer|IconUnderline",
+        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer|ShellState",
+        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer|ShowDriveLettersFirst",
+        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer|NoPreviousVersionsPage",
+        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer|CabinetState",
+        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\CabinetState|Settings",
+        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Start|HideUserInformation",
+        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Start|ShowAllAppsSection",
+        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Start|ShowPinnedSection",
+        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Start|ShowRecentSection",
+        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Start|ShowSuggestedFiles",
+        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Start|StartMenuSize",
+        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Start|VisiblePlaces",
+        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Start|RightCompanionToggledOpen",
+        "reg|HKCU\\*\\Themes\\Personalize|ColorPrevalence",
+        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\SearchSettings|SafeSearchMode",
+        "reg|HKCU\\Control Panel\\Accessibility|MessageDuration",
+        "reg|HKCU\\Control Panel\\Desktop|DstNotification",
+        "reg|HKCU\\Software\\Microsoft\\Accessibility|MaximizeWindowsByDefault",
+        "reg|HKCU\\Software\\Microsoft\\Notepad|fWrap",
+        "reg|HKCU\\*\\TabletTip\\1.7|*",
+        "reg|HKCU\\*\\DesktopSpotlight\\Settings|EnabledState",
+        "reg|HKLM\\*\\Explorer\\FlyoutMenuSettings|*",
+        "reg|HKLM\\*\\Explorer\\Shell Icons|*",
+        "reg|HKLM\\*\\Explorer|MaxCachedIcons",
+        "reg|HKLM\\*\\Explorer|AicEnabled",
+        "reg|*\\CurrentVersion\\Explorer\\AutoComplete|*",
+        "reg|HKLM\\*\\CurrentVersion\\Explorer|AutoComplete",
+        "reg|HKLM\\*\\Windows Search|AllowIndexingEncryptedStoresOrItems",
+        "reg|HKLM\\*\\Windows Search|AlwaysUseAutoLangDetection"
+      ],
+      "why": "out-of-scope",
+      "reason": "Folder view, multi-monitor, taskbar corner and Start layout preferences with their own switch in Settings or Folder Options: no bloat involved, left to the user.",
+      "refs": []
+    },
+    {
+      "targets": [
+        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced|DITest",
+        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced|TaskbarSize"
+      ],
+      "why": "placebo",
+      "reason": "No Windows component is known to read it for a visible effect.",
+      "refs": []
+    },
+    {
+      "targets": [
+        "reg|HKLM\\*\\Explorer|HubMode",
+        "reg|HKLM\\*\\Explorer|DisableEdgeDesktopShortcutCreation",
+        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Feeds|ShellFeedsTaskbarOpenOnHover",
+        "reg|HKLM\\*\\Microsoft Antimalware|AllowFastServiceStartup"
+      ],
+      "why": "obsolete",
+      "reason": "Belongs to features or builds that are gone (Windows 8 hubs, legacy Edge shortcut, Windows 10 feed hover, other antimalware product).",
+      "refs": []
+    },
+    {
+      "targets": [
+        "reg|HKCU\\Software\\Policies\\Microsoft\\Windows|CloudContent",
+        "reg|HKLM\\Software\\Microsoft\\Windows\\CurrentVersion|Search",
+        "reg|HKLM\\*\\Themes\\Personalize|AppsUseLightTheme",
+        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Search|BackgroundAppGlobalToggle"
+      ],
+      "why": "not-a-change",
+      "reason": "",
+      "refs": []
+    },
+    {
+      "targets": [
+        "reg|*\\Policies\\Explorer|ClearRecentDocsOnExit",
+        "reg|*\\Policies\\Explorer|NoRecentDocsHistory",
+        "reg|*\\Policies\\Explorer|NoAutoTrayNotify",
+        "reg|HKCU\\*\\Policies\\Explorer|NoResolveSearch",
+        "reg|HKCU\\*\\Policies\\Explorer|NoResolveTrack"
+      ],
+      "why": "out-of-scope",
+      "reason": "Same decision as the Start recent items and recommended entries, by a second route.",
+      "refs": []
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SOFTWARE\\Microsoft\\PolicyManager\\*",
+        "reg|*\\PushNotifications|NoCloudApplicationNotification",
+        "reg|*\\Policies\\Explorer|NoLowDiskSpaceChecks",
+        "reg|HKLM\\*\\Explorer|NoAutoplayfornonVolume"
+      ],
+      "why": "harmful",
+      "reason": "Fakes the edition (PolicyManager education flag) or blocks every push notification, or hides low disk space warnings.",
+      "refs": []
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Services\\*|DelayedAutoStart",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Services\\EventLog\\*"
+      ],
+      "why": "out-of-scope",
+      "reason": "Startup timing and type of services is not a shell decision.",
+      "refs": []
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Services\\NlaSvc\\*",
+        "service|Themes",
+        "service|ShellHWDetection",
+        "service|seclogon",
+        "reg|HKLM\\*\\Policies\\System|*StartupTasks",
+        "reg|HKLM\\*\\Policies\\System|NoConnectedUser"
+      ],
+      "why": "harmful",
+      "reason": "Disabling network connectivity probing or Windows core services breaks network status, sign-in helpers or themes.",
+      "refs": []
+    },
+    {
+      "targets": [
+        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced|AlwaysShowMenus",
+        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced|DisabledHotkeys",
+        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced|DontUsePowerShellOnWinX",
+        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced|HideIcons",
+        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced|IsBatteryPercentageEnabled",
+        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced|TaskbarAcrylicOpacity",
+        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced|TaskbarSi",
+        "reg|HKCU\\*\\Explorer\\ControlPanel|*",
+        "reg|HKCU\\*\\Explorer\\Ribbon|*",
+        "reg|HKCU\\*\\ImmersiveShell|*",
+        "reg|HKLM\\*\\ImmersiveShell|*",
+        "reg|HKCU\\*\\Explorer\\NamingTemplates|*",
+        "reg|HKCU\\*\\Explorer|MultipleInvokePromptMinimum",
+        "reg|HKCU\\*\\Explorer\\MultiTaskingView\\*",
+        "reg|HKCU\\*\\AutoplayHandlers\\*",
+        "reg|*\\Policies\\Explorer|ConfirmFileDelete",
+        "reg|HKLM\\*\\QuietHours\\*",
+        "reg|HKCU\\*\\Notifications\\Settings\\Microsoft.Windows.Explorer|*",
+        "reg|HKLM\\*\\Explorer|NoPreviousVersionsPage"
+      ],
+      "why": "out-of-scope",
+      "reason": "Desktop, Control Panel, ribbon, tablet-mode and power-user view preferences left to the user.",
+      "refs": []
+    },
+    {
+      "targets": [
+        "reg|*\\Accessibility*",
+        "reg|HKCU\\Software\\Microsoft\\Narrator\\*",
+        "reg|HKLM\\*\\OOBE|DisableVoice",
+        "reg|HKCU\\AppEvents\\*",
+        "reg|HKCU\\Control Panel\\Accessibility\\SlateLaunch|*",
+        "reg|HKCU\\Control Panel\\Accessibility\\SoundSentry|*"
+      ],
+      "why": "out-of-scope",
+      "reason": "Narrator, accessibility configuration and startup sounds used during setup or by assistive technology.",
+      "refs": []
+    },
+    {
+      "targets": [
+        "reg|HKCU\\*\\Policies\\*|0",
+        "reg|HKCU\\*Search # HKCU key is needed|*",
+        "reg|*\\Browser Helper Objects|true)",
+        "reg|HKLM\\*\\WindowsFeatureCategories|*",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\CurrentVersion|PushNotifications",
+        "reg|HKLM\\*\\Policies|Explorer",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows|CloudContent"
+      ],
+      "why": "not-a-change",
+      "reason": "Garbled extractions.",
+      "refs": []
+    },
+    {
+      "targets": [
+        "reg|HKCU\\Software\\Policies\\Microsoft\\Windows\\CloudContent|DisableWindowsSpotlightOn*",
+        "reg|HKCU\\Software\\Policies\\Microsoft\\Windows\\CloudContent|DisableWindowsSpotlightWindowsWelcomeExperience",
+        "reg|HKCU\\Software\\Policies\\Microsoft\\Windows\\CloudContent|DisableCloudOptimizedContent",
+        "reg|HKCU\\Software\\Policies\\Microsoft\\Windows\\CloudContent|ConfigureWindowsSpotlight",
+        "reg|HKCU\\Software\\Policies\\Microsoft\\Windows\\CloudContent|IncludeEnterpriseSpotlight",
+        "reg|HKCU\\Software\\Policies\\Microsoft\\Dsh|AllowNewsAndInterests",
+        "reg|HKLM\\*\\Dsh|DisableWidgetsBoard",
+        "reg|HKLM\\*\\Windows Search|AllowNewsAndInterests",
+        "reg|HKLM\\*\\Windows Search|SearchOnTaskbarMode",
+        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager|ScoobeSystemSettingEnabled",
+        "reg|HKCU\\*\\Feeds\\DSB|*",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Personalization|NoLockScreen",
+        "reg|HKCU\\Software\\Policies\\Microsoft\\Windows\\Explorer|HidePeopleBar",
+        "reg|HKCU\\Software\\Policies\\Microsoft\\Windows\\Explorer|HideRecentlyAddedApps",
+        "reg|HKCU\\Software\\Policies\\Microsoft\\Windows\\Explorer|HideTaskViewButton",
+        "reg|HKCU\\Software\\Policies\\Microsoft\\Windows\\Explorer|ShowOrHideMostUsedApps",
+        "reg|HKCU\\Software\\Policies\\Microsoft\\Windows\\Explorer|HideCategoryView",
+        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer|NoStartMenuMFUprogramsList",
+        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer|NoInternetOpenWith",
+        "reg|HKCU\\*\\VisualEffects|VisualFXSetting"
+      ],
+      "why": "obsolete",
+      "reason": "Narrower duplicates of the Spotlight, widgets and notification policies used by the entries, or HKCU copies of machine policies.",
+      "refs": []
+    }
+  ]
+}

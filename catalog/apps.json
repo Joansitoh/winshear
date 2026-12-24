@@ -1,0 +1,3587 @@
+{
+  "area": "apps",
+  "title": {
+    "en": "Apps",
+    "es": "Aplicaciones"
+  },
+  "entries": [
+    {
+      "id": "apps.sponsored-games",
+      "title": {
+        "en": "Remove sponsored games (Candy Crush and others)",
+        "es": "Quitar juegos patrocinados (Candy Crush y otros)"
+      },
+      "desc": {
+        "en": "Removes the games Windows or your PC maker installs as advertising.",
+        "es": "Quita los juegos que Windows o el fabricante instalan como publicidad."
+      },
+      "level": "balanced",
+      "risk": "low",
+      "security": false,
+      "undo": "partial",
+      "undoNote": {
+        "en": "Windows cannot reinstall all of it for you: look in the Microsoft Store for what is still there. Local data is lost.",
+        "es": "Windows no puede reinstalarlo todo por ti: busca en Microsoft Store lo que siga allí. Los datos locales se pierden."
+      },
+      "breaks": {
+        "en": "If you play one of them, it is removed too, with progress not saved online.",
+        "es": "Si juegas a alguno, también se quita, con el progreso que no esté en la nube."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "appx",
+          "name": "king.com.*"
+        },
+        {
+          "type": "appx",
+          "name": "A278AB0D.DisneyMagicKingdoms"
+        },
+        {
+          "type": "appx",
+          "name": "A278AB0D.MarchofEmpires"
+        },
+        {
+          "type": "appx",
+          "name": "D52A8D61.FarmVille2CountryEscape"
+        },
+        {
+          "type": "appx",
+          "name": "flaregamesGmbH.RoyalRevolt2"
+        },
+        {
+          "type": "appx",
+          "name": "GAMELOFTSA.Asphalt8Airborne"
+        },
+        {
+          "type": "appx",
+          "name": "Microsoft.Asphalt8Airborne"
+        },
+        {
+          "type": "appx",
+          "name": "Nordcurrent.CookingFever"
+        },
+        {
+          "type": "appx",
+          "name": "Playtika.CaesarsSlotsFreeCasino"
+        }
+      ],
+      "evidence": {
+        "kind": "source",
+        "note": "Plain removal of a Store package;",
+        "refs": []
+      }
+    },
+    {
+      "id": "apps.sponsored-streaming",
+      "title": {
+        "en": "Remove preinstalled streaming apps (Netflix, Disney+, Prime Video...)",
+        "es": "Quitar apps de streaming preinstaladas (Netflix, Disney+, Prime Video...)"
+      },
+      "desc": {
+        "en": "Removes video and radio apps that come as advertising. The websites keep working.",
+        "es": "Quita apps de vídeo y radio que vienen como publicidad. Las webs siguen funcionando."
+      },
+      "level": "balanced",
+      "risk": "low",
+      "security": false,
+      "undo": "partial",
+      "undoNote": {
+        "en": "Netflix, Prime Video and Disney+ are reinstalled from the Store; the others you install yourself. Downloads are lost.",
+        "es": "Netflix, Prime Video y Disney+ se reinstalan desde la Store; las demás las instalas tú. Las descargas se pierden."
+      },
+      "breaks": {
+        "en": "Also removes them if you installed them yourself, including offline downloads.",
+        "es": "También las quita si las instalaste tú, incluidas las descargas sin conexión."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "appx",
+          "name": "4DF9E0F8.Netflix",
+          "storeId": "9WZDNCRFJ3TJ"
+        },
+        {
+          "type": "appx",
+          "name": "AmazonVideo.PrimeVideo",
+          "storeId": "9P6RC76MSMMJ"
+        },
+        {
+          "type": "appx",
+          "name": "Disney.37853FC22B2CE",
+          "storeId": "9NXQXXLFST89"
+        },
+        {
+          "type": "appx",
+          "name": "HuluLLC.HuluPlus"
+        },
+        {
+          "type": "appx",
+          "name": "SlingTVLLC.SlingTV"
+        },
+        {
+          "type": "appx",
+          "name": "CAF9E577.Plex"
+        },
+        {
+          "type": "appx",
+          "name": "ClearChannelRadioDigital.iHeartRadio"
+        },
+        {
+          "type": "appx",
+          "name": "TuneIn.TuneInRadio"
+        },
+        {
+          "type": "appx",
+          "name": "PandoraMediaInc.29680B314EFC2"
+        }
+      ],
+      "evidence": {
+        "kind": "source",
+        "note": "Plain removal of a Store package; Store ids checked against the Microsoft Store catalogue.",
+        "refs": [
+          "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9WZDNCRFJ3TJ&market=US&languages=en-US",
+          "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9P6RC76MSMMJ&market=US&languages=en-US",
+          "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9NXQXXLFST89&market=US&languages=en-US"
+        ]
+      }
+    },
+    {
+      "id": "apps.sponsored-social",
+      "title": {
+        "en": "Remove preinstalled social apps (TikTok, Instagram, Facebook, LinkedIn...)",
+        "es": "Quitar redes sociales preinstaladas (TikTok, Instagram, Facebook, LinkedIn...)"
+      },
+      "desc": {
+        "en": "Removes social network apps that come as advertising. The websites keep working.",
+        "es": "Quita las apps de redes sociales que vienen como publicidad. Las webs siguen funcionando."
+      },
+      "level": "balanced",
+      "risk": "low",
+      "security": false,
+      "undo": "partial",
+      "undoNote": {
+        "en": "Facebook, Instagram, TikTok and LinkedIn are reinstalled from the Store; the others you install yourself.",
+        "es": "Facebook, Instagram, TikTok y LinkedIn se reinstalan desde la Store; las demás las instalas tú."
+      },
+      "breaks": {
+        "en": "Also removes them if you installed them yourself; you will have to sign in again.",
+        "es": "También las quita si las instalaste tú; tendrás que volver a iniciar sesión."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "appx",
+          "name": "BytedancePte.Ltd.TikTok",
+          "storeId": "9NH2GPH4JZS4"
+        },
+        {
+          "type": "appx",
+          "name": "Facebook.Facebook",
+          "storeId": "9WZDNCRFJ2WL"
+        },
+        {
+          "type": "appx",
+          "name": "Facebook.InstagramBeta",
+          "storeId": "9NBLGGH5L9XT"
+        },
+        {
+          "type": "appx",
+          "name": "Facebook.Instagram"
+        },
+        {
+          "type": "appx",
+          "name": "Facebook.317180B0BB486"
+        },
+        {
+          "type": "appx",
+          "name": "9E2F88E3.Twitter"
+        },
+        {
+          "type": "appx",
+          "name": "7EE7776C.LinkedInforWindows",
+          "storeId": "9WZDNCRFJ4Q7"
+        },
+        {
+          "type": "appx",
+          "name": "Microsoft.LinkedIn"
+        },
+        {
+          "type": "appx",
+          "name": "XINGAG.XING"
+        },
+        {
+          "type": "appx",
+          "name": "NAVER.LINEwin8"
+        }
+      ],
+      "evidence": {
+        "kind": "source",
+        "note": "Plain removal of a Store package; Store ids checked against the Microsoft Store catalogue.",
+        "refs": [
+          "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9NH2GPH4JZS4&market=US&languages=en-US",
+          "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9WZDNCRFJ2WL&market=US&languages=en-US",
+          "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9NBLGGH5L9XT&market=US&languages=en-US"
+        ]
+      }
+    },
+    {
+      "id": "apps.sponsored-misc",
+      "title": {
+        "en": "Remove other sponsored apps (Amazon, Booking, Duolingo, trials...)",
+        "es": "Quitar otras apps patrocinadas (Amazon, Booking, Duolingo, pruebas...)"
+      },
+      "desc": {
+        "en": "Removes third-party shops, editors, utilities and trials preinstalled as advertising.",
+        "es": "Quita tiendas, editores, utilidades y versiones de prueba de terceros preinstalados como publicidad."
+      },
+      "level": "balanced",
+      "risk": "low",
+      "security": false,
+      "undo": "partial",
+      "undoNote": {
+        "en": "Windows cannot reinstall all of it for you: look in the Microsoft Store for what is still there. Local data is lost.",
+        "es": "Windows no puede reinstalarlo todo por ti: busca en Microsoft Store lo que siga allí. Los datos locales se pierden."
+      },
+      "breaks": {
+        "en": "If you use one of them (for example Keeper for passwords), it is removed with its local data.",
+        "es": "Si usas alguna (por ejemplo Keeper para contraseñas), se quita con sus datos locales."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "appx",
+          "name": "Amazon.com.Amazon"
+        },
+        {
+          "type": "appx",
+          "name": "PricelinePartnerNetwork.Booking.comBigsavingsonhot"
+        },
+        {
+          "type": "appx",
+          "name": "Flipboard.Flipboard"
+        },
+        {
+          "type": "appx",
+          "name": "D5EA27B7.Duolingo-LearnLanguagesforFree"
+        },
+        {
+          "type": "appx",
+          "name": "46928bounde.EclipseManager"
+        },
+        {
+          "type": "appx",
+          "name": "ActiproSoftwareLLC.562882FEEB491"
+        },
+        {
+          "type": "appx",
+          "name": "89006A2E.AutodeskSketchBook"
+        },
+        {
+          "type": "appx",
+          "name": "AdobeSystemsIncorporated.AdobePhotoshopExpress"
+        },
+        {
+          "type": "appx",
+          "name": "2FE3CB00.PicsArt-PhotoStudio"
+        },
+        {
+          "type": "appx",
+          "name": "613EBCEA.PolarrPhotoEditorAcademicEdition"
+        },
+        {
+          "type": "appx",
+          "name": "ThumbmunkeysLtd.PhototasticCollage"
+        },
+        {
+          "type": "appx",
+          "name": "KeeperSecurityInc.Keeper"
+        },
+        {
+          "type": "appx",
+          "name": "C27EB4BA.DropboxOEM"
+        },
+        {
+          "type": "appx",
+          "name": "Drawboard.DrawboardPDF"
+        },
+        {
+          "type": "appx",
+          "name": "Microsoft.DrawboardPDF"
+        },
+        {
+          "type": "appx",
+          "name": "6Wunderkinder.Wunderlist"
+        },
+        {
+          "type": "appx",
+          "name": "64885BlueEdge.OneCalendar"
+        },
+        {
+          "type": "appx",
+          "name": "ShazamEntertainmentLtd.Shazam"
+        },
+        {
+          "type": "appx",
+          "name": "Fitbit.FitbitCoach"
+        },
+        {
+          "type": "appx",
+          "name": "WinZipComputing.WinZipUniversal"
+        },
+        {
+          "type": "appx",
+          "name": "Evernote.Evernote"
+        },
+        {
+          "type": "appx",
+          "name": "A025C540.Yandex.Music"
+        },
+        {
+          "type": "appx",
+          "name": "41038AXILESOFT.ACGMEDIAPLAYER"
+        },
+        {
+          "type": "appx",
+          "name": "Sidia.LiveWallpaper"
+        }
+      ],
+      "evidence": {
+        "kind": "source",
+        "note": "Plain removal of a Store package;",
+        "refs": []
+      }
+    },
+    {
+      "id": "apps.spotify",
+      "title": {
+        "en": "Remove Spotify",
+        "es": "Quitar Spotify"
+      },
+      "desc": {
+        "en": "Removes the Spotify app. The web player keeps working.",
+        "es": "Quita la app de Spotify. El reproductor web sigue funcionando."
+      },
+      "level": "strong",
+      "risk": "medium",
+      "security": false,
+      "undo": "partial",
+      "undoNote": {
+        "en": "The app can be reinstalled, but what was saved only on this PC does not come back.",
+        "es": "La app se puede reinstalar, pero lo que estaba guardado solo en este PC no vuelve."
+      },
+      "breaks": {
+        "en": "Music downloaded for offline listening is deleted.",
+        "es": "Se borra la música descargada para escuchar sin conexión."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "appx",
+          "name": "SpotifyAB.SpotifyMusic",
+          "storeId": "9NCBCSZSJRSB"
+        }
+      ],
+      "evidence": {
+        "kind": "source",
+        "note": "Plain removal of a Store package; Store ids checked against the Microsoft Store catalogue.",
+        "refs": [
+          "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9NCBCSZSJRSB&market=US&languages=en-US"
+        ]
+      }
+    },
+    {
+      "id": "apps.whatsapp",
+      "title": {
+        "en": "Remove WhatsApp",
+        "es": "Quitar WhatsApp"
+      },
+      "desc": {
+        "en": "Removes the WhatsApp desktop app.",
+        "es": "Quita la app de WhatsApp para escritorio."
+      },
+      "level": "strong",
+      "risk": "medium",
+      "security": false,
+      "undo": "partial",
+      "undoNote": {
+        "en": "The app can be reinstalled, but what was saved only on this PC does not come back.",
+        "es": "La app se puede reinstalar, pero lo que estaba guardado solo en este PC no vuelve."
+      },
+      "breaks": {
+        "en": "No WhatsApp app on the PC; after reinstalling you have to link your phone again.",
+        "es": "Te quedas sin la app de WhatsApp en el PC; al reinstalar tendrás que vincular el móvil de nuevo."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "appx",
+          "name": "5319275A.WhatsAppDesktop",
+          "storeId": "9NKSQGP7F2NH"
+        }
+      ],
+      "evidence": {
+        "kind": "source",
+        "note": "Plain removal of a Store package; Store ids checked against the Microsoft Store catalogue.",
+        "refs": [
+          "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9NKSQGP7F2NH&market=US&languages=en-US"
+        ]
+      }
+    },
+    {
+      "id": "apps.mcafee-app",
+      "title": {
+        "en": "Remove the McAfee Store app",
+        "es": "Quitar la app de McAfee de la Store"
+      },
+      "desc": {
+        "en": "Removes the McAfee app package that comes on many new PCs. It does not uninstall the McAfee antivirus itself.",
+        "es": "Quita la app de McAfee que traen muchos PC nuevos. No desinstala el antivirus McAfee."
+      },
+      "level": "optional",
+      "risk": "medium",
+      "security": true,
+      "undo": "partial",
+      "undoNote": {
+        "en": "Windows cannot reinstall all of it for you: look in the Microsoft Store for what is still there. Local data is lost.",
+        "es": "Windows no puede reinstalarlo todo por ti: busca en Microsoft Store lo que siga allí. Los datos locales se pierden."
+      },
+      "breaks": {
+        "en": "If you rely on McAfee, you lose this window into it.",
+        "es": "Si dependes de McAfee, pierdes esta ventana de control."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "appx",
+          "name": "5A894077.McAfeeSecurity"
+        }
+      ],
+      "evidence": {
+        "kind": "source",
+        "note": "Plain removal of a Store package;",
+        "refs": []
+      }
+    },
+    {
+      "id": "apps.oem-welcome",
+      "title": {
+        "en": "Remove PC maker welcome, registration and promo apps",
+        "es": "Quitar apps de bienvenida, registro y promociones del fabricante"
+      },
+      "desc": {
+        "en": "Removes first-run, registration and offer apps from HP, Dell, Acer and Samsung.",
+        "es": "Quita las apps de primer uso, registro y ofertas de HP, Dell, Acer y Samsung."
+      },
+      "level": "balanced",
+      "risk": "low",
+      "security": false,
+      "undo": "partial",
+      "undoNote": {
+        "en": "Windows cannot reinstall all of it for you: look in the Microsoft Store for what is still there. Local data is lost.",
+        "es": "Windows no puede reinstalarlo todo por ti: busca en Microsoft Store lo que siga allí. Los datos locales se pierden."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "appx",
+          "name": "AD2F1837.HPJumpStart"
+        },
+        {
+          "type": "appx",
+          "name": "AD2F1837.HPJumpStarts"
+        },
+        {
+          "type": "appx",
+          "name": "AD2F1837.HPWelcome"
+        },
+        {
+          "type": "appx",
+          "name": "AD2F1837.HPRegistration"
+        },
+        {
+          "type": "appx",
+          "name": "AD2F1837.HPConnectedMusic"
+        },
+        {
+          "type": "appx",
+          "name": "AD2F1837.HPConnectedPhotopoweredbySnapfish"
+        },
+        {
+          "type": "appx",
+          "name": "AD2F1837.GettingStartedwithWindows8"
+        },
+        {
+          "type": "appx",
+          "name": "DellInc.PartnerPromo"
+        },
+        {
+          "type": "appx",
+          "name": "DellInc.DellCustomerConnect"
+        },
+        {
+          "type": "appx",
+          "name": "DellInc.DellProductRegistration"
+        },
+        {
+          "type": "appx",
+          "name": "AcerIncorporated.AcerRegistration"
+        },
+        {
+          "type": "appx",
+          "name": "SAMSUNGELECTRONICSCO.LTD.SamsungWelcome"
+        }
+      ],
+      "evidence": {
+        "kind": "source",
+        "note": "Plain removal of a Store package;",
+        "refs": []
+      }
+    },
+    {
+      "id": "apps.oem-media-trials",
+      "title": {
+        "en": "Remove bundled CyberLink media programs",
+        "es": "Quitar los programas multimedia CyberLink de serie"
+      },
+      "desc": {
+        "en": "Removes the CyberLink players and editors that HP, Dell and others bundle.",
+        "es": "Quita los reproductores y editores CyberLink que incluyen HP, Dell y otros."
+      },
+      "level": "balanced",
+      "risk": "low",
+      "security": false,
+      "undo": "partial",
+      "undoNote": {
+        "en": "Windows cannot reinstall all of it for you: look in the Microsoft Store for what is still there. Local data is lost.",
+        "es": "Windows no puede reinstalarlo todo por ti: busca en Microsoft Store lo que siga allí. Los datos locales se pierden."
+      },
+      "breaks": {
+        "en": "On PCs with a disc drive you may lose the included DVD player or disc burner.",
+        "es": "En PC con lector de discos puedes perder el reproductor de DVD o el grabador incluidos."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "appx",
+          "name": "DB6EA5DB.CyberLinkMediaSuiteEssentials"
+        },
+        {
+          "type": "appx",
+          "name": "DB6EA5DB.MediaSuiteEssentialsforDell"
+        },
+        {
+          "type": "appx",
+          "name": "DB6EA5DB.Power2GoforDell"
+        },
+        {
+          "type": "appx",
+          "name": "DB6EA5DB.PowerDirectorforDell"
+        },
+        {
+          "type": "appx",
+          "name": "DB6EA5DB.PowerMediaPlayerforDell"
+        },
+        {
+          "type": "appx",
+          "name": "CyberLinkCorp.hs.PowerMediaPlayer14forHPConsumerPC"
+        }
+      ],
+      "evidence": {
+        "kind": "source",
+        "note": "Plain removal of a Store package;",
+        "refs": []
+      }
+    },
+    {
+      "id": "apps.hp-extras",
+      "title": {
+        "en": "Remove HP convenience apps",
+        "es": "Quitar las apps de comodidad de HP"
+      },
+      "desc": {
+        "en": "Removes HP extras such as QuickDrop, WorkWell, Easy Clean, File Viewer and Privacy Settings.",
+        "es": "Quita extras de HP como QuickDrop, WorkWell, Easy Clean, File Viewer y Privacy Settings."
+      },
+      "level": "strong",
+      "risk": "medium",
+      "security": false,
+      "undo": "partial",
+      "undoNote": {
+        "en": "Windows cannot reinstall all of it for you: look in the Microsoft Store for what is still there. Local data is lost.",
+        "es": "Windows no puede reinstalarlo todo por ti: busca en Microsoft Store lo que siga allí. Los datos locales se pierden."
+      },
+      "breaks": {
+        "en": "Phone-to-PC file sharing with QuickDrop and HP's cleaning and break reminders stop.",
+        "es": "Dejan de funcionar el envío de archivos con QuickDrop y los avisos de limpieza y descanso de HP."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "appx",
+          "name": "AD2F1837.HPQuickDrop"
+        },
+        {
+          "type": "appx",
+          "name": "AD2F1837.HPWorkWell"
+        },
+        {
+          "type": "appx",
+          "name": "AD2F1837.HPEasyClean"
+        },
+        {
+          "type": "appx",
+          "name": "AD2F1837.HPFileViewer"
+        },
+        {
+          "type": "appx",
+          "name": "AD2F1837.HPPrivacySettings"
+        },
+        {
+          "type": "appx",
+          "name": "AD2F1837.HPDesktopSupportUtilities"
+        }
+      ],
+      "evidence": {
+        "kind": "source",
+        "note": "Plain removal of a Store package;",
+        "refs": []
+      }
+    },
+    {
+      "id": "apps.hp-support",
+      "title": {
+        "en": "Remove HP support and control apps",
+        "es": "Quitar las apps de soporte y control de HP"
+      },
+      "desc": {
+        "en": "Removes HP Support Assistant, myHP, hardware diagnostics, system information and Power Manager.",
+        "es": "Quita HP Support Assistant, myHP, el diagnóstico de hardware, la información del sistema y Power Manager."
+      },
+      "level": "optional",
+      "risk": "high",
+      "security": false,
+      "undo": "partial",
+      "undoNote": {
+        "en": "Windows cannot reinstall all of it for you: look in the Microsoft Store for what is still there. Local data is lost.",
+        "es": "Windows no puede reinstalarlo todo por ti: busca en Microsoft Store lo que siga allí. Los datos locales se pierden."
+      },
+      "breaks": {
+        "en": "No HP driver and BIOS update notices, warranty info, diagnostics or HP battery and performance modes.",
+        "es": "Sin avisos de controladores y BIOS de HP, garantía, diagnósticos ni modos de batería y rendimiento de HP."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "appx",
+          "name": "AD2F1837.HPSupportAssistant"
+        },
+        {
+          "type": "appx",
+          "name": "AD2F1837.myHP"
+        },
+        {
+          "type": "appx",
+          "name": "AD2F1837.HPPCHardwareDiagnosticsWindows"
+        },
+        {
+          "type": "appx",
+          "name": "AD2F1837.HPSystemInformation"
+        },
+        {
+          "type": "appx",
+          "name": "AD2F1837.HPPowerManager"
+        }
+      ],
+      "evidence": {
+        "kind": "source",
+        "note": "Plain removal of a Store package;",
+        "refs": []
+      }
+    },
+    {
+      "id": "apps.hp-omen",
+      "title": {
+        "en": "Remove OMEN Gaming Hub",
+        "es": "Quitar OMEN Gaming Hub"
+      },
+      "desc": {
+        "en": "Removes HP's control app for OMEN and Victus gaming PCs.",
+        "es": "Quita la app de control de HP para equipos OMEN y Victus."
+      },
+      "level": "optional",
+      "risk": "high",
+      "security": false,
+      "undo": "partial",
+      "undoNote": {
+        "en": "The app can be reinstalled, but what was saved only on this PC does not come back.",
+        "es": "La app se puede reinstalar, pero lo que estaba guardado solo en este PC no vuelve."
+      },
+      "breaks": {
+        "en": "You lose fan and performance modes, keyboard lighting and OMEN key functions.",
+        "es": "Pierdes los modos de ventilador y rendimiento, la iluminación del teclado y la tecla OMEN."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "appx",
+          "name": "AD2F1837.OMENCommandCenter",
+          "storeId": "9NQDW009T0T5"
+        }
+      ],
+      "evidence": {
+        "kind": "source",
+        "note": "Plain removal of a Store package; Store ids checked against the Microsoft Store catalogue.",
+        "refs": [
+          "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9NQDW009T0T5&market=US&languages=en-US"
+        ]
+      }
+    },
+    {
+      "id": "apps.hp-smart",
+      "title": {
+        "en": "Remove HP Smart (printer app)",
+        "es": "Quitar HP Smart (app de impresoras)"
+      },
+      "desc": {
+        "en": "Removes HP's printer and scanner app.",
+        "es": "Quita la app de HP para impresoras y escáneres."
+      },
+      "level": "strong",
+      "risk": "medium",
+      "security": false,
+      "undo": "partial",
+      "undoNote": {
+        "en": "The app can be reinstalled, but what was saved only on this PC does not come back.",
+        "es": "La app se puede reinstalar, pero lo que estaba guardado solo en este PC no vuelve."
+      },
+      "breaks": {
+        "en": "Scanning and ink levels from HP Smart stop. Basic printing still works.",
+        "es": "Dejas de escanear y ver la tinta desde HP Smart. La impresión básica sigue funcionando."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "appx",
+          "name": "AD2F1837.HPPrinterControl",
+          "storeId": "9WZDNCRFHWLH"
+        }
+      ],
+      "evidence": {
+        "kind": "source",
+        "note": "Plain removal of a Store package; Store ids checked against the Microsoft Store catalogue.",
+        "refs": [
+          "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9WZDNCRFHWLH&market=US&languages=en-US"
+        ]
+      }
+    },
+    {
+      "id": "apps.hp-audio",
+      "title": {
+        "en": "Remove HP audio control",
+        "es": "Quitar el control de audio de HP"
+      },
+      "desc": {
+        "en": "Removes HP's audio settings panel.",
+        "es": "Quita el panel de ajustes de sonido de HP."
+      },
+      "level": "optional",
+      "risk": "medium",
+      "security": false,
+      "undo": "partial",
+      "undoNote": {
+        "en": "Windows cannot reinstall all of it for you: look in the Microsoft Store for what is still there. Local data is lost.",
+        "es": "Windows no puede reinstalarlo todo por ti: busca en Microsoft Store lo que siga allí. Los datos locales se pierden."
+      },
+      "breaks": {
+        "en": "You lose equaliser, noise reduction and headset detection options.",
+        "es": "Pierdes el ecualizador, la reducción de ruido y la detección de auriculares."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "appx",
+          "name": "AD2F1837.HPAudioControl"
+        },
+        {
+          "type": "appx",
+          "name": "RealtekSemiconductorCorp.HPAudioControl"
+        }
+      ],
+      "evidence": {
+        "kind": "source",
+        "note": "Plain removal of a Store package;",
+        "refs": []
+      }
+    },
+    {
+      "id": "apps.hp-sure-shield",
+      "title": {
+        "en": "Remove HP Sure Shield AI",
+        "es": "Quitar HP Sure Shield AI"
+      },
+      "desc": {
+        "en": "Removes the app of HP's extra protection on business PCs.",
+        "es": "Quita la app de la protección adicional de HP en equipos de empresa."
+      },
+      "level": "optional",
+      "risk": "high",
+      "security": true,
+      "undo": "partial",
+      "undoNote": {
+        "en": "Windows cannot reinstall all of it for you: look in the Microsoft Store for what is still there. Local data is lost.",
+        "es": "Windows no puede reinstalarlo todo por ti: busca en Microsoft Store lo que siga allí. Los datos locales se pierden."
+      },
+      "breaks": {
+        "en": "You lose an HP security feature.",
+        "es": "Pierdes una función de seguridad de HP."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "appx",
+          "name": "AD2F1837.HPSureShieldAI"
+        }
+      ],
+      "evidence": {
+        "kind": "source",
+        "note": "Plain removal of a Store package;",
+        "refs": []
+      }
+    },
+    {
+      "id": "apps.dell-delivery",
+      "title": {
+        "en": "Remove Dell Digital Delivery and help",
+        "es": "Quitar Dell Digital Delivery y la ayuda de Dell"
+      },
+      "desc": {
+        "en": "Removes the app that downloads software bought with your Dell PC, and Dell's help app.",
+        "es": "Quita la app que descarga el software comprado con tu Dell y la app de ayuda de Dell."
+      },
+      "level": "strong",
+      "risk": "medium",
+      "security": false,
+      "undo": "partial",
+      "undoNote": {
+        "en": "Windows cannot reinstall all of it for you: look in the Microsoft Store for what is still there. Local data is lost.",
+        "es": "Windows no puede reinstalarlo todo por ti: busca en Microsoft Store lo que siga allí. Los datos locales se pierden."
+      },
+      "breaks": {
+        "en": "Software you bought with the PC and have not installed yet will not be delivered.",
+        "es": "El software comprado con el PC que aún no hayas instalado no llegará."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "appx",
+          "name": "DellInc.DellDigitalDelivery"
+        },
+        {
+          "type": "appx",
+          "name": "DellInc.DellHelpSupport"
+        }
+      ],
+      "evidence": {
+        "kind": "source",
+        "note": "Plain removal of a Store package;",
+        "refs": []
+      }
+    },
+    {
+      "id": "apps.dell-support",
+      "title": {
+        "en": "Remove Dell support, update and power apps",
+        "es": "Quitar las apps de soporte, actualización y energía de Dell"
+      },
+      "desc": {
+        "en": "Removes SupportAssist, Command Update, Power Manager and MyDell.",
+        "es": "Quita SupportAssist, Command Update, Power Manager y MyDell."
+      },
+      "level": "optional",
+      "risk": "high",
+      "security": false,
+      "undo": "partial",
+      "undoNote": {
+        "en": "Windows cannot reinstall all of it for you: look in the Microsoft Store for what is still there. Local data is lost.",
+        "es": "Windows no puede reinstalarlo todo por ti: busca en Microsoft Store lo que siga allí. Los datos locales se pierden."
+      },
+      "breaks": {
+        "en": "No Dell driver and BIOS updates, diagnostics or battery charge settings.",
+        "es": "Sin actualizaciones de controladores y BIOS de Dell, diagnósticos ni ajustes de carga de batería."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "appx",
+          "name": "DellInc.DellSupportAssistforPCs"
+        },
+        {
+          "type": "appx",
+          "name": "Dell.SupportAssistforPCs"
+        },
+        {
+          "type": "appx",
+          "name": "DellInc.DellCommandUpdate"
+        },
+        {
+          "type": "appx",
+          "name": "DellInc.DellPowerManager"
+        },
+        {
+          "type": "appx",
+          "name": "DellInc.MyDell"
+        }
+      ],
+      "evidence": {
+        "kind": "source",
+        "note": "Plain removal of a Store package;",
+        "refs": []
+      }
+    },
+    {
+      "id": "apps.lenovo",
+      "title": {
+        "en": "Remove Lenovo control apps (Vantage, hotkeys, camera)",
+        "es": "Quitar las apps de control de Lenovo (Vantage, teclas, cámara)"
+      },
+      "desc": {
+        "en": "Removes Lenovo Vantage, its business edition, Lenovo Utility and Smart Appearance.",
+        "es": "Quita Lenovo Vantage, su edición de empresa, Lenovo Utility y Smart Appearance."
+      },
+      "level": "optional",
+      "risk": "high",
+      "security": false,
+      "undo": "partial",
+      "undoNote": {
+        "en": "Windows cannot reinstall all of it for you: look in the Microsoft Store for what is still there. Local data is lost.",
+        "es": "Windows no puede reinstalarlo todo por ti: busca en Microsoft Store lo que siga allí. Los datos locales se pierden."
+      },
+      "breaks": {
+        "en": "You lose battery charge limit, performance modes, driver and BIOS updates, hotkey pop-ups and camera effects.",
+        "es": "Pierdes el límite de carga, los modos de rendimiento, las actualizaciones de controladores y BIOS, los avisos de teclas y los efectos de cámara."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "appx",
+          "name": "E046963F.LenovoCompanion",
+          "storeId": "9WZDNCRFJ4MV"
+        },
+        {
+          "type": "appx",
+          "name": "E046963F.LenovoSettingsforEnterprise"
+        },
+        {
+          "type": "appx",
+          "name": "E0469640.LenovoUtility"
+        },
+        {
+          "type": "appx",
+          "name": "E0469640.SmartAppearance"
+        }
+      ],
+      "evidence": {
+        "kind": "source",
+        "note": "Plain removal of a Store package; Store ids checked against the Microsoft Store catalogue.",
+        "refs": [
+          "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9WZDNCRFJ4MV&market=US&languages=en-US"
+        ]
+      }
+    },
+    {
+      "id": "apps.asus",
+      "title": {
+        "en": "Remove ASUS control apps (MyASUS, GlideX, ScreenPad)",
+        "es": "Quitar las apps de control de ASUS (MyASUS, GlideX, ScreenPad)"
+      },
+      "desc": {
+        "en": "Removes MyASUS, the GlideX screen sharing app and ScreenPad Master.",
+        "es": "Quita MyASUS, la app para compartir pantalla GlideX y ScreenPad Master."
+      },
+      "level": "optional",
+      "risk": "high",
+      "security": false,
+      "undo": "partial",
+      "undoNote": {
+        "en": "Windows cannot reinstall all of it for you: look in the Microsoft Store for what is still there. Local data is lost.",
+        "es": "Windows no puede reinstalarlo todo por ti: busca en Microsoft Store lo que siga allí. Los datos locales se pierden."
+      },
+      "breaks": {
+        "en": "You lose battery and fan settings, driver updates and, on ScreenPad laptops, control of the second screen.",
+        "es": "Pierdes los ajustes de batería y ventilador, las actualizaciones de controladores y, con ScreenPad, el control de la segunda pantalla."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "appx",
+          "name": "B9ECED6F.ASUSPCAssistant",
+          "storeId": "9N7R5S6B0ZZH"
+        },
+        {
+          "type": "appx",
+          "name": "B9ECED6F.Glidex"
+        },
+        {
+          "type": "appx",
+          "name": "B9ECED6F.ScreenPadMaster"
+        }
+      ],
+      "evidence": {
+        "kind": "source",
+        "note": "Plain removal of a Store package; Store ids checked against the Microsoft Store catalogue.",
+        "refs": [
+          "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9N7R5S6B0ZZH&market=US&languages=en-US"
+        ]
+      }
+    },
+    {
+      "id": "apps.samsung-extras",
+      "title": {
+        "en": "Remove Samsung cleaner and online support",
+        "es": "Quitar el limpiador y el soporte en línea de Samsung"
+      },
+      "desc": {
+        "en": "Removes Samsung's PC cleaner and support request apps.",
+        "es": "Quita las apps de Samsung de limpieza y de solicitud de soporte."
+      },
+      "level": "balanced",
+      "risk": "low",
+      "security": false,
+      "undo": "partial",
+      "undoNote": {
+        "en": "Windows cannot reinstall all of it for you: look in the Microsoft Store for what is still there. Local data is lost.",
+        "es": "Windows no puede reinstalarlo todo por ti: busca en Microsoft Store lo que siga allí. Los datos locales se pierden."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "appx",
+          "name": "SAMSUNGELECTRONICSCO.LTD.SamsungPCCleaner"
+        },
+        {
+          "type": "appx",
+          "name": "SAMSUNGELECTRONICSCO.LTD.OnlineSupportSService"
+        }
+      ],
+      "evidence": {
+        "kind": "source",
+        "note": "Plain removal of a Store package;",
+        "refs": []
+      }
+    },
+    {
+      "id": "apps.samsung-apps",
+      "title": {
+        "en": "Remove Samsung apps (Notes, Gallery, Quick Share...)",
+        "es": "Quitar apps de Samsung (Notes, Galería, Quick Share...)"
+      },
+      "desc": {
+        "en": "Removes Samsung's phone companion and media apps.",
+        "es": "Quita las apps de Samsung para el móvil y multimedia."
+      },
+      "level": "strong",
+      "risk": "medium",
+      "security": false,
+      "undo": "partial",
+      "undoNote": {
+        "en": "The app can be reinstalled, but what was saved only on this PC does not come back.",
+        "es": "La app se puede reinstalar, pero lo que estaba guardado solo en este PC no vuelve."
+      },
+      "breaks": {
+        "en": "File sharing with Galaxy phones, Samsung Notes and SmartThings stop.",
+        "es": "Dejan de funcionar el envío de archivos con móviles Galaxy, Samsung Notes y SmartThings."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "appx",
+          "name": "SAMSUNGELECTRONICSCoLtd.SamsungNotes",
+          "storeId": "9NBLGGH43VHV"
+        },
+        {
+          "type": "appx",
+          "name": "SAMSUNGELECTRONICSCoLtd.SamsungQuickShare",
+          "storeId": "9PCTGDFXVZLJ"
+        },
+        {
+          "type": "appx",
+          "name": "SAMSUNGELECTRONICSCoLtd.SamsungFlux"
+        },
+        {
+          "type": "appx",
+          "name": "SAMSUNGELECTRONICSCO.LTD.SmartThingsWindows"
+        },
+        {
+          "type": "appx",
+          "name": "SAMSUNGELECTRONICSCO.LTD.PCGallery"
+        },
+        {
+          "type": "appx",
+          "name": "SAMSUNGELECTRONICSCO.LTD.SamsungScreenRecording"
+        }
+      ],
+      "evidence": {
+        "kind": "source",
+        "note": "Plain removal of a Store package; Store ids checked against the Microsoft Store catalogue.",
+        "refs": [
+          "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9NBLGGH43VHV&market=US&languages=en-US",
+          "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9PCTGDFXVZLJ&market=US&languages=en-US"
+        ]
+      }
+    },
+    {
+      "id": "apps.samsung-update",
+      "title": {
+        "en": "Remove Samsung Update",
+        "es": "Quitar Samsung Update"
+      },
+      "desc": {
+        "en": "Removes the app that updates Samsung drivers.",
+        "es": "Quita la app que actualiza los controladores de Samsung."
+      },
+      "level": "optional",
+      "risk": "medium",
+      "security": false,
+      "undo": "partial",
+      "undoNote": {
+        "en": "Windows cannot reinstall all of it for you: look in the Microsoft Store for what is still there. Local data is lost.",
+        "es": "Windows no puede reinstalarlo todo por ti: busca en Microsoft Store lo que siga allí. Los datos locales se pierden."
+      },
+      "breaks": {
+        "en": "No Samsung driver or firmware updates.",
+        "es": "Sin actualizaciones de controladores ni firmware de Samsung."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "appx",
+          "name": "SAMSUNGELECTRONICSCO.LTD.SamsungUpdate"
+        }
+      ],
+      "evidence": {
+        "kind": "source",
+        "note": "Plain removal of a Store package;",
+        "refs": []
+      }
+    },
+    {
+      "id": "apps.hardware-companions",
+      "title": {
+        "en": "Remove audio, graphics and camera driver apps",
+        "es": "Quitar las apps de los controladores de audio, gráficos y cámara"
+      },
+      "desc": {
+        "en": "Removes the Intel, Dolby, DTS, Waves, Elevoc and Mirametrix panels that come with drivers.",
+        "es": "Quita los paneles de Intel, Dolby, DTS, Waves, Elevoc y Mirametrix que llegan con los controladores."
+      },
+      "level": "optional",
+      "risk": "high",
+      "security": false,
+      "undo": "partial",
+      "undoNote": {
+        "en": "Windows cannot reinstall all of it for you: look in the Microsoft Store for what is still there. Local data is lost.",
+        "es": "Windows no puede reinstalarlo todo por ti: busca en Microsoft Store lo que siga allí. Los datos locales se pierden."
+      },
+      "breaks": {
+        "en": "You may lose graphics settings, sound effects, microphone noise removal, Optane management or screen privacy features.",
+        "es": "Puedes perder ajustes gráficos, efectos de sonido, la reducción de ruido del micrófono, la gestión de Optane o la privacidad de pantalla."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "appx",
+          "name": "AppUp.IntelGraphicsExperience",
+          "storeId": "9PLFNLNT3G5G"
+        },
+        {
+          "type": "appx",
+          "name": "AppUp.IntelManagementandSecurityStatus"
+        },
+        {
+          "type": "appx",
+          "name": "AppUp.IntelOptaneMemoryandStorageManagement"
+        },
+        {
+          "type": "appx",
+          "name": "DolbyLaboratories.DolbyAccess",
+          "storeId": "9N0866FS04W8"
+        },
+        {
+          "type": "appx",
+          "name": "DolbyLaboratories.DolbyDigitalPlusDecoderOEM"
+        },
+        {
+          "type": "appx",
+          "name": "DTSInc.DTSAudioProcessing"
+        },
+        {
+          "type": "appx",
+          "name": "WavesAudio.MaxxAudioProforDell2019"
+        },
+        {
+          "type": "appx",
+          "name": "ElevocTechnologyCo.Ltd.SmartMicrophoneSettings"
+        },
+        {
+          "type": "appx",
+          "name": "MirametrixInc.GlancebyMirametrix"
+        }
+      ],
+      "evidence": {
+        "kind": "source",
+        "note": "Plain removal of a Store package; Store ids checked against the Microsoft Store catalogue.",
+        "refs": [
+          "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9PLFNLNT3G5G&market=US&languages=en-US",
+          "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9N0866FS04W8&market=US&languages=en-US"
+        ]
+      }
+    },
+    {
+      "id": "apps.solitaire",
+      "title": {
+        "en": "Remove Solitaire Collection",
+        "es": "Quitar Solitaire Collection"
+      },
+      "desc": {
+        "en": "Removes Microsoft's card games, which show ads.",
+        "es": "Quita los juegos de cartas de Microsoft, que muestran anuncios."
+      },
+      "level": "balanced",
+      "risk": "low",
+      "security": false,
+      "undo": "partial",
+      "undoNote": {
+        "en": "The app can be reinstalled, but what was saved only on this PC does not come back.",
+        "es": "La app se puede reinstalar, pero lo que estaba guardado solo en este PC no vuelve."
+      },
+      "breaks": {
+        "en": "Statistics not saved to your account are lost.",
+        "es": "Se pierden las estadísticas no guardadas en tu cuenta."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "appx",
+          "name": "Microsoft.MicrosoftSolitaireCollection",
+          "storeId": "9WZDNCRFHWD2"
+        }
+      ],
+      "evidence": {
+        "kind": "source",
+        "note": "Plain removal of a Store package; Store ids checked against the Microsoft Store catalogue.",
+        "refs": [
+          "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9WZDNCRFHWD2&market=US&languages=en-US"
+        ]
+      }
+    },
+    {
+      "id": "apps.news",
+      "title": {
+        "en": "Remove Microsoft News",
+        "es": "Quitar Noticias"
+      },
+      "desc": {
+        "en": "Removes the MSN news app.",
+        "es": "Quita la app de noticias de MSN."
+      },
+      "level": "balanced",
+      "risk": "low",
+      "security": false,
+      "undo": "partial",
+      "undoNote": {
+        "en": "Windows cannot reinstall all of it for you: look in the Microsoft Store for what is still there. Local data is lost.",
+        "es": "Windows no puede reinstalarlo todo por ti: busca en Microsoft Store lo que siga allí. Los datos locales se pierden."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "appx",
+          "name": "Microsoft.BingNews",
+          "storeId": "9WZDNCRFHVFW"
+        },
+        {
+          "type": "appx",
+          "name": "Microsoft.News"
+        }
+      ],
+      "evidence": {
+        "kind": "source",
+        "note": "Plain removal of a Store package; Store ids checked against the Microsoft Store catalogue.",
+        "refs": [
+          "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9WZDNCRFHVFW&market=US&languages=en-US"
+        ]
+      }
+    },
+    {
+      "id": "apps.weather",
+      "title": {
+        "en": "Remove Weather",
+        "es": "Quitar El Tiempo"
+      },
+      "desc": {
+        "en": "Removes the MSN Weather app.",
+        "es": "Quita la app del tiempo de MSN."
+      },
+      "level": "strong",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "breaks": {
+        "en": "No weather app; clicking a forecast may open the browser.",
+        "es": "Te quedas sin app del tiempo; al pulsar una previsión puede abrirse el navegador."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "appx",
+          "name": "Microsoft.BingWeather",
+          "storeId": "9WZDNCRFJ3Q2"
+        }
+      ],
+      "evidence": {
+        "kind": "source",
+        "note": "Plain removal of a Store package; Store ids checked against the Microsoft Store catalogue.",
+        "refs": [
+          "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9WZDNCRFJ3Q2&market=US&languages=en-US"
+        ]
+      }
+    },
+    {
+      "id": "apps.bing-search",
+      "title": {
+        "en": "Remove the Bing search app",
+        "es": "Quitar la app de búsqueda de Bing"
+      },
+      "desc": {
+        "en": "Removes the package that provides Bing web results to Windows search.",
+        "es": "Quita el paquete que aporta los resultados web de Bing a la búsqueda de Windows."
+      },
+      "level": "balanced",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "breaks": {
+        "en": "Windows search may show no web results.",
+        "es": "La búsqueda de Windows puede dejar de mostrar resultados web."
+      },
+      "restart": "signout",
+      "actions": [
+        {
+          "type": "appx",
+          "name": "Microsoft.BingSearch",
+          "storeId": "9NZBF4GT040C"
+        }
+      ],
+      "evidence": {
+        "kind": "source",
+        "note": "Plain removal of a Store package; Store ids checked against the Microsoft Store catalogue.",
+        "refs": [
+          "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9NZBF4GT040C&market=US&languages=en-US"
+        ]
+      }
+    },
+    {
+      "id": "apps.office-hub",
+      "title": {
+        "en": "Remove the Microsoft 365 Copilot app",
+        "es": "Quitar la app Microsoft 365 Copilot"
+      },
+      "desc": {
+        "en": "Removes the Office launcher app. Installed Word, Excel and the rest stay.",
+        "es": "Quita la app de acceso a Office. Word, Excel y los demás programas instalados se quedan."
+      },
+      "level": "balanced",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "appx",
+          "name": "Microsoft.MicrosoftOfficeHub",
+          "storeId": "9WZDNCRD29V9"
+        }
+      ],
+      "evidence": {
+        "kind": "source",
+        "note": "Plain removal of a Store package; Store ids checked against the Microsoft Store catalogue.",
+        "refs": [
+          "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9WZDNCRD29V9&market=US&languages=en-US"
+        ]
+      }
+    },
+    {
+      "id": "apps.m365-companions",
+      "title": {
+        "en": "Remove the Microsoft 365 companion apps",
+        "es": "Quitar las apps complementarias de Microsoft 365"
+      },
+      "desc": {
+        "en": "Removes the People, Files and Calendar mini apps that Microsoft 365 adds to the taskbar.",
+        "es": "Quita las miniapps de Contactos, Archivos y Calendario que Microsoft 365 pone en la barra de tareas."
+      },
+      "level": "strong",
+      "risk": "medium",
+      "security": false,
+      "undo": "partial",
+      "undoNote": {
+        "en": "Microsoft 365 can install them again; Windows cannot.",
+        "es": "Microsoft 365 puede volver a instalarlas; Windows no."
+      },
+      "breaks": {
+        "en": "The taskbar search for colleagues, files and meetings disappears.",
+        "es": "Desaparece de la barra de tareas la búsqueda de compañeros, archivos y reuniones."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "appx",
+          "name": "Microsoft.M365Companions"
+        }
+      ],
+      "evidence": {
+        "kind": "source",
+        "note": "Plain removal of a Store package;",
+        "refs": []
+      }
+    },
+    {
+      "id": "apps.teams-chat",
+      "title": {
+        "en": "Remove the old Teams chat (Windows 11 21H2/22H2)",
+        "es": "Quitar el antiguo chat de Teams (Windows 11 21H2/22H2)"
+      },
+      "desc": {
+        "en": "Removes the personal Teams that Windows 11 first pinned to the taskbar.",
+        "es": "Quita el Teams personal que Windows 11 fijaba al principio en la barra de tareas."
+      },
+      "level": "balanced",
+      "risk": "low",
+      "security": false,
+      "undo": "partial",
+      "undoNote": {
+        "en": "This old version is gone; you can install the new Microsoft Teams instead.",
+        "es": "Esta versión antigua ya no existe; puedes instalar el nuevo Microsoft Teams."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "appx",
+          "name": "MicrosoftTeams"
+        }
+      ],
+      "evidence": {
+        "kind": "source",
+        "note": "Plain removal of a Store package;",
+        "refs": []
+      }
+    },
+    {
+      "id": "apps.teams",
+      "title": {
+        "en": "Remove Microsoft Teams",
+        "es": "Quitar Microsoft Teams"
+      },
+      "desc": {
+        "en": "Removes the new Teams app, used for both personal and work accounts.",
+        "es": "Quita el Teams nuevo, que sirve para cuentas personales y de trabajo."
+      },
+      "level": "strong",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "breaks": {
+        "en": "No Teams calls, chats or meetings from the app, including work and school.",
+        "es": "Sin llamadas, chats ni reuniones de Teams en la app, tampoco del trabajo o los estudios."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "appx",
+          "name": "MSTeams",
+          "storeId": "XP8BT8DW290MPQ"
+        }
+      ],
+      "evidence": {
+        "kind": "source",
+        "note": "Plain app removal;",
+        "refs": []
+      }
+    },
+    {
+      "id": "apps.outlook-new",
+      "title": {
+        "en": "Remove the new Outlook",
+        "es": "Quitar el nuevo Outlook"
+      },
+      "desc": {
+        "en": "Removes Outlook for Windows, the free mail and calendar app. Classic Outlook from Office stays.",
+        "es": "Quita Outlook para Windows, la app gratuita de correo y calendario. El Outlook clásico de Office se queda."
+      },
+      "level": "strong",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "breaks": {
+        "en": "No built-in mail or calendar app.",
+        "es": "Te quedas sin app de correo y calendario integrada."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "appx",
+          "name": "Microsoft.OutlookForWindows",
+          "storeId": "9NRX63209R7B"
+        }
+      ],
+      "evidence": {
+        "kind": "source",
+        "note": "Plain removal of a Store package; Store ids checked against the Microsoft Store catalogue.",
+        "refs": [
+          "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9NRX63209R7B&market=US&languages=en-US"
+        ]
+      }
+    },
+    {
+      "id": "apps.clipchamp",
+      "title": {
+        "en": "Remove Clipchamp",
+        "es": "Quitar Clipchamp"
+      },
+      "desc": {
+        "en": "Removes Microsoft's video editor.",
+        "es": "Quita el editor de vídeo de Microsoft."
+      },
+      "level": "balanced",
+      "risk": "low",
+      "security": false,
+      "undo": "partial",
+      "undoNote": {
+        "en": "The app can be reinstalled, but what was saved only on this PC does not come back.",
+        "es": "La app se puede reinstalar, pero lo que estaba guardado solo en este PC no vuelve."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "appx",
+          "name": "Clipchamp.Clipchamp",
+          "storeId": "9P1J8S7CCWWT"
+        }
+      ],
+      "evidence": {
+        "kind": "source",
+        "note": "Plain removal of a Store package; Store ids checked against the Microsoft Store catalogue.",
+        "refs": [
+          "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9P1J8S7CCWWT&market=US&languages=en-US"
+        ]
+      }
+    },
+    {
+      "id": "apps.phone-link",
+      "title": {
+        "en": "Remove Phone Link",
+        "es": "Quitar Enlace Móvil"
+      },
+      "desc": {
+        "en": "Removes the app that connects your phone to the PC.",
+        "es": "Quita la app que conecta tu móvil con el PC."
+      },
+      "level": "strong",
+      "risk": "medium",
+      "security": false,
+      "undo": "partial",
+      "undoNote": {
+        "en": "Reinstalling brings the app back, but you have to pair the phone again.",
+        "es": "Al reinstalar vuelve la app, pero tendrás que vincular el móvil otra vez."
+      },
+      "breaks": {
+        "en": "No phone notifications, messages, calls or photos on the PC.",
+        "es": "Sin notificaciones, mensajes, llamadas ni fotos del móvil en el PC."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "appx",
+          "name": "Microsoft.YourPhone",
+          "storeId": "9NMPJ99VJBWV"
+        }
+      ],
+      "evidence": {
+        "kind": "source",
+        "note": "Plain removal of a Store package; Store ids checked against the Microsoft Store catalogue.",
+        "refs": [
+          "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9NMPJ99VJBWV&market=US&languages=en-US"
+        ]
+      }
+    },
+    {
+      "id": "apps.dev-home",
+      "title": {
+        "en": "Remove Dev Home / Advanced settings",
+        "es": "Quitar Dev Home / Configuración avanzada"
+      },
+      "desc": {
+        "en": "Removes the Dev Home package, which the Store now lists as Windows Advanced Settings.",
+        "es": "Quita el paquete de Dev Home, que la Store llama ahora Windows Advanced Settings."
+      },
+      "level": "strong",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "breaks": {
+        "en": "Developer options under Settings > System > Advanced may disappear.",
+        "es": "Pueden desaparecer las opciones para desarrolladores de Configuración > Sistema > Avanzado."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "appx",
+          "name": "Microsoft.Windows.DevHome",
+          "storeId": "9N8MHTPHNGVV"
+        }
+      ],
+      "evidence": {
+        "kind": "source",
+        "note": "Plain removal of a Store package; Store ids checked against the Microsoft Store catalogue.",
+        "refs": [
+          "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9N8MHTPHNGVV&market=US&languages=en-US"
+        ]
+      }
+    },
+    {
+      "id": "apps.widgets",
+      "title": {
+        "en": "Remove Widgets",
+        "es": "Quitar los Widgets"
+      },
+      "desc": {
+        "en": "Removes the packages behind the Widgets board and its news feed.",
+        "es": "Quita los paquetes del panel de widgets y su canal de noticias."
+      },
+      "level": "strong",
+      "risk": "medium",
+      "security": false,
+      "undo": "partial",
+      "undoNote": {
+        "en": "The Web Experience Pack is reinstalled from the Store; the widget runtime may only return with updates.",
+        "es": "El Web Experience Pack se reinstala desde la Store; el motor de widgets quizá solo vuelva con actualizaciones."
+      },
+      "breaks": {
+        "en": "The Widgets button, Win+W, weather on the taskbar and other apps' widgets stop working.",
+        "es": "Dejan de funcionar el botón de Widgets, Win+W, el tiempo en la barra de tareas y los widgets de otras apps."
+      },
+      "restart": "signout",
+      "actions": [
+        {
+          "type": "appx",
+          "name": "MicrosoftWindows.Client.WebExperience",
+          "storeId": "9MSSGKG348SP"
+        },
+        {
+          "type": "appx",
+          "name": "Microsoft.StartExperiencesApp",
+          "storeId": "9PC1H9VN18CM"
+        },
+        {
+          "type": "appx",
+          "name": "Microsoft.WidgetsPlatformRuntime"
+        }
+      ],
+      "evidence": {
+        "kind": "source",
+        "note": "Plain removal of a Store package; Store ids checked against the Microsoft Store catalogue.",
+        "refs": [
+          "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9MSSGKG348SP&market=US&languages=en-US",
+          "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9PC1H9VN18CM&market=US&languages=en-US"
+        ]
+      }
+    },
+    {
+      "id": "apps.quick-assist",
+      "title": {
+        "en": "Remove Quick Assist",
+        "es": "Quitar Asistencia rápida"
+      },
+      "desc": {
+        "en": "Removes the remote help app.",
+        "es": "Quita la app de ayuda remota."
+      },
+      "level": "strong",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "breaks": {
+        "en": "Nobody can help you remotely with Ctrl+Win+Q until you reinstall it.",
+        "es": "Nadie podrá ayudarte a distancia con Ctrl+Win+Q hasta que la reinstales."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "appx",
+          "name": "MicrosoftCorporationII.QuickAssist",
+          "storeId": "9P7BP5VNWKX5"
+        }
+      ],
+      "evidence": {
+        "kind": "source",
+        "note": "Plain removal of a Store package; Store ids checked against the Microsoft Store catalogue.",
+        "refs": [
+          "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9P7BP5VNWKX5&market=US&languages=en-US"
+        ]
+      }
+    },
+    {
+      "id": "apps.family",
+      "title": {
+        "en": "Remove Family Safety",
+        "es": "Quitar la app Familia (Family Safety)"
+      },
+      "desc": {
+        "en": "Removes the Family app. Microsoft is retiring it; parental controls are managed on the web and the phone.",
+        "es": "Quita la app Familia. Microsoft la está retirando; el control parental se gestiona en la web y el móvil."
+      },
+      "level": "balanced",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "appx",
+          "name": "MicrosoftCorporationII.MicrosoftFamily",
+          "storeId": "9PDJDJS743XF"
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Microsoft lists the Family Safety app as deprecated since November 2026.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/whats-new/deprecated-features"
+        ]
+      }
+    },
+    {
+      "id": "apps.feedback-hub",
+      "title": {
+        "en": "Remove Feedback Hub",
+        "es": "Quitar el Centro de opiniones"
+      },
+      "desc": {
+        "en": "Removes the app for sending feedback to Microsoft.",
+        "es": "Quita la app para enviar comentarios a Microsoft."
+      },
+      "level": "balanced",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "breaks": {
+        "en": "Insiders cannot file feedback; Win+F does nothing.",
+        "es": "Los Insiders no pueden enviar comentarios; Win+F no hace nada."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "appx",
+          "name": "Microsoft.WindowsFeedbackHub",
+          "storeId": "9NBLGGH4R32N"
+        }
+      ],
+      "evidence": {
+        "kind": "source",
+        "note": "Plain removal of a Store package; Store ids checked against the Microsoft Store catalogue.",
+        "refs": [
+          "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9NBLGGH4R32N&market=US&languages=en-US"
+        ]
+      }
+    },
+    {
+      "id": "apps.get-help",
+      "title": {
+        "en": "Remove Get Help",
+        "es": "Quitar Obtener ayuda"
+      },
+      "desc": {
+        "en": "Removes Microsoft's support app.",
+        "es": "Quita la app de soporte de Microsoft."
+      },
+      "level": "strong",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "breaks": {
+        "en": "Windows troubleshooters and help links that open it stop working.",
+        "es": "Dejan de funcionar los solucionadores de problemas y los enlaces de ayuda que la abren."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "appx",
+          "name": "Microsoft.GetHelp",
+          "storeId": "9PKDZBMV1H3T"
+        }
+      ],
+      "evidence": {
+        "kind": "source",
+        "note": "Plain removal of a Store package; Store ids checked against the Microsoft Store catalogue.",
+        "refs": [
+          "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9PKDZBMV1H3T&market=US&languages=en-US"
+        ]
+      }
+    },
+    {
+      "id": "apps.power-automate",
+      "title": {
+        "en": "Remove Power Automate",
+        "es": "Quitar Power Automate"
+      },
+      "desc": {
+        "en": "Removes the desktop automation app.",
+        "es": "Quita la app de automatización de escritorio."
+      },
+      "level": "balanced",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "breaks": {
+        "en": "Desktop flows stop running.",
+        "es": "Los flujos de escritorio dejan de ejecutarse."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "appx",
+          "name": "Microsoft.PowerAutomateDesktop",
+          "storeId": "9NFTCH6J7FHV"
+        }
+      ],
+      "evidence": {
+        "kind": "source",
+        "note": "Plain removal of a Store package; Store ids checked against the Microsoft Store catalogue.",
+        "refs": [
+          "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9NFTCH6J7FHV&market=US&languages=en-US"
+        ]
+      }
+    },
+    {
+      "id": "apps.power-bi",
+      "title": {
+        "en": "Remove the Power BI app",
+        "es": "Quitar la app Power BI"
+      },
+      "desc": {
+        "en": "Removes the Power BI report viewer app. Power BI Desktop is not affected.",
+        "es": "Quita el visor de informes de Power BI. Power BI Desktop no se ve afectado."
+      },
+      "level": "balanced",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "appx",
+          "name": "Microsoft.MicrosoftPowerBIForWindows",
+          "storeId": "9NBLGGGZLXN1"
+        }
+      ],
+      "evidence": {
+        "kind": "source",
+        "note": "Plain removal of a Store package; Store ids checked against the Microsoft Store catalogue.",
+        "refs": [
+          "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9NBLGGGZLXN1&market=US&languages=en-US"
+        ]
+      }
+    },
+    {
+      "id": "apps.whiteboard",
+      "title": {
+        "en": "Remove Whiteboard",
+        "es": "Quitar Whiteboard"
+      },
+      "desc": {
+        "en": "Removes Microsoft's shared whiteboard app.",
+        "es": "Quita la pizarra compartida de Microsoft."
+      },
+      "level": "balanced",
+      "risk": "low",
+      "security": false,
+      "undo": "partial",
+      "undoNote": {
+        "en": "The app can be reinstalled, but what was saved only on this PC does not come back.",
+        "es": "La app se puede reinstalar, pero lo que estaba guardado solo en este PC no vuelve."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "appx",
+          "name": "Microsoft.Whiteboard",
+          "storeId": "9MSPC6MP8FM4"
+        }
+      ],
+      "evidence": {
+        "kind": "source",
+        "note": "Plain removal of a Store package; Store ids checked against the Microsoft Store catalogue.",
+        "refs": [
+          "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9MSPC6MP8FM4&market=US&languages=en-US"
+        ]
+      }
+    },
+    {
+      "id": "apps.journal",
+      "title": {
+        "en": "Remove Journal",
+        "es": "Quitar Journal"
+      },
+      "desc": {
+        "en": "Removes the pen note-taking app.",
+        "es": "Quita la app de notas a mano con lápiz."
+      },
+      "level": "balanced",
+      "risk": "low",
+      "security": false,
+      "undo": "partial",
+      "undoNote": {
+        "en": "The app can be reinstalled, but what was saved only on this PC does not come back.",
+        "es": "La app se puede reinstalar, pero lo que estaba guardado solo en este PC no vuelve."
+      },
+      "breaks": {
+        "en": "Journals kept only on this PC are deleted.",
+        "es": "Se borran los diarios guardados solo en este PC."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "appx",
+          "name": "Microsoft.MicrosoftJournal",
+          "storeId": "9N318R854RHH"
+        }
+      ],
+      "evidence": {
+        "kind": "source",
+        "note": "Plain removal of a Store package; Store ids checked against the Microsoft Store catalogue.",
+        "refs": [
+          "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9N318R854RHH&market=US&languages=en-US"
+        ]
+      }
+    },
+    {
+      "id": "apps.sway",
+      "title": {
+        "en": "Remove Sway",
+        "es": "Quitar Sway"
+      },
+      "desc": {
+        "en": "Removes the old Sway presentation app.",
+        "es": "Quita la antigua app de presentaciones Sway."
+      },
+      "level": "balanced",
+      "risk": "low",
+      "security": false,
+      "undo": "partial",
+      "undoNote": {
+        "en": "Sway is still available on the web; the app may not be installable again.",
+        "es": "Sway sigue en la web; puede que la app ya no se pueda instalar."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "appx",
+          "name": "Microsoft.Office.Sway",
+          "storeId": "9WZDNCRD2G0J"
+        }
+      ],
+      "evidence": {
+        "kind": "source",
+        "note": "Plain removal of a Store package; Store ids checked against the Microsoft Store catalogue.",
+        "refs": [
+          "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9WZDNCRD2G0J&market=US&languages=en-US"
+        ]
+      }
+    },
+    {
+      "id": "apps.speed-test",
+      "title": {
+        "en": "Remove Network Speed Test",
+        "es": "Quitar Network Speed Test"
+      },
+      "desc": {
+        "en": "Removes Microsoft's speed test app.",
+        "es": "Quita la app de prueba de velocidad de Microsoft."
+      },
+      "level": "balanced",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "appx",
+          "name": "Microsoft.NetworkSpeedTest",
+          "storeId": "9WZDNCRFHX52"
+        }
+      ],
+      "evidence": {
+        "kind": "source",
+        "note": "Plain removal of a Store package; Store ids checked against the Microsoft Store catalogue.",
+        "refs": [
+          "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9WZDNCRFHX52&market=US&languages=en-US"
+        ]
+      }
+    },
+    {
+      "id": "apps.pc-manager",
+      "title": {
+        "en": "Remove Microsoft PC Manager",
+        "es": "Quitar Microsoft PC Manager"
+      },
+      "desc": {
+        "en": "Removes Microsoft's cleaning and boost utility.",
+        "es": "Quita la utilidad de limpieza y optimización de Microsoft."
+      },
+      "level": "balanced",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "appx",
+          "name": "Microsoft.MicrosoftPCManager",
+          "storeId": "9PM860492SZD"
+        },
+        {
+          "type": "appx",
+          "name": "Microsoft.PCManager"
+        }
+      ],
+      "evidence": {
+        "kind": "source",
+        "note": "Plain removal of a Store package; Store ids checked against the Microsoft Store catalogue.",
+        "refs": [
+          "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9PM860492SZD&market=US&languages=en-US"
+        ]
+      }
+    },
+    {
+      "id": "apps.windows-app",
+      "title": {
+        "en": "Remove Windows App (remote desktops)",
+        "es": "Quitar Windows App (escritorios remotos)"
+      },
+      "desc": {
+        "en": "Removes the client for Cloud PCs and remote desktops.",
+        "es": "Quita el cliente de Cloud PC y escritorios remotos."
+      },
+      "level": "strong",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "breaks": {
+        "en": "You cannot connect to Windows 365 or Azure Virtual Desktop from the app.",
+        "es": "No podrás conectarte a Windows 365 ni a Azure Virtual Desktop desde la app."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "appx",
+          "name": "MicrosoftCorporationII.Windows365",
+          "storeId": "9N1F85V9T8BN"
+        }
+      ],
+      "evidence": {
+        "kind": "source",
+        "note": "Plain removal of a Store package; Store ids checked against the Microsoft Store catalogue.",
+        "refs": [
+          "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9N1F85V9T8BN&market=US&languages=en-US"
+        ]
+      }
+    },
+    {
+      "id": "apps.movies-tv",
+      "title": {
+        "en": "Remove Movies & TV",
+        "es": "Quitar Películas y TV"
+      },
+      "desc": {
+        "en": "Removes the old video player; Media Player opens the same files.",
+        "es": "Quita el reproductor de vídeo antiguo; Reproductor multimedia abre los mismos archivos."
+      },
+      "level": "balanced",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "breaks": {
+        "en": "Films bought in the Microsoft Store need this app or another device.",
+        "es": "Las películas compradas en Microsoft Store necesitan esta app u otro dispositivo."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "appx",
+          "name": "Microsoft.ZuneVideo",
+          "storeId": "9WZDNCRFJ3P2"
+        }
+      ],
+      "evidence": {
+        "kind": "source",
+        "note": "Plain removal of a Store package; Store ids checked against the Microsoft Store catalogue.",
+        "refs": [
+          "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9WZDNCRFJ3P2&market=US&languages=en-US"
+        ]
+      }
+    },
+    {
+      "id": "apps.media-player",
+      "title": {
+        "en": "Remove Media Player",
+        "es": "Quitar Reproductor multimedia"
+      },
+      "desc": {
+        "en": "Removes the default music and video player.",
+        "es": "Quita el reproductor de música y vídeo predeterminado."
+      },
+      "level": "strong",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "breaks": {
+        "en": "Audio and video files have no modern player until you install one.",
+        "es": "Te quedas sin reproductor moderno de audio y vídeo hasta que instales otro."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "appx",
+          "name": "Microsoft.ZuneMusic",
+          "storeId": "9WZDNCRFJ3PT"
+        }
+      ],
+      "evidence": {
+        "kind": "source",
+        "note": "Plain removal of a Store package; Store ids checked against the Microsoft Store catalogue.",
+        "refs": [
+          "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9WZDNCRFJ3PT&market=US&languages=en-US"
+        ]
+      }
+    },
+    {
+      "id": "apps.todo",
+      "title": {
+        "en": "Remove Microsoft To Do",
+        "es": "Quitar Microsoft To Do"
+      },
+      "desc": {
+        "en": "Removes the task list app.",
+        "es": "Quita la app de listas de tareas."
+      },
+      "level": "strong",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "breaks": {
+        "en": "No task app or its reminders.",
+        "es": "Te quedas sin la app de tareas y sus recordatorios."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "appx",
+          "name": "Microsoft.Todos",
+          "storeId": "9NBLGGH5R558"
+        }
+      ],
+      "evidence": {
+        "kind": "source",
+        "note": "Plain removal of a Store package; Store ids checked against the Microsoft Store catalogue.",
+        "refs": [
+          "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9NBLGGH5R558&market=US&languages=en-US"
+        ]
+      }
+    },
+    {
+      "id": "apps.sticky-notes",
+      "title": {
+        "en": "Remove Sticky Notes",
+        "es": "Quitar Notas rápidas"
+      },
+      "desc": {
+        "en": "Removes the desktop sticky notes.",
+        "es": "Quita las notas adhesivas del escritorio."
+      },
+      "level": "strong",
+      "risk": "high",
+      "security": false,
+      "undo": "partial",
+      "undoNote": {
+        "en": "The app can be reinstalled, but what was saved only on this PC does not come back.",
+        "es": "La app se puede reinstalar, pero lo que estaba guardado solo en este PC no vuelve."
+      },
+      "breaks": {
+        "en": "Notes not synced to a Microsoft account are deleted.",
+        "es": "Se borran las notas no sincronizadas con una cuenta Microsoft."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "appx",
+          "name": "Microsoft.MicrosoftStickyNotes",
+          "storeId": "9NBLGGH4QGHW"
+        }
+      ],
+      "evidence": {
+        "kind": "source",
+        "note": "Plain removal of a Store package; Store ids checked against the Microsoft Store catalogue.",
+        "refs": [
+          "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9NBLGGH4QGHW&market=US&languages=en-US"
+        ]
+      }
+    },
+    {
+      "id": "apps.clock",
+      "title": {
+        "en": "Remove Clock",
+        "es": "Quitar Reloj"
+      },
+      "desc": {
+        "en": "Removes alarms, timers and focus sessions.",
+        "es": "Quita alarmas, temporizadores y sesiones de concentración."
+      },
+      "level": "strong",
+      "risk": "medium",
+      "security": false,
+      "undo": "partial",
+      "undoNote": {
+        "en": "The app can be reinstalled, but what was saved only on this PC does not come back.",
+        "es": "La app se puede reinstalar, pero lo que estaba guardado solo en este PC no vuelve."
+      },
+      "breaks": {
+        "en": "Alarms and timers stop; focus sessions lose their timer.",
+        "es": "No sonarán alarmas ni temporizadores; las sesiones de concentración pierden su reloj."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "appx",
+          "name": "Microsoft.WindowsAlarms",
+          "storeId": "9WZDNCRFJ3PR"
+        }
+      ],
+      "evidence": {
+        "kind": "source",
+        "note": "Plain removal of a Store package; Store ids checked against the Microsoft Store catalogue.",
+        "refs": [
+          "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9WZDNCRFJ3PR&market=US&languages=en-US"
+        ]
+      }
+    },
+    {
+      "id": "apps.camera",
+      "title": {
+        "en": "Remove Camera",
+        "es": "Quitar Cámara"
+      },
+      "desc": {
+        "en": "Removes the Camera app. The webcam keeps working in other apps.",
+        "es": "Quita la app Cámara. La webcam sigue funcionando en otras apps."
+      },
+      "level": "strong",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "breaks": {
+        "en": "You cannot take photos or videos with the built-in app.",
+        "es": "No podrás hacer fotos ni vídeos con la app incluida."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "appx",
+          "name": "Microsoft.WindowsCamera",
+          "storeId": "9WZDNCRFJBBG"
+        }
+      ],
+      "evidence": {
+        "kind": "source",
+        "note": "Plain removal of a Store package; Store ids checked against the Microsoft Store catalogue.",
+        "refs": [
+          "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9WZDNCRFJBBG&market=US&languages=en-US"
+        ]
+      }
+    },
+    {
+      "id": "apps.sound-recorder",
+      "title": {
+        "en": "Remove Sound Recorder",
+        "es": "Quitar la Grabadora de sonidos"
+      },
+      "desc": {
+        "en": "Removes the voice recorder.",
+        "es": "Quita la grabadora de voz."
+      },
+      "level": "strong",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "breaks": {
+        "en": "No built-in way to record audio.",
+        "es": "Te quedas sin grabadora de audio integrada."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "appx",
+          "name": "Microsoft.WindowsSoundRecorder",
+          "storeId": "9WZDNCRFHWKN"
+        }
+      ],
+      "evidence": {
+        "kind": "source",
+        "note": "Plain removal of a Store package; Store ids checked against the Microsoft Store catalogue.",
+        "refs": [
+          "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9WZDNCRFHWKN&market=US&languages=en-US"
+        ]
+      }
+    },
+    {
+      "id": "apps.paint",
+      "title": {
+        "en": "Remove Paint",
+        "es": "Quitar Paint"
+      },
+      "desc": {
+        "en": "Removes Paint.",
+        "es": "Quita Paint."
+      },
+      "level": "strong",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "breaks": {
+        "en": "No built-in drawing or quick image editing.",
+        "es": "Te quedas sin dibujo ni retoque rápido integrado."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "appx",
+          "name": "Microsoft.Paint",
+          "storeId": "9PCFS5B6T72H"
+        }
+      ],
+      "evidence": {
+        "kind": "source",
+        "note": "Plain removal of a Store package; Store ids checked against the Microsoft Store catalogue.",
+        "refs": [
+          "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9PCFS5B6T72H&market=US&languages=en-US"
+        ]
+      }
+    },
+    {
+      "id": "apps.photos",
+      "title": {
+        "en": "Remove Photos",
+        "es": "Quitar Fotos"
+      },
+      "desc": {
+        "en": "Removes the default image viewer.",
+        "es": "Quita el visor de imágenes predeterminado."
+      },
+      "level": "extreme",
+      "risk": "high",
+      "security": false,
+      "undo": "full",
+      "breaks": {
+        "en": "Pictures no longer open until you install another viewer.",
+        "es": "Las imágenes dejan de abrirse hasta que instales otro visor."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "appx",
+          "name": "Microsoft.Windows.Photos",
+          "storeId": "9WZDNCRFJBH4"
+        }
+      ],
+      "evidence": {
+        "kind": "source",
+        "note": "Plain removal of a Store package; Store ids checked against the Microsoft Store catalogue.",
+        "refs": [
+          "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9WZDNCRFJBH4&market=US&languages=en-US"
+        ]
+      }
+    },
+    {
+      "id": "apps.calculator",
+      "title": {
+        "en": "Remove Calculator",
+        "es": "Quitar la Calculadora"
+      },
+      "desc": {
+        "en": "Removes the calculator.",
+        "es": "Quita la calculadora."
+      },
+      "level": "extreme",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "breaks": {
+        "en": "No calculator, and the calculator key does nothing.",
+        "es": "Te quedas sin calculadora y la tecla de calculadora no hace nada."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "appx",
+          "name": "Microsoft.WindowsCalculator",
+          "storeId": "9WZDNCRFHVN5"
+        }
+      ],
+      "evidence": {
+        "kind": "source",
+        "note": "Plain removal of a Store package; Store ids checked against the Microsoft Store catalogue.",
+        "refs": [
+          "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9WZDNCRFHVN5&market=US&languages=en-US"
+        ]
+      }
+    },
+    {
+      "id": "apps.notepad",
+      "title": {
+        "en": "Remove Notepad",
+        "es": "Quitar el Bloc de notas"
+      },
+      "desc": {
+        "en": "Removes the modern Notepad.",
+        "es": "Quita el Bloc de notas moderno."
+      },
+      "level": "extreme",
+      "risk": "high",
+      "security": false,
+      "undo": "partial",
+      "undoNote": {
+        "en": "The app can be reinstalled, but what was saved only on this PC does not come back.",
+        "es": "La app se puede reinstalar, pero lo que estaba guardado solo en este PC no vuelve."
+      },
+      "breaks": {
+        "en": "Text files may stop opening until you pick another editor; unsaved tabs are lost.",
+        "es": "Los archivos de texto pueden no abrirse hasta que elijas otro editor; las pestañas sin guardar se pierden."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "appx",
+          "name": "Microsoft.WindowsNotepad",
+          "storeId": "9MSMLRH6LZF3"
+        }
+      ],
+      "evidence": {
+        "kind": "source",
+        "note": "Plain removal of a Store package; Store ids checked against the Microsoft Store catalogue.",
+        "refs": [
+          "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9MSMLRH6LZF3&market=US&languages=en-US"
+        ]
+      }
+    },
+    {
+      "id": "apps.snipping-tool",
+      "title": {
+        "en": "Remove Snipping Tool",
+        "es": "Quitar Recortes"
+      },
+      "desc": {
+        "en": "Removes the screenshot and screen recording tool.",
+        "es": "Quita la herramienta de capturas y grabación de pantalla."
+      },
+      "level": "extreme",
+      "risk": "high",
+      "security": false,
+      "undo": "full",
+      "breaks": {
+        "en": "Win+Shift+S and screen recording stop working.",
+        "es": "Dejan de funcionar Win+Shift+S y la grabación de pantalla."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "appx",
+          "name": "Microsoft.ScreenSketch",
+          "storeId": "9MZ95KL8MR0L"
+        }
+      ],
+      "evidence": {
+        "kind": "source",
+        "note": "Plain removal of a Store package; Store ids checked against the Microsoft Store catalogue.",
+        "refs": [
+          "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9MZ95KL8MR0L&market=US&languages=en-US"
+        ]
+      }
+    },
+    {
+      "id": "apps.terminal",
+      "title": {
+        "en": "Remove Windows Terminal",
+        "es": "Quitar Terminal de Windows"
+      },
+      "desc": {
+        "en": "Removes Terminal. The classic console remains.",
+        "es": "Quita Terminal. La consola clásica sigue."
+      },
+      "level": "extreme",
+      "risk": "medium",
+      "security": false,
+      "undo": "partial",
+      "undoNote": {
+        "en": "The app can be reinstalled, but what was saved only on this PC does not come back.",
+        "es": "La app se puede reinstalar, pero lo que estaba guardado solo en este PC no vuelve."
+      },
+      "breaks": {
+        "en": "Win+X no longer opens Terminal and its profiles are lost.",
+        "es": "Win+X ya no abre Terminal y se pierden sus perfiles."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "appx",
+          "name": "Microsoft.WindowsTerminal",
+          "storeId": "9N0DX20HK701"
+        }
+      ],
+      "evidence": {
+        "kind": "source",
+        "note": "Plain removal of a Store package; Store ids checked against the Microsoft Store catalogue.",
+        "refs": [
+          "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9N0DX20HK701&market=US&languages=en-US"
+        ]
+      }
+    },
+    {
+      "id": "apps.xbox-app",
+      "title": {
+        "en": "Remove the Xbox app",
+        "es": "Quitar la app Xbox"
+      },
+      "desc": {
+        "en": "Removes the Xbox app and the old Console Companion.",
+        "es": "Quita la app Xbox y el antiguo Complemento de la consola Xbox."
+      },
+      "level": "strong",
+      "risk": "medium",
+      "security": false,
+      "undo": "partial",
+      "undoNote": {
+        "en": "The Xbox app is reinstalled from the Store; the old Console Companion is not.",
+        "es": "La app Xbox se reinstala desde la Store; el antiguo Complemento de la consola no."
+      },
+      "breaks": {
+        "en": "No Game Pass for PC or Xbox game library.",
+        "es": "Sin Game Pass para PC ni biblioteca de juegos de Xbox."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "appx",
+          "name": "Microsoft.GamingApp",
+          "storeId": "9MV0B5HZVK9Z"
+        },
+        {
+          "type": "appx",
+          "name": "Microsoft.XboxApp"
+        }
+      ],
+      "evidence": {
+        "kind": "source",
+        "note": "Plain removal of a Store package; Store ids checked against the Microsoft Store catalogue.",
+        "refs": [
+          "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9MV0B5HZVK9Z&market=US&languages=en-US"
+        ]
+      }
+    },
+    {
+      "id": "apps.game-bar",
+      "title": {
+        "en": "Remove Xbox Game Bar",
+        "es": "Quitar la Barra de juegos Xbox"
+      },
+      "desc": {
+        "en": "Removes the Win+G overlay and its speech window.",
+        "es": "Quita la superposición de Win+G y su ventana de voz."
+      },
+      "level": "strong",
+      "risk": "high",
+      "security": false,
+      "undo": "partial",
+      "undoNote": {
+        "en": "The Game Bar is reinstalled from the Store; the old plugin package is not.",
+        "es": "La Barra de juegos se reinstala desde la Store; el complemento antiguo no."
+      },
+      "breaks": {
+        "en": "No Win+G, game clips or FPS widget; some games ask for an app to open ms-gamingoverlay. Some AMD X3D processors rely on Game Bar to pick the right cores.",
+        "es": "Sin Win+G, clips ni contador de FPS; algunos juegos piden una app para abrir ms-gamingoverlay. Algunos procesadores AMD X3D la necesitan para elegir los núcleos adecuados."
+      },
+      "restart": "signout",
+      "actions": [
+        {
+          "type": "appx",
+          "name": "Microsoft.XboxGamingOverlay",
+          "storeId": "9NZKPSTSNW4P"
+        },
+        {
+          "type": "appx",
+          "name": "Microsoft.XboxGameOverlay"
+        },
+        {
+          "type": "appx",
+          "name": "Microsoft.XboxSpeechToTextOverlay",
+          "storeId": "9P086NHDNB9W"
+        }
+      ],
+      "evidence": {
+        "kind": "source",
+        "note": "Plain removal of a Store package; Store ids checked against the Microsoft Store catalogue.",
+        "refs": [
+          "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9NZKPSTSNW4P&market=US&languages=en-US",
+          "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9P086NHDNB9W&market=US&languages=en-US"
+        ]
+      }
+    },
+    {
+      "id": "apps.xbox-services",
+      "title": {
+        "en": "Remove Xbox sign-in and gaming services",
+        "es": "Quitar el inicio de sesión y los servicios de juego de Xbox"
+      },
+      "desc": {
+        "en": "Removes what Store and Game Pass games use to sign in and run.",
+        "es": "Quita lo que usan los juegos de la Store y Game Pass para iniciar sesión y funcionar."
+      },
+      "level": "extreme",
+      "risk": "high",
+      "security": false,
+      "undo": "full",
+      "breaks": {
+        "en": "Game Pass and many Xbox and Microsoft Store games, Minecraft included, stop starting or signing in.",
+        "es": "Muchos juegos de Game Pass, Xbox y la Store, Minecraft incluido, dejan de arrancar o de iniciar sesión."
+      },
+      "restart": "reboot",
+      "actions": [
+        {
+          "type": "appx",
+          "name": "Microsoft.XboxIdentityProvider",
+          "storeId": "9WZDNCRD1HKW"
+        },
+        {
+          "type": "appx",
+          "name": "Microsoft.Xbox.TCUI",
+          "storeId": "9NKNC0LD5NN6"
+        },
+        {
+          "type": "appx",
+          "name": "Microsoft.GamingServices",
+          "storeId": "9MWPM2CQNLHN"
+        }
+      ],
+      "evidence": {
+        "kind": "source",
+        "note": "Plain removal of a Store package; Store ids checked against the Microsoft Store catalogue.",
+        "refs": [
+          "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9WZDNCRD1HKW&market=US&languages=en-US",
+          "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9NKNC0LD5NN6&market=US&languages=en-US",
+          "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9MWPM2CQNLHN&market=US&languages=en-US"
+        ]
+      }
+    },
+    {
+      "id": "apps.minecraft",
+      "title": {
+        "en": "Remove Minecraft for Windows",
+        "es": "Quitar Minecraft para Windows"
+      },
+      "desc": {
+        "en": "Removes Minecraft (Bedrock).",
+        "es": "Quita Minecraft (Bedrock)."
+      },
+      "level": "optional",
+      "risk": "high",
+      "security": false,
+      "undo": "partial",
+      "undoNote": {
+        "en": "The app can be reinstalled, but what was saved only on this PC does not come back.",
+        "es": "La app se puede reinstalar, pero lo que estaba guardado solo en este PC no vuelve."
+      },
+      "breaks": {
+        "en": "Worlds saved only on this PC are deleted.",
+        "es": "Se borran los mundos guardados solo en este PC."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "appx",
+          "name": "Microsoft.MinecraftUWP",
+          "storeId": "9NBLGGH2JHXJ"
+        }
+      ],
+      "evidence": {
+        "kind": "source",
+        "note": "Plain removal of a Store package; Store ids checked against the Microsoft Store catalogue.",
+        "refs": [
+          "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9NBLGGH2JHXJ&market=US&languages=en-US"
+        ]
+      }
+    },
+    {
+      "id": "apps.codecs",
+      "title": {
+        "en": "Remove media codecs (HEIF, HEVC, VP9, AV1, WebP...)",
+        "es": "Quitar los códecs multimedia (HEIF, HEVC, VP9, AV1, WebP...)"
+      },
+      "desc": {
+        "en": "Removes the packages that let Windows open modern photo and video formats.",
+        "es": "Quita los paquetes que permiten abrir formatos modernos de foto y vídeo."
+      },
+      "level": "extreme",
+      "risk": "high",
+      "security": false,
+      "undo": "partial",
+      "undoNote": {
+        "en": "Most are reinstalled from the Store; the manufacturer HEVC codec and the AVC encoder may not be offered again.",
+        "es": "La mayoría se reinstala desde la Store; el códec HEVC del fabricante y el codificador AVC puede que no vuelvan a ofrecerse."
+      },
+      "breaks": {
+        "en": "iPhone photos (HEIC), many videos, WebP images and camera RAW files stop opening.",
+        "es": "Dejan de abrirse las fotos de iPhone (HEIC), muchos vídeos, las imágenes WebP y los RAW de cámara."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "appx",
+          "name": "Microsoft.HEIFImageExtension",
+          "storeId": "9PMMSR1CGPWG"
+        },
+        {
+          "type": "appx",
+          "name": "Microsoft.HEVCVideoExtension",
+          "storeId": "9N4WGH0Z6VHQ"
+        },
+        {
+          "type": "appx",
+          "name": "Microsoft.VP9VideoExtensions",
+          "storeId": "9N4D0MSMP0PT"
+        },
+        {
+          "type": "appx",
+          "name": "Microsoft.AV1VideoExtension",
+          "storeId": "9MVZQVXJBQ9V"
+        },
+        {
+          "type": "appx",
+          "name": "Microsoft.WebpImageExtension",
+          "storeId": "9PG2DK419DRG"
+        },
+        {
+          "type": "appx",
+          "name": "Microsoft.WebMediaExtensions",
+          "storeId": "9N5TDP8VCMHS"
+        },
+        {
+          "type": "appx",
+          "name": "Microsoft.RawImageExtension",
+          "storeId": "9NCTDW2W1BH8"
+        },
+        {
+          "type": "appx",
+          "name": "Microsoft.MPEG2VideoExtension",
+          "storeId": "9N95Q1ZZPMH4"
+        },
+        {
+          "type": "appx",
+          "name": "Microsoft.AVCEncoderVideoExtension"
+        }
+      ],
+      "evidence": {
+        "kind": "source",
+        "note": "Plain removal of a Store package; Store ids checked against the Microsoft Store catalogue.",
+        "refs": [
+          "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9PMMSR1CGPWG&market=US&languages=en-US",
+          "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9N4WGH0Z6VHQ&market=US&languages=en-US",
+          "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9N4D0MSMP0PT&market=US&languages=en-US"
+        ]
+      }
+    },
+    {
+      "id": "apps.app-installer",
+      "title": {
+        "en": "Remove App Installer (winget)",
+        "es": "Quitar el Instalador de aplicación (winget)"
+      },
+      "desc": {
+        "en": "Removes winget and double-click installation of app packages.",
+        "es": "Quita winget y la instalación de paquetes de apps con doble clic."
+      },
+      "level": "extreme",
+      "risk": "high",
+      "security": false,
+      "undo": "partial",
+      "undoNote": {
+        "en": "It is reinstalled from the Store, if you still have the Store; winget rebuilds its source list.",
+        "es": "Se reinstala desde la Store, si aún la tienes; winget reconstruye su lista de orígenes."
+      },
+      "breaks": {
+        "en": "winget and .msix installers stop working; many tools depend on winget.",
+        "es": "Dejan de funcionar winget y los instaladores .msix; muchas herramientas dependen de winget."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "appx",
+          "name": "Microsoft.DesktopAppInstaller",
+          "storeId": "9NBLGGH4NNS1"
+        },
+        {
+          "type": "appx",
+          "name": "Microsoft.Winget.Source"
+        }
+      ],
+      "evidence": {
+        "kind": "source",
+        "note": "Plain removal of a Store package; Store ids checked against the Microsoft Store catalogue.",
+        "refs": [
+          "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9NBLGGH4NNS1&market=US&languages=en-US"
+        ]
+      }
+    },
+    {
+      "id": "apps.store",
+      "title": {
+        "en": "Remove the Microsoft Store",
+        "es": "Quitar Microsoft Store"
+      },
+      "desc": {
+        "en": "Removes the Store and its purchase component.",
+        "es": "Quita la Store y su componente de compras."
+      },
+      "level": "optional",
+      "risk": "high",
+      "security": false,
+      "undo": "none",
+      "undoNote": {
+        "en": "This program cannot bring it back; 'wsreset -i' sometimes does.",
+        "es": "Este programa no puede recuperarla; 'wsreset -i' a veces sí."
+      },
+      "breaks": {
+        "en": "No app installs or updates from the Store, and removed apps cannot be reinstalled by this program.",
+        "es": "No podrás instalar ni actualizar apps desde la Store, y este programa no podrá reinstalar las apps quitadas."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "appx",
+          "name": "Microsoft.WindowsStore"
+        },
+        {
+          "type": "appx",
+          "name": "Microsoft.StorePurchaseApp"
+        }
+      ],
+      "evidence": {
+        "kind": "source",
+        "note": "Plain removal of a Store package;",
+        "refs": [
+          "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9WZDNCRFJBMP&market=US&languages=en-US"
+        ]
+      }
+    },
+    {
+      "id": "apps.old-remote-desktop",
+      "title": {
+        "en": "Remove the old Remote Desktop app",
+        "es": "Quitar la antigua app Escritorio remoto"
+      },
+      "desc": {
+        "en": "Removes the retired Store Remote Desktop client. The built-in Remote Desktop Connection stays.",
+        "es": "Quita el antiguo cliente de la Store. Conexión a Escritorio remoto, la de siempre, se queda."
+      },
+      "level": "strong",
+      "risk": "medium",
+      "security": false,
+      "undo": "none",
+      "undoNote": {
+        "en": "Microsoft has retired it: there is no supported way to install it again. Its local data is lost.",
+        "es": "Microsoft lo ha retirado: no hay forma admitida de volver a instalarlo. Sus datos locales se pierden."
+      },
+      "breaks": {
+        "en": "Connections saved in that app are lost.",
+        "es": "Se pierden las conexiones guardadas en esa app."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "appx",
+          "name": "Microsoft.RemoteDesktop"
+        }
+      ],
+      "evidence": {
+        "kind": "source",
+        "note": "Plain removal of a Store package;",
+        "refs": []
+      }
+    },
+    {
+      "id": "apps.old-cortana",
+      "title": {
+        "en": "Remove Cortana",
+        "es": "Quitar Cortana"
+      },
+      "desc": {
+        "en": "Removes the retired Cortana assistant.",
+        "es": "Quita el asistente Cortana, ya retirado."
+      },
+      "level": "strong",
+      "risk": "medium",
+      "security": false,
+      "undo": "none",
+      "undoNote": {
+        "en": "Microsoft has retired it: there is no supported way to install it again. Its local data is lost.",
+        "es": "Microsoft lo ha retirado: no hay forma admitida de volver a instalarlo. Sus datos locales se pierden."
+      },
+      "breaks": {
+        "en": "Nothing: it no longer works.",
+        "es": "Nada: ya no funciona."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "appx",
+          "name": "Microsoft.549981C3F5F10"
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Cortana in Windows is listed as deprecated since June 2023.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/whats-new/deprecated-features"
+        ]
+      }
+    },
+    {
+      "id": "apps.old-mail",
+      "title": {
+        "en": "Remove the old Mail and Calendar",
+        "es": "Quitar el antiguo Correo y Calendario"
+      },
+      "desc": {
+        "en": "Removes the Windows 10 mail and calendar apps, replaced by the new Outlook.",
+        "es": "Quita las apps de correo y calendario de Windows 10, sustituidas por el nuevo Outlook."
+      },
+      "level": "strong",
+      "risk": "medium",
+      "security": false,
+      "undo": "none",
+      "undoNote": {
+        "en": "Microsoft has retired it: there is no supported way to install it again. Its local data is lost.",
+        "es": "Microsoft lo ha retirado: no hay forma admitida de volver a instalarlo. Sus datos locales se pierden."
+      },
+      "breaks": {
+        "en": "Mail or calendar entries kept only locally are lost.",
+        "es": "Se pierden los correos o citas guardados solo en local."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "appx",
+          "name": "microsoft.windowscommunicationsapps"
+        }
+      ],
+      "evidence": {
+        "kind": "source",
+        "note": "Plain removal of a Store package;",
+        "refs": []
+      }
+    },
+    {
+      "id": "apps.old-people",
+      "title": {
+        "en": "Remove the People app",
+        "es": "Quitar Contactos"
+      },
+      "desc": {
+        "en": "Removes the old contacts app.",
+        "es": "Quita la antigua app de contactos."
+      },
+      "level": "strong",
+      "risk": "medium",
+      "security": false,
+      "undo": "none",
+      "undoNote": {
+        "en": "Microsoft has retired it: there is no supported way to install it again. Its local data is lost.",
+        "es": "Microsoft lo ha retirado: no hay forma admitida de volver a instalarlo. Sus datos locales se pierden."
+      },
+      "breaks": {
+        "en": "Contacts stored only in it are lost.",
+        "es": "Se pierden los contactos guardados solo ahí."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "appx",
+          "name": "Microsoft.People"
+        }
+      ],
+      "evidence": {
+        "kind": "source",
+        "note": "Plain removal of a Store package;",
+        "refs": []
+      }
+    },
+    {
+      "id": "apps.old-maps",
+      "title": {
+        "en": "Remove Windows Maps",
+        "es": "Quitar Mapas"
+      },
+      "desc": {
+        "en": "Removes the retired Maps app.",
+        "es": "Quita la app Mapas, ya retirada."
+      },
+      "level": "strong",
+      "risk": "medium",
+      "security": false,
+      "undo": "none",
+      "undoNote": {
+        "en": "Microsoft has retired it: there is no supported way to install it again. Its local data is lost.",
+        "es": "Microsoft lo ha retirado: no hay forma admitida de volver a instalarlo. Sus datos locales se pierden."
+      },
+      "breaks": {
+        "en": "Saved and offline maps are deleted.",
+        "es": "Se borran los mapas guardados y sin conexión."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "appx",
+          "name": "Microsoft.WindowsMaps"
+        },
+        {
+          "type": "appx",
+          "name": "Microsoft.BingMaps"
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Maps is deprecated; Microsoft announced its removal from the Store by July 2025.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/whats-new/deprecated-features"
+        ]
+      }
+    },
+    {
+      "id": "apps.old-skype",
+      "title": {
+        "en": "Remove Skype",
+        "es": "Quitar Skype"
+      },
+      "desc": {
+        "en": "Removes the Skype app. Microsoft shut Skype down in 2025.",
+        "es": "Quita Skype. Microsoft cerró el servicio en 2025."
+      },
+      "level": "strong",
+      "risk": "medium",
+      "security": false,
+      "undo": "none",
+      "undoNote": {
+        "en": "Microsoft has retired it: there is no supported way to install it again. Its local data is lost.",
+        "es": "Microsoft lo ha retirado: no hay forma admitida de volver a instalarlo. Sus datos locales se pierden."
+      },
+      "breaks": {
+        "en": "Chat history kept only on this PC is lost.",
+        "es": "Se pierde el historial guardado solo en este PC."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "appx",
+          "name": "Microsoft.SkypeApp"
+        }
+      ],
+      "evidence": {
+        "kind": "source",
+        "note": "Plain removal of a Store package;",
+        "refs": []
+      }
+    },
+    {
+      "id": "apps.old-tips",
+      "title": {
+        "en": "Remove Tips",
+        "es": "Quitar Consejos"
+      },
+      "desc": {
+        "en": "Removes the Tips app.",
+        "es": "Quita la app Consejos."
+      },
+      "level": "strong",
+      "risk": "medium",
+      "security": false,
+      "undo": "none",
+      "undoNote": {
+        "en": "Microsoft has retired it: there is no supported way to install it again. Its local data is lost.",
+        "es": "Microsoft lo ha retirado: no hay forma admitida de volver a instalarlo. Sus datos locales se pierden."
+      },
+      "breaks": {
+        "en": "The Windows tips app is gone.",
+        "es": "Desaparece la app de consejos de Windows."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "appx",
+          "name": "Microsoft.Getstarted"
+        },
+        {
+          "type": "appx",
+          "name": "Microsoft.HelpAndTips"
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Tips is listed as deprecated since November 2023.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/whats-new/deprecated-features"
+        ]
+      }
+    },
+    {
+      "id": "apps.old-3d",
+      "title": {
+        "en": "Remove the 3D apps (3D Viewer, Paint 3D, 3D Builder, Print 3D)",
+        "es": "Quitar las apps 3D (Visor 3D, Paint 3D, 3D Builder, Print 3D)"
+      },
+      "desc": {
+        "en": "Removes the retired 3D apps.",
+        "es": "Quita las apps 3D retiradas."
+      },
+      "level": "strong",
+      "risk": "medium",
+      "security": false,
+      "undo": "none",
+      "undoNote": {
+        "en": "Microsoft has retired it: there is no supported way to install it again. Its local data is lost.",
+        "es": "Microsoft lo ha retirado: no hay forma admitida de volver a instalarlo. Sus datos locales se pierden."
+      },
+      "breaks": {
+        "en": "3D files (.glb, .3mf, .fbx) may have no viewer.",
+        "es": "Los archivos 3D (.glb, .3mf, .fbx) pueden quedarse sin visor."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "appx",
+          "name": "Microsoft.Microsoft3DViewer"
+        },
+        {
+          "type": "appx",
+          "name": "Microsoft.MSPaint"
+        },
+        {
+          "type": "appx",
+          "name": "Microsoft.3DBuilder"
+        },
+        {
+          "type": "appx",
+          "name": "Microsoft.Print3D"
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Paint 3D, 3D Viewer and 3D Builder have been removed from the Store.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/whats-new/deprecated-features",
+          "https://learn.microsoft.com/en-us/windows/whats-new/removed-features"
+        ]
+      }
+    },
+    {
+      "id": "apps.old-mixed-reality",
+      "title": {
+        "en": "Remove Mixed Reality Portal",
+        "es": "Quitar el Portal de realidad mixta"
+      },
+      "desc": {
+        "en": "Removes the app for Windows Mixed Reality headsets.",
+        "es": "Quita la app de los visores Windows Mixed Reality."
+      },
+      "level": "strong",
+      "risk": "medium",
+      "security": false,
+      "undo": "none",
+      "undoNote": {
+        "en": "Microsoft has retired it: there is no supported way to install it again. Its local data is lost.",
+        "es": "Microsoft lo ha retirado: no hay forma admitida de volver a instalarlo. Sus datos locales se pierden."
+      },
+      "breaks": {
+        "en": "On Windows 10 or Windows 11 23H2 a Mixed Reality headset stops working.",
+        "es": "En Windows 10 o Windows 11 23H2, un visor de realidad mixta deja de funcionar."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "appx",
+          "name": "Microsoft.MixedReality.Portal"
+        },
+        {
+          "type": "appx",
+          "name": "Microsoft.MixedReality"
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Windows Mixed Reality was removed in Windows 11 24H2.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/whats-new/removed-features",
+          "https://learn.microsoft.com/en-us/windows/whats-new/deprecated-features"
+        ]
+      }
+    },
+    {
+      "id": "apps.old-onenote",
+      "title": {
+        "en": "Remove OneNote for Windows 10",
+        "es": "Quitar OneNote para Windows 10"
+      },
+      "desc": {
+        "en": "Removes the retired Store version of OneNote. The OneNote from Office stays.",
+        "es": "Quita la antigua versión de OneNote de la Store. El OneNote de Office se queda."
+      },
+      "level": "strong",
+      "risk": "medium",
+      "security": false,
+      "undo": "none",
+      "undoNote": {
+        "en": "Microsoft has retired it: there is no supported way to install it again. Its local data is lost.",
+        "es": "Microsoft lo ha retirado: no hay forma admitida de volver a instalarlo. Sus datos locales se pierden."
+      },
+      "breaks": {
+        "en": "Notes never synced to the cloud are lost.",
+        "es": "Se pierden las notas que nunca se sincronizaron."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "appx",
+          "name": "Microsoft.Office.OneNote"
+        }
+      ],
+      "evidence": {
+        "kind": "source",
+        "note": "Plain removal of a Store package;",
+        "refs": []
+      }
+    },
+    {
+      "id": "apps.old-msn",
+      "title": {
+        "en": "Remove old MSN apps (Money, Sports, Food, Health, Travel, Translator)",
+        "es": "Quitar las viejas apps de MSN (Dinero, Deportes, Cocina, Salud, Viajes, Traductor)"
+      },
+      "desc": {
+        "en": "Removes long-discontinued Bing apps.",
+        "es": "Quita apps de Bing abandonadas hace años."
+      },
+      "level": "strong",
+      "risk": "medium",
+      "security": false,
+      "undo": "none",
+      "undoNote": {
+        "en": "Microsoft has retired it: there is no supported way to install it again. Its local data is lost.",
+        "es": "Microsoft lo ha retirado: no hay forma admitida de volver a instalarlo. Sus datos locales se pierden."
+      },
+      "breaks": {
+        "en": "Saved lists or favourites in those apps are lost.",
+        "es": "Se pierden las listas o favoritos guardados en esas apps."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "appx",
+          "name": "Microsoft.BingFinance"
+        },
+        {
+          "type": "appx",
+          "name": "Microsoft.BingSports"
+        },
+        {
+          "type": "appx",
+          "name": "Microsoft.BingFoodAndDrink"
+        },
+        {
+          "type": "appx",
+          "name": "Microsoft.BingHealthAndFitness"
+        },
+        {
+          "type": "appx",
+          "name": "Microsoft.BingTravel"
+        },
+        {
+          "type": "appx",
+          "name": "Microsoft.BingTranslator"
+        }
+      ],
+      "evidence": {
+        "kind": "source",
+        "note": "Plain removal of a Store package;",
+        "refs": []
+      }
+    },
+    {
+      "id": "apps.old-phone",
+      "title": {
+        "en": "Remove Windows 10 phone and payment leftovers",
+        "es": "Quitar restos de telefonía y pagos de Windows 10"
+      },
+      "desc": {
+        "en": "Removes Messaging, Wallet, Mobile Plans and other old mobile apps.",
+        "es": "Quita Mensajes, Cartera, Planes móviles y otras apps móviles antiguas."
+      },
+      "level": "strong",
+      "risk": "medium",
+      "security": false,
+      "undo": "none",
+      "undoNote": {
+        "en": "Microsoft has retired it: there is no supported way to install it again. Its local data is lost.",
+        "es": "Microsoft lo ha retirado: no hay forma admitida de volver a instalarlo. Sus datos locales se pierden."
+      },
+      "breaks": {
+        "en": "On PCs with a SIM card you may lose SMS or data plan purchases.",
+        "es": "En PC con tarjeta SIM puedes perder los SMS o la compra de datos."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "appx",
+          "name": "Microsoft.Messaging"
+        },
+        {
+          "type": "appx",
+          "name": "Microsoft.Wallet"
+        },
+        {
+          "type": "appx",
+          "name": "Microsoft.OneConnect"
+        },
+        {
+          "type": "appx",
+          "name": "Microsoft.CommsPhone"
+        },
+        {
+          "type": "appx",
+          "name": "Microsoft.WindowsPhone"
+        },
+        {
+          "type": "appx",
+          "name": "Microsoft.Appconnector"
+        },
+        {
+          "type": "appx",
+          "name": "Microsoft.ConnectivityStore"
+        }
+      ],
+      "evidence": {
+        "kind": "source",
+        "note": "Plain removal of a Store package;",
+        "refs": []
+      }
+    },
+    {
+      "id": "apps.old-misc",
+      "title": {
+        "en": "Remove other abandoned Microsoft apps",
+        "es": "Quitar otras apps abandonadas de Microsoft"
+      },
+      "desc": {
+        "en": "Removes Reading List, Office Lens and the first To-Do.",
+        "es": "Quita Lista de lectura, Office Lens y el primer To-Do."
+      },
+      "level": "strong",
+      "risk": "medium",
+      "security": false,
+      "undo": "none",
+      "undoNote": {
+        "en": "Microsoft has retired it: there is no supported way to install it again. Its local data is lost.",
+        "es": "Microsoft lo ha retirado: no hay forma admitida de volver a instalarlo. Sus datos locales se pierden."
+      },
+      "breaks": {
+        "en": "Items saved only in those apps are lost.",
+        "es": "Se pierde lo guardado solo en esas apps."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "appx",
+          "name": "Microsoft.WindowsReadingList"
+        },
+        {
+          "type": "appx",
+          "name": "Microsoft.OfficeLens"
+        },
+        {
+          "type": "appx",
+          "name": "Microsoft.Office.Lens"
+        },
+        {
+          "type": "appx",
+          "name": "Microsoft.Office.Todo.List"
+        }
+      ],
+      "evidence": {
+        "kind": "source",
+        "note": "Plain removal of a Store package;",
+        "refs": []
+      }
+    },
+    {
+      "id": "apps.office-ai-helpers",
+      "title": {
+        "en": "Remove the Office writing and actions helpers",
+        "es": "Quitar los asistentes de escritura y acciones de Office"
+      },
+      "desc": {
+        "en": "Removes the Writing Assistant and Office Actions Server packages.",
+        "es": "Quita los paquetes Writing Assistant y Office Actions Server."
+      },
+      "level": "extreme",
+      "risk": "medium",
+      "security": false,
+      "undo": "none",
+      "undoNote": {
+        "en": "Windows cannot reinstall them; a later update may.",
+        "es": "Windows no puede reinstalarlos; quizá lo haga una actualización."
+      },
+      "breaks": {
+        "en": "Some writing suggestions or quick actions may stop.",
+        "es": "Pueden dejar de funcionar algunas sugerencias de escritura o acciones rápidas."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "appx",
+          "name": "Microsoft.WritingAssistant"
+        },
+        {
+          "type": "appx",
+          "name": "Microsoft.Office.ActionsServer"
+        }
+      ],
+      "evidence": {
+        "kind": "source",
+        "note": "Plain removal of a Store package;",
+        "refs": []
+      }
+    }
+  ],
+  "rejected": [
+    {
+      "targets": [
+        "appx|Microsoft.SecHealthUI"
+      ],
+      "why": "harmful",
+      "reason": "Windows Security is the only UI for antivirus, firewall and alerts, and there is no supported way to reinstall it."
+    },
+    {
+      "targets": [
+        "appx|Microsoft.XboxGameCallableUI"
+      ],
+      "why": "harmful",
+      "reason": "System component used for Xbox sign-in prompts; marked non-removable."
+    },
+    {
+      "targets": [
+        "appx|Microsoft.PPIProjection"
+      ],
+      "why": "harmful",
+      "reason": "Wireless display receiver that is part of Windows; removing it gains nothing."
+    },
+    {
+      "targets": [
+        "appx|Microsoft.WindowsAppRuntime",
+        "appx|Microsoft.WindowsAppSDK",
+        "appx|Microsoft.VCRedist.*",
+        "appx|Microsoft.VisualBasic",
+        "appx|Microsoft.DirectX",
+        "appx|Microsoft.WinJS",
+        "appx|Microsoft.Media.PlayReadyClient",
+        "appx|Microsoft.LanguageExperiencePack"
+      ],
+      "why": "harmful",
+      "reason": "Shared runtimes and frameworks other apps need."
+    },
+    {
+      "targets": [
+        "appx|Microsoft.PowerShell",
+        "appx|MicrosoftCorporationII.WindowsSubsystemForLinux",
+        "appx|Microsoft.Office.Desktop",
+        "appx|Microsoft.Office.Outlook",
+        "appx|CanonicalGroupLimited.UbuntuonWindows",
+        "appx|Microsoft.CompanyPortal"
+      ],
+      "why": "harmful",
+      "reason": "The user's own tools or work software, not bloat."
+    },
+    {
+      "targets": [
+        "appx|Microsoft.OneDrive",
+        "appx|Microsoft.OneDriveSync",
+        "appx|Microsoft.OneDrive.Photos"
+      ],
+      "why": "out-of-scope",
+      "reason": "OneDrive is one decision of its own (client, shell integration and files), not an app removal here."
+    },
+    {
+      "targets": [
+        "appx|MicrosoftCorporationII.WinML.Qualcomm",
+        "appx|Microsoft.WindowsAiFoundation",
+        "appx|Microsoft.AIFabric.CBS"
+      ],
+      "why": "out-of-scope",
+      "reason": "AI component; belongs to the ai area."
+    },
+    {
+      "targets": [
+        "appx|App.StepsRecorder",
+        "appx|App.Support.QuickAssist",
+        "appx|Browser.InternetExplorer",
+        "appx|Media.WindowsMediaPlayer",
+        "appx|OpenSSH.Client"
+      ],
+      "why": "not-a-change",
+      "reason": "Capability ids extracted as packages; not Store apps."
+    },
+    {
+      "targets": [
+        "appx|microsoft.graph.*",
+        "appx|*.Read.All",
+        "appx|*.ReadWrite.All",
+        "appx|Microsoft.Update.*",
+        "appx|Microsoft.IdentityModel.*",
+        "appx|Microsoft.QuickAction.*",
+        "appx|Microsoft.quiethoursprofile.*",
+        "appx|Microsoft.Performance",
+        "appx|Microsoft.Rest",
+        "appx|Microsoft.PreIndexed.Package",
+        "appx|Microsoft.Windows",
+        "appx|Schedule.Service",
+        "appx|start2.bin",
+        "appx|Microsoft.Teams",
+        "appx|Microsoft.MicrosoftOfficeOneNote",
+        "appx|Microsoft.OneNote",
+        "appx|Microsoft.Paint3D",
+        "appx|Microsoft.FreshPaint",
+        "appx|Microsoft.SMS.TSEnvironment",
+        "appx|Microsoft.AspNetCore.*",
+        "appx|Microsoft.DesktopAppInstaller.msixbundle",
+        "appx|Microsoft.VirtualMachineImages"
+      ],
+      "why": "not-a-change",
+      "reason": "Graph types and permissions, PowerShell or .NET class names, winget ids, file names and quick-action ids mistaken for package names."
+    }
+  ]
+}

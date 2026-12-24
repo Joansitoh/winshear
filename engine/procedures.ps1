@@ -1,0 +1,319 @@
+# The few changes that no action type can express. Loaded by winshear.psm1.
+#
+# Each procedure: Read (args, sid) -> state with .core (what undo must bring back, comparable), Test (args, state) -> on|off|absent|unknown,
+# Set (args, state, sid), Undo (args, state, sid) and, when undo cannot give the exact same state, Back (args, state, now) -> bool.
+# Read must never change anything: it also runs on PCs where the user only looks.
+
+# ---- helper: a procedure made of ordinary registry values that are computed when it runs ----
+function Read-RegGroup($actions, $sid) {
+    $list = @($actions | ForEach-Object { $s = & $RegistryType.Read $_ $sid; [pscustomobject]@{ action = $_; before = $s } })
+    [pscustomobject]@{
+        core  = [pscustomobject]@{ values = @($list | ForEach-Object { [pscustomobject][ordered]@{ name = "$($_.action.path)|$($_.action.name)"; was = $_.before.core } }) }
+        group = $list
+    }
+}
+function Undo-RegGroup($state, $sid) { foreach ($g in $state.group) { & $RegistryType.Undo $g.action $g.before $sid } }
+function New-RegAction($path, $name, $kind, $value) { [pscustomobject]@{ type = 'registry'; path = $path; name = $name; kind = $kind; value = $value } }
+
+function Invoke-Program([string]$exe, [string[]]$arguments, [int]$seconds = 600, [int[]]$ok = 0) {
+    # Runs a program without a window and fails on an unexpected exit code or when it takes too long.
+    $p = New-Object Diagnostics.Process
+    $p.StartInfo.FileName = $exe; $p.StartInfo.Arguments = $arguments -join ' '
+    $p.StartInfo.UseShellExecute = $false; $p.StartInfo.CreateNoWindow = $true
+    [void]$p.Start()
+    if (-not $p.WaitForExit($seconds * 1000)) { throw "$(Split-Path $exe -Leaf) has not finished after $seconds seconds" }
+    if ($p.ExitCode -notin $ok) { throw "$(Split-Path $exe -Leaf) ended with code $($p.ExitCode)" }
+    $p.ExitCode
+}
+
+$WU = 'HKLM\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate'
+$WUX = 'HKLM\SOFTWARE\Microsoft\WindowsUpdate\UX\Settings'
+
+function Get-PinActions {
+    $c = Get-WinshearContext
+    New-RegAction $WU 'TargetReleaseVersion' 'DWord' 1
+    New-RegAction $WU 'ProductVersion' 'String' $(if ($c.Build -ge 22000) { 'Windows 11' } else { 'Windows 10' })
+    New-RegAction $WU 'TargetReleaseVersionInfo' 'String' $c.Version
+}
+
+function Get-PauseActions([int]$days) {
+    $now = [DateTime]::UtcNow; $end = $now.AddDays([Math]::Min($days, 35))
+    $f = 'yyyy-MM-ddTHH:mm:ssZ'; $inv = [Globalization.CultureInfo]::InvariantCulture
+    foreach ($n in 'PauseUpdatesStartTime', 'PauseQualityUpdatesStartTime', 'PauseFeatureUpdatesStartTime') { New-RegAction $WUX $n 'String' $now.ToString($f, $inv) }
+    foreach ($n in 'PauseUpdatesExpiryTime', 'PauseQualityUpdatesEndTime', 'PauseFeatureUpdatesEndTime') { New-RegAction $WUX $n 'String' $end.ToString($f, $inv) }
+}
+
+function Find-Program([string]$name) {
+    # Uninstall entries whose display name matches (* allowed), machine-wide ones only
+    foreach ($root in 'SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall', 'SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall') {
+        $k = [Microsoft.Win32.Registry]::LocalMachine.OpenSubKey($root); if (-not $k) { continue }
+        foreach ($n in $k.GetSubKeyNames()) {
+            $s = $k.OpenSubKey($n); if (-not $s) { continue }
+            $d = [string]$s.GetValue('DisplayName')
+            if ($d -and $d -like $name) { [pscustomobject]@{ Key = $n; Name = $d; Msi = $s.GetValue('WindowsInstaller') -eq 1 -and $n -match '^\{[0-9A-Fa-f-]{36}\}$'; Quiet = [string]$s.GetValue('QuietUninstallString') } }
+            $s.Close()
+        }
+        $k.Close()
+    }
+}
+
+# ---- Edge, WebView2 and OneDrive ----
+$X86 = ${env:ProgramFiles(x86)}; if (-not $X86) { $X86 = $env:ProgramFiles }
+
+function Get-SignedDownload([string]$url, [string]$name) {
+    # Downloads into our own folder, which only administrators can write, and accepts it only if Microsoft signed it.
+    $dir = Join-Path (Get-WinshearContext).StateDir 'downloads'; [void][IO.Directory]::CreateDirectory($dir)
+    $file = Join-Path $dir $name
+    [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
+    (New-Object Net.WebClient).DownloadFile($url, $file)
+    $sig = Get-AuthenticodeSignature -LiteralPath $file
+    if ($sig.Status -ne 'Valid' -or $sig.SignerCertificate.Subject -notmatch '(^|, )O=Microsoft Corporation(,|$)') { Remove-Item -LiteralPath $file; throw "$name is not signed by Microsoft, so it was not run." }
+    $file
+}
+
+function Use-EdgeUninstallPermit([scriptblock]$do) {
+    # Edge's own uninstaller asks for this mark. It is taken away again whatever happens.
+    $lm = [Microsoft.Win32.Registry]::LocalMachine; $path = 'SOFTWARE\WOW6432Node\Microsoft\EdgeUpdateDev'
+    $k = $lm.OpenSubKey($path); $had = [bool]$k; $old = if ($k) { $k.GetValue('AllowUninstall'); $k.Close() }
+    $k = $lm.CreateSubKey($path); $k.SetValue('AllowUninstall', '', 'String'); $k.Close()
+    try { & $do } finally {
+        if (-not $had) { $lm.DeleteSubKeyTree($path, $false) }
+        else { $k = $lm.OpenSubKey($path, $true); if ($null -eq $old) { $k.DeleteValue('AllowUninstall', $false) } else { $k.SetValue('AllowUninstall', $old) }; $k.Close() }
+    }
+}
+
+function Test-OtherBrowser([string]$sid) {
+    foreach ($r in @([Microsoft.Win32.Registry]::LocalMachine, 'SOFTWARE\Clients\StartMenuInternet'), @([Microsoft.Win32.Registry]::Users, "$sid\SOFTWARE\Clients\StartMenuInternet")) {
+        $k = $r[0].OpenSubKey($r[1]); if (-not $k) { continue }
+        $n = @($k.GetSubKeyNames() | Where-Object { $_ -notmatch '^(Microsoft Edge|IEXPLORE)' }); $k.Close(); if ($n.Count) { return $true }
+    }
+    $false
+}
+
+function Get-WebViewVersion {
+    foreach ($p in 'SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate', 'SOFTWARE\Microsoft\EdgeUpdate') {
+        $k = [Microsoft.Win32.Registry]::LocalMachine.OpenSubKey("$p\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}")
+        if ($k) { $v = [string]$k.GetValue('pv'); $k.Close(); if ($v -and $v -ne '0.0.0.0') { return $v } }
+    }
+}
+
+function Read-UserValue([string]$sid, [string]$path, [string]$name) {
+    $k = [Microsoft.Win32.Registry]::Users.OpenSubKey("$sid\$path"); if ($k) { try { [string]$k.GetValue($name) } finally { $k.Close() } }
+}
+
+function Get-UserProfile([string]$sid) { [string](Get-ItemProperty "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\ProfileList\$sid" -ErrorAction SilentlyContinue).ProfileImagePath }
+
+function Get-OneDriveInstall([string]$sid) {
+    $u = 'Software\Microsoft\Windows\CurrentVersion\Uninstall\OneDriveSetup.exe'
+    $user = Read-UserValue $sid $u 'UninstallString'
+    if ($user) { return [pscustomobject]@{ scope = 'user'; uninstall = $user } }
+    foreach ($p in 'SOFTWARE\Microsoft', 'SOFTWARE\WOW6432Node\Microsoft') {
+        $k = [Microsoft.Win32.Registry]::LocalMachine.OpenSubKey("$p\Windows\CurrentVersion\Uninstall\OneDriveSetup.exe")
+        if ($k) { $s = [string]$k.GetValue('UninstallString'); $k.Close(); if ($s) { return [pscustomobject]@{ scope = 'machine'; uninstall = $s } } }
+    }
+}
+
+function Assert-OneDriveSafe([string]$sid) {
+    # Never leaves someone without files: stops if any exists only in the cloud, or if the user's own folders live inside OneDrive.
+    $roots = @()
+    foreach ($p in 'Software\Microsoft\OneDrive\Accounts', 'Software\SyncEngines\Providers\OneDrive') {
+        $k = [Microsoft.Win32.Registry]::Users.OpenSubKey("$sid\$p"); if (-not $k) { continue }
+        foreach ($n in $k.GetSubKeyNames()) { $roots += Read-UserValue $sid "$p\$n" 'UserFolder'; $roots += Read-UserValue $sid "$p\$n" 'MountPoint' }
+        $k.Close()
+    }
+    $home0 = Get-UserProfile $sid
+    if ($home0) { $roots += @(Get-ChildItem -LiteralPath $home0 -Directory -Filter 'OneDrive*' -Force -ErrorAction SilentlyContinue | ForEach-Object { $_.FullName }) }
+    $roots = @($roots | Where-Object { $_ } | ForEach-Object { $_.TrimEnd('\') } | Select-Object -Unique)
+    foreach ($n in 'Desktop', 'Personal', 'My Pictures', 'My Music', 'My Video', '{374DE290-123F-4565-9164-39C4925E467B}') {
+        $v = (Read-UserValue $sid 'Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders' $n) -replace '(?i)%USERPROFILE%', $home0.Replace('$', '$$')
+        foreach ($r in $roots) { if ("$v\".StartsWith("$r\", 'OrdinalIgnoreCase')) { throw "The folder $v is inside OneDrive. In OneDrive: Settings > Sync and backup > Manage backup, stop the backup, and try again. Nothing was changed." } }
+    }
+    foreach ($r in $roots) {
+        if (-not (Test-Path -LiteralPath $r)) { continue }
+        $todo = New-Object Collections.Generic.Stack[string]; $todo.Push($r)
+        while ($todo.Count) {
+            foreach ($i in (New-Object IO.DirectoryInfo $todo.Pop()).EnumerateFileSystemInfos()) {
+                $bits = [int]$i.Attributes
+                if ($bits -band 0x441000) { throw "Some files exist only in the cloud, for example $($i.FullName). In File Explorer, right-click the OneDrive folder > Always keep on this device, wait until it finishes, and try again. Nothing was changed." }
+                if (($bits -band 0x10) -and -not ($bits -band 0x400)) { $todo.Push($i.FullName) }
+            }
+        }
+    }
+}
+
+$script:Procedures = @{
+
+    'hibernation' = @{   # args: { state: "off" }
+        Read = {
+            param($x)
+            $k = [Microsoft.Win32.Registry]::LocalMachine.OpenSubKey('SYSTEM\CurrentControlSet\Control\Power')
+            try {
+                [pscustomobject]@{ core = [pscustomobject][ordered]@{
+                    on = $k.GetValue('HibernateEnabled') -eq 1; type = $k.GetValue('HiberFileType'); percent = $k.GetValue('HiberFileSizePercent') } }
+            } finally { $k.Close() }
+        }
+        Test = { param($x, $s) if ($s.core.on) { 'off' } else { 'on' } }
+        Set  = { param($x) [void](Invoke-Program "$env:SystemRoot\System32\powercfg.exe" '/hibernate', 'off' 60) }
+        Undo = {
+            param($x, $s)
+            $p = "$env:SystemRoot\System32\powercfg.exe"
+            [void](Invoke-Program $p '/hibernate', 'on' 60)
+            if ($s.core.percent -ge 40) { [void](Invoke-Program $p '/hibernate', '/size', $s.core.percent 60) }
+            elseif ($s.core.type -eq 1) { [void](Invoke-Program $p '/hibernate', '/type', 'reduced' 60) }
+        }
+        Back = { param($x, $s, $now) $now.core.on -eq $s.core.on }
+    }
+
+    'pin-feature-version' = @{   # stay on the Windows version installed now
+        Read = { param($x, $sid) Read-RegGroup (Get-PinActions) $sid }
+        Test = { param($x, $s) if (@($s.group | Where-Object { (& $RegistryType.Test $_.action $_.before) -ne 'on' }).Count) { 'off' } else { 'on' } }
+        Set  = { param($x, $s, $sid) foreach ($g in $s.group) { & $RegistryType.Set $g.action $g.before $sid } }
+        Undo = { param($x, $s, $sid) Undo-RegGroup $s $sid }
+    }
+
+    'pause-updates' = @{   # args: { days: 1..35 }
+        Read = { param($x, $sid) Read-RegGroup (Get-PauseActions $x.days) $sid }
+        Test = {
+            param($x, $s)
+            $until = [DateTime]::MinValue
+            $v = @($s.group | Where-Object { $_.action.name -eq 'PauseUpdatesExpiryTime' })[0].before.core.value
+            $ok = [DateTime]::TryParse([string]$v, [Globalization.CultureInfo]::InvariantCulture, [Globalization.DateTimeStyles]::AdjustToUniversal, [ref]$until)
+            if ($ok -and $until -gt [DateTime]::UtcNow) { 'on' } else { 'off' }
+        }
+        Set  = { param($x, $s, $sid) foreach ($g in $s.group) { & $RegistryType.Set $g.action $g.before $sid } }
+        Undo = { param($x, $s, $sid) Undo-RegGroup $s $sid }
+    }
+
+    'reserved-storage-disabled' = @{
+        Read = { param($x) [pscustomobject]@{ core = $(if ((Get-WinshearContext).Elevated) { [pscustomobject]@{ state = [string](Get-WindowsReservedStorageState).ReservedStorageState } }) } }
+        Test = { param($x, $s) if (-not $s.core) { 'unknown' } elseif ($s.core.state -eq 'Disabled') { 'on' } else { 'off' } }
+        Set  = { param($x) Set-WindowsReservedStorageState -State Disabled | Out-Null }
+        Undo = { param($x, $s) Set-WindowsReservedStorageState -State $s.core.state | Out-Null }
+    }
+
+    'uninstall-program' = @{   # args: { displayName: "exact name or with *" }; only silent uninstallers, never one that would open windows
+        Read = { param($x) $f = @(Find-Program $x.displayName); [pscustomobject]@{ core = [pscustomobject]@{ programs = @($f | ForEach-Object { $_.Name } | Sort-Object) }; found = $f } }
+        Test = { param($x, $s) if (@($s.core.programs).Count) { 'off' } else { 'absent' } }
+        Set  = {
+            param($x, $s)
+            foreach ($p in $s.found) {
+                if ($p.Msi) { if ((Invoke-Program "$env:SystemRoot\System32\msiexec.exe" '/x', $p.Key, '/qn', '/norestart' 600 0, 1605, 3010) -eq 3010) { Add-Note "$($p.Name): finishes after a restart" } }
+                elseif ($p.Quiet) { [void](Invoke-Program "$env:SystemRoot\System32\cmd.exe" '/d', '/s', '/c', "`"$($p.Quiet)`"" 600 0, 1641, 3010) }
+                else { throw "$($p.Name): it has no silent uninstaller. Remove it in Settings > Apps." }
+            }
+        }
+        Undo = { param($x, $s) Stop-Manual "$($s.core.programs -join ', '): install it again from its maker's site." }
+        Back = { param($x, $s, $now) -not @($s.core.programs | Where-Object { $_ -notin $now.core.programs }).Count }
+    }
+
+    'defender-policy' = @{   # args: { path, name, value, status, want }. The policy alone proves nothing: Defender's own state is read back.
+        Read = {
+            param($x, $sid)
+            $r = & $RegistryType.Read (New-RegAction $x.path $x.name 'DWord' $x.value) $sid
+            $m = try { Get-MpComputerStatus -ErrorAction Stop } catch { $null }
+            $live = if ($m) { if ($m.PSObject.Properties[$x.status]) { $m.($x.status) } else { (Get-MpPreference).($x.status) } }
+            $r | Add-Member mode ([string]$m.AMRunningMode); $r | Add-Member live $live; $r | Add-Member tamper ([bool]$m.IsTamperProtected)
+            $r
+        }
+        Test = {
+            param($x, $s)
+            if ($s.mode -ne 'Normal' -and $s.live -ne $x.want) { return 'absent' }   # another antivirus is in charge
+            if ((& $RegistryType.Test (New-RegAction $x.path $x.name 'DWord' $x.value) $s) -eq 'on' -and $s.live -eq $x.want) { 'on' } else { 'off' }
+        }
+        Set  = {
+            param($x, $s, $sid)
+            if ($s.tamper) { throw 'Turn off Tamper Protection yourself first: Windows Security > Virus & threat protection > Manage settings. Then try again.' }
+            $a = New-RegAction $x.path $x.name 'DWord' $x.value
+            & $RegistryType.Set $a $s $sid
+            $end = [DateTime]::UtcNow.AddSeconds(30)
+            do { Start-Sleep 1; $now = & $script:Procedures['defender-policy'].Read $x $sid } while ($now.live -ne $x.want -and [DateTime]::UtcNow -lt $end)
+            if ($now.live -ne $x.want) { & $RegistryType.Undo $a $s $sid; throw 'Defender ignored the change, so it was put back.' }
+        }
+        Undo = { param($x, $s, $sid) & $RegistryType.Undo (New-RegAction $x.path $x.name 'DWord' $x.value) $s $sid; Add-Note 'If you turned off Tamper Protection for this, turn it on again in Windows Security.' }
+    }
+
+    'edge-uninstall' = @{   # keeps the profile (bookmarks, passwords), Edge Update and WebView2
+        Read = {
+            param($x)
+            [pscustomobject]@{ core = [pscustomobject]@{ installed = Test-Path -LiteralPath "$X86\Microsoft\Edge\Application\msedge.exe" } }
+        }
+        Test = { param($x, $s) if ($s.core.installed) { 'off' } else { 'on' } }
+        Set  = {
+            param($x, $s, $sid)
+            if (-not (Test-OtherBrowser $sid)) { throw 'Edge is the only browser on this PC. Install another one first, then try again.' }
+            $u = @('SOFTWARE\WOW6432Node\Microsoft', 'SOFTWARE\Microsoft' | ForEach-Object { (Get-ItemProperty "HKLM:\$_\Windows\CurrentVersion\Uninstall\Microsoft Edge" -ErrorAction SilentlyContinue).UninstallString } | Where-Object { $_ })[0]
+            if (-not $u) { throw 'Edge has no uninstall entry on this PC.' }
+            if ($u -notmatch '(?i)^"?([a-z]:\\[^"]+\\setup\.exe)"?\s*(.*)$') { throw "Edge has an uninstaller of a kind not known here: $u" }
+            $exe = $Matches[1]; $arguments = $Matches[2]
+            $stub = "$env:SystemRoot\SystemApps\Microsoft.MicrosoftEdge_8wekyb3d8bbwe"; $madeDir = $false; $madeFile = $false
+            Use-EdgeUninstallPermit {
+                try {
+                    # The uninstaller only goes on when the old Edge seems to be there; an empty file is enough.
+                    if (-not (Test-Path -LiteralPath $stub)) { [void](New-Item -ItemType Directory $stub); $madeDir = $true }
+                    if (-not (Test-Path -LiteralPath "$stub\MicrosoftEdge.exe")) { [void](New-Item -ItemType File "$stub\MicrosoftEdge.exe"); $madeFile = $true }
+                    Get-Process msedge -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+                    [void](Invoke-Program $exe $arguments, '--force-uninstall' 300 0, 19, 29)
+                } finally {
+                    if ($madeDir) { Remove-Item -LiteralPath $stub -Recurse -Force } elseif ($madeFile) { Remove-Item -LiteralPath "$stub\MicrosoftEdge.exe" -Force }
+                }
+            }
+            $end = [DateTime]::UtcNow.AddSeconds(60)
+            while ((Test-Path -LiteralPath "$X86\Microsoft\Edge\Application\msedge.exe") -and [DateTime]::UtcNow -lt $end) { Start-Sleep 1 }
+        }
+        Undo = {
+            param($x, $s)
+            $arch = if ($env:PROCESSOR_ARCHITECTURE -eq 'ARM64') { 'arm64' } else { 'x64' }
+            [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
+            $list = (New-Object Net.WebClient).DownloadString('https://edgeupdates.microsoft.com/api/products?view=enterprise') | ConvertFrom-Json
+            $rel = @(($list | Where-Object { $_.Product -eq 'Stable' }).Releases | Where-Object { $_.Platform -eq 'Windows' -and $_.Architecture -eq $arch } | Sort-Object { [version]$_.ProductVersion } -Descending)[0]
+            $url = @($rel.Artifacts | Where-Object { $_.ArtifactName -eq 'msi' })[0].Location
+            if ("$url" -notmatch '^https://[\w.-]+\.microsoft\.com/') { Stop-Manual 'Microsoft gave no Edge installer. Get it from https://www.microsoft.com/edge/download' }
+            $msi = Get-SignedDownload $url 'edge.msi'
+            try { [void](Invoke-Program "$env:SystemRoot\System32\msiexec.exe" '/i', "`"$msi`"", '/qn', '/norestart' 600 0, 3010) } finally { Remove-Item -LiteralPath $msi -Force }
+        }
+    }
+
+    'webview2-uninstall' = @{
+        Read = { param($x) [pscustomobject]@{ core = [pscustomobject]@{ installed = [bool](Get-WebViewVersion) } } }
+        Test = { param($x, $s) if ($s.core.installed) { 'off' } else { 'on' } }
+        Set  = {
+            param($x)
+            $exe = "$X86\Microsoft\EdgeWebView\Application\$(Get-WebViewVersion)\Installer\setup.exe"
+            Use-EdgeUninstallPermit {
+                Get-Process msedgewebview2 -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+                [void](Invoke-Program $exe '--uninstall', '--msedgewebview', '--system-level', '--force-uninstall' 300 0, 19, 29)
+            }
+        }
+        Undo = {
+            param($x)
+            $exe = Get-SignedDownload 'https://go.microsoft.com/fwlink/p/?LinkId=2124703' 'webview2.exe'
+            try { [void](Invoke-Program $exe '/silent', '/install' 600) } finally { Remove-Item -LiteralPath $exe -Force }
+        }
+    }
+
+    'onedrive-uninstall' = @{   # the program only; the OneDrive folder and its files stay where they are
+        # ponytail: accounts created later get OneDrive again from the default profile; clean that hive too if someone asks
+        Read = { param($x, $sid) $i = Get-OneDriveInstall $sid; [pscustomobject]@{ core = [pscustomobject]@{ scope = $i.scope }; uninstall = $i.uninstall } }
+        Test = { param($x, $s) if ($s.core.scope) { 'off' } else { 'on' } }
+        Set  = {
+            param($x, $s, $sid)
+            Assert-OneDriveSafe $sid
+            if ($s.core.scope -eq 'user' -and -not (Get-WinshearContext).SameUser) { throw 'OneDrive belongs to the signed-in user: run winshear from that account.' }
+            if ($s.uninstall -notmatch '(?i)^"?([a-z]:\\[^"]+?\.exe)"?\s*(.*)$') { throw "OneDrive has an uninstaller of a kind not known here: $($s.uninstall)" }
+            $exe = $Matches[1]; $arguments = $Matches[2]
+            Get-Process OneDrive -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+            [void](Invoke-Program $exe $arguments 300)
+            $end = [DateTime]::UtcNow.AddSeconds(60)
+            while ((Get-OneDriveInstall $sid) -and [DateTime]::UtcNow -lt $end) { Start-Sleep 1 }
+        }
+        Undo = {
+            param($x, $s)
+            if ($s.core.scope -eq 'user' -and -not (Get-WinshearContext).SameUser) { throw 'OneDrive belongs to the signed-in user: run winshear from that account.' }
+            $exe = @("$env:SystemRoot\System32\OneDriveSetup.exe", "$env:SystemRoot\SysWOW64\OneDriveSetup.exe" | Where-Object { Test-Path -LiteralPath $_ })[0]
+            if (-not $exe) { Stop-Manual 'Get OneDrive from https://www.microsoft.com/microsoft-365/onedrive/download' }
+            [void](Invoke-Program $exe $(if ($s.core.scope -eq 'machine') { '/silent', '/allusers' } else { , '/silent' }) 600)
+            Add-Note 'OneDrive is back; sign in again to sync'
+        }
+        Back = { param($x, $s, $now) [bool]$now.core.scope }
+    }
+}

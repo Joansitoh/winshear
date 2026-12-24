@@ -1,0 +1,1735 @@
+{
+  "area": "gaming",
+  "title": {
+    "en": "Gaming, performance and power",
+    "es": "Juegos, rendimiento y energía"
+  },
+  "entries": [
+    {
+      "id": "gaming.game-captures",
+      "title": {
+        "en": "Turn off game recording and broadcasting",
+        "es": "Desactivar la grabación y emisión de juegos"
+      },
+      "desc": {
+        "en": "Turns off Windows game captures, including background recording of the last few minutes. Game Bar itself stays.",
+        "es": "Desactiva las capturas de juegos de Windows, incluida la grabación en segundo plano de los últimos minutos. La barra de juego sigue ahí."
+      },
+      "level": "strong",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "breaks": {
+        "en": "You can no longer record or stream a game with Windows (Win+Alt+R and the like).",
+        "es": "Ya no podrás grabar ni emitir una partida con Windows (Win+Alt+R y similares)."
+      },
+      "restart": "signout",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\GameDVR",
+          "name": "AllowGameDVR",
+          "kind": "DWord",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "path": "HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\GameDVR",
+          "name": "AppCaptureEnabled",
+          "kind": "DWord",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "path": "HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\GameDVR",
+          "name": "HistoricalCaptureEnabled",
+          "kind": "DWord",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "path": "HKCU\\System\\GameConfigStore",
+          "name": "GameDVR_Enabled",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Microsoft documents the AllowGameDVR policy (listed for Pro and higher); the per-user values are the capture switches and do not depend on the policy.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-applicationmanagement"
+        ]
+      }
+    },
+    {
+      "id": "gaming.game-bar-controller-button",
+      "title": {
+        "en": "Xbox button no longer opens Game Bar",
+        "es": "El botón Xbox del mando deja de abrir la barra de juego"
+      },
+      "desc": {
+        "en": "Pressing the Xbox button on a controller does not open Game Bar.",
+        "es": "Al pulsar el botón Xbox del mando no se abre la barra de juego."
+      },
+      "level": "optional",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKCU\\SOFTWARE\\Microsoft\\GameBar",
+          "name": "UseNexusForGameBarEnabled",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "source",
+        "note": "Only removes the button shortcut;",
+        "refs": []
+      }
+    },
+    {
+      "id": "gaming.xbox-services",
+      "title": {
+        "en": "Turn off Xbox Live services",
+        "es": "Desactivar los servicios de Xbox Live"
+      },
+      "desc": {
+        "en": "Disables Xbox sign-in, cloud saves and Xbox networking. They only start when something asks, so this frees almost nothing; do it only if you never use Xbox or Game Pass.",
+        "es": "Desactiva el inicio de sesión de Xbox, las partidas en la nube y la red de Xbox. Solo arrancan cuando algo los pide, así que apenas libera nada: hazlo solo si nunca usas Xbox ni Game Pass."
+      },
+      "level": "strong",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "breaks": {
+        "en": "Xbox and Game Pass games, Minecraft Bedrock and other titles with Xbox sign-in stop signing in, syncing saves or playing online.",
+        "es": "Los juegos de Xbox y Game Pass, Minecraft Bedrock y otros con cuenta Xbox dejan de iniciar sesión, sincronizar partidas o jugar en línea."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "service",
+          "name": "XblAuthManager",
+          "startup": "Disabled"
+        },
+        {
+          "type": "service",
+          "name": "XblGameSave",
+          "startup": "Disabled"
+        },
+        {
+          "type": "service",
+          "name": "XboxNetApiSvc",
+          "startup": "Disabled"
+        },
+        {
+          "type": "task",
+          "path": "\\Microsoft\\XblGameSave\\",
+          "name": "XblGameSaveTask"
+        },
+        {
+          "type": "task",
+          "path": "\\Microsoft\\XblGameSave\\",
+          "name": "XblGameSaveTaskLogon"
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Microsoft describes what the sign-in and save services do and, in its server hardening guide, recommends disabling them.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows-server/security/windows-services/security-guidelines-for-disabling-system-services-in-windows-server"
+        ]
+      }
+    },
+    {
+      "id": "gaming.xbox-accessory-service",
+      "title": {
+        "en": "Turn off the Xbox accessory service",
+        "es": "Desactivar el servicio de accesorios Xbox"
+      },
+      "desc": {
+        "en": "Disables the service that manages Xbox accessories. It only starts when one is connected.",
+        "es": "Desactiva el servicio que gestiona los accesorios de Xbox. Solo arranca cuando conectas uno."
+      },
+      "level": "extreme",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "breaks": {
+        "en": "Xbox wireless controllers, headsets or their firmware updates may stop working properly.",
+        "es": "Los mandos inalámbricos y auriculares Xbox, o sus actualizaciones de firmware, pueden dejar de funcionar bien."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "service",
+          "name": "XboxGipSvc",
+          "startup": "Disabled"
+        }
+      ],
+      "evidence": {
+        "kind": "source",
+        "note": "Removes Xbox accessory management; the service is trigger-started by the hardware.",
+        "refs": []
+      }
+    },
+    {
+      "id": "gaming.hibernation",
+      "title": {
+        "en": "Turn off hibernation and delete its file",
+        "es": "Desactivar la hibernación y borrar su archivo"
+      },
+      "desc": {
+        "en": "Removes hibernation and hiberfil.sys, which takes several gigabytes. Fast startup stops working too.",
+        "es": "Quita la hibernación y el archivo hiberfil.sys, que ocupa varios gigas. El inicio rápido también deja de funcionar."
+      },
+      "level": "strong",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "breaks": {
+        "en": "No Hibernate option. On a laptop, open work can be lost if the battery runs out during sleep.",
+        "es": "Desaparece la opción Hibernar. En un portátil puedes perder lo que tengas abierto si la batería se agota en suspensión."
+      },
+      "restart": "reboot",
+      "actions": [
+        {
+          "type": "procedure",
+          "name": "hibernation",
+          "args": {
+            "state": "off"
+          }
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Microsoft documents powercfg /hibernate off and warns that hybrid sleep stops working.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/troubleshoot/windows-client/setup-upgrade-and-drivers/disable-and-re-enable-hibernation",
+          "https://learn.microsoft.com/en-us/windows-hardware/design/device-experiences/powercfg-command-line-options"
+        ]
+      }
+    },
+    {
+      "id": "gaming.fast-startup",
+      "title": {
+        "en": "Turn off fast startup",
+        "es": "Desactivar el inicio rápido"
+      },
+      "desc": {
+        "en": "Shutting down really shuts down, so updates and drivers start clean.",
+        "es": "Apagar apaga de verdad, así las actualizaciones y los controladores arrancan de cero."
+      },
+      "level": "strong",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "breaks": {
+        "en": "Booting can take a few seconds longer, more on a hard disk.",
+        "es": "El arranque puede tardar unos segundos más, sobre todo con disco duro."
+      },
+      "restart": "reboot",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Power",
+          "name": "HiberbootEnabled",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Microsoft documents that some updates are not finished after a shutdown with fast startup.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/troubleshoot/windows-client/setup-upgrade-and-drivers/updates-not-install-with-fast-startup"
+        ]
+      }
+    },
+    {
+      "id": "gaming.background-throttling",
+      "title": {
+        "en": "Never slow down background apps",
+        "es": "No ralentizar las apps en segundo plano"
+      },
+      "desc": {
+        "en": "Turns off Power Throttling, so programs you are not looking at run at full speed. Only useful if a recorder or server slows down when minimised.",
+        "es": "Desactiva la limitación de energía para que los programas que no ves vayan a toda velocidad. Solo sirve si un grabador o un servidor se frena al minimizarlo."
+      },
+      "level": "optional",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "breaks": {
+        "en": "More power use, heat and fan noise; less battery life on laptops.",
+        "es": "Más consumo, calor y ruido de ventiladores; menos batería en portátiles."
+      },
+      "restart": "reboot",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power\\PowerThrottling",
+          "name": "PowerThrottlingOff",
+          "kind": "DWord",
+          "value": 1
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Microsoft documents this policy (Turn off Power Throttling). It promises no extra speed for the program in the foreground.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-power"
+        ]
+      }
+    },
+    {
+      "id": "gaming.standby-network",
+      "title": {
+        "en": "No network while the PC sleeps (Modern Standby)",
+        "es": "Sin red mientras el equipo duerme (Modern Standby)"
+      },
+      "desc": {
+        "en": "On PCs with Modern Standby, stops keeping the Wi-Fi connected during sleep to save battery. Does nothing on other PCs.",
+        "es": "En equipos con Modern Standby, deja de mantener la Wi-Fi conectada durante la suspensión para ahorrar batería. En los demás no hace nada."
+      },
+      "level": "strong",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "breaks": {
+        "en": "Mail, messages and notifications may not arrive while the PC sleeps.",
+        "es": "Puede que no lleguen correos, mensajes ni notificaciones con el equipo en suspensión."
+      },
+      "editions": [
+        "Professional",
+        "ProfessionalEducation",
+        "ProfessionalWorkstation",
+        "Enterprise",
+        "Education",
+        "IoTEnterprise",
+        "EnterpriseS",
+        "IoTEnterpriseS"
+      ],
+      "restart": "reboot",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Power\\PowerSettings\\f15576e8-98b7-4186-b944-eafa664402d9",
+          "name": "ACSettingIndex",
+          "kind": "DWord",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Power\\PowerSettings\\f15576e8-98b7-4186-b944-eafa664402d9",
+          "name": "DCSettingIndex",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Microsoft documents both policies; today the restriction applies to WLAN only.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-power"
+        ]
+      }
+    },
+    {
+      "id": "gaming.sysmain",
+      "title": {
+        "en": "Turn off SysMain (Superfetch)",
+        "es": "Desactivar SysMain (Superfetch)"
+      },
+      "desc": {
+        "en": "Stops Windows preloading the programs you use most. No frame-rate gain has been shown; Microsoft only lists it for dedicated real-time devices.",
+        "es": "Windows deja de precargar los programas que más usas. No está demostrado que mejore los FPS; Microsoft solo lo propone para equipos dedicados de tiempo real."
+      },
+      "level": "optional",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "breaks": {
+        "en": "Programs can take longer to open, above all on a hard disk.",
+        "es": "Los programas pueden tardar más en abrirse, sobre todo con disco duro."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "service",
+          "name": "SysMain",
+          "startup": "Disabled"
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Microsoft lists disabling SysMain in its real-time device setup guide.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/iot/iot-enterprise/soft-real-time/soft-real-time-device"
+        ]
+      }
+    },
+    {
+      "id": "gaming.gpu-scheduling",
+      "title": {
+        "en": "Turn on hardware-accelerated GPU scheduling",
+        "es": "Activar la programación de GPU acelerada por hardware"
+      },
+      "desc": {
+        "en": "Lets the graphics card manage its own work queue. Some features, such as frame generation, need it; do not expect more FPS by itself.",
+        "es": "La tarjeta gráfica gestiona su propia cola de trabajo. Algunas funciones, como la generación de fotogramas, la necesitan; por sí sola no esperes más FPS."
+      },
+      "level": "optional",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "breaks": {
+        "en": "With some drivers, stutter or capture problems; turn it off again if so.",
+        "es": "Con algunos controladores, tirones o fallos al capturar; vuelve a desactivarla si pasa."
+      },
+      "builds": {
+        "min": 19041
+      },
+      "restart": "reboot",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers",
+          "name": "HwSchMode",
+          "kind": "DWord",
+          "value": 2
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Microsoft announced it as opt-in in Windows 10 2004 and says most applications are designed to hide scheduling costs. The value is the one the Settings switch writes.",
+        "refs": [
+          "https://devblogs.microsoft.com/directx/hardware-accelerated-gpu-scheduling/"
+        ]
+      }
+    },
+    {
+      "id": "gaming.global-timer-resolution",
+      "title": {
+        "en": "Let one program raise the timer precision for the whole system",
+        "es": "Permitir que un programa suba la precisión del temporizador de todo el sistema"
+      },
+      "desc": {
+        "en": "Restores the old Windows 10 behaviour on Windows 11. It does nothing unless another program asks for a finer timer.",
+        "es": "Recupera en Windows 11 el comportamiento antiguo de Windows 10. No hace nada si ningún otro programa pide un temporizador más fino."
+      },
+      "level": "optional",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "breaks": {
+        "en": "More power use and less battery life while a program keeps the timer raised.",
+        "es": "Más consumo y menos batería mientras algún programa mantenga el temporizador alto."
+      },
+      "builds": {
+        "min": 22000
+      },
+      "restart": "reboot",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel",
+          "name": "GlobalTimerResolutionRequests",
+          "kind": "DWord",
+          "value": 1
+        }
+      ],
+      "evidence": {
+        "kind": "observed",
+        "note": "Published measurement on Windows 11 22H2: with the value, a program that did not raise the timer itself sleeps about 1.5 ms instead of 15.6 ms while another one holds it at 0.5 ms; the effect stops if that other program is minimised.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/win32/api/timeapi/nf-timeapi-timebeginperiod"
+        ]
+      }
+    },
+    {
+      "id": "gaming.mouse-acceleration",
+      "title": {
+        "en": "Turn off mouse acceleration",
+        "es": "Desactivar la aceleración del ratón"
+      },
+      "desc": {
+        "en": "The pointer moves the same distance however fast you move the mouse (unticks \"Enhance pointer precision\").",
+        "es": "El puntero avanza lo mismo vayas rápido o despacio (desmarca «Mejorar la precisión del puntero»)."
+      },
+      "level": "optional",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "signout",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Control Panel\\Mouse",
+          "name": "MouseSpeed",
+          "kind": "String",
+          "value": "0"
+        },
+        {
+          "type": "registry",
+          "path": "HKCU\\Control Panel\\Mouse",
+          "name": "MouseThreshold1",
+          "kind": "String",
+          "value": "0"
+        },
+        {
+          "type": "registry",
+          "path": "HKCU\\Control Panel\\Mouse",
+          "name": "MouseThreshold2",
+          "kind": "String",
+          "value": "0"
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Microsoft documents how the acceleration level and the two thresholds multiply pointer motion.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-mouse_event",
+          "https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-systemparametersinfow"
+        ]
+      }
+    },
+    {
+      "id": "gaming.mouse-hover-time",
+      "title": {
+        "en": "Show hover previews sooner",
+        "es": "Mostrar antes las vistas al pasar el ratón"
+      },
+      "desc": {
+        "en": "Things that open when you rest the pointer on them wait 100 ms instead of 400.",
+        "es": "Lo que se abre al dejar el puntero encima espera 100 ms en vez de 400."
+      },
+      "level": "optional",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "signout",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Control Panel\\Mouse",
+          "name": "MouseHoverTime",
+          "kind": "String",
+          "value": "100"
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Microsoft documents the hover time setting; only controls that use the system default follow it.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-systemparametersinfow"
+        ]
+      }
+    },
+    {
+      "id": "gaming.menu-delay",
+      "title": {
+        "en": "Open submenus faster",
+        "es": "Abrir los submenús más rápido"
+      },
+      "desc": {
+        "en": "Classic submenus open after 100 ms instead of 400.",
+        "es": "Los submenús clásicos se abren tras 100 ms en vez de 400."
+      },
+      "level": "optional",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "signout",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Control Panel\\Desktop",
+          "name": "MenuShowDelay",
+          "kind": "String",
+          "value": "100"
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Microsoft documents the submenu delay; newer Windows 11 menus may ignore it.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-systemparametersinfow"
+        ]
+      }
+    },
+    {
+      "id": "gaming.accessibility-key-shortcuts",
+      "title": {
+        "en": "No FilterKeys and MouseKeys keyboard shortcuts",
+        "es": "Sin los atajos de Teclas filtro y Teclas de mouse"
+      },
+      "desc": {
+        "en": "Holding right Shift for 8 seconds, or Left Alt + Left Shift + Num Lock, no longer turns these accessibility features on.",
+        "es": "Mantener Mayús derecha 8 segundos, o Alt izquierdo + Mayús izquierdo + Bloq Num, ya no activa estas funciones de accesibilidad."
+      },
+      "level": "optional",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "breaks": {
+        "en": "If you use FilterKeys or MouseKeys, they are turned off and their shortcut no longer works.",
+        "es": "Si usas Teclas filtro o Teclas de mouse, se desactivan y su atajo deja de funcionar."
+      },
+      "restart": "signout",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Control Panel\\Accessibility\\Keyboard Response",
+          "name": "Flags",
+          "kind": "String",
+          "value": "122"
+        },
+        {
+          "type": "registry",
+          "path": "HKCU\\Control Panel\\Accessibility\\MouseKeys",
+          "name": "Flags",
+          "kind": "String",
+          "value": "58"
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Microsoft documents the hot-key flag that these values clear.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/win32/api/winuser/ns-winuser-filterkeys",
+          "https://learn.microsoft.com/en-us/windows/win32/api/winuser/ns-winuser-mousekeys"
+        ]
+      }
+    },
+    {
+      "id": "gaming.print-screen-snipping",
+      "title": {
+        "en": "Print Screen key no longer opens Snipping Tool",
+        "es": "La tecla Impr Pant ya no abre Recortes"
+      },
+      "desc": {
+        "en": "Print Screen copies the screen to the clipboard, as before.",
+        "es": "Impr Pant copia la pantalla al portapapeles, como antes."
+      },
+      "level": "optional",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "signout",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Control Panel\\Keyboard",
+          "name": "PrintScreenKeyForSnippingEnabled",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "source",
+        "note": "Only removes the redirection of the key to Snipping Tool.",
+        "refs": []
+      }
+    },
+    {
+      "id": "gaming.aero-peek",
+      "title": {
+        "en": "Turn off desktop peek",
+        "es": "Desactivar la vista previa del escritorio"
+      },
+      "desc": {
+        "en": "Resting the pointer on the corner of the taskbar no longer shows the desktop through the windows.",
+        "es": "Dejar el puntero en la esquina de la barra de tareas ya no muestra el escritorio a través de las ventanas."
+      },
+      "level": "optional",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "signout",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKCU\\SOFTWARE\\Microsoft\\Windows\\DWM",
+          "name": "EnableAeroPeek",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "source",
+        "note": "Removes a visual effect.",
+        "refs": []
+      }
+    },
+    {
+      "id": "gaming.long-paths",
+      "title": {
+        "en": "Allow file paths longer than 260 characters",
+        "es": "Permitir rutas de más de 260 caracteres"
+      },
+      "desc": {
+        "en": "Programs that support it can use long paths. Others stay as before.",
+        "es": "Los programas preparados podrán usar rutas largas. Los demás siguen igual."
+      },
+      "level": "optional",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "reboot",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\FileSystem",
+          "name": "LongPathsEnabled",
+          "kind": "DWord",
+          "value": 1
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Microsoft documents the value; only apps that declare long path support use it.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/win32/fileio/maximum-file-path-limitation"
+        ]
+      }
+    },
+    {
+      "id": "gaming.ntfs-last-access",
+      "title": {
+        "en": "Stop recording when files were last accessed",
+        "es": "Dejar de anotar el último acceso a los archivos"
+      },
+      "desc": {
+        "en": "NTFS no longer updates the last access date, which saves some disk writes.",
+        "es": "NTFS deja de actualizar la fecha de último acceso, lo que ahorra algunas escrituras en disco."
+      },
+      "level": "optional",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "breaks": {
+        "en": "Backup or clean-up programs that rely on the last access date get it wrong.",
+        "es": "Los programas de copia o limpieza que se fían de la fecha de acceso fallan."
+      },
+      "restart": "reboot",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\FileSystem",
+          "name": "NtfsDisableLastAccessUpdate",
+          "kind": "DWord",
+          "value": 2147483649
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Microsoft says it speeds up file and folder access and can affect backup programs.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/fsutil-behavior"
+        ]
+      }
+    },
+    {
+      "id": "gaming.ntfs-short-names",
+      "title": {
+        "en": "Stop creating old 8.3 short file names",
+        "es": "Dejar de crear nombres cortos 8.3"
+      },
+      "desc": {
+        "en": "New files no longer get a second DOS-style name. Helps folders with very many files.",
+        "es": "Los archivos nuevos ya no reciben un segundo nombre al estilo DOS. Ayuda en carpetas con muchísimos archivos."
+      },
+      "level": "optional",
+      "risk": "medium",
+      "security": false,
+      "undo": "partial",
+      "breaks": {
+        "en": "Very old installers and programs that use short names (PROGRA~1) can fail.",
+        "es": "Instaladores y programas muy antiguos que usan nombres cortos (PROGRA~1) pueden fallar."
+      },
+      "undoNote": {
+        "en": "Files created while it was off do not get a short name afterwards.",
+        "es": "Los archivos creados mientras tanto no reciben nombre corto después."
+      },
+      "restart": "reboot",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\FileSystem",
+          "name": "NtfsDisable8dot3NameCreation",
+          "kind": "DWord",
+          "value": 1
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Microsoft documents the value and that each long name otherwise needs a second entry that must be looked up.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/fsutil-behavior"
+        ]
+      }
+    },
+    {
+      "id": "gaming.prefer-ipv4",
+      "title": {
+        "en": "Prefer IPv4 over IPv6",
+        "es": "Preferir IPv4 en lugar de IPv6"
+      },
+      "desc": {
+        "en": "IPv6 stays on, but IPv4 is tried first. Only for connections where IPv6 misbehaves.",
+        "es": "IPv6 sigue activo, pero se prueba antes IPv4. Solo para conexiones donde IPv6 falla."
+      },
+      "level": "optional",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "reboot",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SYSTEM\\CurrentControlSet\\Services\\Tcpip6\\Parameters",
+          "name": "DisabledComponents",
+          "kind": "DWord",
+          "value": 32
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Microsoft recommends this value instead of disabling IPv6.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/configure-ipv6-in-windows"
+        ]
+      }
+    },
+    {
+      "id": "gaming.clear-pagefile",
+      "title": {
+        "en": "Wipe the page file at shutdown",
+        "es": "Borrar el archivo de paginación al apagar"
+      },
+      "desc": {
+        "en": "Data that was in memory is not left on disk after shutting down.",
+        "es": "Lo que estuvo en memoria no queda en el disco al apagar."
+      },
+      "level": "optional",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "breaks": {
+        "en": "Shutting down and restarting takes noticeably longer, sometimes minutes.",
+        "es": "Apagar y reiniciar tarda bastante más, a veces minutos."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management",
+          "name": "ClearPageFileAtShutdown",
+          "kind": "DWord",
+          "value": 1
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Microsoft documents the security policy and its shutdown cost.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/security-policy-settings/shutdown-clear-virtual-memory-pagefile"
+        ]
+      }
+    },
+    {
+      "id": "gaming.power-diagnostics-task",
+      "title": {
+        "en": "Turn off the power efficiency analysis task",
+        "es": "Desactivar la tarea de análisis de eficiencia energética"
+      },
+      "desc": {
+        "en": "Windows stops analysing power use in the background. You will not notice any change.",
+        "es": "Windows deja de analizar el consumo en segundo plano. No notarás cambios."
+      },
+      "level": "balanced",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "task",
+          "path": "\\Microsoft\\Windows\\Power Efficiency Diagnostics\\",
+          "name": "AnalyzeSystem"
+        }
+      ],
+      "evidence": {
+        "kind": "source",
+        "note": "Removes a background diagnostic run.",
+        "refs": []
+      }
+    },
+    {
+      "id": "gaming.usb-ceip-task",
+      "title": {
+        "en": "Stop collecting USB usage statistics",
+        "es": "Dejar de recoger estadísticas de uso del USB"
+      },
+      "desc": {
+        "en": "Disables the Customer Experience task that collects data about your USB devices.",
+        "es": "Desactiva la tarea del programa de mejora que recoge datos de tus dispositivos USB."
+      },
+      "level": "safe",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "task",
+          "path": "\\Microsoft\\Windows\\Customer Experience Improvement Program\\",
+          "name": "UsbCeip"
+        }
+      ],
+      "evidence": {
+        "kind": "source",
+        "note": "Removes a data-collection task of the Customer Experience Improvement Program.",
+        "refs": []
+      }
+    }
+  ],
+  "rejected": [
+    {
+      "targets": [
+        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion|GameDVR",
+        "reg|HKLM\\Software\\Microsoft\\Windows\\CurrentVersion|GameDVR",
+        "reg|HKLM\\System|GameConfigStore",
+        "reg|HKCU\\Software\\Microsoft\\Direct3D\\MostRecentApplication|Clear Windows Run command history",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Class\\{driverRef}|DriverDesc",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Keyboard Layouts|LabelValue =",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power\\User\\PowerSchemes\\{_currentPowerGuid}|FriendlyName",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power\\User\\PowerSchemes\\{candidate}|FriendlyName",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power\\User\\PowerSchemes|ActiveSchemeValue) is string active && Guid.TryParse(active",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Services\\Tcpip6\\Parameters\\Interfaces\\{adapter}|NameServer",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Parameters\\Interfaces\\{adapter}|NameServer",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Power|null)",
+        "task|\\Microsoft\\WINDOWS\\DWM",
+        "task|\\Microsoft\\Windows\\Power Efficiency Diagnostics",
+        "task|\\Microsoft\\Windows\\PowerShell",
+        "task|\\Microsoft\\Windows\\PowerShell\\CommandAnalysis",
+        "task|\\Microsoft\\Windows\\PowerShell\\PSReadline",
+        "task|\\Microsoft\\Windows\\PowerShell\\ScheduledJobs"
+      ],
+      "why": "not-a-change",
+      "reason": "Extraction noise, a label or code fragment, or a name that is not a real registry value."
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\GameDVR|AppCaptureEnabled",
+        "reg|HKCU\\Control Panel\\Desktop|WaitToKillServiceTimeout",
+        "reg|HKLM\\Software\\CurrentControlSet\\Control|SvcHostSplitThresholdInKB",
+        "reg|HKLM\\Software\\Microsoft\\Windows\\CurrentVersion\\GameDVR|HistoricalCaptureEnabled",
+        "reg|HKLM\\System\\GameConfigStore|GameDVR_Enabled",
+        "reg|HKLM\\Control Panel\\Desktop|AutoEndTasks",
+        "reg|HKLM\\Control Panel\\Desktop|HungAppTimeout",
+        "reg|HKLM\\Control Panel\\Desktop|LowLevelHooksTimeout",
+        "reg|HKLM\\Control Panel\\Desktop|MenuShowDelay",
+        "reg|HKLM\\Control Panel\\Desktop|WaitToKillAppTimeout",
+        "reg|HKLM\\Control Panel\\Desktop|WaitToKillServiceTimeout",
+        "reg|HKLM\\Control Panel\\Mouse|MouseHoverTime",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel|RestrictAnonymousSAM",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Power|HibernteEnabled",
+        "reg|HKLM\\System\\GameConfigStore|GameDVR_DXGIHonorFSEWindowsCompatible",
+        "reg|HKLM\\System\\GameConfigStore|GameDVR_EFSEFeatureFlags",
+        "reg|HKLM\\System\\GameConfigStore|GameDVR_HonorUserFSEBehaviorMode"
+      ],
+      "why": "placebo",
+      "reason": "Written under the wrong hive or a mistyped path: Windows does not read it there."
+    },
+    {
+      "targets": [
+        "reg|HKCU\\Software\\Microsoft\\GameBar|AllowAutoGameMode",
+        "reg|HKCU\\Software\\Microsoft\\GameBar|AutoGameModeEnabled"
+      ],
+      "why": "placebo",
+      "reason": "Game Mode is on by default and Microsoft documents it as helping games; no published measurement shows that turning it off, or writing the default again, improves anything.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/training/modules/optimize-windows-gaming/4-performance-gaming-features"
+      ]
+    },
+    {
+      "targets": [
+        "reg|HKCU\\System\\GameConfigStore|GameDVR_DXGIHonorFSEWindowsCompatible",
+        "reg|HKCU\\System\\GameConfigStore|GameDVR_EFSEFeatureFlags",
+        "reg|HKCU\\System\\GameConfigStore|GameDVR_FSEBehavior",
+        "reg|HKCU\\System\\GameConfigStore|GameDVR_FSEBehaviorMode",
+        "reg|HKCU\\System\\GameConfigStore|GameDVR_HonorUserFSEBehaviorMode",
+        "reg|HKCU\\System\\GameConfigStore|GameDVR_DSEBehavior"
+      ],
+      "why": "placebo",
+      "reason": "These full-screen optimisation flags are undocumented and have no published measurement of a gain. Current Windows moves games to the newer flip presentation model; a single game can be set from its Compatibility tab.",
+      "refs": [
+        "https://support.microsoft.com/en-us/topic/3f006843-2c7e-4ed0-9a5e-f9389e535952"
+      ]
+    },
+    {
+      "targets": [
+        "reg|HKCU\\Software\\Microsoft\\DirectX\\UserGpuPreferences|DirectXUserGlobalSettings"
+      ],
+      "why": "harmful",
+      "reason": "Turning off \"Optimizations for windowed games\" sends DirectX 10/11 windowed games back to the older presentation model, which Microsoft says has higher latency.",
+      "refs": [
+        "https://support.microsoft.com/en-us/topic/3f006843-2c7e-4ed0-9a5e-f9389e535952"
+      ]
+    },
+    {
+      "targets": [
+        "reg|HKCU\\SOFTWARE\\Microsoft\\GameBar|ShowStartupPanel",
+        "reg|HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\GameDVR|AudioCaptureEnabled",
+        "reg|HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\GameDVR|CursorCaptureEnabled",
+        "reg|HKCU\\System\\GameConfigStore|Win32_AutoGameModeDefaultProfile",
+        "reg|HKCU\\System\\GameConfigStore|Win32_GameModeRelatedProcesses",
+        "reg|HKCU\\SOFTWARE\\Microsoft\\GameBar|GamePanelStartupTipIndex",
+        "reg|HKCU\\Software\\Microsoft\\GameBar|ShowGameModeNotifications"
+      ],
+      "why": "not-a-change",
+      "reason": "Data Windows writes for itself (game profiles), or a sub-setting of capture that no longer matters once recording is off."
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SOFTWARE\\Microsoft\\PolicyManager\\default\\ApplicationManagement\\AllowGameDVR|GameDVR_Enabled"
+      ],
+      "why": "placebo",
+      "reason": "The PolicyManager\\default branch describes policy defaults; the documented policy value is used instead.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-applicationmanagement"
+      ]
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SOFTWARE\\Microsoft\\WindowsRuntime\\ActivatableClassId\\Windows.Gaming.GameBar.PresenceServer.Internal.PresenceWriter|ActivationType"
+      ],
+      "why": "harmful",
+      "reason": "The key belongs to TrustedInstaller, so changing it means taking ownership of a system class to stop one small helper process, with no measured gain."
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile|NetworkThrottlingIndex"
+      ],
+      "why": "harmful",
+      "reason": "NetworkThrottlingIndex only limits network processing while audio or video plays. A published xperf measurement found network driver latency (DPC) clearly worse with it disabled.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/windows/win32/procthread/multimedia-class-scheduler-service"
+      ]
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile|SystemResponsiveness"
+      ],
+      "why": "placebo",
+      "reason": "SystemResponsiveness is the CPU share reserved for low-priority work. Microsoft documents that values below 10 are treated as 20 (the default), so the popular \"0\" changes nothing; no game measurement supports other values.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/windows/win32/procthread/multimedia-class-scheduler-service"
+      ]
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games|GPU Priority",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games|Priority",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games|Scheduling Category",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games|SFIO Priority",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games|Affinity",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games|Background Only",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Games|Clock Rate",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Low Latency|GPU Priority",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Low Latency|Priority",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Low Latency|Scheduling Category",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Low Latency|SFIO Priority",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Audio|Affinity",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Audio|Background Only",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Audio|Clock Rate",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Audio|GPU Priority",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Audio|Priority",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Audio|Scheduling Category",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Audio|SFIO Priority",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Capture|Affinity",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Capture|Background Only",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Capture|Clock Rate",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Capture|GPU Priority",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Capture|Priority",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Capture|Scheduling Category",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Capture|SFIO Priority",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\DisplayPostProcessing|Affinity",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\DisplayPostProcessing|Background Only",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\DisplayPostProcessing|BackgroundPriority",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\DisplayPostProcessing|Clock Rate",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\DisplayPostProcessing|GPU Priority",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\DisplayPostProcessing|Priority",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\DisplayPostProcessing|Scheduling Category",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\DisplayPostProcessing|SFIO Priority",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Distribution|Affinity",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Distribution|Background Only",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Distribution|Clock Rate",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Distribution|GPU Priority",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Distribution|Priority",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Distribution|Scheduling Category",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Distribution|SFIO Priority",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Playback|Affinity",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Playback|Background Only",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Playback|BackgroundPriority",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Playback|Clock Rate",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Playback|GPU Priority",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Playback|Priority",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Playback|Scheduling Category",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Playback|SFIO Priority",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Pro Audio|Affinity",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Pro Audio|Background Only",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Pro Audio|Clock Rate",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Pro Audio|GPU Priority",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Pro Audio|Priority",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Pro Audio|Scheduling Category",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Pro Audio|SFIO Priority",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Window Manager|Affinity",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Window Manager|Background Only",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Window Manager|Clock Rate",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Window Manager|GPU Priority",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Window Manager|Priority",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Window Manager|Scheduling Category",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile\\Tasks\\Window Manager|SFIO Priority"
+      ],
+      "why": "placebo",
+      "reason": "These only affect threads that register the \"Games\" (or another named) multimedia task, which games are not required to do. Microsoft documents GPU Priority as \"not yet used\", SFIO Priority as \"not used\" and the Clock Rate guarantee as removed in Windows 7. No measurement shows a gain.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/windows/win32/procthread/multimedia-class-scheduler-service"
+      ]
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile|AlwaysOn",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile|NoLazyMode",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile|LazyMode",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile|LazyModeTimeout"
+      ],
+      "why": "placebo",
+      "reason": "Undocumented MMCSS values with no published measurement.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/windows/win32/procthread/multimedia-class-scheduler-service"
+      ]
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\PriorityControl|Win32PrioritySeparation"
+      ],
+      "why": "placebo",
+      "reason": "Win32PrioritySeparation sets how long foreground and background threads run. The client default (2) already behaves like the \"Programs\" choice (0x26) of the system dialog; no published measurement shows another value improving games.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/archive/blogs/embedded/master-your-quantum"
+      ]
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control|SvcHostSplitThresholdInKB"
+      ],
+      "why": "harmful",
+      "reason": "Raising SvcHostSplitThresholdInKB packs services back into shared processes. Microsoft split them for reliability, security and diagnosis; the only gain is a little memory.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/windows/application-management/svchost-service-refactoring"
+      ]
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management|LargeSystemCache"
+      ],
+      "why": "placebo",
+      "reason": "LargeSystemCache is a file-server cache setting from the XP/2003 era, with no documented or measured effect on current client Windows."
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel|DisableExceptionChainValidation",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel|KernelSEHOPEnabled"
+      ],
+      "why": "harmful",
+      "reason": "Turns off SEHOP, a protection against a common kind of exploit, for no measured speed."
+    },
+    {
+      "targets": [
+        "reg|HKCU\\Control Panel\\Desktop|AutoEndTasks",
+        "reg|HKCU\\Control Panel\\Desktop|HungAppTimeout",
+        "reg|HKCU\\Control Panel\\Desktop|LowLevelHooksTimeout",
+        "reg|HKCU\\Control Panel\\Desktop|WaitToKillAppTimeOut",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control|ServicesPipeTimeout",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control|WaitToKillServiceTimeout"
+      ],
+      "why": "harmful",
+      "reason": "Shorter shutdown and hang timeouts, or AutoEndTasks, close programs before they can save: you can lose work. Windows already offers \"Shut down anyway\"."
+    },
+    {
+      "targets": [
+        "reg|HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Serialize|StartupDelayInMSec",
+        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Serialize|WaitForIdleState"
+      ],
+      "why": "placebo",
+      "reason": "No Microsoft documentation and no published measurement on current Windows. It only changes when Explorer launches your startup apps; it does not make the boot faster."
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Environment|CPU_INTERRUPT_BALANCE_POLICY",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Environment|CPU_MAX_PENDING_INTERRUPTS",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Environment|DEVICE_MAX_PENDING_INTERRUPTS",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Environment|DEVICE_PENDING_INTERRUPTS",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Environment|DISK_MAX_PENDING_INTERRUPTS",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Environment|DWM_COMPOSITOR_MAX_PENDING_INTERRUPTS",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Environment|DWM_MAX_PENDING_INTERRUPTS",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Environment|GPU_MAX_PENDING_INTERRUPTS",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Environment|GPU_PENDING_INTERRUPTS",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Environment|IO_MAX_PENDING_INTERRUPTS",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Environment|MEMORY_MAX_PENDING_INTERRUPTS",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Environment|MEMORY_PREFETCH_POLICY",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Environment|NETWORK_ADAPTER_INTERRUPT_MODERATION",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Environment|NETWORK_ADAPTER_MAX_PENDING_INTERRUPTS",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Environment|NETWORK_ADAPTER_PENDING_INTERRUPTS",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Environment|NETWORK_INTERRUPT_COALESCING",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Environment|NETWORK_MAX_PENDING_INTERRUPTS",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Environment|PCIE_DEVICE_MAX_PENDING_INTERRUPTS",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Environment|PCIE_DEVICE_PENDING_INTERRUPTS",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Environment|PCIE_MAX_PENDING_INTERRUPTS",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Environment|POWER_IDLE_TIMEOUT",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Environment|STORAGE_DEVICE_MAX_PENDING_INTERRUPTS",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Environment|STORAGE_DEVICE_PENDING_INTERRUPTS",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Environment|STORAGE_MAX_PENDING_INTERRUPTS",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Environment|TIMER_RESOLUTION",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Environment|USB_DEVICE_MAX_PENDING_INTERRUPTS",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Environment|USB_DEVICE_MAX_PENDING_IO",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Environment|USB_DEVICE_PENDING_INTERRUPTS",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Environment|USB_MAX_PENDING_INTERRUPTS"
+      ],
+      "why": "placebo",
+      "reason": "Environment variables with invented names: nothing in Windows reads them."
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel|BufferSize",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel|DistributeTimers",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel|DpcTimeout",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel|DpcWatchdogPeriod",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel|DpcWatchdogProfileOffset",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel|ExQueueWorkItem",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel|ExTryQueueWorkItem",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel|IdealDpcRate",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel|InterruptSteeringDisabled",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel|IoEnqueueIrp",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel|IoQueueThreadIrp",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel|IoQueueWorkItem",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel|IoQueueWorkItemEx",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel|IoQueueWorkItemToNode",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel|MaxDynamicTickDuration",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel|MaximumDpcQueueDepth",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel|MaximumSharedReadyQueueSize",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel|MinimumDpcRate",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel|SplitLargeCaches",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel|StackSubSystemStackSize",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel|ThreadDpcEnable",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel|UseNewEaBuffering",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel|UseNormalStack",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel|XMMIZeroingEnable"
+      ],
+      "why": "placebo",
+      "reason": "Undocumented kernel values (timers, DPC, work queues, interrupt steering) with no published measurement showing a gain; some can cause instability."
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management\\PrefetchParameters|EnablePrefetcher",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management\\PrefetchParameters|EnableSuperfetch",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management\\PrefetchParameters|SfTracingState"
+      ],
+      "why": "harmful",
+      "reason": "Turning the prefetcher or Superfetch values off can slow program and Windows start; no measurement shows a gain."
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management|SwapfileControl"
+      ],
+      "why": "placebo",
+      "reason": "Undocumented memory value with no published measurement."
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\FlyoutMenuSettings|ShowHibernateOption",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power|HibernateEnabled",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Power|HibernateEnabled",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power|HibernateEnabledDefault"
+      ],
+      "why": "not-a-change",
+      "reason": "Covered by the hibernation procedure (powercfg), which also handles hiberfil.sys and the Start menu option.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/windows-hardware/design/device-experiences/powercfg-command-line-options"
+      ]
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power|PlatformAoAcOverride"
+      ],
+      "why": "harmful",
+      "reason": "PlatformAoAcOverride is undocumented and forces a sleep mode the firmware may not be validated for: black screens and failed wake-ups. Change it in the firmware if your PC offers it."
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power\\PowerSettings\\54533251-82be-4824-96c1-47b60b740d00\\943c8cb6-6f93-4227-ad87-e9a3feec08d1|Attributes",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power\\PowerSettings\\2a737441-1930-4402-8d77-b2bebba308a3\\0853a681-27c8-4100-a2fd-82013e970683|Attributes",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power\\PowerSettings\\2a737441-1930-4402-8d77-b2bebba308a3\\d4e98f31-5ffe-4ce1-be31-1b38b384c009|Attributes",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power\\PowerSettings\\4f971e89-eebd-4455-a8de-9e59040e7347\\5ca83367-6e45-459f-a27b-476b1d01c936|Attributes",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power\\PowerSettings\\4f971e89-eebd-4455-a8de-9e59040e7347\\7648efa3-dd9c-4e3e-b566-50f929386280|Attributes",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power\\PowerSettings\\4f971e89-eebd-4455-a8de-9e59040e7347\\96996bc0-ad50-47ec-923b-6f41874dd9eb|Attributes",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power\\PowerSettings\\54533251-82be-4824-96c1-47b60b740d00\\06cadf0e-64ed-448a-8927-ce7bf90eb35d|Attributes",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power\\PowerSettings\\54533251-82be-4824-96c1-47b60b740d00\\0cc5b647-c1df-4637-891a-dec35c318583|Attributes",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power\\PowerSettings\\54533251-82be-4824-96c1-47b60b740d00\\12a0ab44-fe28-4fa9-b3bd-4b64f44960a6|Attributes",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power\\PowerSettings\\54533251-82be-4824-96c1-47b60b740d00\\36687f9e-e3a5-4dbf-b1dc-15eb381c6863|Attributes",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power\\PowerSettings\\54533251-82be-4824-96c1-47b60b740d00\\40fbefc7-2e9d-4d25-a185-0cfd8574bac6|Attributes",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power\\PowerSettings\\54533251-82be-4824-96c1-47b60b740d00\\465e1f50-b610-473a-ab58-00d1077dc418|Attributes",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power\\PowerSettings\\54533251-82be-4824-96c1-47b60b740d00\\94d3a615-a899-4ac5-ae2b-e4d8f634367f|Attributes",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power\\PowerSettings\\54533251-82be-4824-96c1-47b60b740d00\\be337238-0d82-4146-a960-4f3749d470c7|Attributes",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power\\PowerSettings\\54533251-82be-4824-96c1-47b60b740d00\\ea062031-0e34-4ff1-9b6d-eb1059334028|Attributes",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power\\PowerSettings\\7516b95f-f776-4464-8c53-06167f40cc99\\8EC4B3A5-6868-48c2-BE75-4F3044BE88A7|Attributes",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power\\PowerSettings\\f15576e8-98b7-4186-b944-eafa664402d9|Attributes"
+      ],
+      "why": "not-a-change",
+      "reason": "Attributes only shows or hides an option in the Power Options window; it changes no power behaviour."
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power\\PowerSettings\\2a737441-1930-4402-8d77-b2bebba308a3\\d4e98f31-5ffe-4ce1-be31-1b38b384c009\\DefaultPowerSchemeValues\\381b4222-f694-41f0-9685-ff5bb260df2e|ACSettingIndex",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power\\PowerSettings\\2a737441-1930-4402-8d77-b2bebba308a3\\d4e98f31-5ffe-4ce1-be31-1b38b384c009\\DefaultPowerSchemeValues\\381b4222-f694-41f0-9685-ff5bb260df2e|DCSettingIndex",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power\\PowerSettings\\2a737441-1930-4402-8d77-b2bebba308a3\\d4e98f31-5ffe-4ce1-be31-1b38b384c009\\DefaultPowerSchemeValues\\8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c|ACSettingIndex",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power\\PowerSettings\\54533251-82be-4824-96c1-47b60b740d00\\3b04d4fd-1cc7-4f23-ab1c-d1337819c4bb\\DefaultPowerSchemeValues\\381b4222-f694-41f0-9685-ff5bb260df2e|ACSettingIndex",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power\\PowerSettings\\54533251-82be-4824-96c1-47b60b740d00\\3b04d4fd-1cc7-4f23-ab1c-d1337819c4bb\\DefaultPowerSchemeValues\\381b4222-f694-41f0-9685-ff5bb260df2e|DCSettingIndex",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power\\PowerSettings\\54533251-82be-4824-96c1-47b60b740d00\\3b04d4fd-1cc7-4f23-ab1c-d1337819c4bb\\DefaultPowerSchemeValues\\8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c|ACSettingIndex",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power\\PowerSettings\\54533251-82be-4824-96c1-47b60b740d00\\0cc5b647-c1df-4637-891a-dec35c318583|ValueMax",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power\\PowerSettings\\54533251-82be-4824-96c1-47b60b740d00\\0cc5b647-c1df-4637-891a-dec35c318583|ValueMin",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power\\User\\PowerSchemes\\8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c\\2a737441-1930-4402-8d77-b2bebba308a3\\48e6b7a6-50f5-4782-a5d4-53bb8f07e226|ACSettingIndex"
+      ],
+      "why": "harmful",
+      "reason": "Rewrites the factory values of the built-in power plans or the limits of a setting. No measured gain, and restoring plan defaults no longer brings them back."
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power\\User\\PowerSchemes|ActivePowerScheme"
+      ],
+      "why": "placebo",
+      "reason": "Windows lets you pick the power mode in Settings; no published measurement on current Windows shows that forcing High or Ultimate Performance raises frame rates, and it costs power and heat."
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power\\EnergyEstimation\\TaggedEnergy|DisableTaggedEnergyLogging",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power\\EnergyEstimation\\TaggedEnergy|TelemetryMaxApplication",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power\\EnergyEstimation\\TaggedEnergy|TelemetryMaxTagPerApplication",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power\\Profile\\Events\\{54533251-82be-4824-96c1-47b60b740d00}\\{0AABB002-A307-447e-9B81-1D819DF6C6D0}|Name",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power\\Profile\\Events\\{54533251-82be-4824-96c1-47b60b740d00}\\{0AABB002-A307-447e-9B81-1D819DF6C6D0}|Pri",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power\\Profile\\Events\\{54533251-82be-4824-96c1-47b60b740d00}\\{0c3d5326-944b-4aab-8ad8-fe422a0e50e0}|Name",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power\\Profile\\Events\\{54533251-82be-4824-96c1-47b60b740d00}\\{0c3d5326-944b-4aab-8ad8-fe422a0e50e0}|Pri",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power\\Profile\\Events\\{54533251-82be-4824-96c1-47b60b740d00}\\{0DA965DC-8FCF-4c0b-8EFE-8DD5E7BC959A}\\{7E01ADEF-81E6-4e1b-8075-56F373584694}|TimeLimitInSeconds",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power\\Profile\\Events\\{54533251-82be-4824-96c1-47b60b740d00}\\{0DA965DC-8FCF-4c0b-8EFE-8DD5E7BC959A}|Name",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power\\Profile\\Events\\{54533251-82be-4824-96c1-47b60b740d00}\\{0DA965DC-8FCF-4c0b-8EFE-8DD5E7BC959A}|Pri",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power\\Profile\\Events\\{54533251-82be-4824-96c1-47b60b740d00}\\{4569E601-272E-4869-BCAB-1C6C03D7966F}|Name",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power\\Profile\\Events\\{54533251-82be-4824-96c1-47b60b740d00}\\{4569E601-272E-4869-BCAB-1C6C03D7966F}|Pri",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power\\Profile\\Events\\{54533251-82be-4824-96c1-47b60b740d00}\\{8BC6262C-C026-411d-AE3B-7E2F70811A13}|Name",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power\\Profile\\Events\\{54533251-82be-4824-96c1-47b60b740d00}\\{8BC6262C-C026-411d-AE3B-7E2F70811A13}|Pri",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power\\Profile\\Events\\{54533251-82be-4824-96c1-47b60b740d00}\\{a4a61b5f-f42c-4d23-b3ab-5c27df9f0f18}|Name",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power\\Profile\\Events\\{54533251-82be-4824-96c1-47b60b740d00}\\{a4a61b5f-f42c-4d23-b3ab-5c27df9f0f18}|Pri",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power\\Profile\\Events\\{54533251-82be-4824-96c1-47b60b740d00}\\{c04a802d-2205-4910-ae98-3b51e3bb72f2}|Name",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power\\Profile\\Events\\{54533251-82be-4824-96c1-47b60b740d00}\\{c04a802d-2205-4910-ae98-3b51e3bb72f2}|Pri",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power\\Profile\\Events\\{54533251-82be-4824-96c1-47b60b740d00}\\{D4140C81-EBBA-4e60-8561-6918290359CD}|Name",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power\\Profile\\Events\\{54533251-82be-4824-96c1-47b60b740d00}\\{D4140C81-EBBA-4e60-8561-6918290359CD}|Pri",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power\\Profile\\Events\\{54533251-82be-4824-96c1-47b60b740d00}\\{EE1E4F72-E368-46b1-B3C6-5048B11C2DBD}|Name",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power\\Profile\\Events\\{54533251-82be-4824-96c1-47b60b740d00}\\{EE1E4F72-E368-46b1-B3C6-5048B11C2DBD}|Pri",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power|EventProcessorEnabled"
+      ],
+      "why": "placebo",
+      "reason": "Undocumented power-manager values with no published measurement."
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Power|FwPOSTTime"
+      ],
+      "why": "not-a-change",
+      "reason": "A boot-time reading that tools only display."
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows\\Dwm|OverlayMinFPS",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows\\Dwm|OverlayTestMode",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers|DisableOverlays",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows\\Dwm|EnableOverlay"
+      ],
+      "why": "harmful",
+      "reason": "Disabling multiplane overlay is a workaround for flicker on some drivers, not a speed tweak: it removes the low-latency overlay path. Apply it only if your graphics vendor tells you to."
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SOFTWARE\\Microsoft\\WINDOWS\\DWM|AnimationAttributionEnabled",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\WINDOWS\\DWM|AnimationsShiftKey",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\WINDOWS\\DWM|DDisplayTestMode",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\WINDOWS\\DWM|DebugFailFast",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\WINDOWS\\DWM|DisableAdvancedDirectFlip",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\WINDOWS\\DWM|DisableDeviceBitmaps",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\WINDOWS\\DWM|DisableDrawListCaching",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\WINDOWS\\DWM|DisableHologramCompositor",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\WINDOWS\\DWM|DisableLockingMemory",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\WINDOWS\\DWM|DisableProjectedShadows",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\WINDOWS\\DWM|DisableProjectedShadowsRendering",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\WINDOWS\\DWM|DisallowNonDrawListRendering",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\WINDOWS\\DWM|EnableCommonSuperSets",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\WINDOWS\\DWM|EnableCpuClipping",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\WINDOWS\\DWM|EnableDesktopOverlays",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\WINDOWS\\DWM|EnableEffectCaching",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\WINDOWS\\DWM|EnableFrontBufferRenderChecks",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\WINDOWS\\DWM|EnableMegaRects",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\WINDOWS\\DWM|EnablePrimitiveReordering",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\WINDOWS\\DWM|EnableRenderPathTestMode",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\WINDOWS\\DWM|EnableResizeOptimization",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\WINDOWS\\DWM|FlattenVirtualSurfaceEffectInput",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows\\DWM|ForceDirectDrawSync",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows\\DWM|FrameLatency",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\WINDOWS\\DWM|HighColor",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\WINDOWS\\DWM|InteractionOutputPredictionDisabled",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\WINDOWS\\DWM|MaxD3DFeatureLevel",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows\\DWM|MaxQueuedPresentBuffers",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\WINDOWS\\DWM|MPCInputRouterWaitForDebugger",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\WINDOWS\\DWM|OneCoreNoDWMRawGameController",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\WINDOWS\\DWM|OverlayDisqualifyCount",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\WINDOWS\\DWM|OverlayQualifyCount",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\WINDOWS\\DWM|ParallelModePolicy",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\WINDOWS\\DWM|RenderThreadWatchdogTimeoutMilliseconds",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\WINDOWS\\DWM|ResampleInLinearSpace",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\WINDOWS\\DWM|ResampleModeOverride",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\WINDOWS\\DWM|ResizeTimeoutGdi",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\WINDOWS\\DWM|ResizeTimeoutModern",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\WINDOWS\\DWM|SDRBoostPercentOverride",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\WINDOWS\\DWM|SuperWetEnabled",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\WINDOWS\\DWM|UseHWDrawListEntriesOnWARP"
+      ],
+      "why": "placebo",
+      "reason": "Undocumented compositor values with no published measurement."
+    },
+    {
+      "targets": [
+        "reg|HKCU\\SOFTWARE\\Microsoft\\Direct3D|DisableVidMemVBs",
+        "reg|HKCU\\SOFTWARE\\Microsoft\\Direct3D|FlipNoVsync",
+        "reg|HKCU\\SOFTWARE\\Microsoft\\Direct3D|MMX Fast Path",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Direct3D\\Drivers|EnumNullDevice",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Direct3D\\Drivers|EnumRamp",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Direct3D\\Drivers|EnumReference",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Direct3D\\Drivers|EnumSeparateMMX",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Direct3D\\Drivers|ForceRgbRasterizer",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Direct3D\\Drivers|SoftwareOnly",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Direct3D\\Drivers|UseMMXForRGB",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Direct3D|DisableDM",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Direct3D|DisableMMX",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Direct3D|DisableVidMemVBs",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Direct3D|EnableMultimonDebugging",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Direct3D|FewVertices",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Direct3D|FullDebug",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Direct3D|LoadDebugRuntime",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Direct3D|UseMMXForRGB",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Direct3D|UseNonLocalVidMem",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\DirectX|D3D11_ALLOW_TILING",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\DirectX|D3D11_DEFERRED_CONTEXTS",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\DirectX|D3D11_ENABLE_DYNAMIC_CODEGEN",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\DirectX|D3D11_MULTITHREADED",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\DirectX|D3D12_ALLOW_TILING",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\DirectX|D3D12_CPU_PAGE_TABLE_ENABLED",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\DirectX|D3D12_DEFERRED_CONTEXTS",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\DirectX|D3D12_ENABLE_RUNTIME_DRIVER_OPTIMIZATIONS",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\DirectX|D3D12_ENABLE_UNSAFE_COMMAND_BUFFER_REUSE",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\DirectX|D3D12_HEAP_SERIALIZATION_ENABLED",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\DirectX|D3D12_MAP_HEAP_ALLOCATIONS",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\DirectX|D3D12_MULTITHREADED",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\DirectX|D3D12_RESIDENCY_MANAGEMENT_ENABLED",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\DirectX|D3D12_RESOURCE_ALIGNMENT",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\DirectX|DXGI_DISABLE_DWM_THROTTLING",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\DirectX|DXGI_FORCE_FLIP_DISCARD",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\DirectX|DXGI_FORCE_FLIP_SEQUENTIAL",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\DirectX|DXGI_FORCE_FULLSCREEN_FLIP_MODE",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\DirectX|DXGI_FRAME_LATENCY_WAITABLE_OBJECT",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\DirectX|DXGI_MAX_FRAME_LATENCY",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\DirectX|DXGI_PREEMPTION_MODE",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\DirectX|DXGI_SWAP_CHAIN_ALLOW_MODE_SWITCH",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\DirectX|DXGI_SWAP_CHAIN_FULLSCREEN_FLIP_MODE",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\DirectX|DXGI_SWAP_CHAIN_SCALE",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\DirectX|DXGI_SWAP_CHAIN_WAITABLE_OBJECT",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\DirectX|DXGI_USE_OPTIMIZED_SWAP_CHAIN",
+        "reg|HKLM\\SOFTWARE\\Wow6432Node\\Microsoft\\Direct3D\\Drivers|EnumNullDevice",
+        "reg|HKLM\\SOFTWARE\\Wow6432Node\\Microsoft\\Direct3D\\Drivers|EnumRamp",
+        "reg|HKLM\\SOFTWARE\\Wow6432Node\\Microsoft\\Direct3D\\Drivers|EnumReference",
+        "reg|HKLM\\SOFTWARE\\Wow6432Node\\Microsoft\\Direct3D\\Drivers|EnumSeparateMMX",
+        "reg|HKLM\\SOFTWARE\\Wow6432Node\\Microsoft\\Direct3D\\Drivers|ForceRgbRasterizer",
+        "reg|HKLM\\SOFTWARE\\WOW6432Node\\Microsoft\\Direct3D\\Drivers|SoftwareOnly",
+        "reg|HKLM\\SOFTWARE\\Wow6432Node\\Microsoft\\Direct3D\\Drivers|UseMMXForRGB",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Services\\DXGKrnl|CreateGdiPrimaryOnSlaveGPU",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Services\\DXGKrnl|DriverSupportsCddDwmInterop",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Services\\DXGKrnl|DxgkCddSyncDxAccess",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Services\\DXGKrnl|DxgkCddWaitForVerticalBlankEvent",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Services\\DXGKrnl|DxgkCreateSwapChain",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Services\\DXGKrnl|DxgkFreeGpuVirtualAddress",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Services\\DXGKrnl|DxgkOpenSwapChain",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Services\\DXGKrnl|DxgkShareSwapChainObject",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Services\\DXGKrnl|DxgkWaitForVerticalBlankEvent",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Services\\DXGKrnl|DxgkWaitForVerticalBlankEvent2",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Services\\DXGKrnl|SwapChainBackBuffer",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Services\\DXGKrnl|TdrResetFromTimeoutAsync"
+      ],
+      "why": "placebo",
+      "reason": "Old Direct3D debugging switches or invented names, with no documentation and no measured effect on current games."
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers\\Power|RmGpsPsEnablePerCpuCoreDpc",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers|RmGpsPsEnablePerCpuCoreDpc",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Services\\nvlddmkm\\Global\\NVTweak|RmGpsPsEnablePerCpuCoreDpc",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Services\\nvlddmkm\\NVAPI|RmGpsPsEnablePerCpuCoreDpc",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Services\\nvlddmkm|RmGpsPsEnablePerCpuCoreDpc",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0000\\UMD|FlipQueueSize",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0000\\UMD|Main3D",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0000\\UMD|Main3D_DEF",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0000|AllowRSOverlay",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0000|AllowSkins",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0000|AllowSnapshot",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0000|AllowSubscription",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0000|AutoColorDepthReduction_NA",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0000|BGM_LTRMaxNoSnoopLatencyValue",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0000|BGM_LTRMaxSnoopLatencyValue",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0000|BGM_LTRNoSnoopL0Latency",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0000|BGM_LTRNoSnoopL1Latency",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0000|BGM_LTRSnoopL0Latency",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0000|BGM_LTRSnoopL1Latency",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0000|DalNBLatencyForUnderFlow",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0000|DalUrgentLatencyNs",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0000|DisableBlockWrite",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0000|DisableDMACopy",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0000|DisableDrmdmaPowerGating",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0000|DisablePowerGating",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0000|DisableUVDPowerGatingDynamic",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0000|DisableVCEPowerGating",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0000|KMD_RpmComputeLatency",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0000|LTRMaxNoSnoopLatency",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0000|LTRNoSnoopL1Latency",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0000|LTRSnoopL0Latency",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0000|LTRSnoopL1Latency",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0000|memClockSwitchLatency",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0000|PP_DGBMMMaxTransitionLatencyUvd",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0000|PP_DGBPMMaxTransitionLatencyGfx",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0000|PP_GPUPowerDownEnabled",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0000|PP_RTPMComputeF1Latency",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\0000|StutterMode"
+      ],
+      "why": "out-of-scope",
+      "reason": "Graphics driver settings (AMD, NVIDIA): they depend on the card and driver version, are undocumented and unmeasured."
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers\\FeatureSetUsage|WddmVersion_Min",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers\\MonitorDataStore|AutoColorManagementEnabled",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers|CABCOption",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers|DisableCABC",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers\\Configuration\\<id>|Scaling"
+      ],
+      "why": "out-of-scope",
+      "reason": "Display preferences chosen for each monitor, not debloating."
+    },
+    {
+      "targets": [
+        "reg|HKCU\\SOFTWARE\\Microsoft\\Windows\\DWM|AlwaysHibernateThumbnails"
+      ],
+      "why": "not-a-change",
+      "reason": "0 is already the default."
+    },
+    {
+      "targets": [
+        "reg|HKCU\\Software\\Microsoft\\Windows\\DWM|AccentColor",
+        "reg|HKCU\\Software\\Microsoft\\Windows\\DWM|ColorPrevalence",
+        "reg|HKCU\\Software\\Microsoft\\Windows\\DWM|CompositionPolicy",
+        "reg|HKCU\\SOFTWARE\\Microsoft\\Windows\\DWM|ColorizationAfterglow",
+        "reg|HKCU\\SOFTWARE\\Microsoft\\Windows\\DWM|ColorizationAfterglowBalance",
+        "reg|HKCU\\SOFTWARE\\Microsoft\\Windows\\DWM|ColorizationColor",
+        "reg|HKCU\\SOFTWARE\\Microsoft\\Windows\\DWM|ColorizationColorBalance",
+        "reg|HKCU\\SOFTWARE\\Microsoft\\Windows\\DWM|ColorizationGlassAttribute",
+        "reg|HKCU\\SOFTWARE\\Microsoft\\Windows\\DWM|EnableWindowColorization"
+      ],
+      "why": "out-of-scope",
+      "reason": "Personal appearance choices (colours, accent, window composition) that Settings already offers."
+    },
+    {
+      "targets": [
+        "reg|HKCU\\Control Panel\\Mouse|MouseSensitivity"
+      ],
+      "why": "not-a-change",
+      "reason": "10 is the default pointer speed; writing it only overrides the choice you made."
+    },
+    {
+      "targets": [
+        "reg|HKCU\\Control Panel\\Mouse|SmoothMouseXCurve",
+        "reg|HKCU\\Control Panel\\Mouse|SmoothMouseYCurve"
+      ],
+      "why": "placebo",
+      "reason": "Custom pointer curves only apply with \"Enhance pointer precision\" on, and nobody has measured them as better; to remove acceleration, turn that option off.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-mouse_event"
+      ]
+    },
+    {
+      "targets": [
+        "reg|HKCU\\Control Panel\\Mouse|RawMouseThrottleDuration",
+        "reg|HKCU\\Control Panel\\Mouse|RawMouseThrottleEnabled"
+      ],
+      "why": "placebo",
+      "reason": "Windows 11 throttles raw mouse input only for background listeners, precisely to stop games stuttering; the focused game is not affected.",
+      "refs": [
+        "https://blogs.windows.com/windowsdeveloper/2023/05/26/delivering-delightful-performance-for-more-than-one-billion-users-worldwide/"
+      ]
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Services\\mouclass\\Parameters|MouseDataQueueSize"
+      ],
+      "why": "placebo",
+      "reason": "Mouse queue size: undocumented effect, no published latency measurement."
+    },
+    {
+      "targets": [
+        "reg|HKCU\\Control Panel\\Keyboard|InitialKeyboardIndicators",
+        "reg|HKCU\\Control Panel\\Keyboard|KeyboardDelay",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Keyboard Layout|Scancode Map",
+        "reg|HKCU\\Control Panel\\Keyboard|KeyboardSpeed",
+        "reg|HKCU\\Keyboard Layout\\Preload|1",
+        "reg|HKCU\\Keyboard Layout\\Toggle|Hotkey",
+        "reg|HKCU\\Keyboard Layout\\Toggle|Language Hotkey",
+        "reg|HKCU\\Keyboard Layout\\Toggle|Layout Hotkey",
+        "reg|HKCU\\Keyboard Layout|Attributes"
+      ],
+      "why": "out-of-scope",
+      "reason": "Keyboard layout, repeat speed, Num Lock and key remapping are personal settings. (Num Lock at the sign-in screen also needs the default-user hive.)"
+    },
+    {
+      "targets": [
+        "reg|HKCU\\Control Panel\\Desktop|MouseWheelRouting"
+      ],
+      "why": "out-of-scope",
+      "reason": "Mouse wheel routing is a personal preference."
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\FileSystem|MaximumTunnelEntries",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\StorNVMe\\Parameters\\Device|ArbitrationBurst",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\StorNVMe\\Parameters\\Device|ForceEagerWrites",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\StorNVMe\\Parameters\\Device|ForceFlush",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\StorNVMe\\Parameters\\Device|HostMemoryBufferBytes",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\StorNVMe\\Parameters\\Device|ImmediateData",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\StorNVMe\\Parameters\\Device|IoQueueDepth",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\StorNVMe\\Parameters\\Device|IoSubmissionQueueCount",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\StorNVMe\\Parameters\\Device|MaxOutstandingCmds",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\StorNVMe\\Parameters\\Device|MaxOutstandingIORequests",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\StorNVMe\\Parameters\\Device|MaxQueuedCommands",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\StorNVMe\\Parameters\\Device|MaxSegmentsPerCommand",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\StorNVMe\\Parameters\\Device|NumberOfRequests",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\StorNVMe\\Parameters\\Device|NvmeMaxReadSplit",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\StorNVMe\\Parameters\\Device|NvmeMaxWriteSplit",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\StorNVMe\\Parameters\\Device|QueueDepth",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Services\\stornvme\\Parameters|ArbitrationBurst",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Services\\stornvme\\Parameters|ForceEagerWrites",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Services\\stornvme\\Parameters|ForceFlush",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Services\\stornvme\\Parameters|HostMemoryBufferBytes",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Services\\stornvme\\Parameters|ImmediateData",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Services\\stornvme\\Parameters|IoQueueDepth",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Services\\stornvme\\Parameters|IoSubmissionQueueCount",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Services\\stornvme\\Parameters|MaxOutstandingCmds",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Services\\stornvme\\Parameters|MaxOutstandingIORequests",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Services\\stornvme\\Parameters|MaxQueuedCommands",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Services\\stornvme\\Parameters|MaxSegmentsPerCommand",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Services\\stornvme\\Parameters|NumberOfRequests",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Services\\stornvme\\Parameters|NvmeMaxReadSplit",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Services\\stornvme\\Parameters|NvmeMaxWriteSplit",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Services\\stornvme\\Parameters|QueueDepth"
+      ],
+      "why": "placebo",
+      "reason": "NVMe and NTFS internals with invented or undocumented names and no published measurement; a wrong queue value can stop a disk working."
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Parameters\\Interfaces|TcpAckFrequency"
+      ],
+      "why": "harmful",
+      "reason": "TcpAckFrequency makes TCP acknowledge every packet. Microsoft advises against changing it without careful study; it does nothing for the UDP traffic many online games use.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/registry-entry-control-tcp-acknowledgment-behavior"
+      ]
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Parameters\\Interfaces|TCPNoDelay"
+      ],
+      "why": "placebo",
+      "reason": "TCPNoDelay in the registry is not a documented system-wide switch: each program turns Nagle off on its own connections.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/registry-entry-control-tcp-acknowledgment-behavior"
+      ]
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\TCPIP\\v6Transition|Teredo_State"
+      ],
+      "why": "harmful",
+      "reason": "Disabling Teredo can break Xbox party chat and multiplayer on some networks."
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Parameters|Hostname",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Parameters|NV Hostname",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Services\\Tcpip\\QoS|Do not use NLA"
+      ],
+      "why": "out-of-scope",
+      "reason": "Network configuration (computer name, DNS, QoS marking), not debloating."
+    },
+    {
+      "targets": [
+        "service|BTHUSB",
+        "service|tcpipreg",
+        "service|NdisVirtualBus"
+      ],
+      "why": "harmful",
+      "reason": "Disabling these breaks Bluetooth, virtual networking or IP helper features."
+    },
+    {
+      "targets": [
+        "service|MsKeyboardFilter"
+      ],
+      "why": "out-of-scope",
+      "reason": "Keyboard filter service of kiosk editions."
+    },
+    {
+      "targets": [
+        "reg|HKCU\\Software\\Microsoft\\PowerShell\\1\\ShellIds\\Microsoft.PowerShell|ExecutionPolicy",
+        "reg|HKLM\\Software\\Microsoft\\PowerShell\\1\\ShellIds\\Microsoft.PowerShell|ExecutionPolicy",
+        "reg|HKLM\\SOFTWARE\\Wow6432Node\\Microsoft\\PowerShell\\1\\ShellIds\\Microsoft.PowerShell|ExecutionPolicy"
+      ],
+      "why": "harmful",
+      "reason": "Relaxing the PowerShell execution policy lets scripts run that are blocked today; it has nothing to do with performance."
+    },
+    {
+      "targets": [
+        "reg|HKCU\\SOFTWARE\\Microsoft\\Shell\\USB|NotifyOnUsbErrors",
+        "reg|HKCU\\SOFTWARE\\Microsoft\\Shell\\USB|NotifyOnWeakCharger"
+      ],
+      "why": "harmful",
+      "reason": "Hides real warnings about a failing USB device or charger."
+    },
+    {
+      "targets": [
+        "reg|HKCU\\Software\\Microsoft\\Notepad|StatusBar",
+        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced|ShowStatusBar"
+      ],
+      "why": "out-of-scope",
+      "reason": "View preference of one app (status bar)."
+    }
+  ]
+}

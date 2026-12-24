@@ -4,7 +4,7 @@ $ErrorActionPreference = 'Stop'
 $errors = [Collections.Generic.List[string]]::new()
 $ids = @{}; $targets = @{}; $count = 0; $rejected = 0
 # Turning these off leaves a PC that does not boot, sign in or reach the network.
-$vital = 'RpcSs','RpcEptMapper','DcomLaunch','LSM','SamSs','Power','PlugPlay','ProfSvc','Schedule','EventLog','EventSystem','BFE','CryptSvc','Dhcp','Dnscache','nsi','NlaSvc','netprofm','UserManager','gpsvc','CoreMessagingRegistrar','BrokerInfrastructure','SystemEventsBroker','StateRepository','AppXSvc','Winmgmt','AudioSrv','AudioEndpointBuilder','WlanSvc','Wcmsvc','TrustedInstaller','KeyIso','VaultSvc','ShellHWDetection','Themes','FontCache','TextInputManagementService','TimeBrokerSvc','StorSvc','DispBrokerDesktopSvc','DeviceInstall','sppsvc','ClipSVC'
+$vital = 'RpcSs','RpcEptMapper','DcomLaunch','LSM','SamSs','Power','PlugPlay','ProfSvc','Schedule','EventLog','EventSystem','BFE','CryptSvc','Dhcp','Dnscache','nsi','NlaSvc','netprofm','UserManager','gpsvc','CoreMessagingRegistrar','BrokerInfrastructure','SystemEventsBroker','StateRepository','AppXSvc','Winmgmt','AudioSrv','AudioEndpointBuilder','WlanSvc','Wcmsvc','TrustedInstaller','KeyIso','VaultSvc','ShellHWDetection','Themes','FontCache','TextInputManagementService','TimeBrokerSvc','StorSvc','DispBrokerDesktopSvc','DeviceInstall','sppsvc','ClipSVC','Appinfo','NgcSvc','NgcCtnrSvc','TokenBroker','wlidsvc','LicenseManager','camsvc','cbdhsvc','mpssvc','DeviceAssociationService'
 $procs = @{}
 $procFile = "$PSScriptRoot\..\engine\procedures.ps1"
 if (Test-Path $procFile) { [regex]::Matches((Get-Content $procFile -Raw), "(?m)^\s*'([\w-]+)'\s*=\s*@\{") | ForEach-Object { $procs[$_.Groups[1].Value] = 1 } }
@@ -40,7 +40,7 @@ foreach ($f in Get-ChildItem $Dir -Filter *.json) {
         if ($e.restart -cnotin 'none','explorer','signout','reboot') { Bad $w "restart '$($e.restart)'" }
         if ($e.security -isnot [bool]) { Bad $w 'security must be true or false' }
         if ($e.security -and $e.level -ne 'optional') { Bad $w 'security entries must be level optional' }
-        if ($e.undo -eq 'none' -and $e.level -notin 'extreme','optional') { Bad $w 'undo none is only allowed in extreme or optional' }
+        if ($e.undo -eq 'none' -and $e.level -in 'safe','balanced') { Bad $w 'undo none is not allowed in safe or balanced' }
         if ($e.level -eq 'safe' -and ($e.risk -ne 'low' -or $e.undo -ne 'full')) { Bad $w 'safe needs low risk and full undo' }
         Text2 $w $e 'undoNote' ($e.undo -ne 'full'); Text2 $w $e 'breaks' ($e.risk -ne 'low')
         Builds $w $e
@@ -56,7 +56,7 @@ foreach ($f in Get-ChildItem $Dir -Filter *.json) {
             Builds $w $a
             $t = switch ($a.type) {
                 'registry' {
-                    Only $w $a 'type','path','name','kind','value','op','builds'
+                    Only $w $a 'type','path','name','kind','value','op','needsKey','builds'
                     if ($a.path -notmatch '^HK(LM|CU)\\[^\\].*[^\\]$' -or $a.path -match '\\\\|/') { Bad $w "path '$($a.path)'" }
                     if ($a.path -match '^HKLM\\SYSTEM\\CurrentControlSet\\Services\\[^\\]+$' -and $a.name -eq 'Start') { Bad $w 'use a service action for Start' }
                     if (Has $a 'op') { if ($a.op -cnotin 'delete','deleteKey') { Bad $w "op '$($a.op)'" }; if (Has $a 'value') { Bad $w 'op and value together' } }

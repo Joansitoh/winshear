@@ -1,0 +1,1334 @@
+{
+  "area": "ai",
+  "title": {
+    "en": "AI features",
+    "es": "Funciones de IA"
+  },
+  "entries": [
+    {
+      "id": "ai.recall-snapshots",
+      "title": {
+        "en": "Stop Recall from saving screen snapshots",
+        "es": "Impedir que Recall guarde capturas de tu pantalla"
+      },
+      "desc": {
+        "en": "Blocks Recall's periodic screenshots for the whole PC and for your account.",
+        "es": "Bloquea las capturas periódicas de Recall en todo el equipo y en tu cuenta."
+      },
+      "level": "balanced",
+      "risk": "medium",
+      "security": false,
+      "undo": "partial",
+      "undoNote": {
+        "en": "Snapshots already saved are deleted and do not come back.",
+        "es": "Las capturas que ya se habían guardado se borran y no vuelven."
+      },
+      "breaks": {
+        "en": "Recall can no longer find things you saw on screen (only matters on Copilot+ PCs).",
+        "es": "Recall deja de encontrar lo que has visto en pantalla (solo afecta a PCs Copilot+)."
+      },
+      "builds": {
+        "min": 26100
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsAI",
+          "name": "DisableAIDataAnalysis",
+          "kind": "DWord",
+          "value": 1
+        },
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Policies\\Microsoft\\Windows\\WindowsAI",
+          "name": "DisableAIDataAnalysis",
+          "kind": "DWord",
+          "value": 1
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "DisableAIDataAnalysis turns off saving snapshots and deletes saved ones. Pro, Enterprise, Education; 24H2 26100.3915 and later.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-windowsai",
+          "https://learn.microsoft.com/en-us/windows/client-management/manage-recall"
+        ]
+      }
+    },
+    {
+      "id": "ai.recall-remove",
+      "title": {
+        "en": "Remove Recall from Windows",
+        "es": "Quitar Recall de Windows"
+      },
+      "desc": {
+        "en": "Forbids Recall, removes its optional component and unpins it from the taskbar.",
+        "es": "Prohíbe Recall, quita su componente opcional y lo desancla de la barra de tareas."
+      },
+      "level": "balanced",
+      "risk": "medium",
+      "security": false,
+      "undo": "partial",
+      "undoNote": {
+        "en": "Recall can be turned back on (Windows downloads it again), but old snapshots are gone.",
+        "es": "Se puede volver a activar Recall (Windows lo descarga de nuevo), pero las capturas antiguas se pierden."
+      },
+      "breaks": {
+        "en": "Recall is not available.",
+        "es": "Recall deja de estar disponible."
+      },
+      "builds": {
+        "min": 26100
+      },
+      "restart": "reboot",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsAI",
+          "name": "AllowRecallEnablement",
+          "kind": "DWord",
+          "value": 0
+        },
+        {
+          "type": "feature",
+          "name": "Recall",
+          "state": "disabled"
+        },
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+          "name": "RecallPin",
+          "kind": "DWord",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Taskband\\AuxilliaryPins",
+          "name": "RecallPin",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "AllowRecallEnablement=0 disables the Recall component, removes its bits and deletes snapshots, after a restart. 24H2 26100.3915 and later.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-windowsai",
+          "https://learn.microsoft.com/en-us/windows/client-management/manage-recall"
+        ]
+      }
+    },
+    {
+      "id": "ai.click-to-do",
+      "title": {
+        "en": "Turn off Click to Do",
+        "es": "Desactivar Click to Do"
+      },
+      "desc": {
+        "en": "Disables the AI actions over whatever is on screen (Win+Q or Win+click).",
+        "es": "Desactiva las acciones de IA sobre lo que hay en pantalla (Win+Q o Win+clic)."
+      },
+      "level": "balanced",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "breaks": {
+        "en": "Win+Q and Win+click no longer offer actions on text and images (Copilot+ PCs).",
+        "es": "Win+Q y Win+clic dejan de ofrecer acciones sobre texto e imágenes (PCs Copilot+)."
+      },
+      "builds": {
+        "min": 26100
+      },
+      "restart": "signout",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsAI",
+          "name": "DisableClickToDo",
+          "kind": "DWord",
+          "value": 1
+        },
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Policies\\Microsoft\\Windows\\WindowsAI",
+          "name": "DisableClickToDo",
+          "kind": "DWord",
+          "value": 1
+        },
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\Shell\\ClickToDo",
+          "name": "DisableClickToDo",
+          "kind": "DWord",
+          "value": 1
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "DisableClickToDo policy, machine and user. The HKCU Shell\\ClickToDo value is the user's own switch (read by DiscoveryOverlay.dll). Does not affect Click to Do inside Recall.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/client-management/manage-click-to-do",
+          "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-windowsai"
+        ]
+      }
+    },
+    {
+      "id": "ai.settings-agent",
+      "title": {
+        "en": "No AI agent in Settings",
+        "es": "Sin agente de IA en Configuración"
+      },
+      "desc": {
+        "en": "The Settings search goes back to the normal search, without the on-device assistant.",
+        "es": "El buscador de Configuración vuelve a ser el normal, sin el asistente de IA."
+      },
+      "level": "balanced",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "builds": {
+        "min": 26100
+      },
+      "editions": [
+        "Enterprise",
+        "Education",
+        "IoTEnterprise",
+        "EnterpriseS",
+        "IoTEnterpriseS"
+      ],
+      "restart": "reboot",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsAI",
+          "name": "DisableSettingsAgent",
+          "kind": "DWord",
+          "value": 1
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "DisableSettingsAgent. The CSP table lists Enterprise, Education and IoT Enterprise only and marks it Insider Preview; present in the 26300 WindowsCopilot.admx.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-windowsai"
+        ]
+      }
+    },
+    {
+      "id": "ai.agent-connectors",
+      "title": {
+        "en": "Block AI agents from using app connectors",
+        "es": "Bloquear los conectores de apps para agentes de IA"
+      },
+      "desc": {
+        "en": "Forces agent connectors (the bridges that let AI agents act on your apps and files) to stay off.",
+        "es": "Deja siempre apagados los conectores de agentes, que permiten a la IA actuar sobre tus apps y archivos."
+      },
+      "level": "balanced",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "breaks": {
+        "en": "AI agents cannot use the files, settings or app connectors.",
+        "es": "Los agentes de IA no pueden usar los conectores de archivos, configuración ni aplicaciones."
+      },
+      "editions": [
+        "Enterprise",
+        "Education",
+        "IoTEnterprise",
+        "EnterpriseS",
+        "IoTEnterpriseS"
+      ],
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsAI",
+          "name": "ConfigureAgentConnectors",
+          "kind": "DWord",
+          "value": 2
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "ConfigureAgentConnectors: 0 user decides, 1 forced on, 2 forced off (CAM_AI.admx of build 26300). CSP marks it Insider Preview, Enterprise and Education.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-windowsai"
+        ]
+      }
+    },
+    {
+      "id": "ai.voice-agent-activation",
+      "title": {
+        "en": "Stop assistants from listening for their wake word",
+        "es": "Que los asistentes no escuchen su palabra de activación"
+      },
+      "desc": {
+        "en": "Turns off voice activation of assistant apps for your account, also on the lock screen.",
+        "es": "Desactiva en tu cuenta la activación por voz de asistentes, también en la pantalla de bloqueo."
+      },
+      "level": "balanced",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "breaks": {
+        "en": "Saying a wake word such as \"Hey Copilot\" no longer opens the assistant.",
+        "es": "Decir una palabra de activación como «Hey Copilot» ya no abre el asistente."
+      },
+      "restart": "signout",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Speech_OneCore\\Settings\\VoiceActivation\\UserPreferenceForAllApps",
+          "name": "AgentActivationEnabled",
+          "kind": "DWord",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Speech_OneCore\\Settings\\VoiceActivation\\UserPreferenceForAllApps",
+          "name": "AgentActivationOnLockScreenEnabled",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "source",
+        "note": "Names are read by agentactivationruntimewindows.dll and the speech privacy settings handler of build 26300; same effect as the Settings switch.",
+        "refs": []
+      }
+    },
+    {
+      "id": "ai.system-models",
+      "title": {
+        "en": "Stop apps from using Windows' built-in AI models",
+        "es": "Que las apps no usen los modelos de IA de Windows"
+      },
+      "desc": {
+        "en": "Denies every Store app access to the on-device language models that come with Windows.",
+        "es": "Niega a todas las apps de la Store el acceso a los modelos de IA que trae Windows."
+      },
+      "level": "strong",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "breaks": {
+        "en": "AI features that run on the PC (in Photos, Paint, Notepad or third-party apps) stop working.",
+        "es": "Dejan de funcionar las funciones de IA que se ejecutan en el equipo (Fotos, Paint, Bloc de notas u otras apps)."
+      },
+      "builds": {
+        "min": 26100
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy",
+          "name": "LetAppsAccessSystemAIModels",
+          "kind": "DWord",
+          "value": 2
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\systemAIModels",
+          "name": "Value",
+          "kind": "String",
+          "value": "Deny"
+        }
+      ],
+      "evidence": {
+        "kind": "source",
+        "note": "LetAppsAccessSystemAIModels is a real policy (AppPrivacy.admx of 26300, 2 = force deny). The effect on each app has not been measured.",
+        "refs": []
+      }
+    },
+    {
+      "id": "ai.fabric-service",
+      "title": {
+        "en": "Disable the Windows AI service",
+        "es": "Desactivar el servicio de IA de Windows"
+      },
+      "desc": {
+        "en": "Disables WSAIFabricSvc, which hosts the on-device AI components.",
+        "es": "Desactiva WSAIFabricSvc, el servicio que aloja los componentes de IA del equipo."
+      },
+      "level": "strong",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "breaks": {
+        "en": "On Copilot+ PCs, local AI features (Recall, Click to Do, semantic search and the like) stop working.",
+        "es": "En PCs Copilot+ dejan de funcionar las funciones de IA locales (Recall, Click to Do, búsqueda semántica y similares)."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "service",
+          "name": "WSAIFabricSvc",
+          "startup": "Disabled"
+        }
+      ],
+      "evidence": {
+        "kind": "source",
+        "note": "Service is Manual with no dependent services on build 26300 (read on a real PC).",
+        "refs": []
+      }
+    },
+    {
+      "id": "ai.copilot-app",
+      "title": {
+        "en": "Remove the Copilot app",
+        "es": "Quitar la app Copilot"
+      },
+      "desc": {
+        "en": "Uninstalls the consumer Copilot app and its helper packages, and asks Windows to remove it where the policy applies.",
+        "es": "Desinstala la app Copilot y sus paquetes auxiliares, y pide a Windows que la quite donde la directiva lo permite."
+      },
+      "level": "balanced",
+      "risk": "medium",
+      "security": false,
+      "undo": "partial",
+      "undoNote": {
+        "en": "Copilot can be reinstalled from the Microsoft Store; the helper packages do not come back on their own.",
+        "es": "Copilot se puede reinstalar desde Microsoft Store; los paquetes auxiliares no vuelven solos."
+      },
+      "breaks": {
+        "en": "The Copilot app is gone; Win+C and the Copilot key no longer open it.",
+        "es": "Desaparece la app Copilot; Win+C y la tecla Copilot dejan de abrirla."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "appx",
+          "name": "Microsoft.Copilot",
+          "storeId": "9NHT9RB2F4HD"
+        },
+        {
+          "type": "appx",
+          "name": "Microsoft.Windows.Ai.Copilot.Provider"
+        },
+        {
+          "type": "appx",
+          "name": "Microsoft.Windows.Copilot"
+        },
+        {
+          "type": "appx",
+          "name": "Windows.Copilot"
+        },
+        {
+          "type": "appx",
+          "name": "Microsoft.PowerAutomateDesktopCopilotPlugin"
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsAI",
+          "name": "RemoveMicrosoftCopilotApp",
+          "kind": "DWord",
+          "value": 1
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Microsoft documents removing the Copilot app. RemoveMicrosoftCopilotApp (24H2+, not Home) only removes it when Microsoft 365 Copilot is also installed and Copilot was not opened in 28 days.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/client-management/manage-windows-copilot",
+          "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-windowsai"
+        ]
+      }
+    },
+    {
+      "id": "ai.copilot-taskbar",
+      "title": {
+        "en": "Copilot button and pin off the taskbar",
+        "es": "Quitar el botón y el anclaje de Copilot de la barra de tareas"
+      },
+      "desc": {
+        "en": "Hides the Copilot button and unpins the Copilot web app.",
+        "es": "Oculta el botón de Copilot y desancla la app web de Copilot."
+      },
+      "level": "safe",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "explorer",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+          "name": "ShowCopilotButton",
+          "kind": "DWord",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced",
+          "name": "CopilotPWAPin",
+          "kind": "DWord",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Taskband\\AuxilliaryPins",
+          "name": "CopilotPWAPin",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "source",
+        "note": "Names are read by Taskbar.dll and explorer.exe of build 26300. Only removes taskbar icons.",
+        "refs": []
+      }
+    },
+    {
+      "id": "ai.copilot-sidebar-legacy",
+      "title": {
+        "en": "Turn off the old Copilot sidebar",
+        "es": "Desactivar la antigua barra lateral de Copilot"
+      },
+      "desc": {
+        "en": "Turns off the Copilot panel built into Windows 10 and Windows 11 up to 23H2.",
+        "es": "Desactiva el panel de Copilot integrado en Windows 10 y en Windows 11 hasta la 23H2."
+      },
+      "level": "balanced",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "builds": {
+        "min": 19044,
+        "max": 22631
+      },
+      "restart": "signout",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Policies\\Microsoft\\Windows\\WindowsCopilot",
+          "name": "TurnOffWindowsCopilot",
+          "kind": "DWord",
+          "value": 1
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "TurnOffWindowsCopilot is user scope, deprecated, and does not affect the Copilot app of newer builds.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-windowsai",
+          "https://learn.microsoft.com/en-us/windows/client-management/manage-windows-copilot"
+        ]
+      }
+    },
+    {
+      "id": "ai.copilot-pin-screen",
+      "title": {
+        "en": "No Microsoft 365 Copilot pinning screen",
+        "es": "Sin pantalla para anclar Microsoft 365 Copilot"
+      },
+      "desc": {
+        "en": "Skips the screen that offers to pin Microsoft 365 Copilot.",
+        "es": "Omite la pantalla que ofrece anclar Microsoft 365 Copilot."
+      },
+      "level": "safe",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "builds": {
+        "min": 26100
+      },
+      "editions": [
+        "Enterprise",
+        "Education",
+        "IoTEnterprise",
+        "EnterpriseS",
+        "IoTEnterpriseS"
+      ],
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\CloudContent",
+          "name": "DisableCopilotPinScreen",
+          "kind": "DWord",
+          "value": 1
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Experience CSP DisableCopilotPinScreen: Insider Preview, Enterprise, Education, IoT Enterprise; in CloudContent.admx of 26300.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-experience"
+        ]
+      }
+    },
+    {
+      "id": "ai.system-packages",
+      "title": {
+        "en": "Remove Windows' built-in AI system packages",
+        "es": "Quitar los paquetes de IA integrados en Windows"
+      },
+      "desc": {
+        "en": "Forces out the protected AI packages (Copilot, Recall, Click to Do and their shared core).",
+        "es": "Fuerza la eliminación de los paquetes de IA protegidos (Copilot, Recall, Click to Do y su núcleo común)."
+      },
+      "level": "extreme",
+      "risk": "high",
+      "security": false,
+      "undo": "none",
+      "undoNote": {
+        "en": "They cannot be reinstalled from the Store; only an in-place repair install of Windows brings them back. A monthly update may also restore them.",
+        "es": "No se pueden reinstalar desde la Store; solo vuelven con una reinstalación de reparación de Windows. Una actualización mensual también puede restaurarlos."
+      },
+      "breaks": {
+        "en": "Click to Do, Recall and other AI features built into Windows disappear; some may leave empty entries in menus or Settings.",
+        "es": "Desaparecen Click to Do, Recall y otras funciones de IA de Windows; puede que queden entradas vacías en menús o Configuración."
+      },
+      "builds": {
+        "min": 26100
+      },
+      "restart": "reboot",
+      "actions": [
+        {
+          "type": "appx",
+          "name": "MicrosoftWindows.Client.AIX",
+          "system": true
+        },
+        {
+          "type": "appx",
+          "name": "MicrosoftWindows.Client.CoreAI",
+          "system": true
+        },
+        {
+          "type": "appx",
+          "name": "MicrosoftWindows.Client.CoPilot",
+          "system": true
+        },
+        {
+          "type": "appx",
+          "name": "Microsoft.Windows.Recall",
+          "system": true
+        }
+      ],
+      "evidence": {
+        "kind": "source",
+        "note": "Plain removal of AI packages that Windows marks as non-removable. Effect on a clean VM and after cumulative updates not tested.",
+        "refs": []
+      }
+    },
+    {
+      "id": "ai.paint-ai",
+      "title": {
+        "en": "Turn off AI drawing tools in Paint",
+        "es": "Desactivar las herramientas de dibujo con IA de Paint"
+      },
+      "desc": {
+        "en": "Removes Cocreator and generative fill from Paint.",
+        "es": "Quita Cocreator y el relleno generativo de Paint."
+      },
+      "level": "balanced",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "breaks": {
+        "en": "Cocreator and generative fill are not available in Paint.",
+        "es": "Cocreator y el relleno generativo dejan de estar en Paint."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Paint",
+          "name": "DisableCocreator",
+          "kind": "DWord",
+          "value": 1
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Paint",
+          "name": "DisableGenerativeFill",
+          "kind": "DWord",
+          "value": 1
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Paint policies (22H2 22621.4870, 24H2 26100.3360 and later); both names are read by PaintUI.dll of Paint 11.2609.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-windowsai"
+        ]
+      }
+    },
+    {
+      "id": "ai.paint-image-creator",
+      "title": {
+        "en": "Turn off Image Creator in Paint",
+        "es": "Desactivar Image Creator en Paint"
+      },
+      "desc": {
+        "en": "Removes the generate-an-image-from-text tool from Paint.",
+        "es": "Quita de Paint la herramienta que crea imágenes a partir de texto."
+      },
+      "level": "balanced",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "breaks": {
+        "en": "Image Creator is not available in Paint.",
+        "es": "Image Creator deja de estar en Paint."
+      },
+      "builds": {
+        "min": 26300
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Paint",
+          "name": "DisableImageCreator",
+          "kind": "DWord",
+          "value": 1
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "DisableImageCreator.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-windowsai"
+        ]
+      }
+    },
+    {
+      "id": "ai.edge-page-context",
+      "title": {
+        "en": "Stop Copilot in Edge from reading your pages",
+        "es": "Que Copilot en Edge no lea tus páginas"
+      },
+      "desc": {
+        "en": "Blocks the side panel's Copilot from seeing page content, history and video transcripts (work or school accounts).",
+        "es": "Impide que el panel de Copilot vea el contenido de las páginas, el historial y las transcripciones (cuentas del trabajo o estudios)."
+      },
+      "level": "balanced",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "breaks": {
+        "en": "Copilot in Edge cannot summarise the page you are reading (work accounts).",
+        "es": "Copilot en Edge no puede resumir la página que estás leyendo (cuentas de trabajo)."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge",
+          "name": "CopilotPageContext",
+          "kind": "DWord",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge",
+          "name": "EdgeEntraCopilotPageContext",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Edge 124+ and 130+, Entra ID profiles only; personal accounts are not affected.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-browser-policies/copilotpagecontext",
+          "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-browser-policies/edgeentracopilotpagecontext"
+        ]
+      }
+    },
+    {
+      "id": "ai.edge-sidebar",
+      "title": {
+        "en": "Hide the Edge sidebar",
+        "es": "Ocultar la barra lateral de Edge"
+      },
+      "desc": {
+        "en": "Removes the right-hand bar of Edge, where Copilot and other web apps live.",
+        "es": "Quita la barra derecha de Edge, donde están Copilot y otras apps web."
+      },
+      "level": "balanced",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "breaks": {
+        "en": "Edge's sidebar and the apps you added to it disappear, and Edge shows as managed by your organisation.",
+        "es": "Desaparecen la barra lateral de Edge y las apps que tuvieras en ella, y Edge dirá que lo administra tu organización."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge",
+          "name": "HubsSidebarEnabled",
+          "kind": "DWord",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Policies\\Microsoft\\Edge",
+          "name": "HubsSidebarEnabled",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "HubsSidebarEnabled=0 (Edge 99+): the sidebar is never shown.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-browser-policies/hubssidebarenabled"
+        ]
+      }
+    },
+    {
+      "id": "ai.edge-work-copilot",
+      "title": {
+        "en": "Remove work Copilot entry points from Edge",
+        "es": "Quitar los accesos a Copilot de trabajo en Edge"
+      },
+      "desc": {
+        "en": "Hides the Microsoft 365 Copilot icon and new tab page, stops links from Outlook opening Copilot and stops sharing history with Copilot Search.",
+        "es": "Oculta el icono y la página nueva de Microsoft 365 Copilot, evita que los enlaces de Outlook lo abran y deja de compartir tu historial con Copilot Search."
+      },
+      "level": "balanced",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "breaks": {
+        "en": "The Copilot button and Copilot new tab page are gone in work profiles.",
+        "es": "En perfiles de trabajo desaparecen el botón de Copilot y su página de nueva pestaña."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge",
+          "name": "Microsoft365CopilotChatIconEnabled",
+          "kind": "DWord",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge",
+          "name": "CopilotNewTabPageEnabled",
+          "kind": "DWord",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge",
+          "name": "M365LinksAutoOpenCopilotEnabled",
+          "kind": "DWord",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge",
+          "name": "ShareBrowsingHistoryWithCopilotSearchAllowed",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Edge for Business policies for Entra ID profiles (139+, 148+, 148+, 143+).",
+        "refs": [
+          "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-browser-policies/microsoft365copilotchaticonenabled",
+          "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-browser-policies/copilotnewtabpageenabled",
+          "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-browser-policies/m365linksautoopencopilotenabled",
+          "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-browser-policies/sharebrowsinghistorywithcopilotsearchallowed"
+        ]
+      }
+    },
+    {
+      "id": "ai.edge-copilot-suggestions",
+      "title": {
+        "en": "No Copilot suggestions in Edge's address bar",
+        "es": "Sin sugerencias de Copilot en la barra de direcciones de Edge"
+      },
+      "desc": {
+        "en": "The address bar stops suggesting that you ask Copilot.",
+        "es": "La barra de direcciones deja de sugerirte que preguntes a Copilot."
+      },
+      "level": "safe",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge",
+          "name": "CopilotAddressBarSuggestionsEnabled",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Edge 149+.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies/copilotaddressbarsuggestionsenabled"
+        ]
+      }
+    },
+    {
+      "id": "ai.edge-copilot-actions",
+      "title": {
+        "en": "Stop Copilot from browsing for you in Edge",
+        "es": "Que Copilot no navegue por ti en Edge"
+      },
+      "desc": {
+        "en": "Copilot cannot click, type or move through websites on your behalf.",
+        "es": "Copilot no puede hacer clic, escribir ni moverse por las webs en tu nombre."
+      },
+      "level": "balanced",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "breaks": {
+        "en": "Copilot can no longer carry out browsing tasks.",
+        "es": "Copilot deja de poder hacer tareas en el navegador."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge",
+          "name": "CopilotCoworkToolActionsEnabled",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Edge 152+.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies/copilotcoworktoolactionsenabled"
+        ]
+      }
+    },
+    {
+      "id": "ai.edge-local-model",
+      "title": {
+        "en": "Stop Edge downloading its local AI model",
+        "es": "Que Edge no descargue su modelo de IA local"
+      },
+      "desc": {
+        "en": "Edge does not download the on-device model and deletes it if it is already there, freeing several gigabytes.",
+        "es": "Edge no descarga el modelo de IA local y lo borra si ya está, liberando varios gigas."
+      },
+      "level": "balanced",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "breaks": {
+        "en": "Edge and websites lose the features that run AI on your PC.",
+        "es": "Edge y las webs pierden las funciones que ejecutan IA en tu equipo."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge",
+          "name": "GenAILocalFoundationalModelSettings",
+          "kind": "DWord",
+          "value": 1
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Edge 132+: 1 = do not download and delete the existing model.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-browser-policies/genailocalfoundationalmodelsettings"
+        ]
+      }
+    },
+    {
+      "id": "ai.edge-devtools-ai",
+      "title": {
+        "en": "Turn off AI in Edge's developer tools",
+        "es": "Desactivar la IA en las herramientas de desarrollo de Edge"
+      },
+      "desc": {
+        "en": "Removes the AI explanations and assistance from DevTools.",
+        "es": "Quita las explicaciones y la ayuda con IA de DevTools."
+      },
+      "level": "strong",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "breaks": {
+        "en": "Web developers lose AI help inside DevTools.",
+        "es": "Los desarrolladores web pierden la ayuda con IA en DevTools."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge",
+          "name": "DevToolsGenAiSettings",
+          "kind": "DWord",
+          "value": 2
+        }
+      ],
+      "evidence": {
+        "kind": "source",
+        "note": "The name is still in msedge.dll 159 but Microsoft's policy list no longer has a page for it; 2 = not allowed.",
+        "refs": []
+      }
+    },
+    {
+      "id": "ai.chrome-local-model",
+      "title": {
+        "en": "Stop Chrome downloading its local AI model",
+        "es": "Que Chrome no descargue su modelo de IA local"
+      },
+      "desc": {
+        "en": "Chrome does not download Gemini Nano and removes it if present.",
+        "es": "Chrome no descarga Gemini Nano y lo elimina si ya está."
+      },
+      "level": "balanced",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "breaks": {
+        "en": "Chrome features that run AI on your PC stop working.",
+        "es": "Dejan de funcionar las funciones de Chrome que ejecutan IA en tu equipo."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Google\\Chrome",
+          "name": "GenAILocalFoundationalModelSettings",
+          "kind": "DWord",
+          "value": 1
+        }
+      ],
+      "evidence": {
+        "kind": "source",
+        "note": "Chrome counterpart of the Edge policy (1 = do not download).",
+        "refs": [
+          "https://chromeenterprise.google/policies/gen-ai-local-foundational-model-settings/"
+        ]
+      }
+    },
+    {
+      "id": "ai.office-copilot",
+      "title": {
+        "en": "Turn off Copilot in Word and Excel",
+        "es": "Desactivar Copilot en Word y Excel"
+      },
+      "desc": {
+        "en": "Unticks \"Enable Copilot\" in Word and Excel for your account.",
+        "es": "Desmarca «Habilitar Copilot» en Word y Excel en tu cuenta."
+      },
+      "level": "strong",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "breaks": {
+        "en": "Copilot is disabled in Word and Excel, even if you pay for it.",
+        "es": "Copilot queda desactivado en Word y Excel, aunque lo pagues."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Office\\16.0\\Word\\Options",
+          "name": "EnableCopilot",
+          "kind": "DWord",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Office\\16.0\\Excel\\Options",
+          "name": "EnableCopilot",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "source",
+        "note": "Microsoft documents the in-app Enable Copilot checkbox;",
+        "refs": [
+          "https://support.microsoft.com/en-us/office/turn-off-copilot-in-microsoft-365-apps-bc7e530b-152d-4123-8e78-edc06f8b85f1"
+        ]
+      }
+    }
+  ],
+  "rejected": [
+    {
+      "targets": [
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsAI|DisableAgentConnectors",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsAI|DisableAgentWorkspaces",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsAI|DisableRemoteAgentConnectors",
+        "reg|HKCU\\Software\\Policies\\Microsoft\\Windows\\WindowsAI|DisableAgentConnectors",
+        "reg|HKCU\\Software\\Policies\\Microsoft\\Windows\\WindowsAI|DisableAgentWorkspaces",
+        "reg|HKCU\\Software\\Policies\\Microsoft\\Windows\\WindowsAI|DisableRemoteAgentConnectors"
+      ],
+      "why": "obsolete",
+      "reason": "Early names: not in WindowsCopilot.admx or CAM_AI.admx of 26300, not in any Windows binary and no longer in the CSP page. ConfigureAgentConnectors replaced them.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-windowsai"
+      ]
+    },
+    {
+      "targets": [
+        "reg|HKCU\\Software\\Policies\\Microsoft\\Windows\\WindowsAI|DisableSettingsAgent",
+        "reg|HKCU\\Software\\Policies\\Microsoft\\Windows\\WindowsAI|AllowRecallEnablement"
+      ],
+      "why": "placebo",
+      "reason": "DisableSettingsAgent and AllowRecallEnablement are machine-only policies; a user copy is not read by any documented path.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-windowsai"
+      ]
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsAI|TurnOffSavingSnapshots",
+        "reg|HKCU\\Software\\Policies\\Microsoft\\Windows\\WindowsAI|TurnOffSavingSnapshots"
+      ],
+      "why": "placebo",
+      "reason": "TurnOffSavingSnapshots is not a policy name Windows 26300 contains; DisableAIDataAnalysis is the real one."
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsAI|AllowCopilotRuntime",
+        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\WindowsCopilot|AllowCopilotRuntime"
+      ],
+      "why": "placebo",
+      "reason": "Undocumented: not in any policy definition. explorer.exe holding the name does not show that writing it changes anything."
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsCopilot|TurnOffWindowsCopilot"
+      ],
+      "why": "placebo",
+      "reason": "The policy is user scope only (WindowsCopilot.admx class=User, no device CSP); the HKCU value is used, and it is deprecated.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-windowsai"
+      ]
+    },
+    {
+      "targets": [
+        "reg|HKCU\\Software\\Policies\\Microsoft\\Windows|TurnOffWindowsCopilot",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsCopilot|DisableAIDataAnalysis",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\*|DisableAIDataAnalysis"
+      ],
+      "why": "placebo",
+      "reason": "Wrong key: Windows does not define this value there."
+    },
+    {
+      "targets": [
+        "reg|HK??\\Software\\Microsoft\\Windows\\Shell\\Copilot|IsCopilotAvailable",
+        "reg|HK??\\Software\\Microsoft\\Windows\\Shell\\Copilot|CopilotDisabledReason",
+        "reg|HK??\\Software\\Microsoft\\Windows\\Shell\\Copilot\\BingChat|IsUserEligible",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows\\Shell\\Copilot|DefaultBrowserSettingsCampaignEnabled"
+      ],
+      "why": "placebo",
+      "reason": "Eligibility state that Windows computes and writes itself; writing it is not a supported switch and it can be overwritten."
+    },
+    {
+      "targets": [
+        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced|ShowCopilotNudges",
+        "reg|HK??\\Software\\Microsoft\\Windows\\CurrentVersion\\Notifications\\Settings|AutoOpenCopilotLargeScreens"
+      ],
+      "why": "placebo",
+      "reason": "No Windows binary or policy of 26300 contains these names."
+    },
+    {
+      "targets": [
+        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\M365Copilot|*"
+      ],
+      "why": "placebo",
+      "reason": "Internal flags of the Microsoft 365 app, undocumented and absent from Windows binaries."
+    },
+    {
+      "targets": [
+        "reg|HKCU\\Software\\Policies\\Microsoft\\Windows\\CopilotKey|SetCopilotHardwareKey"
+      ],
+      "why": "placebo",
+      "reason": "The documented policy takes the AUMID of an app to open; what a blank value does is undocumented and untested (needs a PC with a Copilot key).",
+      "refs": [
+        "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-windowsai"
+      ]
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\CopilotKey|SetCopilotHardwareKey"
+      ],
+      "why": "placebo",
+      "reason": "Not the policy path (the policy is HKCU\\Software\\Policies\\Microsoft\\Windows\\CopilotKey) and no blank value is documented.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-windowsai"
+      ]
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\*\\systemAIModels|RecordUsageData"
+      ],
+      "why": "placebo",
+      "reason": "Usage bookkeeping of the capability manager, not a switch; access is denied with the consent value and the policy."
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy|LetAppsAccessGenerativeAI"
+      ],
+      "why": "placebo",
+      "reason": "Not in AppPrivacy.admx, the Privacy CSP or any Windows binary."
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Paint|Disable*"
+      ],
+      "why": "placebo",
+      "reason": "Wrong key: the documented Paint policies, which PaintUI.dll reads, live under CurrentVersion\\Policies\\Paint.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-windowsai"
+      ]
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Paint|DisableGenerativeErase",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Paint|DisableRemoveBackground"
+      ],
+      "why": "placebo",
+      "reason": "Neither name is in the policy definitions or in PaintUI.dll of Paint 11.2609."
+    },
+    {
+      "targets": [
+        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Applets\\Paint\\View|GettingStarted*"
+      ],
+      "why": "not-a-change",
+      "reason": "First-run flags that Paint writes to remember which welcome pages were shown."
+    },
+    {
+      "targets": [
+        "reg|HKCU\\Software\\Policies\\Microsoft\\office\\16.0\\common\\ai\\training|optionalconnectedexperiencesenabled",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\office\\16.0\\common\\ai\\training\\*",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\office\\16.0\\common|copilotdevice*",
+        "reg|HKCU\\Software\\Policies\\Microsoft\\Cloud\\Office\\16.0\\common\\copilot|*"
+      ],
+      "why": "placebo",
+      "reason": "Office training and content-safety values that Microsoft's privacy registry list does not include; nothing shows Office reads them.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/microsoft-365-apps/privacy/manage-privacy-controls"
+      ]
+    },
+    {
+      "targets": [
+        "reg|HKCU\\Software\\Policies\\Microsoft\\office\\16.0\\common\\ai|contentsafetyserviceenabled",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\office\\16.0\\common\\ai\\contentsafety\\*"
+      ],
+      "why": "harmful",
+      "reason": "Aims to switch off the safety filtering of AI output, which removes nothing the user sees."
+    },
+    {
+      "targets": [
+        "reg|HKCU\\Software\\Microsoft\\Office\\16.0\\OneNote\\Options\\*|*Copilot*"
+      ],
+      "why": "placebo",
+      "reason": "Tools disagree on where OneNote keeps these (Options\\Other or Options\\Copilot) and neither is documented; needs a test with Office."
+    },
+    {
+      "targets": [
+        "reg|HKCU\\Software\\Microsoft\\Office\\16.0\\PowerPoint\\Options|Enable Copilot in Settings"
+      ],
+      "why": "placebo",
+      "reason": "Undocumented value name, single tool; needs a test with PowerPoint."
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge|CopilotCDPPageContext"
+      ],
+      "why": "obsolete",
+      "reason": "Edge 133+ ignores it (replaced by EdgeEntraCopilotPageContext).",
+      "refs": [
+        "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-browser-policies/copilotcdppagecontext"
+      ]
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge|AllowBrowsingWithCopilot"
+      ],
+      "why": "obsolete",
+      "reason": "Obsolete from Edge 159.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-browser-policies/allowbrowsingwithcopilot"
+      ]
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge|CopilotOnSensitiveContentEnabled"
+      ],
+      "why": "placebo",
+      "reason": "No page in Microsoft's policy list and its meaning is not documented."
+    },
+    {
+      "targets": [
+        "task|\\Microsoft\\Windows\\WindowsAI\\Recall\\InitialConfiguration",
+        "task|\\Microsoft\\Windows\\WindowsAI\\Recall\\PolicyConfiguration"
+      ],
+      "why": "harmful",
+      "reason": "These tasks configure the Recall component and apply its policy; removing Recall through the policy and the feature needs them."
+    },
+    {
+      "targets": [
+        "task|\\Microsoft\\Windows\\WindowsAI",
+        "task|\\Microsoft\\Windows\\Recall",
+        "task|\\Microsoft\\Windows\\WindowsAI\\RecallConfiguration. Scheduled task"
+      ],
+      "why": "not-a-change",
+      "reason": "Task folders or descriptive text, not tasks to disable."
+    },
+    {
+      "targets": [
+        "reg|*|valueName",
+        "reg|*Copilot*|hasLabel",
+        "reg|*systemAIModels*|hasLabel",
+        "reg|*generativeAI|hasLabel",
+        "reg|*\\ai\\training|hasLabel",
+        "reg|*\\common\\ai|hasLabel",
+        "reg|*\\WindowsAI|hasLabel",
+        "reg|*\\WSAIFabricSvc|hasLabel",
+        "reg|*|RegistryValueKind.String)",
+        "reg|*\\ConsentStore\\*|LastSetTime",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Schedule\\TaskCache\\Tree\\Microsoft\\Windows\\WindowsAI\\*|Id",
+        "reg|HKCU\\Software\\Microsoft\\Windows\\Shell\\Copilot|CopilotLogonTelemetryTime",
+        "reg|HKLM\\SOFTWARE\\WOW6432Node\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\Microsoft Copilot|*"
+      ],
+      "why": "not-a-change",
+      "reason": "Values only read or listed by a tool, timestamps, task cache ids or extraction noise."
+    },
+    {
+      "targets": [
+        "appx|Microsoft.AIFabric.CBS*"
+      ],
+      "why": "harmful",
+      "reason": "File Explorer depends on the AI Fabric package on current builds; removing it breaks the ribbon unless undocumented feature ids are flipped too.",
+      "refs": []
+    },
+    {
+      "targets": [
+        "reg|HKCU\\Software\\Microsoft\\Copilot|*",
+        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\AutoInstalledPWAs|*",
+        "reg|HKLM\\SOFTWARE\\*Microsoft\\EdgeUpdate|CopilotUpdatePath",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Shell\\Update\\Packages\\Components|CopilotNudges"
+      ],
+      "why": "not-a-change",
+      "reason": "State and pin markers that Copilot, its installer or Windows servicing write themselves."
+    },
+    {
+      "targets": [
+        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\BackgroundAccessApplications\\Microsoft.Copilot_8wekyb3d8bbwe|*"
+      ],
+      "why": "placebo",
+      "reason": "Undocumented per-app background flags for an app this catalogue removes."
+    }
+  ]
+}

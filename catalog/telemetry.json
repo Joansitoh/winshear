@@ -1,0 +1,2219 @@
+{
+  "area": "telemetry",
+  "title": {
+    "en": "Telemetry and privacy",
+    "es": "Telemetría y privacidad"
+  },
+  "entries": [
+    {
+      "id": "telemetry.diagnostic-data",
+      "title": {
+        "en": "Send Microsoft as little diagnostic data as your edition allows",
+        "es": "Enviar a Microsoft los mínimos datos de diagnóstico que permita tu edición"
+      },
+      "desc": {
+        "en": "Sets the diagnostic data policy to 0. Enterprise, Education and Server send none. Home and Pro treat 0 as 1: they still send required data, but no optional data (browsing, app usage, full crash dumps), and the switch in Settings is locked.",
+        "es": "Pone la directiva de datos de diagnóstico a 0. Enterprise, Education y Server no envían nada. Home y Pro tratan el 0 como 1: siguen enviando los datos obligatorios, pero ninguno opcional (navegación, uso de aplicaciones, volcados completos), y el interruptor de Configuración queda bloqueado."
+      },
+      "level": "safe",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection",
+          "name": "AllowTelemetry",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Policy CSP System/AllowTelemetry: 0 is only supported on Enterprise, Education and Server; elsewhere it equals 1. Policy locks out optional data.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-system",
+          "https://learn.microsoft.com/en-us/windows/privacy/configure-windows-diagnostic-data-in-your-organization"
+        ]
+      }
+    },
+    {
+      "id": "telemetry.onesettings",
+      "title": {
+        "en": "Stop Windows downloading remote settings from Microsoft",
+        "es": "Impedir que Windows descargue ajustes remotos de Microsoft"
+      },
+      "desc": {
+        "en": "Blocks the OneSettings service, which changes diagnostic and component behaviour remotely. It uploads nothing by itself.",
+        "es": "Bloquea el servicio OneSettings, que cambia a distancia el comportamiento del diagnóstico y de otros componentes. Por sí mismo no envía nada."
+      },
+      "level": "optional",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection",
+          "name": "DisableOneSettingsDownloads",
+          "kind": "DWord",
+          "value": 1
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Microsoft documents the policy (Windows 11 21H2+) and also warns that the settings endpoint is used to remotely block events and tune components.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-system",
+          "https://learn.microsoft.com/en-us/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services",
+          "https://learn.microsoft.com/en-us/windows/privacy/configure-windows-diagnostic-data-in-your-organization"
+        ]
+      },
+      "breaks": {
+        "en": "Microsoft can no longer fix or switch off a misbehaving Windows feature on your PC remotely; some components may keep old settings.",
+        "es": "Microsoft ya no puede corregir o apagar a distancia una función de Windows que falle en tu PC; algunos componentes pueden quedarse con ajustes antiguos."
+      },
+      "builds": {
+        "min": 22000
+      }
+    },
+    {
+      "id": "telemetry.diagtrack-service",
+      "title": {
+        "en": "Turn off the telemetry service",
+        "es": "Desactivar el servicio de telemetría"
+      },
+      "desc": {
+        "en": "Disables \"Connected User Experiences and Telemetry\" (DiagTrack) and its start-up trace. This is what stops Home and Pro from sending even required diagnostic data through it. It does not stop error reporting, activation, updates or other apps' own telemetry.",
+        "es": "Desactiva «Experiencias del usuario y telemetría asociadas» (DiagTrack) y su traza de arranque. Es lo que impide que Home y Pro envíen por él incluso los datos obligatorios. No detiene los informes de errores, la activación, las actualizaciones ni la telemetría propia de otras aplicaciones."
+      },
+      "level": "strong",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "restart": "reboot",
+      "actions": [
+        {
+          "type": "service",
+          "name": "DiagTrack",
+          "startup": "Disabled"
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\WMI\\Autologger\\AutoLogger-Diagtrack-Listener",
+          "name": "Start",
+          "kind": "DWord",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\WMI\\Autologger\\Diagtrack-Listener",
+          "name": "Start",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Microsoft's service list says DiagTrack collects and transmits diagnostic and usage data; the AutoLogger Start value is documented by ETW.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows-server/security/windows-services/security-guidelines-for-disabling-system-services-in-windows-server",
+          "https://learn.microsoft.com/en-us/windows/win32/etw/configuring-and-starting-an-autologger-session",
+          "https://learn.microsoft.com/en-us/windows/privacy/configure-windows-diagnostic-data-in-your-organization"
+        ]
+      },
+      "breaks": {
+        "en": "Feedback Hub cannot send feedback, Windows Insider builds are not offered, and on work PCs Defender for Endpoint stops reporting. Some users report Xbox achievements not unlocking.",
+        "es": "El Centro de opiniones no puede enviar comentarios, no se ofrecen versiones Insider y en equipos de empresa Defender for Endpoint deja de informar. Hay quien dice que no se desbloquean logros de Xbox."
+      }
+    },
+    {
+      "id": "telemetry.wap-push",
+      "title": {
+        "en": "Disable the WAP push message service",
+        "es": "Desactivar el servicio de mensajes push WAP"
+      },
+      "desc": {
+        "en": "Disables dmwappushservice. It only starts on demand to route device-management messages; a home PC rarely uses it, so the privacy and speed gain is very small.",
+        "es": "Desactiva dmwappushservice. Solo arranca cuando hace falta para repartir mensajes de administración de dispositivos; un PC doméstico casi no lo usa, así que se gana muy poco en privacidad y en velocidad."
+      },
+      "level": "strong",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "service",
+          "name": "dmwappushservice",
+          "startup": "Disabled"
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Microsoft lists it as OK to disable on Server but required on client devices for Intune and MDM.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows-server/security/windows-services/security-guidelines-for-disabling-system-services-in-windows-server"
+        ]
+      },
+      "breaks": {
+        "en": "PCs managed by a company (Intune or other MDM) stop receiving management commands; some mobile-broadband provisioning fails.",
+        "es": "Los equipos administrados por una empresa (Intune u otro MDM) dejan de recibir órdenes; puede fallar la configuración de algunas conexiones móviles."
+      }
+    },
+    {
+      "id": "telemetry.compat-appraiser",
+      "title": {
+        "en": "Stop the compatibility telemetry that scans your programs",
+        "es": "Detener la telemetría de compatibilidad que analiza tus programas"
+      },
+      "desc": {
+        "en": "Disables the Compatibility Appraiser tasks (CompatTelRunner.exe), known for heavy disk and CPU use, and application usage telemetry.",
+        "es": "Desactiva las tareas del evaluador de compatibilidad (CompatTelRunner.exe), conocidas por usar mucho disco y procesador, y la telemetría de uso de aplicaciones."
+      },
+      "level": "balanced",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppCompat",
+          "name": "AITEnable",
+          "kind": "DWord",
+          "value": 0
+        },
+        {
+          "type": "task",
+          "path": "\\Microsoft\\Windows\\Application Experience\\",
+          "name": "Microsoft Compatibility Appraiser"
+        },
+        {
+          "type": "task",
+          "path": "\\Microsoft\\Windows\\Application Experience\\",
+          "name": "Microsoft Compatibility Appraiser Exp"
+        },
+        {
+          "type": "task",
+          "path": "\\Microsoft\\Windows\\Application Experience\\",
+          "name": "ProgramDataUpdater"
+        },
+        {
+          "type": "task",
+          "path": "\\Microsoft\\Windows\\Application Experience\\",
+          "name": "AitAgent"
+        },
+        {
+          "type": "task",
+          "path": "\\Microsoft\\Windows\\Application Experience\\",
+          "name": "MareBackup"
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "AITEnable=0 is the documented \"Turn off Application Telemetry\" policy. The task actions on build 26300 run compattelrunner.exe.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-appcompat"
+        ]
+      },
+      "breaks": {
+        "en": "Windows may take longer to notice that your PC is ready for a new version, and Windows Backup may not list your installed apps.",
+        "es": "Windows puede tardar más en ver que tu PC está listo para una versión nueva, y Copia de seguridad de Windows puede no recoger tus aplicaciones instaladas."
+      }
+    },
+    {
+      "id": "telemetry.inventory",
+      "title": {
+        "en": "Stop the program and driver inventory",
+        "es": "Detener el inventario de programas y controladores"
+      },
+      "desc": {
+        "en": "Turns off the Inventory Collector, which lists your apps, files, devices and drivers and sends the list to Microsoft.",
+        "es": "Desactiva el recopilador de inventario, que anota tus aplicaciones, archivos, dispositivos y controladores y envía la lista a Microsoft."
+      },
+      "level": "safe",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppCompat",
+          "name": "DisableInventory",
+          "kind": "DWord",
+          "value": 1
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Documented policy \"Turn off Inventory Collector\".",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-appcompat"
+        ]
+      }
+    },
+    {
+      "id": "telemetry.program-compat-assistant",
+      "title": {
+        "en": "Turn off the Program Compatibility Assistant",
+        "es": "Desactivar el Asistente para la compatibilidad de programas"
+      },
+      "desc": {
+        "en": "Windows stops watching the programs you run to suggest compatibility fixes. This is local monitoring, not an upload.",
+        "es": "Windows deja de vigilar los programas que abres para sugerir arreglos de compatibilidad. Es una vigilancia local, no un envío."
+      },
+      "level": "strong",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppCompat",
+          "name": "DisablePCA",
+          "kind": "DWord",
+          "value": 1
+        },
+        {
+          "type": "service",
+          "name": "PcaSvc",
+          "startup": "Disabled"
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Documented policy; Microsoft lists PcaSvc as OK to disable.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-appcompat",
+          "https://learn.microsoft.com/en-us/windows-server/security/windows-services/security-guidelines-for-disabling-system-services-in-windows-server"
+        ]
+      },
+      "breaks": {
+        "en": "Old programs or installers that fail no longer get the \"run with compatibility settings\" offer.",
+        "es": "Los programas o instaladores antiguos que fallen ya no recibirán la propuesta de ejecutarse en modo de compatibilidad."
+      }
+    },
+    {
+      "id": "telemetry.ceip",
+      "title": {
+        "en": "Leave the Customer Experience Improvement Program",
+        "es": "Salir del Programa de mejora de la experiencia del usuario"
+      },
+      "desc": {
+        "en": "Opts out of the old usage-statistics programme and disables its scheduled tasks.",
+        "es": "Te saca del antiguo programa de estadísticas de uso y desactiva sus tareas programadas."
+      },
+      "level": "safe",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\SQMClient\\Windows",
+          "name": "CEIPEnable",
+          "kind": "DWord",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Microsoft\\SQMClient\\Windows",
+          "name": "CEIPEnable",
+          "kind": "DWord",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\WMI\\Autologger\\SQMLogger",
+          "name": "Start",
+          "kind": "DWord",
+          "value": 0
+        },
+        {
+          "type": "task",
+          "path": "\\Microsoft\\Windows\\Customer Experience Improvement Program\\",
+          "name": "Consolidator"
+        },
+        {
+          "type": "task",
+          "path": "\\Microsoft\\Windows\\Customer Experience Improvement Program\\",
+          "name": "KernelCeipTask"
+        },
+        {
+          "type": "task",
+          "path": "\\Microsoft\\Windows\\Customer Experience Improvement Program\\",
+          "name": "Uploader"
+        },
+        {
+          "type": "task",
+          "path": "\\Microsoft\\Windows\\Customer Experience Improvement Program\\",
+          "name": "BthSQM"
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "CEIPEnable is the ICM.admx policy; the Inventory Collector page confirms CEIP gates further collection. Missing tasks on newer builds are skipped.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-appcompat",
+          "https://learn.microsoft.com/en-us/windows/win32/etw/configuring-and-starting-an-autologger-session"
+        ]
+      }
+    },
+    {
+      "id": "telemetry.disk-diagnostic-data",
+      "title": {
+        "en": "Stop sending disk health statistics",
+        "es": "Dejar de enviar estadísticas de salud del disco"
+      },
+      "desc": {
+        "en": "Disables the task that collects disk and system information for the improvement programme. The disk failure warning stays on.",
+        "es": "Desactiva la tarea que recopila datos del disco y del sistema para el programa de mejora. El aviso de fallo de disco sigue activo."
+      },
+      "level": "safe",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "task",
+          "path": "\\Microsoft\\Windows\\DiskDiagnostic\\",
+          "name": "Microsoft-Windows-DiskDiagnosticDataCollector"
+        }
+      ],
+      "evidence": {
+        "kind": "source",
+        "note": "Removal of a data collector; the separate Resolver task, which warns about failing disks, is not touched.",
+        "refs": []
+      }
+    },
+    {
+      "id": "telemetry.error-report-data",
+      "title": {
+        "en": "Send crash reports without extra data",
+        "es": "Enviar los informes de errores sin datos adicionales"
+      },
+      "desc": {
+        "en": "Crash reports are still sent, but Windows refuses requests for more data, such as memory contents or files.",
+        "es": "Los informes de errores se siguen enviando, pero Windows rechaza las peticiones de más datos, como contenido de la memoria o archivos."
+      },
+      "level": "safe",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Microsoft\\Windows\\Windows Error Reporting",
+          "name": "DontSendAdditionalData",
+          "kind": "DWord",
+          "value": 1
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "WER Settings: DontSendAdditionalData=1 prevents sending second-level data.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/win32/wer/wer-settings"
+        ]
+      }
+    },
+    {
+      "id": "telemetry.error-reporting",
+      "title": {
+        "en": "Turn off Windows Error Reporting",
+        "es": "Desactivar el Informe de errores de Windows"
+      },
+      "desc": {
+        "en": "No crash or hang reports are created or sent to Microsoft.",
+        "es": "No se crean ni se envían a Microsoft informes de fallos o bloqueos."
+      },
+      "level": "strong",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Error Reporting",
+          "name": "Disabled",
+          "kind": "DWord",
+          "value": 1
+        },
+        {
+          "type": "registry",
+          "path": "HKCU\\SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Error Reporting",
+          "name": "Disabled",
+          "kind": "DWord",
+          "value": 1
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Microsoft\\Windows\\Windows Error Reporting",
+          "name": "Disabled",
+          "kind": "DWord",
+          "value": 1
+        },
+        {
+          "type": "service",
+          "name": "WerSvc",
+          "startup": "Disabled"
+        },
+        {
+          "type": "task",
+          "path": "\\Microsoft\\Windows\\Windows Error Reporting\\",
+          "name": "QueueReporting"
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "WER Settings and ErrorReporting.admx. Microsoft recommends not disabling WerSvc, which is why this is not in the default preset.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/win32/wer/wer-settings",
+          "https://learn.microsoft.com/en-us/windows-server/security/windows-services/security-guidelines-for-disabling-system-services-in-windows-server",
+          "https://learn.microsoft.com/en-us/windows/privacy/configure-windows-diagnostic-data-in-your-organization"
+        ]
+      },
+      "breaks": {
+        "en": "Windows no longer looks for solutions after a crash, crash dumps for developers are not saved, and software makers get no report.",
+        "es": "Windows ya no busca soluciones tras un fallo, no se guardan volcados para desarrolladores y los fabricantes no reciben informes."
+      }
+    },
+    {
+      "id": "telemetry.feedback-prompts",
+      "title": {
+        "en": "Never ask me for feedback",
+        "es": "No pedirme nunca opiniones"
+      },
+      "desc": {
+        "en": "Stops the \"how likely are you to recommend Windows\" prompts and the tasks behind them.",
+        "es": "Quita las preguntas de opinión sobre Windows y las tareas que las lanzan."
+      },
+      "level": "safe",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKCU\\SOFTWARE\\Microsoft\\Siuf\\Rules",
+          "name": "NumberOfSIUFInPeriod",
+          "kind": "DWord",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "path": "HKCU\\SOFTWARE\\Microsoft\\Siuf\\Rules",
+          "name": "PeriodInNanoSeconds",
+          "kind": "DWord",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection",
+          "name": "DoNotShowFeedbackNotifications",
+          "kind": "DWord",
+          "value": 1
+        },
+        {
+          "type": "task",
+          "path": "\\Microsoft\\Windows\\Feedback\\Siuf\\",
+          "name": "DmClient"
+        },
+        {
+          "type": "task",
+          "path": "\\Microsoft\\Windows\\Feedback\\Siuf\\",
+          "name": "DmClientOnScenarioDownload"
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Microsoft documents both the per-user frequency values and the policy.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services"
+        ]
+      }
+    },
+    {
+      "id": "telemetry.advertising-id",
+      "title": {
+        "en": "Turn off the advertising ID",
+        "es": "Desactivar el identificador de publicidad"
+      },
+      "desc": {
+        "en": "Apps can no longer use a per-user ID to show you personalised ads. You still see ads, just not targeted with it.",
+        "es": "Las aplicaciones ya no pueden usar un identificador tuyo para personalizar anuncios. Seguirás viendo anuncios, pero no dirigidos con él."
+      },
+      "level": "safe",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\AdvertisingInfo",
+          "name": "Enabled",
+          "kind": "DWord",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\AdvertisingInfo",
+          "name": "Enabled",
+          "kind": "DWord",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\AdvertisingInfo",
+          "name": "DisabledByGroupPolicy",
+          "kind": "DWord",
+          "value": 1
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Manage-connections page and Privacy/DisableAdvertisingId.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services",
+          "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-privacy"
+        ]
+      }
+    },
+    {
+      "id": "telemetry.tailored-experiences",
+      "title": {
+        "en": "No tips or ads based on your diagnostic data",
+        "es": "Sin consejos ni anuncios basados en tus datos de diagnóstico"
+      },
+      "desc": {
+        "en": "Turns off \"Tailored experiences\".",
+        "es": "Desactiva las «experiencias personalizadas»."
+      },
+      "level": "safe",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Privacy",
+          "name": "TailoredExperiencesWithDiagnosticDataEnabled",
+          "kind": "DWord",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "path": "HKCU\\SOFTWARE\\Policies\\Microsoft\\Windows\\CloudContent",
+          "name": "DisableTailoredExperiencesWithDiagnosticData",
+          "kind": "DWord",
+          "value": 1
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Manage-connections page documents the user policy; the Privacy value is the Settings switch and covers editions that ignore the policy.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services",
+          "https://learn.microsoft.com/en-us/windows/privacy/configure-windows-diagnostic-data-in-your-organization"
+        ]
+      }
+    },
+    {
+      "id": "telemetry.language-list",
+      "title": {
+        "en": "Do not tell websites your language list",
+        "es": "No revelar a las webs tu lista de idiomas"
+      },
+      "desc": {
+        "en": "Sites stop receiving the list of languages from your Windows settings.",
+        "es": "Las webs dejan de recibir la lista de idiomas de tu configuración de Windows."
+      },
+      "level": "safe",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Control Panel\\International\\User Profile",
+          "name": "HttpAcceptLanguageOptOut",
+          "kind": "DWord",
+          "value": 1
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Documented value.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services"
+        ]
+      }
+    },
+    {
+      "id": "telemetry.input-data",
+      "title": {
+        "en": "Do not send what you type or write",
+        "es": "No enviar lo que escribes a mano o con el teclado"
+      },
+      "desc": {
+        "en": "Stops inking and typing samples and handwriting error reports being sent to improve Microsoft's recognition.",
+        "es": "Deja de enviar muestras de escritura y de tinta, y los errores de reconocimiento de escritura, para mejorar el reconocimiento de Microsoft."
+      },
+      "level": "safe",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKCU\\SOFTWARE\\Microsoft\\Input\\TIPC",
+          "name": "Enabled",
+          "kind": "DWord",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\TextInput",
+          "name": "AllowLinguisticDataCollection",
+          "kind": "DWord",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\TabletPC",
+          "name": "PreventHandwritingDataSharing",
+          "kind": "DWord",
+          "value": 1
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\HandwritingErrorReports",
+          "name": "PreventHandwritingErrorReports",
+          "kind": "DWord",
+          "value": 1
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Policies from TextInput.admx and ICM.admx shipped with build 26300; DD describes what optional data contains.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/privacy/configure-windows-diagnostic-data-in-your-organization",
+          "https://learn.microsoft.com/en-us/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services"
+        ]
+      }
+    },
+    {
+      "id": "telemetry.personal-dictionary",
+      "title": {
+        "en": "Stop building a personal typing and inking dictionary",
+        "es": "No crear un diccionario personal con lo que escribes"
+      },
+      "desc": {
+        "en": "Windows stops learning from your typing, handwriting and contacts.",
+        "es": "Windows deja de aprender de lo que escribes, de tu letra y de tus contactos."
+      },
+      "level": "balanced",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKCU\\SOFTWARE\\Microsoft\\InputPersonalization",
+          "name": "RestrictImplicitTextCollection",
+          "kind": "DWord",
+          "value": 1
+        },
+        {
+          "type": "registry",
+          "path": "HKCU\\SOFTWARE\\Microsoft\\InputPersonalization",
+          "name": "RestrictImplicitInkCollection",
+          "kind": "DWord",
+          "value": 1
+        },
+        {
+          "type": "registry",
+          "path": "HKCU\\SOFTWARE\\Microsoft\\InputPersonalization\\TrainedDataStore",
+          "name": "HarvestContacts",
+          "kind": "DWord",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "path": "HKCU\\SOFTWARE\\Microsoft\\Personalization\\Settings",
+          "name": "AcceptedPrivacyPolicy",
+          "kind": "DWord",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\InputPersonalization",
+          "name": "RestrictImplicitTextCollection",
+          "kind": "DWord",
+          "value": 1
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\InputPersonalization",
+          "name": "RestrictImplicitInkCollection",
+          "kind": "DWord",
+          "value": 1
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Manage-connections page, Inking & Typing.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services"
+        ]
+      },
+      "breaks": {
+        "en": "Suggestions, autocorrect and handwriting recognition stop adapting to your words and names.",
+        "es": "Las sugerencias, el autocorrector y el reconocimiento de escritura dejan de adaptarse a tus palabras y nombres."
+      }
+    },
+    {
+      "id": "telemetry.online-speech",
+      "title": {
+        "en": "Turn off online speech recognition",
+        "es": "Desactivar el reconocimiento de voz en línea"
+      },
+      "desc": {
+        "en": "Your voice is no longer sent to Microsoft to be transcribed.",
+        "es": "Tu voz ya no se envía a Microsoft para transcribirla."
+      },
+      "level": "strong",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKCU\\SOFTWARE\\Microsoft\\Speech_OneCore\\Settings\\OnlineSpeechPrivacy",
+          "name": "HasAccepted",
+          "kind": "DWord",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\InputPersonalization",
+          "name": "AllowInputPersonalization",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Privacy/AllowInputPersonalization and the manage-connections page.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services",
+          "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-privacy"
+        ]
+      },
+      "breaks": {
+        "en": "Voice typing (Win+H) and online dictation stop working; Voice Access, which works on the device, still does.",
+        "es": "El dictado por voz (Win+H) deja de funcionar; Acceso por voz, que funciona en el propio equipo, sigue funcionando."
+      }
+    },
+    {
+      "id": "telemetry.voice-activation",
+      "title": {
+        "en": "Stop apps listening for a wake word",
+        "es": "Impedir que las aplicaciones escuchen palabras de activación"
+      },
+      "desc": {
+        "en": "Store apps cannot be woken by voice, also on the lock screen.",
+        "es": "Las aplicaciones de la Store no pueden activarse con la voz, tampoco en la pantalla de bloqueo."
+      },
+      "level": "balanced",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy",
+          "name": "LetAppsActivateWithVoice",
+          "kind": "DWord",
+          "value": 2
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy",
+          "name": "LetAppsActivateWithVoiceAboveLock",
+          "kind": "DWord",
+          "value": 2
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\SpeechOneCore\\Settings",
+          "name": "AgentActivationEnabled",
+          "kind": "DWord",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Speech_OneCore\\Preferences",
+          "name": "VoiceActivationOn",
+          "kind": "DWord",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Speech_OneCore\\Preferences",
+          "name": "VoiceActivationEnableAboveLockscreen",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Manage-connections lists both AppPrivacy policies; the other values are the Settings switches.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services"
+        ]
+      },
+      "breaks": {
+        "en": "\"Hey Copilot\" and other voice wake words stop working.",
+        "es": "«Hey Copilot» y otras palabras de activación por voz dejan de funcionar."
+      }
+    },
+    {
+      "id": "telemetry.activity-history",
+      "title": {
+        "en": "Turn off activity history",
+        "es": "Desactivar el historial de actividad"
+      },
+      "desc": {
+        "en": "Windows stops keeping and syncing a list of the apps, files and sites you used.",
+        "es": "Windows deja de guardar y sincronizar una lista de las aplicaciones, archivos y webs que usas."
+      },
+      "level": "safe",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\System",
+          "name": "EnableActivityFeed",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Privacy/EnableActivityFeed: 0 disables publishing and cloud roaming.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-privacy",
+          "https://learn.microsoft.com/en-us/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services"
+        ]
+      }
+    },
+    {
+      "id": "telemetry.clipboard-sync",
+      "title": {
+        "en": "Do not send the clipboard to other devices",
+        "es": "No enviar el portapapeles a otros dispositivos"
+      },
+      "desc": {
+        "en": "What you copy stays on this PC. Local clipboard history is not affected.",
+        "es": "Lo que copias se queda en este PC. El historial local del portapapeles no cambia."
+      },
+      "level": "balanced",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\System",
+          "name": "AllowCrossDeviceClipboard",
+          "kind": "DWord",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Clipboard",
+          "name": "CloudClipboardAutomaticUpload",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Privacy/AllowCrossDeviceClipboard.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-privacy",
+          "https://learn.microsoft.com/en-us/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services"
+        ]
+      },
+      "breaks": {
+        "en": "Copy on one device and paste on another (including Phone Link) stops working.",
+        "es": "Copiar en un dispositivo y pegar en otro (incluido Enlace Móvil) deja de funcionar."
+      }
+    },
+    {
+      "id": "telemetry.clipboard-history",
+      "title": {
+        "en": "Turn off clipboard history",
+        "es": "Desactivar el historial del portapapeles"
+      },
+      "desc": {
+        "en": "Windows keeps only the last thing you copied. The history is stored on this PC, so this is a matter of taste.",
+        "es": "Windows solo guarda lo último que copiaste. El historial se guarda en este PC, así que es cuestión de gustos."
+      },
+      "level": "optional",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\System",
+          "name": "AllowClipboardHistory",
+          "kind": "DWord",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "path": "HKCU\\SOFTWARE\\Microsoft\\Clipboard",
+          "name": "EnableClipboardHistory",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "source",
+        "note": "Removal of a local feature (OSPolicy.admx AllowClipboardHistory).",
+        "refs": []
+      },
+      "breaks": {
+        "en": "Win+V shows no list of copied items.",
+        "es": "Win+V no muestra la lista de elementos copiados."
+      }
+    },
+    {
+      "id": "telemetry.message-sync",
+      "title": {
+        "en": "Turn off cloud sync of text messages",
+        "es": "Desactivar la sincronización de mensajes SMS en la nube"
+      },
+      "desc": {
+        "en": "SMS messages are not backed up to Microsoft.",
+        "es": "Los SMS no se copian en la nube de Microsoft."
+      },
+      "level": "safe",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\Messaging",
+          "name": "AllowMessageSync",
+          "kind": "DWord",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Messaging",
+          "name": "CloudServiceSyncEnabled",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Both values are in the manage-connections page.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services"
+        ]
+      }
+    },
+    {
+      "id": "telemetry.settings-sync",
+      "title": {
+        "en": "Turn off settings sync",
+        "es": "Desactivar la sincronización de la configuración"
+      },
+      "desc": {
+        "en": "Your Windows settings, passwords and preferences are not copied to your Microsoft account.",
+        "es": "Tu configuración, contraseñas y preferencias de Windows no se copian en tu cuenta de Microsoft."
+      },
+      "level": "strong",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "restart": "signout",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\SettingSync",
+          "name": "DisableSettingSync",
+          "kind": "DWord",
+          "value": 2
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\SettingSync",
+          "name": "DisableSettingSyncUserOverride",
+          "kind": "DWord",
+          "value": 1
+        },
+        {
+          "type": "registry",
+          "path": "HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\SettingSync",
+          "name": "SyncPolicy",
+          "kind": "DWord",
+          "value": 5
+        },
+        {
+          "type": "registry",
+          "path": "HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\SettingSync\\Groups\\Accessibility",
+          "name": "Enabled",
+          "kind": "DWord",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "path": "HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\SettingSync\\Groups\\BrowserSettings",
+          "name": "Enabled",
+          "kind": "DWord",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "path": "HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\SettingSync\\Groups\\Credentials",
+          "name": "Enabled",
+          "kind": "DWord",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "path": "HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\SettingSync\\Groups\\Language",
+          "name": "Enabled",
+          "kind": "DWord",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "path": "HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\SettingSync\\Groups\\Personalization",
+          "name": "Enabled",
+          "kind": "DWord",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "path": "HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\SettingSync\\Groups\\Windows",
+          "name": "Enabled",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Policy values from the manage-connections page. The per-user values are the old Settings switches; their effect on Windows Backup in Windows 11 is not verified.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services"
+        ]
+      },
+      "breaks": {
+        "en": "A new or second PC no longer receives your settings and saved Wi-Fi passwords.",
+        "es": "Un PC nuevo o un segundo PC deja de recibir tus ajustes y las contraseñas Wi-Fi guardadas."
+      }
+    },
+    {
+      "id": "telemetry.location",
+      "title": {
+        "en": "Turn location off for the whole PC",
+        "es": "Desactivar la ubicación en todo el equipo"
+      },
+      "desc": {
+        "en": "No app, website or Windows feature can get your location, and you cannot switch it on in Settings.",
+        "es": "Ninguna aplicación, web ni función de Windows puede saber dónde estás, y no podrás activarlo desde Configuración."
+      },
+      "level": "strong",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "restart": "reboot",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\LocationAndSensors",
+          "name": "DisableLocation",
+          "kind": "DWord",
+          "value": 1
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy",
+          "name": "LetAppsAccessLocation",
+          "kind": "DWord",
+          "value": 2
+        },
+        {
+          "type": "service",
+          "name": "lfsvc",
+          "startup": "Disabled"
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Manage-connections page, Location; Microsoft lists lfsvc as OK to disable if no app relies on it.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services",
+          "https://learn.microsoft.com/en-us/windows-server/security/windows-services/security-guidelines-for-disabling-system-services-in-windows-server"
+        ]
+      },
+      "breaks": {
+        "en": "Maps and weather cannot locate you, the time zone no longer changes by itself, night light cannot follow sunset, and Find my device cannot locate the PC.",
+        "es": "Mapas y El Tiempo no te localizan, la zona horaria no cambia sola, la luz nocturna no puede seguir el atardecer y Buscar mi dispositivo no puede localizar el PC."
+      }
+    },
+    {
+      "id": "telemetry.offline-maps",
+      "title": {
+        "en": "Stop background map downloads",
+        "es": "Detener la descarga de mapas en segundo plano"
+      },
+      "desc": {
+        "en": "Offline maps are no longer downloaded or updated by themselves and the Maps service is disabled.",
+        "es": "Los mapas sin conexión ya no se descargan ni actualizan solos y el servicio de mapas se desactiva."
+      },
+      "level": "balanced",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SYSTEM\\Maps",
+          "name": "AutoUpdateEnabled",
+          "kind": "DWord",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\Maps",
+          "name": "AllowUntriggeredNetworkTrafficOnSettingsPage",
+          "kind": "DWord",
+          "value": 0
+        },
+        {
+          "type": "service",
+          "name": "MapsBroker",
+          "startup": "Disabled"
+        },
+        {
+          "type": "task",
+          "path": "\\Microsoft\\Windows\\Maps\\",
+          "name": "MapsUpdateTask"
+        },
+        {
+          "type": "task",
+          "path": "\\Microsoft\\Windows\\Maps\\",
+          "name": "MapsToastTask"
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Manage-connections (Offline maps) and Microsoft's service list.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services",
+          "https://learn.microsoft.com/en-us/windows-server/security/windows-services/security-guidelines-for-disabling-system-services-in-windows-server"
+        ]
+      },
+      "breaks": {
+        "en": "Apps that use downloaded offline maps stop showing them.",
+        "es": "Las aplicaciones que usan mapas sin conexión dejan de mostrarlos."
+      }
+    },
+    {
+      "id": "telemetry.find-my-device",
+      "title": {
+        "en": "Turn off Find my device",
+        "es": "Desactivar Buscar mi dispositivo"
+      },
+      "desc": {
+        "en": "The PC stops sending its position to your Microsoft account. If it is lost or stolen you cannot locate or lock it from the web.",
+        "es": "El PC deja de enviar su posición a tu cuenta de Microsoft. Si se pierde o te lo roban, no podrás localizarlo ni bloquearlo desde la web."
+      },
+      "level": "optional",
+      "risk": "medium",
+      "security": true,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\FindMyDevice",
+          "name": "AllowFindMyDevice",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Documented policy.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services"
+        ]
+      },
+      "breaks": {
+        "en": "You cannot find or lock a lost or stolen PC.",
+        "es": "No podrás encontrar ni bloquear un PC perdido o robado."
+      }
+    },
+    {
+      "id": "telemetry.app-diagnostics",
+      "title": {
+        "en": "Stop apps reading information about other apps",
+        "es": "Impedir que las aplicaciones lean datos de otras aplicaciones"
+      },
+      "desc": {
+        "en": "Store apps cannot get diagnostic information about other running apps.",
+        "es": "Las aplicaciones de la Store no pueden obtener datos de diagnóstico de otras aplicaciones abiertas."
+      },
+      "level": "balanced",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "restart": "signout",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy",
+          "name": "LetAppsGetDiagnosticInfo",
+          "kind": "DWord",
+          "value": 2
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Force-deny AppPrivacy policies listed in the manage-connections page. They apply to Store (packaged) apps, not to classic desktop programs.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services"
+        ]
+      },
+      "breaks": {
+        "en": "A Store system monitor may stop listing other apps.",
+        "es": "Un monitor del sistema de la Store puede dejar de mostrar otras aplicaciones."
+      }
+    },
+    {
+      "id": "telemetry.app-personal-data",
+      "title": {
+        "en": "Deny apps your contacts, calendar, mail and account details",
+        "es": "Negar a las aplicaciones tus contactos, calendario, correo y datos de cuenta"
+      },
+      "desc": {
+        "en": "Store apps cannot read contacts, calendar, email, messages, call history, tasks or your account name and picture.",
+        "es": "Las aplicaciones de la Store no pueden leer contactos, calendario, correo, mensajes, historial de llamadas, tareas ni el nombre y la foto de tu cuenta."
+      },
+      "level": "optional",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "restart": "signout",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy",
+          "name": "LetAppsAccessContacts",
+          "kind": "DWord",
+          "value": 2
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy",
+          "name": "LetAppsAccessCalendar",
+          "kind": "DWord",
+          "value": 2
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy",
+          "name": "LetAppsAccessEmail",
+          "kind": "DWord",
+          "value": 2
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy",
+          "name": "LetAppsAccessMessaging",
+          "kind": "DWord",
+          "value": 2
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy",
+          "name": "LetAppsAccessCallHistory",
+          "kind": "DWord",
+          "value": 2
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy",
+          "name": "LetAppsAccessTasks",
+          "kind": "DWord",
+          "value": 2
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy",
+          "name": "LetAppsAccessAccountInfo",
+          "kind": "DWord",
+          "value": 2
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Force-deny AppPrivacy policies listed in the manage-connections page. They apply to Store (packaged) apps, not to classic desktop programs.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services"
+        ]
+      },
+      "breaks": {
+        "en": "Outlook, Phone Link and similar apps may stop showing contacts, events or messages.",
+        "es": "Outlook, Enlace Móvil y similares pueden dejar de mostrar contactos, citas o mensajes."
+      }
+    },
+    {
+      "id": "telemetry.app-phone-calls",
+      "title": {
+        "en": "Deny apps making phone calls",
+        "es": "Negar a las aplicaciones hacer llamadas"
+      },
+      "desc": {
+        "en": "Store apps cannot place calls.",
+        "es": "Las aplicaciones de la Store no pueden hacer llamadas."
+      },
+      "level": "optional",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "restart": "signout",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy",
+          "name": "LetAppsAccessPhone",
+          "kind": "DWord",
+          "value": 2
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Force-deny AppPrivacy policies listed in the manage-connections page. They apply to Store (packaged) apps, not to classic desktop programs.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services"
+        ]
+      },
+      "breaks": {
+        "en": "Calling from the PC with Phone Link stops working.",
+        "es": "Llamar desde el PC con Enlace Móvil deja de funcionar."
+      }
+    },
+    {
+      "id": "telemetry.app-notifications",
+      "title": {
+        "en": "Deny apps reading your notifications",
+        "es": "Negar a las aplicaciones leer tus notificaciones"
+      },
+      "desc": {
+        "en": "Store apps cannot read the notifications of other apps.",
+        "es": "Las aplicaciones de la Store no pueden leer las notificaciones de otras."
+      },
+      "level": "optional",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "restart": "signout",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy",
+          "name": "LetAppsAccessNotifications",
+          "kind": "DWord",
+          "value": 2
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Force-deny AppPrivacy policies listed in the manage-connections page. They apply to Store (packaged) apps, not to classic desktop programs.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services"
+        ]
+      },
+      "breaks": {
+        "en": "Apps that mirror notifications to a phone or watch stop working.",
+        "es": "Las aplicaciones que copian las notificaciones al móvil o al reloj dejan de funcionar."
+      }
+    },
+    {
+      "id": "telemetry.app-devices",
+      "title": {
+        "en": "Deny apps radios, motion sensors and nearby devices",
+        "es": "Negar a las aplicaciones las radios, los sensores de movimiento y los dispositivos cercanos"
+      },
+      "desc": {
+        "en": "Store apps cannot switch Bluetooth and other radios, sync with unpaired or trusted devices, or read motion data.",
+        "es": "Las aplicaciones de la Store no pueden controlar Bluetooth y otras radios, sincronizar con dispositivos no emparejados o de confianza, ni leer el movimiento."
+      },
+      "level": "optional",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "restart": "signout",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy",
+          "name": "LetAppsAccessRadios",
+          "kind": "DWord",
+          "value": 2
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy",
+          "name": "LetAppsSyncWithDevices",
+          "kind": "DWord",
+          "value": 2
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy",
+          "name": "LetAppsAccessTrustedDevices",
+          "kind": "DWord",
+          "value": 2
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy",
+          "name": "LetAppsAccessMotion",
+          "kind": "DWord",
+          "value": 2
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Force-deny AppPrivacy policies listed in the manage-connections page. They apply to Store (packaged) apps, not to classic desktop programs.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services"
+        ]
+      },
+      "breaks": {
+        "en": "Store companion apps for headphones, wearables and other accessories may stop connecting.",
+        "es": "Las aplicaciones de la Store para auriculares, pulseras y otros accesorios pueden dejar de conectar."
+      }
+    },
+    {
+      "id": "telemetry.app-camera",
+      "title": {
+        "en": "Deny Store apps the camera",
+        "es": "Negar la cámara a las aplicaciones de la Store"
+      },
+      "desc": {
+        "en": "Blocks camera access for Store apps.",
+        "es": "Bloquea el acceso a la cámara a las aplicaciones de la Store."
+      },
+      "level": "optional",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "restart": "signout",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy",
+          "name": "LetAppsAccessCamera",
+          "kind": "DWord",
+          "value": 2
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Force-deny AppPrivacy policies listed in the manage-connections page. They apply to Store (packaged) apps, not to classic desktop programs.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services"
+        ]
+      },
+      "breaks": {
+        "en": "The Camera app, WhatsApp, Teams and other Store apps cannot use the webcam.",
+        "es": "La app Cámara, WhatsApp, Teams y otras de la Store no pueden usar la cámara web."
+      }
+    },
+    {
+      "id": "telemetry.app-microphone",
+      "title": {
+        "en": "Deny Store apps the microphone",
+        "es": "Negar el micrófono a las aplicaciones de la Store"
+      },
+      "desc": {
+        "en": "Blocks microphone access for Store apps.",
+        "es": "Bloquea el acceso al micrófono a las aplicaciones de la Store."
+      },
+      "level": "optional",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "restart": "signout",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy",
+          "name": "LetAppsAccessMicrophone",
+          "kind": "DWord",
+          "value": 2
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Force-deny AppPrivacy policies listed in the manage-connections page. They apply to Store (packaged) apps, not to classic desktop programs.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services"
+        ]
+      },
+      "breaks": {
+        "en": "Calls and recordings in Store apps have no sound from your microphone.",
+        "es": "En las llamadas y grabaciones de las aplicaciones de la Store no se oirá tu micrófono."
+      }
+    },
+    {
+      "id": "telemetry.app-background",
+      "title": {
+        "en": "Stop Store apps running in the background",
+        "es": "Impedir que las aplicaciones de la Store se ejecuten en segundo plano"
+      },
+      "desc": {
+        "en": "Store apps only run while open. A matter of resources and taste more than privacy.",
+        "es": "Las aplicaciones de la Store solo funcionan mientras están abiertas. Es más cuestión de recursos y gustos que de privacidad."
+      },
+      "level": "optional",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "restart": "signout",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy",
+          "name": "LetAppsRunInBackground",
+          "kind": "DWord",
+          "value": 2
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Force-deny AppPrivacy policies listed in the manage-connections page. They apply to Store (packaged) apps, not to classic desktop programs.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services"
+        ]
+      },
+      "breaks": {
+        "en": "Store apps stop notifying while closed: messages, mail and alarms can be missed.",
+        "es": "Las aplicaciones de la Store dejan de avisar si están cerradas: puedes perder mensajes, correos y alarmas."
+      }
+    },
+    {
+      "id": "telemetry.connectivity-probe",
+      "title": {
+        "en": "Stop Windows checking for Internet with Microsoft servers",
+        "es": "Impedir que Windows compruebe la conexión con servidores de Microsoft"
+      },
+      "desc": {
+        "en": "Turns off the request to msftconnecttest.com that tells Windows whether there is Internet.",
+        "es": "Desactiva la consulta a msftconnecttest.com con la que Windows sabe si hay Internet."
+      },
+      "level": "optional",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "restart": "reboot",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\NetworkConnectivityStatusIndicator",
+          "name": "NoActiveProbe",
+          "kind": "DWord",
+          "value": 1
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Documented NCSI policy.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services"
+        ]
+      },
+      "breaks": {
+        "en": "The network icon may say \"No Internet\", some apps think you are offline and hotel or airport login pages do not open by themselves.",
+        "es": "El icono de red puede decir «Sin Internet», algunas aplicaciones creen que no hay conexión y las páginas de acceso de hoteles o aeropuertos no se abren solas."
+      }
+    },
+    {
+      "id": "telemetry.developer-tools",
+      "title": {
+        "en": "Turn off .NET and PowerShell 7 telemetry",
+        "es": "Desactivar la telemetría de .NET y PowerShell 7"
+      },
+      "desc": {
+        "en": "Sets the opt-out variables Microsoft documents. Only matters if you use these developer tools.",
+        "es": "Define las variables de exclusión que documenta Microsoft. Solo importa si usas estas herramientas de desarrollo."
+      },
+      "level": "safe",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "signout",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Environment",
+          "name": "DOTNET_CLI_TELEMETRY_OPTOUT",
+          "kind": "String",
+          "value": "1"
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Environment",
+          "name": "POWERSHELL_TELEMETRY_OPTOUT",
+          "kind": "String",
+          "value": "1"
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Both opt-out variables are documented.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/dotnet/core/tools/telemetry",
+          "https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_telemetry"
+        ]
+      }
+    }
+  ],
+  "rejected": [
+    {
+      "targets": [
+        "reg|HKCU\\SOFTWARE\\Microsoft\\Siuf\\Rules|hasLabel",
+        "reg|HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\DataCollection|hasLabel",
+        "reg|HKCU\\SOFTWARE\\Policies\\Microsoft\\InputPersonalization|hasLabel",
+        "reg|HKCU\\SOFTWARE\\Policies\\Microsoft\\Windows\\AdvertisingInfo|hasLabel",
+        "reg|HKCU\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppCompat|hasLabel",
+        "reg|HKCU\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy|hasLabel",
+        "reg|HKCU\\SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection|hasLabel",
+        "reg|HKCU\\SOFTWARE\\Policies\\Microsoft\\Windows\\LocationAndSensors|hasLabel",
+        "reg|HKCU\\SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Error Reporting|hasLabel",
+        "reg|HKCU\\Software\\Microsoft\\Clipboard|hasLabel",
+        "reg|HKCU\\Software\\Microsoft\\InputPersonalization\\TrainedDataStore|hasLabel",
+        "reg|HKCU\\Software\\Microsoft\\InputPersonalization|hasLabel",
+        "reg|HKCU\\Software\\Microsoft\\Input\\TIPC|hasLabel",
+        "reg|HKCU\\Software\\Microsoft\\Speech_OneCore\\Settings\\OnlineSpeechPrivacy|hasLabel",
+        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\AdvertisingInfo|hasLabel",
+        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\AdvertisingInfo|valueName",
+        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\CPSS\\Store\\AdvertisingInfo|hasLabel",
+        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\CPSS\\Store\\ImproveInkingAndTyping|hasLabel",
+        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\CPSS\\Store\\InkingAndTypingPersonalization|hasLabel",
+        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\location|hasLabel",
+        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Diagnostics\\DiagTrack|hasLabel",
+        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\LocationAndSensors|valueName",
+        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Notifications\\Settings\\Windows.SystemToast.CapabilityAccess|hasLabel",
+        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Privacy|hasLabel",
+        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Privacy|valueName",
+        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\UserProfileEngagement|hasLabel",
+        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\UserProfileEngagement|valueName",
+        "reg|HKCU\\Software\\Microsoft|Clipboard",
+        "reg|HKCU\\Software\\Microsoft|Messaging",
+        "reg|HKLM\\SOFTWARE\\Classes\\Directory\\Background\\shell\\MemoryDiagnostic]\\r\\n\\r\\n[HKEY_LOCAL_MACHINE\\SOFTWARE\\Classes\\Directory\\Background\\shell\\RepairAndMaintenance\\shell\\08MemoryDiagnostic]\\r\\n\\u0022MUIVerb\\u0022|description",
+        "reg|HKLM\\SOFTWARE\\Classes\\Directory\\Background\\shell\\NetworkTools]\\r\\n\\r\\n[HKEY_LOCAL_MACHINE\\SOFTWARE\\Classes\\Directory\\Background\\shell\\Troubleshooting\\shell\\03NetworkTools]\\r\\n\\u0022MUIVerb\\u0022|description",
+        "reg|HKLM\\SOFTWARE\\Classes\\Directory\\Background\\shell\\RepairAndMaintenance\\shell\\08MemoryDiagnostic\\command]\\r\\n@|description",
+        "reg|HKLM\\SOFTWARE\\Classes\\Directory\\Background\\shell\\RepairAndMaintenance\\shell\\08MemoryDiagnostic]\\r\\n\\r\\n[-HKEY_LOCAL_MACHINE\\SOFTWARE\\Classes\\Directory\\Background\\shell\\MemoryDiagnostic]\\r\\n|description",
+        "reg|HKLM\\SOFTWARE\\Classes\\Directory\\Background\\shell\\RepairAndMaintenance\\shell\\08MemoryDiagnostic|hasLabel",
+        "reg|HKLM\\SOFTWARE\\Classes\\Directory\\Background\\shell\\Troubleshooting\\shell\\03NetworkTools\\shell\\001menu\\command]\\r\\n@|description",
+        "reg|HKLM\\SOFTWARE\\Classes\\Directory\\Background\\shell\\Troubleshooting\\shell\\03NetworkTools\\shell\\001menu]\\r\\n\\u0022HasLUAShield\\u0022|description",
+        "reg|HKLM\\SOFTWARE\\Classes\\Directory\\Background\\shell\\Troubleshooting\\shell\\03NetworkTools\\shell\\002menu\\command]\\r\\n@|description",
+        "reg|HKLM\\SOFTWARE\\Classes\\Directory\\Background\\shell\\Troubleshooting\\shell\\03NetworkTools\\shell\\002menu]\\r\\n\\u0022HasLUAShield\\u0022|description",
+        "reg|HKLM\\SOFTWARE\\Classes\\Directory\\Background\\shell\\Troubleshooting\\shell\\03NetworkTools\\shell\\003menu\\command]\\r\\n@|description",
+        "reg|HKLM\\SOFTWARE\\Classes\\Directory\\Background\\shell\\Troubleshooting\\shell\\03NetworkTools\\shell\\003menu]\\r\\n\\u0022HasLUAShield\\u0022|description",
+        "reg|HKLM\\SOFTWARE\\Classes\\Directory\\Background\\shell\\Troubleshooting\\shell\\03NetworkTools\\shell\\004menu\\command]\\r\\n@|description",
+        "reg|HKLM\\SOFTWARE\\Classes\\Directory\\Background\\shell\\Troubleshooting\\shell\\03NetworkTools\\shell\\004menu]\\r\\n\\u0022HasLUAShield\\u0022|description",
+        "reg|HKLM\\SOFTWARE\\Classes\\Directory\\Background\\shell\\Troubleshooting\\shell\\03NetworkTools]\\r\\n\\r\\n[-HKEY_LOCAL_MACHINE\\SOFTWARE\\Classes\\Directory\\Background\\shell\\NetworkTools]\\r\\n|description",
+        "reg|HKLM\\SOFTWARE\\Classes\\Directory\\Background\\shell\\Troubleshooting\\shell\\03NetworkTools|hasLabel",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Settings\\FindMyDevice|0",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\appDiagnostics|hasLabel",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\location|hasLabel",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\microphone|hasLabel",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\userAccountInformation|hasLabel",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\webcam|hasLabel",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\DataCollection|hasLabel",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\FindMyDevice|0",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\InputPersonalization|hasLabel",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\AdvertisingInfo|hasLabel",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppCompat|hasLabel",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy|hasLabel",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection|hasLabel",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\LocationAndSensors|hasLabel",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Error Reporting|hasLabel",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows|AppPrivacy",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Services\\DiagTrack|hasLabel",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Services\\MapsBroker|hasLabel",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Services\\PcaSvc|hasLabel",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Services\\SensorDataService|hasLabel",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Services\\TextInputManagementService|hasLabel",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Services\\WerSvc|hasLabel",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Services\\lfsvc|hasLabel",
+        "reg|HKLM\\Software\\Microsoft\\PolicyManager\\default\\WiFi\\AllowAutoConnectToWiFiSenseHotspots|hasLabel",
+        "reg|HKLM\\Software\\Microsoft\\PolicyManager\\default\\WiFi\\AllowWiFiHotSpotReporting|hasLabel",
+        "reg|HKLM\\Software\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\location|valueName",
+        "reg|HKLM\\Software\\Microsoft\\Windows\\CurrentVersion\\SpeechOneCore\\Settings|hasLabel",
+        "reg|HKLM\\Software\\Policies\\Microsoft\\Windows|AdvertisingInfo",
+        "reg|HKLM\\Software\\Policies\\Microsoft\\Windows|DataCollection"
+      ],
+      "why": "not-a-change",
+      "reason": "Garbled extraction: a label, a description or a key name read as a value."
+    },
+    {
+      "targets": [
+        "task|\\Microsoft\\Windows\\Application Experience",
+        "task|\\Microsoft\\Windows\\Application Experience\\*",
+        "task|\\Microsoft\\Windows\\application experience\\aitagent",
+        "task|\\Microsoft\\Windows\\Application Experience\\CompatibilityAssistant",
+        "task|\\Microsoft\\Windows\\Application Experience\\MareBackup",
+        "task|\\Microsoft\\Windows\\Application Experience\\Microsoft Compatibility Appraiser",
+        "task|\\Microsoft\\Windows\\Application Experience\\Microsoft Compatibility Appraiser Exp",
+        "task|\\Microsoft\\Windows\\Application Experience\\PcaPatchDbTask",
+        "task|\\Microsoft\\Windows\\Application Experience\\ProgramDataUpdater",
+        "task|\\Microsoft\\Windows\\Application Experience\\SdbinstMergeDbTask",
+        "task|\\Microsoft\\Windows\\Application Experience\\StartupAppTask",
+        "task|\\Microsoft\\Windows\\Customer Experience Improvement Program",
+        "task|\\Microsoft\\Windows\\DiskDiagnostic",
+        "task|\\Microsoft\\Windows\\DiskDiagnostic\\*",
+        "task|\\Microsoft\\Windows\\DiskDiagnostic\\Microsoft-Windows-DiskDiagnosticDataCollector",
+        "task|\\Microsoft\\Windows\\DiskDiagnostic\\Microsoft-Windows-DiskDiagnosticResolver",
+        "task|\\Microsoft\\Windows\\Windows Error Reporting",
+        "task|\\Microsoft\\Windows\\Location",
+        "task|\\Microsoft\\Windows\\Speech",
+        "task|\\Microsoft\\Windows\\Network Shortcuts",
+        "task|\\Microsoft\\Windows\\CapabilityAccessManager\\CapabilityConsentStorage.db*",
+        "task|\\Microsoft\\Windows\\SettingSync\\metastore",
+        "task|\\Microsoft\\Windows\\SettingSync\\remotemetastore\\*"
+      ],
+      "why": "not-a-change",
+      "reason": "A task folder, not a task; the tasks inside are handled one by one."
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\DataCollection|AllowTelemetry",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\DataCollection|MaxTelemetryAllowed",
+        "reg|HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\DataCollection|MaxTelemetryAllowed",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection|MaxTelemetryAllowed",
+        "reg|HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\DataCollection|AllowTelemetry",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\DataCollection|DoNotShowFeedbackNotifications",
+        "reg|HKLM\\SOFTWARE\\Wow6432Node\\Microsoft\\Windows\\CurrentVersion\\Policies\\DataCollection|AllowTelemetry",
+        "reg|HKLM\\SOFTWARE\\Wow6432Node\\Policies\\Microsoft\\Windows\\DataCollection|AllowTelemetry",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CPSS\\DevicePolicy\\AllowTelemetry|DefaultValue",
+        "reg|HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Diagnostics\\DiagTrack|ShowedToastAtLevel",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Diagnostics\\DiagTrack|DiagTrackAuthorization",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Diagnostics\\DiagTrack|DiagTrackStatus",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Diagnostics\\DiagTrack|UploadPermissionReceived",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Diagnostics\\DiagTrack\\TraceManager|MiniTraceSlotContentPermitted",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Diagnostics\\DiagTrack\\TraceManager|MiniTraceSlotEnabled"
+      ],
+      "why": "placebo",
+      "reason": "Undocumented mirror or internal state that Windows writes itself; the documented policy under SOFTWARE\\Policies is used instead."
+    },
+    {
+      "targets": [
+        "reg|HKCU\\SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection|AllowTelemetry",
+        "reg|HKCU\\SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection|DoNotShowFeedbackNotifications",
+        "reg|HKCU\\SOFTWARE\\Policies\\Microsoft\\Windows\\AdvertisingInfo|DisabledByGroupPolicy",
+        "reg|HKCU\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppCompat|AITEnable",
+        "reg|HKCU\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy|LetAppsRunInBackground",
+        "reg|HKCU\\SOFTWARE\\Policies\\Microsoft\\InputPersonalization|AllowInputPersonalization",
+        "reg|HKCU\\SOFTWARE\\Policies\\Microsoft\\InputPersonalization|RestrictImplicitInkCollection",
+        "reg|HKCU\\SOFTWARE\\Policies\\Microsoft\\InputPersonalization|RestrictImplicitTextCollection",
+        "reg|HKCU\\SOFTWARE\\Policies\\Microsoft\\Windows\\HandwritingErrorReports|PreventHandwritingErrorReports",
+        "reg|HKCU\\SOFTWARE\\Policies\\Microsoft\\Windows\\TabletPC|PreventHandwritingDataSharing",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\CloudContent|DisableTailoredExperiencesWithDiagnosticData",
+        "reg|HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager|DisableTailoredExperiencesWithDiagnosticData",
+        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\TabletPC|PreventHandwritingDataSharing",
+        "reg|HKCU\\Policies\\Microsoft\\Windows\\OOBE|DisablePrivacyExperience",
+        "reg|HKLM\\Software\\Policies\\Microsoft\\Windows\\SettingSync|DisableApplicationSettingSync",
+        "reg|HKLM\\Software\\Policies\\Microsoft\\Windows\\SettingSync|DisableApplicationSettingSyncUserOverride",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\SettingSync|DisableAppSyncSettingSync",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\SettingSync|DisableAppSyncSettingSyncUserOverride",
+        "reg|HKLM\\Software\\Policies\\Microsoft\\Windows\\SettingSync|DisableCredentialsSettingSync",
+        "reg|HKLM\\Software\\Policies\\Microsoft\\Windows\\SettingSync|DisableCredentialsSettingSyncUserOverride",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\SettingSync|DisableDesktopThemeSettingSync",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\SettingSync|DisableDesktopThemeSettingSyncUserOverride",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\SettingSync|DisablePersonalizationSettingSync",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\SettingSync|DisablePersonalizationSettingSyncUserOverride",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\SettingSync|DisableSettingSync",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\SettingSync|DisableSettingSyncUserOverride",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\SettingSync|DisableStartLayoutSettingSync",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\SettingSync|DisableStartLayoutSettingSyncUserOverride",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\SettingSync|DisableSyncOnPaidNetwork",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\SettingSync|DisableWebBrowserSettingSync",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\SettingSync|DisableWebBrowserSettingSyncUserOverride",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\SettingSync|DisableWindowsSettingSync",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\SettingSync|DisableWindowsSettingSyncUserOverride",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\SettingSync|SyncPolicy",
+        "reg|HKLM\\Software\\Microsoft\\Messaging|CloudServiceSyncEnabled",
+        "reg|HKLM\\Software\\Microsoft\\Clipboard|EnableClipboardHistory",
+        "reg|HKCU\\Software\\Microsoft\\Clipboard|EnableCloudClipboard",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Personalization\\Settings|AcceptedPrivacyPolicy",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Error Reporting\\Consent|DefaultConsent",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Error Reporting|DontSendAdditionalData",
+        "reg|HKCU\\Software\\Microsoft\\Windows\\Windows Error Reporting|DontSendAdditionalData",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows\\Windows Error Reporting\\Consent|DefaultConsent",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows\\Windows Error Reporting\\Consent|DefaultOverrideBehavior"
+      ],
+      "why": "out-of-scope",
+      "reason": "Redundant copy of a machine policy or of a value our entry already sets; the per-user policy path is not where this policy lives or adds nothing."
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection|LimitDiagnosticLogCollection",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection|LimitDumpCollection",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection|AllowDeviceNameInTelemetry",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection|AllowCommercialDataPipeline",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection|AllowDesktopAnalyticsProcessing",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection|AllowUpdateComplianceProcessing",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection|AllowWUfBCloudProcessing",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Diagnostics\\DiagTrack\\EventTranscriptKey|EnableEventTranscript",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Input\\TIPC|Enabled",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows\\Windows Error Reporting|LoggingDisabled",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection|NumberOfSIUFInPeriod",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppCompat|DisablePcaRecording",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppCompat|DisableScriptedDiagnosticLogging",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppCompat|DisableUAR"
+      ],
+      "why": "placebo",
+      "reason": "No effect on what leaves the PC once our diagnostic data entry is applied, or the value is already the default.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/windows/privacy/configure-windows-diagnostic-data-in-your-organization",
+        "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-appcompat"
+      ]
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection|LimitEnhancedDiagnosticDataWindowsAnalytics"
+      ],
+      "why": "obsolete",
+      "reason": "Desktop Analytics and the Enhanced level are retired.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/windows/privacy/configure-windows-diagnostic-data-in-your-organization"
+      ]
+    },
+    {
+      "targets": [
+        "reg|HKLM\\Software\\Microsoft\\WcmSvc\\wifinetworkmanager\\config|AutoConnectAllowedOEM",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\WcmSvc\\wifinetworkmanager\\config|WiFISenseAllowed",
+        "reg|HKLM\\Software\\Microsoft\\WcmSvc\\wifinetworkmanager\\features|WiFiSenseCredShared",
+        "reg|HKLM\\Software\\Microsoft\\WcmSvc\\wifinetworkmanager\\features|WiFiSenseOpen",
+        "reg|HKLM\\software\\microsoft\\wcmsvc\\wifinetworkmanager|wifisensecredshared",
+        "reg|HKLM\\software\\microsoft\\wcmsvc\\wifinetworkmanager|wifisenseopen",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\PolicyManager\\default\\WiFi\\AllowAutoConnectToWiFiSenseHotspots|Enabled",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\WcmSvc\\Tethering|Hotspot2SignUp"
+      ],
+      "why": "obsolete",
+      "reason": "Wi-Fi Sense was removed in Windows 10 1803."
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Speech|AllowSpeechModelUpdate",
+        "reg|HKCU\\Software\\Microsoft\\Speech_OneCore\\Preferences|ModelDownloadAllowed",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Speech_OneCore\\Preferences|ModelDownloadAllowed",
+        "reg|HKLM\\Software\\Microsoft\\Speech_OneCore\\Preferences|VoiceActivationDefaultOn",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\LocationAndSensors|DisableLocationScripting",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\LocationAndSensors|DisableWindowsLocationProvider",
+        "reg|HKCU\\SOFTWARE\\Policies\\Microsoft\\Windows\\LocationAndSensors|DisableLocation",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Search|ConnectedSearchPrivacy",
+        "reg|HKCU\\Software\\Microsoft\\Assistance\\Client\\1.0\\Settings|ImplicitFeedback",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Messenger\\Client|CEIP",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\AppV\\CEIP|CEIPEnable",
+        "reg|HKLM\\Software\\Microsoft\\SQMClient|UploadDisableFlag"
+      ],
+      "why": "obsolete",
+      "reason": "Policy for older Windows (speech model updates up to 1803, Windows 7/8 location and help programmes, legacy sensor switches).",
+      "refs": [
+        "https://learn.microsoft.com/en-us/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services"
+      ]
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Sensor\\Overrides\\{BFA794E4-F964-4FDB-90F6-51056BFE4B44}|0",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Sensor\\Overrides\\{BFA794E4-F964-4FDB-90F6-51056BFE4B44}|SensorPermissionState",
+        "reg|HKCU\\Software\\Microsoft\\Windows NT\\CurrentVersion\\Sensor\\Permissions\\{BFA794E4-F964-4FDB-90F6-51056BFE4B44}|SensorPermissionState",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Services\\lfsvc\\Service\\Configuration|0",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Services\\lfsvc\\Service\\Configuration|Status",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Services\\lfsvc\\Service\\Configuration # Location Services|Status",
+        "reg|HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\LocationAndSensors|LocationEnabled",
+        "reg|HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\location|ShowGlobalPrompts",
+        "reg|HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\location|Deny",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\LocationAndSensors|1",
+        "reg|HKLM\\SYSTEM\\Maps|MapUpdate"
+      ],
+      "why": "placebo",
+      "reason": "Location state covered by the location policy, or a value nothing reads. Changing it adds nothing."
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\LocationAndSensors|DisableSensors",
+        "service|SensorService",
+        "service|SensorDataService"
+      ],
+      "why": "harmful",
+      "reason": "Disables sensors: screen auto-rotation and automatic brightness stop working on laptops and tablets."
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Biometrics|Enabled",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Biometrics\\Credential Provider|Enabled",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Biometrics|0"
+      ],
+      "why": "harmful",
+      "reason": "Disables Windows Hello fingerprint and face sign-in; nothing to do with telemetry."
+    },
+    {
+      "targets": [
+        "service|DPS",
+        "service|WdiServiceHost",
+        "service|WdiSystemHost",
+        "service|DusmSvc",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Services\\DusmSvc|DelayedAutoStart",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Diagnostics\\Performance|DisableDiagnosticTracing",
+        "service|diagnosticshub.standardcollector.service"
+      ],
+      "why": "harmful",
+      "reason": "Windows diagnostics and troubleshooters are local; disabling them breaks network repair, performance history and data usage.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/windows-server/security/windows-services/security-guidelines-for-disabling-system-services-in-windows-server"
+      ]
+    },
+    {
+      "targets": [
+        "service|TextInputManagementService",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Services\\TextInputManagementService|IsInputAppPreloadEnabled",
+        "service|CoreMessagingRegistrar",
+        "service|BluetoothUserService",
+        "service|Microsoft_Bluetooth_AvrcpTransport",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\PolicyManager\\current\\device\\Bluetooth|AllowAdvertising",
+        "task|\\Microsoft\\Windows\\Bluetooth\\UninstallDeviceTask"
+      ],
+      "why": "harmful",
+      "reason": "Needed to type, pair or use Bluetooth audio and nearby sharing; not telemetry."
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\OOBE|DisablePrivacyExperience",
+        "reg|HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Notifications\\Settings\\Windows.SystemToast.CapabilityAccess|Enabled"
+      ],
+      "why": "harmful",
+      "reason": "Hides privacy information from the user: the first-sign-in privacy screen and the notices about apps getting access."
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppCompat|DisableEngine",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppCompat|SbEnable",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppCompat|DisablePropPage",
+        "reg|HKLM\\SOFTWARE\\Wow6432Node\\Policies\\Microsoft\\Windows\\AppCompat|DisableEngine",
+        "reg|HKLM\\SOFTWARE\\Wow6432Node\\Policies\\Microsoft\\Windows\\AppCompat|DisablePCA",
+        "reg|HKLM\\SOFTWARE\\Wow6432Node\\Policies\\Microsoft\\Windows\\AppCompat|SbEnable",
+        "task|\\Microsoft\\Windows\\Application Experience\\PcaPatchDbTask",
+        "task|\\Microsoft\\Windows\\Application Experience\\SdbinstMergeDbTask"
+      ],
+      "why": "harmful",
+      "reason": "Disables the compatibility engine or database maintenance that old programs, installers and security mitigations rely on.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-appcompat"
+      ]
+    },
+    {
+      "targets": [
+        "task|\\Microsoft\\Windows\\DiskDiagnostic\\Microsoft-Windows-DiskDiagnosticResolver",
+        "task|\\Microsoft\\Windows\\MemoryDiagnostic\\ProcessMemoryDiagnosticEvents",
+        "task|\\Microsoft\\Windows\\MemoryDiagnostic\\RunFullMemoryDiagnostic"
+      ],
+      "why": "harmful",
+      "reason": "These warn about a failing disk or run the memory test the user asks for."
+    },
+    {
+      "targets": [
+        "task|\\Microsoft\\Windows\\NetTrace\\GatherNetworkInfo",
+        "task|\\Microsoft\\Windows\\CloudExperienceHost\\CreateObjectTask",
+        "task|\\Microsoft\\Windows\\Application Experience\\StartupAppTask",
+        "task|\\Microsoft\\Windows\\Application Experience\\CompatibilityAssistant",
+        "service|wercplsupport",
+        "service|MessagingService"
+      ],
+      "why": "placebo",
+      "reason": "Local or on-demand task that sends nothing by itself."
+    },
+    {
+      "targets": [
+        "reg|HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced|TaskbarLocation",
+        "reg|HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced|DisableThumbsDBOnNetworkFolders",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\System|DisableAcrylicBackgroundOnLogon",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\System|DisableLogonBackgroundImage",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\System|DontDisplayNetworkSelectionUI",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\System|RSoPLogging",
+        "reg|HKCU\\SOFTWARE\\Microsoft\\TabletTip\\1.7|EnableInkingWithTouch",
+        "reg|HKCU\\SOFTWARE\\Microsoft\\TabletTip\\1.7|EnableKeyAudioFeedback",
+        "reg|HKLM\\SOFTWARE\\FSLogix\\ODFC|VHDLocations",
+        "reg|HKLM\\SOFTWARE\\FSLogix\\Profiles|CCDLocations",
+        "reg|HKLM\\SOFTWARE\\FSLogix\\Profiles|VHDLocations",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\VolumeCaches\\Windows Error Reporting Archive Files|StateFlags0100",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\VolumeCaches\\Windows Error Reporting Queue Files|StateFlags0100",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\VolumeCaches\\Windows Error Reporting System Archive Files|StateFlags0100",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\VolumeCaches\\Windows Error Reporting System Queue Files|StateFlags0100",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\AppCompatFlags\\CompatMarkers|reg delete ",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\AppCompatFlags\\HwReqChk|HwReqChkVars",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\AppCompatFlags\\Shared|reg add ",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\AppCompatFlags\\TargetVersionUpgradeExperienceIndicators|AllowUpgradesWithUnsupportedTPMOrCPU",
+        "reg|HKCU\\Software\\Microsoft\\Windows NT\\CurrentVersion\\AppCompatFlags\\Layers|C:\\example\\application.exe",
+        "reg|HKLM\\SOFTWARE\\Classes\\Directory\\Background\\shell\\MemoryDiagnostic]\\r\\n\\r\\n[HKEY_LOCAL_MACHINE\\SOFTWARE\\Classes\\Directory\\Background\\shell\\RepairAndMaintenance\\shell\\08MemoryDiagnostic]\\r\\n\\u0022MUIVerb\\u0022|description",
+        "reg|HKLM\\SOFTWARE\\Classes\\Directory\\Background\\shell\\NetworkTools]\\r\\n\\r\\n[HKEY_LOCAL_MACHINE\\SOFTWARE\\Classes\\Directory\\Background\\shell\\Troubleshooting\\shell\\03NetworkTools]\\r\\n\\u0022MUIVerb\\u0022|description",
+        "reg|HKLM\\SOFTWARE\\Classes\\Directory\\Background\\shell\\RepairAndMaintenance\\shell\\08MemoryDiagnostic\\command]\\r\\n@|description",
+        "reg|HKLM\\SOFTWARE\\Classes\\Directory\\Background\\shell\\RepairAndMaintenance\\shell\\08MemoryDiagnostic]\\r\\n\\r\\n[-HKEY_LOCAL_MACHINE\\SOFTWARE\\Classes\\Directory\\Background\\shell\\MemoryDiagnostic]\\r\\n|description",
+        "reg|HKLM\\SOFTWARE\\Classes\\Directory\\Background\\shell\\RepairAndMaintenance\\shell\\08MemoryDiagnostic|hasLabel",
+        "reg|HKLM\\SOFTWARE\\Classes\\Directory\\Background\\shell\\RepairAndMaintenance\\shell\\08MemoryDiagnostic|MUIVerb",
+        "reg|HKLM\\SOFTWARE\\Classes\\Directory\\Background\\shell\\Troubleshooting\\shell\\03NetworkTools\\shell\\001menu\\command]\\r\\n@|description",
+        "reg|HKLM\\SOFTWARE\\Classes\\Directory\\Background\\shell\\Troubleshooting\\shell\\03NetworkTools\\shell\\001menu]\\r\\n\\u0022HasLUAShield\\u0022|description",
+        "reg|HKLM\\SOFTWARE\\Classes\\Directory\\Background\\shell\\Troubleshooting\\shell\\03NetworkTools\\shell\\002menu\\command]\\r\\n@|description",
+        "reg|HKLM\\SOFTWARE\\Classes\\Directory\\Background\\shell\\Troubleshooting\\shell\\03NetworkTools\\shell\\002menu]\\r\\n\\u0022HasLUAShield\\u0022|description",
+        "reg|HKLM\\SOFTWARE\\Classes\\Directory\\Background\\shell\\Troubleshooting\\shell\\03NetworkTools\\shell\\003menu\\command]\\r\\n@|description",
+        "reg|HKLM\\SOFTWARE\\Classes\\Directory\\Background\\shell\\Troubleshooting\\shell\\03NetworkTools\\shell\\003menu]\\r\\n\\u0022HasLUAShield\\u0022|description",
+        "reg|HKLM\\SOFTWARE\\Classes\\Directory\\Background\\shell\\Troubleshooting\\shell\\03NetworkTools\\shell\\004menu\\command]\\r\\n@|description",
+        "reg|HKLM\\SOFTWARE\\Classes\\Directory\\Background\\shell\\Troubleshooting\\shell\\03NetworkTools\\shell\\004menu]\\r\\n\\u0022HasLUAShield\\u0022|description",
+        "reg|HKLM\\SOFTWARE\\Classes\\Directory\\Background\\shell\\Troubleshooting\\shell\\03NetworkTools]\\r\\n\\r\\n[-HKEY_LOCAL_MACHINE\\SOFTWARE\\Classes\\Directory\\Background\\shell\\NetworkTools]\\r\\n|description",
+        "reg|HKLM\\SOFTWARE\\Classes\\Directory\\Background\\shell\\Troubleshooting\\shell\\03NetworkTools|hasLabel",
+        "reg|HKLM\\SOFTWARE\\Classes\\Directory\\Background\\shell\\Troubleshooting\\shell\\03NetworkTools|MUIVerb",
+        "reg|HKLM\\SOFTWARE\\Classes\\Folder\\ShellEx\\ContextMenuHandlers\\Library Location|(Default)",
+        "reg|HKCR\\Folder\\ShellEx\\ContextMenuHandlers\\Library Location|(Default)",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\CommandStore\\shell\\network\\command|(Default)",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\CommandStore\\shell\\network|(Default)",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\CommandStore\\shell\\network|icon",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System|EnableFirstLogonAnimation",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System|ShutdownWithoutLogon",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\DeviceSetup|CostedNetworkPolicy",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\WINEVT\\Channels\\Microsoft-Windows-MSPaint/Diagnostic|ChannelAccess",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\WINEVT\\Channels\\Microsoft-Windows-MSPaint/Diagnostic|Enabled",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\WINEVT\\Channels\\Microsoft-Windows-MSPaint/Diagnostic|Isolation",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\WINEVT\\Channels\\Microsoft-Windows-MSPaint/Diagnostic|OwningPublisher",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\WINEVT\\Channels\\Microsoft-Windows-Security-Diagnostic|Enabled",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows NT\\Terminal Services\\Client|RedirectionWarningDialogVersion",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows NT\\CurrentVersion\\NetworkList\\Signatures\\010103000F0000F0010000000F0000F0C967A3643C3AD745950DA7859209176EF5B87C875FA20DF21951640E807D7C24|Category",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\Network Connections|NC_ShowSharedAccessUI",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\Server\\ServerManager|DoNotOpenAtLogon",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\WcmSvc\\Tethering|RemoteStartupDisabled",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\CrashControl\\StorageTelemetry|DeviceDumpEnabled",
+        "task|\\Microsoft\\Windows\\Customer Experience Improvement Program\\Server",
+        "task|\\Microsoft\\Windows\\Customer Experience Improvement Program\\Server\\*",
+        "task|\\Microsoft\\Windows\\Customer Experience Improvement Program\\Server\\ServerCeipAssistant",
+        "task|\\Microsoft\\Windows\\Customer Experience Improvement Program\\Server\\ServerRoleCollector",
+        "task|\\Microsoft\\Windows\\Customer Experience Improvement Program\\Server\\ServerRoleUsageCollector"
+      ],
+      "why": "out-of-scope",
+      "reason": "Shell, pen, keyboard, network, cleanup, upgrade or other-product settings, not telemetry or privacy."
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\SpeechOneCore\\Settings|AgentActivationLastUsed",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\SQMClient|MachineId",
+        "reg|HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\SettingSync|BackupPolicy",
+        "reg|HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\SettingSync|PriorLogons",
+        "reg|HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\SettingSync\\Groups\\Language|SettingsVersion",
+        "reg|HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\SettingSync\\WindowsSettingHandlers|A9HomeContentEnabled",
+        "reg|HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CDP\\SettingsPage|BluetoothLastDisabledNearShare",
+        "reg|HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Privacy|ActivityHistoryEnabled",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy|LetAppsAccessLocation_ForceAllowTheseApps",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy|LetAppsAccessLocation_ForceDenyTheseApps",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy|LetAppsAccessLocation_UserInControlOfTheseApps",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy|LetAppsAccessPhone_ForceAllowTheseApps",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy|LetAppsAccessPhone_ForceDenyTheseApps",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy|LetAppsAccessPhone_UserInControlOfTheseApps",
+        "reg|HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Applets\\Wordpad\\Recent File List|Clear network drive mapping history",
+        "reg|HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Map Network Drive MRU|Clear Windows Search history"
+      ],
+      "why": "not-a-change",
+      "reason": "Timestamps, identifiers, sync bookkeeping and per-app allow lists, not settings a user decides."
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Services\\nvlddmkm\\Global\\Startup|SendTelemetryData"
+      ],
+      "why": "out-of-scope",
+      "reason": "NVIDIA driver setting, undocumented and with no observed effect; belongs with the vendor software, not Windows."
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SOFTWARE\\Microsoft\\RemovalTools\\MpGears|SpyNetReportingLocation",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Environment|MEMORY_MAX_ALLOCATION",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Environment|NETWORK_ADAPTER_MAX_PENDING_IO",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Environment|NETWORK_BUFFER_SIZE",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Services|dmwappushsvc",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Services\\dmwappushservice|DelayedAutoStart"
+      ],
+      "why": "placebo",
+      "reason": "Undocumented values with no evidence of any effect."
+    },
+    {
+      "targets": [
+        "other|telemetry-hosts-file-block",
+        "other|telemetry-firewall-ip-block"
+      ],
+      "why": "harmful",
+      "reason": "Blocking telemetry hosts in the hosts file or firewall: Defender treats Microsoft hosts entries as tampering, the names are shared and change, and blocking the settings endpoint stops Microsoft correcting problems. The service and policy entries stop the data at the source.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/windows/privacy/configure-windows-diagnostic-data-in-your-organization"
+      ]
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Settings\\FindMyDevice|0",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\FindMyDevice|0"
+      ],
+      "why": "not-a-change",
+      "reason": "Garbled extraction: a label, a description or a key name read as a value."
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\NetworkConnectivityStatusIndicator|DisablePassivePolling"
+      ],
+      "why": "harmful",
+      "reason": "Stops Windows re-checking connectivity, so the network status icon goes stale."
+    },
+    {
+      "targets": [
+        "reg|HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Search|AllowSearchToUseLocation"
+      ],
+      "why": "out-of-scope",
+      "reason": "Per-user copy of the search location policy set by shell.search-location."
+    }
+  ]
+}

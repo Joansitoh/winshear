@@ -1,0 +1,1407 @@
+{
+  "area": "update",
+  "title": {
+    "en": "Windows Update and Store",
+    "es": "Windows Update y Store"
+  },
+  "entries": [
+    {
+      "id": "update.no-auto-restart",
+      "title": {
+        "en": "Windows never restarts on its own while you are signed in",
+        "es": "Windows no se reinicia solo mientras tienes la sesión iniciada"
+      },
+      "desc": {
+        "en": "Updates still download and install, but the restart waits until you do it.",
+        "es": "Las actualizaciones se siguen descargando e instalando, pero el reinicio espera a que lo hagas tú."
+      },
+      "level": "balanced",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "breaks": {
+        "en": "Security fixes only take effect after a restart, so you have to restart from time to time. Settings will say some options are managed by your organization.",
+        "es": "Los parches de seguridad solo se aplican al reiniciar, así que tienes que reiniciar de vez en cuando. Configuración dirá que algunas opciones las administra tu organización."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate\\AU",
+          "name": "NoAutoRebootWithLoggedOnUsers",
+          "kind": "DWord",
+          "value": 1
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate\\AU",
+          "name": "AUOptions",
+          "kind": "DWord",
+          "value": 4
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Microsoft documents both values together. It also warns that on PCs where nobody signs out, updates can wait for a restart indefinitely. Behaviour on Windows 11 not tested here.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/deployment/update/waas-restart",
+          "https://learn.microsoft.com/en-us/windows/deployment/update/waas-wu-settings"
+        ]
+      }
+    },
+    {
+      "id": "update.active-hours",
+      "title": {
+        "en": "No automatic restarts between 8:00 and 02:00",
+        "es": "Sin reinicios automáticos entre las 8:00 y las 02:00"
+      },
+      "desc": {
+        "en": "Sets active hours to the widest window Windows allows (18 hours).",
+        "es": "Fija las horas activas en el margen más amplio que admite Windows (18 horas)."
+      },
+      "level": "balanced",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate",
+          "name": "SetActiveHours",
+          "kind": "DWord",
+          "value": 1
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate",
+          "name": "ActiveHoursStart",
+          "kind": "DWord",
+          "value": 8
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate",
+          "name": "ActiveHoursEnd",
+          "kind": "DWord",
+          "value": 2
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Microsoft\\WindowsUpdate\\UX\\Settings",
+          "name": "ActiveHoursStart",
+          "kind": "DWord",
+          "value": 8
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Microsoft\\WindowsUpdate\\UX\\Settings",
+          "name": "ActiveHoursEnd",
+          "kind": "DWord",
+          "value": 2
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Microsoft documents the policy values (Pro and above) and the 18 hour maximum. The UX\\Settings pair is what the Settings app stores, for Home. An update deadline overrides active hours.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/deployment/update/waas-restart",
+          "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-update"
+        ]
+      }
+    },
+    {
+      "id": "update.quiet-notifications",
+      "title": {
+        "en": "No update notifications during active hours",
+        "es": "Sin avisos de actualizaciones durante las horas activas"
+      },
+      "desc": {
+        "en": "Windows Update stays quiet while you are using the PC, except for restart warnings.",
+        "es": "Windows Update no te molesta mientras usas el equipo, salvo los avisos de reinicio."
+      },
+      "level": "balanced",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "builds": {
+        "min": 22621
+      },
+      "editions": [
+        "Professional",
+        "ProfessionalN",
+        "ProfessionalWorkstation",
+        "ProfessionalWorkstationN",
+        "ProfessionalEducation",
+        "ProfessionalEducationN",
+        "Enterprise",
+        "EnterpriseN",
+        "EnterpriseS",
+        "EnterpriseSN",
+        "Education",
+        "EducationN",
+        "IoTEnterprise",
+        "IoTEnterpriseS"
+      ],
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate",
+          "name": "SetUpdateNotificationLevel",
+          "kind": "DWord",
+          "value": 1
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate",
+          "name": "UpdateNotificationLevel",
+          "kind": "DWord",
+          "value": 1
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate",
+          "name": "NoUpdateNotificationsDuringActiveHours",
+          "kind": "DWord",
+          "value": 1
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Display options for update notifications; the \"only during active hours\" option exists from Windows 11 22H2.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/deployment/update/waas-restart"
+        ]
+      }
+    },
+    {
+      "id": "update.no-previews",
+      "title": {
+        "en": "Get updates when they are final, not early previews",
+        "es": "Recibir las actualizaciones definitivas, no las preliminares"
+      },
+      "desc": {
+        "en": "Keeps off the optional preview updates and the features Microsoft rolls out gradually. Monthly security updates are not affected.",
+        "es": "Deja fuera las actualizaciones preliminares opcionales y las funciones que Microsoft reparte poco a poco. Las actualizaciones de seguridad mensuales no cambian."
+      },
+      "level": "balanced",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Microsoft\\WindowsUpdate\\UX\\Settings",
+          "name": "IsContinuousInnovationOptedIn",
+          "kind": "DWord",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate",
+          "name": "SetAllowOptionalContent",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Microsoft documents that optional updates are not installed unless the \"latest updates\" switch or the optional content policy allows it (policy: Windows 11 22H2 KB5029351 and later, Pro and above). The UX value is the Settings switch.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/deployment/update/waas-configure-wufb"
+        ]
+      }
+    },
+    {
+      "id": "update.no-driver-updates",
+      "title": {
+        "en": "Windows Update does not replace your drivers",
+        "es": "Windows Update no sustituye tus controladores"
+      },
+      "desc": {
+        "en": "Monthly updates no longer include hardware drivers. Get graphics, firmware and other drivers from the manufacturer.",
+        "es": "Las actualizaciones mensuales dejan de incluir controladores. Descarga los de la gráfica, el firmware y demás desde el fabricante."
+      },
+      "level": "strong",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "breaks": {
+        "en": "Driver and firmware fixes, including some security ones, no longer arrive on their own.",
+        "es": "Las correcciones de controladores y firmware, algunas de seguridad, dejan de llegar solas."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate",
+          "name": "ExcludeWUDriversInQualityUpdate",
+          "kind": "DWord",
+          "value": 1
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Microsoft\\WindowsUpdate\\UX\\Settings",
+          "name": "ExcludeWUDriversInQualityUpdate",
+          "kind": "DWord",
+          "value": 1
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Microsoft documents the policy (Pro and above); it does not cover drivers shipped with Windows or pulled in by a feature update. The UX\\Settings copy is an undocumented attempt for Home.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/deployment/update/waas-configure-wufb",
+          "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-update"
+        ]
+      }
+    },
+    {
+      "id": "update.no-new-device-drivers",
+      "title": {
+        "en": "Never search Windows Update for drivers of new hardware",
+        "es": "No buscar en Windows Update controladores de dispositivos nuevos"
+      },
+      "desc": {
+        "en": "When you plug in a device, Windows only uses drivers it already has.",
+        "es": "Al conectar un dispositivo, Windows solo usa los controladores que ya tiene."
+      },
+      "level": "extreme",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "breaks": {
+        "en": "Some new devices (printers, webcams, Wi-Fi adapters, controllers) will not work until you install their driver yourself.",
+        "es": "Algunos dispositivos nuevos (impresoras, cámaras, adaptadores wifi, mandos) no funcionarán hasta que instales tú su controlador."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\DriverSearching",
+          "name": "SearchOrderConfig",
+          "kind": "DWord",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\DriverSearching",
+          "name": "SearchOrderConfig",
+          "kind": "DWord",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\DriverSearching",
+          "name": "DontSearchWindowsUpdate",
+          "kind": "DWord",
+          "value": 1
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Device driver search order policy, value 0 = do not search Windows Update; ICM policy \"Turn off Windows Update device driver searching\".",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-devicesetup",
+          "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-icm"
+        ]
+      }
+    },
+    {
+      "id": "update.no-vendor-apps",
+      "title": {
+        "en": "Do not install manufacturer apps when you plug in a device",
+        "es": "No instalar apps del fabricante al conectar un dispositivo"
+      },
+      "desc": {
+        "en": "Stops Windows from downloading the companion apps and icons that hardware makers attach to their devices.",
+        "es": "Evita que Windows descargue las apps y los iconos que los fabricantes asocian a sus dispositivos."
+      },
+      "level": "balanced",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "breaks": {
+        "en": "Devices show a generic icon and you install the maker's app (mouse, printer, audio) by hand if you want it.",
+        "es": "Los dispositivos muestran un icono genérico y, si quieres la app del fabricante (ratón, impresora, audio), la instalas tú."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\Device Metadata",
+          "name": "PreventDeviceMetadataFromNetwork",
+          "kind": "DWord",
+          "value": 1
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Device Metadata",
+          "name": "PreventDeviceMetadataFromNetwork",
+          "kind": "DWord",
+          "value": 1
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Policy \"Prevent automatic download of applications associated with device metadata\" (DeviceSetup.admx); the CurrentVersion value is the Device Installation Settings dialog.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-devicesetup"
+        ]
+      }
+    },
+    {
+      "id": "update.delivery-optimization",
+      "title": {
+        "en": "Do not share update downloads with other PCs",
+        "es": "No compartir las descargas de actualizaciones con otros equipos"
+      },
+      "desc": {
+        "en": "Updates and Store apps download only from Microsoft; your PC stops uploading them to others.",
+        "es": "Las actualizaciones y las apps de la Store se descargan solo de Microsoft; tu equipo deja de enviarlas a otros."
+      },
+      "level": "safe",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\DeliveryOptimization",
+          "name": "DODownloadMode",
+          "kind": "DWord",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\DeliveryOptimization\\Config",
+          "name": "DODownloadMode",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Download mode 0 = HTTP only, no peering (default is 1, LAN). Mode 100 is deprecated on Windows 11 and breaks downloads, so it is not used. Config is the non-policy value, for Home.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/deployment/do/waas-delivery-optimization-reference"
+        ]
+      }
+    },
+    {
+      "id": "update.pin-version",
+      "title": {
+        "en": "Stay on your current Windows version",
+        "es": "Quedarte en tu versión actual de Windows"
+      },
+      "desc": {
+        "en": "No new annual feature update is offered; monthly updates for your version continue. Once Microsoft stops supporting that version, security updates end: undo this before then.",
+        "es": "No se ofrece la nueva versión anual; las actualizaciones mensuales de la tuya siguen. Cuando Microsoft deje de dar soporte a esa versión, se acaban los parches de seguridad: deshazlo antes."
+      },
+      "level": "optional",
+      "risk": "medium",
+      "security": true,
+      "undo": "full",
+      "breaks": {
+        "en": "No new Windows features; an old version eventually stops getting security fixes.",
+        "es": "Sin funciones nuevas de Windows; una versión antigua acaba sin parches de seguridad."
+      },
+      "editions": [
+        "Professional",
+        "ProfessionalN",
+        "ProfessionalWorkstation",
+        "ProfessionalWorkstationN",
+        "ProfessionalEducation",
+        "ProfessionalEducationN",
+        "Enterprise",
+        "EnterpriseN",
+        "EnterpriseS",
+        "EnterpriseSN",
+        "Education",
+        "EducationN",
+        "IoTEnterprise",
+        "IoTEnterpriseS"
+      ],
+      "restart": "none",
+      "actions": [
+        {
+          "type": "procedure",
+          "name": "pin-feature-version",
+          "args": {}
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "\"Select the target Feature Update version\" policy (ProductVersion + TargetReleaseVersionInfo), documented for Pro and above.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-update",
+          "https://learn.microsoft.com/en-us/windows/deployment/update/waas-configure-wufb"
+        ]
+      }
+    },
+    {
+      "id": "update.delay-feature-updates",
+      "title": {
+        "en": "Wait a year before each new Windows version",
+        "es": "Esperar un año antes de cada versión nueva de Windows"
+      },
+      "desc": {
+        "en": "Feature updates are offered 365 days after release. Monthly security updates arrive as usual.",
+        "es": "Las versiones nuevas se ofrecen 365 días después de salir. Los parches de seguridad mensuales llegan como siempre."
+      },
+      "level": "strong",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "breaks": {
+        "en": "New Windows features reach you a year late.",
+        "es": "Las novedades de Windows te llegan un año tarde."
+      },
+      "editions": [
+        "Professional",
+        "ProfessionalN",
+        "ProfessionalWorkstation",
+        "ProfessionalWorkstationN",
+        "ProfessionalEducation",
+        "ProfessionalEducationN",
+        "Enterprise",
+        "EnterpriseN",
+        "EnterpriseS",
+        "EnterpriseSN",
+        "Education",
+        "EducationN",
+        "IoTEnterprise",
+        "IoTEnterpriseS"
+      ],
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate",
+          "name": "DeferFeatureUpdates",
+          "kind": "DWord",
+          "value": 1
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate",
+          "name": "DeferFeatureUpdatesPeriodInDays",
+          "kind": "DWord",
+          "value": 365
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Deferral policy, up to 365 days, Pro and above. Microsoft's own page also labels this group policy \"legacy\" on Windows 11, so verify it there.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/deployment/update/waas-configure-wufb"
+        ]
+      }
+    },
+    {
+      "id": "update.delay-quality-updates",
+      "title": {
+        "en": "Wait 7 days before installing monthly updates",
+        "es": "Esperar 7 días antes de instalar las actualizaciones mensuales"
+      },
+      "desc": {
+        "en": "Gives Microsoft a week to withdraw a broken update. During that week your PC is missing the newest security fixes.",
+        "es": "Da una semana a Microsoft para retirar una actualización defectuosa. Durante esa semana tu equipo no tiene los últimos parches de seguridad."
+      },
+      "level": "optional",
+      "risk": "medium",
+      "security": true,
+      "undo": "full",
+      "breaks": {
+        "en": "Security fixes are installed a week late.",
+        "es": "Los parches de seguridad se instalan una semana más tarde."
+      },
+      "editions": [
+        "Professional",
+        "ProfessionalN",
+        "ProfessionalWorkstation",
+        "ProfessionalWorkstationN",
+        "ProfessionalEducation",
+        "ProfessionalEducationN",
+        "Enterprise",
+        "EnterpriseN",
+        "EnterpriseS",
+        "EnterpriseSN",
+        "Education",
+        "EducationN",
+        "IoTEnterprise",
+        "IoTEnterpriseS"
+      ],
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate",
+          "name": "DeferQualityUpdates",
+          "kind": "DWord",
+          "value": 1
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate",
+          "name": "DeferQualityUpdatesPeriodInDays",
+          "kind": "DWord",
+          "value": 7
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Quality update deferral, 0-30 days, Pro and above.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/deployment/update/waas-configure-wufb"
+        ]
+      }
+    },
+    {
+      "id": "update.pause",
+      "title": {
+        "en": "Pause updates for 35 days",
+        "es": "Pausar las actualizaciones 35 días"
+      },
+      "desc": {
+        "en": "No updates at all for five weeks, security fixes included. They resume on their own.",
+        "es": "Cinco semanas sin ninguna actualización, parches de seguridad incluidos. Después se reanudan solas."
+      },
+      "level": "optional",
+      "risk": "medium",
+      "security": true,
+      "undo": "full",
+      "breaks": {
+        "en": "Your PC stays without security fixes while paused.",
+        "es": "Tu equipo se queda sin parches de seguridad durante la pausa."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "procedure",
+          "name": "pause-updates",
+          "args": {
+            "days": 35
+          }
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Microsoft documents a 35 day pause (policy start date, Pro and above) and the status values. The values the Settings app writes, needed on Home, are not documented.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/deployment/update/waas-configure-wufb"
+        ]
+      }
+    },
+    {
+      "id": "update.no-insider",
+      "title": {
+        "en": "Turn off the Windows Insider Program",
+        "es": "Desactivar el programa Windows Insider"
+      },
+      "desc": {
+        "en": "Hides the Insider page in Settings and blocks preview builds of Windows.",
+        "es": "Oculta la página de Insider en Configuración y bloquea las versiones preliminares de Windows."
+      },
+      "level": "balanced",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "breaks": {
+        "en": "You cannot join the Insider Program; a PC already enrolled stops receiving preview builds.",
+        "es": "No puedes apuntarte a Insider; un equipo ya inscrito deja de recibir versiones preliminares."
+      },
+      "restart": "reboot",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate",
+          "name": "ManagePreviewBuildsPolicyValue",
+          "kind": "DWord",
+          "value": 1
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Microsoft\\WindowsSelfHost\\UI\\Visibility",
+          "name": "HideInsiderPage",
+          "kind": "DWord",
+          "value": 1
+        },
+        {
+          "type": "service",
+          "name": "wisvc",
+          "startup": "Disabled"
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "\"Manage preview builds\" disabled = 1 (Pro and above). The page and the Windows Insider Service cover Home; HideInsiderPage is read by the Settings app.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/deployment/update/waas-configure-wufb"
+        ]
+      }
+    },
+    {
+      "id": "update.no-store-auto-updates",
+      "title": {
+        "en": "Do not update Store apps automatically",
+        "es": "No actualizar solas las apps de la Store"
+      },
+      "desc": {
+        "en": "Apps only update when you ask from the Store. Fixes for security holes in those apps also wait.",
+        "es": "Las apps solo se actualizan cuando lo pides en la Store. Los arreglos de fallos de seguridad también esperan."
+      },
+      "level": "optional",
+      "risk": "medium",
+      "security": true,
+      "undo": "full",
+      "breaks": {
+        "en": "Store apps stay outdated until you update them by hand.",
+        "es": "Las apps de la Store quedan sin actualizar hasta que lo hagas a mano."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\WindowsStore",
+          "name": "AutoDownload",
+          "kind": "DWord",
+          "value": 2
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\WindowsStore\\WindowsUpdate",
+          "name": "AutoDownload",
+          "kind": "DWord",
+          "value": 2
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "WindowsStore.admx \"Turn off Automatic Download and Install of updates\" (AutoDownload=2). The CurrentVersion value is the older Store setting, for Home; newer Store versions only offer a temporary pause there.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-windowsstore"
+        ]
+      }
+    },
+    {
+      "id": "update.no-remote-app-install",
+      "title": {
+        "en": "Do not allow installing apps on this PC from the web",
+        "es": "No permitir instalar apps en este equipo desde la web"
+      },
+      "desc": {
+        "en": "Turns off \"install on my devices\" from the Microsoft Store website or another device.",
+        "es": "Desactiva el \"instalar en mis dispositivos\" desde la web de la Microsoft Store u otro equipo."
+      },
+      "level": "balanced",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "breaks": {
+        "en": "You can no longer send an app to this PC from your phone or the web.",
+        "es": "Ya no puedes enviar una app a este equipo desde el móvil o la web."
+      },
+      "editions": [
+        "Professional",
+        "ProfessionalN",
+        "ProfessionalWorkstation",
+        "ProfessionalWorkstationN",
+        "ProfessionalEducation",
+        "ProfessionalEducationN",
+        "Enterprise",
+        "EnterpriseN",
+        "EnterpriseS",
+        "EnterpriseSN",
+        "Education",
+        "EducationN",
+        "IoTEnterprise",
+        "IoTEnterpriseS"
+      ],
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\PushToInstall",
+          "name": "DisablePushToInstall",
+          "kind": "DWord",
+          "value": 1
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "PushToInstall.admx \"Turn off Push To Install service\"; documented for Pro and above.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-pushtoinstall"
+        ]
+      }
+    },
+    {
+      "id": "update.no-outlook-autoinstall",
+      "title": {
+        "en": "Stop Windows 10 from installing the new Outlook",
+        "es": "Evitar que Windows 10 instale el nuevo Outlook"
+      },
+      "desc": {
+        "en": "Blocks the automatic install of the new Outlook through Windows Update.",
+        "es": "Bloquea la instalación automática del nuevo Outlook a través de Windows Update."
+      },
+      "level": "balanced",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "builds": {
+        "max": 19045
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Microsoft\\WindowsUpdate\\Orchestrator\\UScheduler_Oobe",
+          "name": "BlockedOobeUpdaters",
+          "kind": "String",
+          "value": "[\"MS_Outlook\"]"
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Documented by Microsoft for Windows 10. On Windows 11 newer than 23H2 it cannot be blocked: removing the app is enough and it does not come back.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/deployoffice/outlook/get-started/control-install"
+        ]
+      }
+    },
+    {
+      "id": "update.no-map-updates",
+      "title": {
+        "en": "Do not update offline maps automatically",
+        "es": "No actualizar solos los mapas sin conexión"
+      },
+      "desc": {
+        "en": "Downloaded maps are only updated when you ask.",
+        "es": "Los mapas descargados solo se actualizan cuando lo pides."
+      },
+      "level": "safe",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "editions": [
+        "Professional",
+        "ProfessionalN",
+        "ProfessionalWorkstation",
+        "ProfessionalWorkstationN",
+        "ProfessionalEducation",
+        "ProfessionalEducationN",
+        "Enterprise",
+        "EnterpriseN",
+        "EnterpriseS",
+        "EnterpriseSN",
+        "Education",
+        "EducationN",
+        "IoTEnterprise",
+        "IoTEnterpriseS"
+      ],
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\Maps",
+          "name": "AutoDownloadAndUpdateMapData",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "WinMaps.admx \"Turn off Automatic Download and Update of Map Data\", documented for Pro and above.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-maps"
+        ]
+      }
+    },
+    {
+      "id": "update.feature-usage-report",
+      "title": {
+        "en": "Stop reporting which Windows features you use",
+        "es": "Dejar de informar de qué funciones de Windows usas"
+      },
+      "desc": {
+        "en": "Disables the scheduled task that sends usage data about gradually rolled out features.",
+        "es": "Desactiva la tarea programada que envía datos de uso de las funciones que Windows reparte poco a poco."
+      },
+      "level": "safe",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "task",
+          "path": "\\Microsoft\\Windows\\Flighting\\FeatureConfig\\",
+          "name": "UsageDataReporting"
+        }
+      ],
+      "evidence": {
+        "kind": "source",
+        "note": "Plain removal of a reporting task (present on build 26300, run by the feature configuration component); what it sends was not measured.",
+        "refs": []
+      }
+    },
+    {
+      "id": "update.reserved-storage",
+      "title": {
+        "en": "Give back the disk space reserved for updates",
+        "es": "Recuperar el espacio en disco reservado para actualizaciones"
+      },
+      "desc": {
+        "en": "Windows sets aside several GB so updates always fit. This releases them.",
+        "es": "Windows aparta varios GB para que las actualizaciones siempre quepan. Esto los libera."
+      },
+      "level": "optional",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "breaks": {
+        "en": "With a nearly full disk, updates can fail to install.",
+        "es": "Con el disco casi lleno, las actualizaciones pueden fallar."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "procedure",
+          "name": "reserved-storage-disabled",
+          "args": {}
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "DISM /Set-ReservedStorageState, Windows 10 2004 and later. Fails while servicing is in progress.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/dism-storage-reserve?view=windows-11"
+        ]
+      }
+    },
+    {
+      "id": "update.pc-health-check",
+      "title": {
+        "en": "Uninstall PC Health Check",
+        "es": "Desinstalar Comprobación de estado del PC"
+      },
+      "desc": {
+        "en": "Removes the app Windows Update installs on Windows 10 to tell you whether the PC can run Windows 11.",
+        "es": "Quita la app que Windows Update instala en Windows 10 para decirte si el equipo admite Windows 11."
+      },
+      "level": "balanced",
+      "risk": "low",
+      "security": false,
+      "undo": "partial",
+      "undoNote": {
+        "en": "Download it again from Microsoft. Windows Update may also reinstall it.",
+        "es": "Vuelve a descargarla de Microsoft. Windows Update también puede reinstalarla."
+      },
+      "builds": {
+        "max": 19045
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "procedure",
+          "name": "uninstall-program",
+          "args": {
+            "displayName": "Windows PC Health Check"
+          }
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "KB5005463: installed by Windows Update on Windows 10 20H2 and later, not on Windows 11, and can be uninstalled. Microsoft does not say it stays away.",
+        "refs": [
+          "https://support.microsoft.com/kb/5005463"
+        ]
+      }
+    },
+    {
+      "id": "update.update-health-tools",
+      "title": {
+        "en": "Uninstall Microsoft Update Health Tools",
+        "es": "Desinstalar Microsoft Update Health Tools"
+      },
+      "desc": {
+        "en": "Removes the extra component Microsoft adds to repair and speed up Windows Update.",
+        "es": "Quita el componente que Microsoft añade para reparar y agilizar Windows Update."
+      },
+      "level": "optional",
+      "risk": "medium",
+      "security": true,
+      "undo": "partial",
+      "undoNote": {
+        "en": "It only comes back if Windows Update offers it again.",
+        "es": "Solo vuelve si Windows Update lo ofrece de nuevo."
+      },
+      "breaks": {
+        "en": "Windows Update may repair itself less well when it gets stuck.",
+        "es": "Windows Update puede recuperarse peor cuando se atasca."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "procedure",
+          "name": "uninstall-program",
+          "args": {
+            "displayName": "Microsoft Update Health Tools"
+          }
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "KB4023057 describes it: keeps Windows Update working on consumer PCs and is required for expedited security updates in managed fleets.",
+        "refs": [
+          "https://support.microsoft.com/help/4023057"
+        ]
+      }
+    },
+    {
+      "id": "update.manual-updates",
+      "title": {
+        "en": "Only install updates when you ask (no automatic updates)",
+        "es": "Instalar actualizaciones solo cuando lo pidas"
+      },
+      "desc": {
+        "en": "Windows stops checking, downloading and installing on its own. Until you do it yourself in Settings, your PC gets no security fixes.",
+        "es": "Windows deja de buscar, descargar e instalar por su cuenta. Hasta que lo hagas tú en Configuración, tu equipo no recibe parches de seguridad."
+      },
+      "level": "optional",
+      "risk": "high",
+      "security": true,
+      "undo": "full",
+      "breaks": {
+        "en": "Security fixes stop arriving on their own.",
+        "es": "Los parches de seguridad dejan de llegar solos."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate\\AU",
+          "name": "NoAutoUpdate",
+          "kind": "DWord",
+          "value": 1
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Configure Automatic Updates disabled: updates must be downloaded and installed manually.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/deployment/update/waas-wu-settings"
+        ]
+      }
+    },
+    {
+      "id": "update.block-windows-update",
+      "title": {
+        "en": "Turn Windows Update off completely",
+        "es": "Apagar Windows Update por completo"
+      },
+      "desc": {
+        "en": "Your PC stops receiving all updates, including security fixes, and becomes easier to attack. Only for isolated or throwaway machines.",
+        "es": "Tu equipo deja de recibir todas las actualizaciones, también las de seguridad, y es más fácil de atacar. Solo para equipos aislados o de usar y tirar."
+      },
+      "level": "optional",
+      "risk": "high",
+      "security": true,
+      "undo": "full",
+      "breaks": {
+        "en": "No Windows updates. Installing or updating Store apps, adding Windows optional features (.NET 3.5, OpenSSH, language packs), drivers from Windows Update and Defender definitions through Windows Update stop working or fail.",
+        "es": "No hay actualizaciones de Windows. Instalar o actualizar apps de la Store, añadir características opcionales (.NET 3.5, OpenSSH, idiomas), los controladores de Windows Update y las definiciones de Defender por Windows Update dejan de funcionar o fallan."
+      },
+      "restart": "reboot",
+      "actions": [
+        {
+          "type": "service",
+          "name": "wuauserv",
+          "startup": "Disabled"
+        },
+        {
+          "type": "service",
+          "name": "UsoSvc",
+          "startup": "Disabled"
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate",
+          "name": "WUServer",
+          "kind": "String",
+          "value": "http://127.0.0.1"
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate",
+          "name": "WUStatusServer",
+          "kind": "String",
+          "value": "http://127.0.0.1"
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate",
+          "name": "UpdateServiceUrlAlternate",
+          "kind": "String",
+          "value": "http://127.0.0.1"
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate\\AU",
+          "name": "UseWUServer",
+          "kind": "DWord",
+          "value": 1
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate",
+          "name": "DoNotConnectToWindowsUpdateInternetLocations",
+          "kind": "DWord",
+          "value": 1
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate",
+          "name": "DisableWindowsUpdateAccess",
+          "kind": "DWord",
+          "value": 1
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Microsoft documents the intranet server and \"do not connect to Windows Update Internet locations\" policies, and that the latter can stop the Store working. Windows may re-enable the services; the policies remain.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/deployment/update/waas-wu-settings"
+        ]
+      }
+    }
+  ],
+  "rejected": [
+    {
+      "targets": [
+        "reg|HKCU\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate*|*",
+        "reg|HKCU\\SOFTWARE\\Policies\\Microsoft\\Windows\\DeliveryOptimization|*",
+        "reg|HKCU\\SOFTWARE\\Policies\\Microsoft\\WindowsStore|*",
+        "reg|HKCU\\Policies\\Microsoft\\Windows\\WindowsUpdate|*"
+      ],
+      "why": "placebo",
+      "reason": "Machine-only policies written under HKCU: the policy definitions are machine class, so nothing reads the per-user copy."
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SOFTWARE\\Wow6432Node\\Policies\\Microsoft\\Windows\\WindowsUpdate*|*"
+      ],
+      "why": "obsolete",
+      "reason": "32-bit registry view of the policy keys; 64-bit Windows Update does not read it."
+    },
+    {
+      "targets": [
+        "reg|HKLM\\*|hasLabel",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate|AU",
+        "reg|HKLM\\Software\\Policies\\Microsoft\\Windows|Device Metadata",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\WindowsUpdate\\Orchestrator\\UScheduler_Oobe\\CrossDeviceUpdate|*"
+      ],
+      "why": "not-a-change",
+      "reason": "Extraction artefacts (tool metadata labels, key names read as values, code fragments), not registry values."
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SOFTWARE\\Microsoft\\WindowsUpdate\\UpdatePolicy\\*|*",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\WindowsUpdate\\UX\\Settings|FlightCommitted",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\WindowsUpdate\\UX\\Settings|LastToastAction",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\WindowsUpdate\\UX\\Settings|SmartActiveHoursSuggestionState",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\WindowsUpdate\\UX\\Settings|SmartActiveHoursTimestamp",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\WindowsUpdate\\UX\\Settings|InsiderProgramEnabled",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\WindowsUpdate\\UX\\Settings|IsExpedited",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\WindowsUpdate\\UX\\Settings\\ModelState|SignalRegistered",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\WindowsUpdate\\UX\\Settings|PausedFeatureStatus",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\WindowsUpdate\\UX\\Settings|PausedQualityStatus"
+      ],
+      "why": "not-a-change",
+      "reason": "State that Windows Update writes to report pause and deferral status or its own bookkeeping; writing it does not configure anything."
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SOFTWARE\\Microsoft\\WindowsUpdate\\UX\\Settings|PauseFeatureUpdatesStartTime",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\WindowsUpdate\\UX\\Settings|PauseFeatureUpdatesEndTime",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\WindowsUpdate\\UX\\Settings|PauseQualityUpdatesStartTime",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\WindowsUpdate\\UX\\Settings|PauseQualityUpdatesEndTime",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\WindowsUpdate\\UX\\Settings|PauseUpdatesStartTime",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\WindowsUpdate\\UX\\Settings|PauseUpdatesExpiryTime",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\WindowsUpdate\\UX\\Settings|PausedFeatureDate",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\WindowsUpdate\\UX\\Settings|PausedQualityDate",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate|PauseFeatureUpdatesStartTime",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate|PauseQualityUpdatesStartTime",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate\\AU|PausedFeatureStatus"
+      ],
+      "why": "not-a-change",
+      "reason": "Written only by the pause-updates procedure or cleared by restore scripts; the dates are computed at run time."
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SOFTWARE\\Microsoft\\WindowsUpdate\\UX\\Settings|FlightSettingsMaxPauseDays"
+      ],
+      "why": "placebo",
+      "reason": "Undocumented way to stretch the pause limit beyond 35 days; no Microsoft source, not found in Windows files, and user reports disagree. Test in a VM before reconsidering."
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SOFTWARE\\Microsoft\\WindowsUpdate\\UX\\Settings|BranchReadinessLevel",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\WindowsUpdate\\UX\\Settings|DeferFeatureUpdates",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\WindowsUpdate\\UX\\Settings|DeferFeatureUpdatesPeriodInDays",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\WindowsUpdate\\UX\\Settings|DeferQualityUpdates",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\WindowsUpdate\\UX\\Settings|DeferQualityUpdatesPeriodInDays",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\WindowsUpdate\\UX\\Settings|UxOption",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate\\AU|BranchReadinessLevel"
+      ],
+      "why": "obsolete",
+      "reason": "Old Windows 10 deferral preferences of the Settings app; current builds have no such option and the documented deferral policy is used instead."
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate|DeferUpdate",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate|DeferUpdatePeriod",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate|DeferUpgrade",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate|DeferUpgradePeriod",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate|Pause",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate|PauseDeferrals",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate|PauseFeatureUpdates",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate|PauseFeatureUpdatesPeriodInDays",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate|PauseQualityUpdates"
+      ],
+      "why": "obsolete",
+      "reason": "Windows 10 1511/1607 deferral and pause policies, replaced by newer ones; Microsoft marks them legacy and not applicable to Windows 11.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/windows/deployment/update/waas-configure-wufb"
+      ]
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SOFTWARE\\Microsoft\\WindowsUpdate\\UX\\Settings|AllowAutoWindowsUpdateDownloadOverMeteredNetwork",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\WindowsUpdate\\UX\\Settings|AllowMUUpdateService",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\WindowsUpdate\\UX\\Settings|RestartNotificationsAllowed2",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate|AllowAutoWindowsUpdateDownloadOverMeteredNetwork",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate\\AU|AllowMUUpdateService",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate\\AU|AlwaysAutoRebootAtScheduledTime",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate\\AU|ScheduledInstallDay",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate\\AU|ScheduledInstallTime",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate\\AU|AutomaticMaintenanceEnabled",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows\\WindowsUpdate\\AU|AutomaticMaintenanceEnabled"
+      ],
+      "why": "not-a-change",
+      "reason": "Sets the default or removes a restriction (metered downloads off, Microsoft product updates, no forced restart timer)."
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate\\AU|AutoInstallMinorUpdates",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate\\AU|NoAUShutdownOption",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate\\AU|AUPowerManagement",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate\\AU|EnableFeaturedSoftware",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate\\AU|IncludeRecommendedUpdates",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate|ExcludeUpdateClassifications"
+      ],
+      "why": "obsolete",
+      "reason": "Automatic Updates policies for Windows XP to 8.1 (their definitions say so) or not defined at all on build 26300."
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate|SetAutoRestartNotificationDisable"
+      ],
+      "why": "obsolete",
+      "reason": "Restart notification policy that Microsoft lists only up to Windows 10 and Server 2022."
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate|DisableWUfBSafeguards"
+      ],
+      "why": "harmful",
+      "reason": "Installs feature updates despite Microsoft holds for known incompatibilities."
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate|AllowTemporaryEnterpriseFeatureControl"
+      ],
+      "why": "not-a-change",
+      "reason": "Turns on features that managed PCs keep off, or sets the default; not a debloat decision."
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate|SetProxyBehaviorForUpdateDetection",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\DriverSearching|DriverServerSelection"
+      ],
+      "why": "out-of-scope",
+      "reason": "Settings for a company update server; this tool does not manage WSUS."
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate|DisableOSUpgrade",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\WindowsUpdate\\OSUpgrade|AllowOSUpgrade",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\WindowsUpdate\\OSUpgrade|ReservationsAllowed",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\WindowsUpdate\\UX\\Settings|HideMCTLink",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\WindowsUpdate\\Auto Update|AcceleratedInstallRequired",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\WindowsUpdate\\Auto Update|AUOptions",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\WindowsUpdate\\Auto Update|SetupWizardLaunchTime"
+      ],
+      "why": "obsolete",
+      "reason": "Windows 7/8.1 upgrade-offer and early Windows 10 upgrade blocks."
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SYSTEM\\Setup\\MoSetup|AllowUpgradesWithUnsupportedTPMOrCPU"
+      ],
+      "why": "out-of-scope",
+      "reason": "Bypasses Windows 11 hardware requirements during an upgrade; an install workaround, not debloating."
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\WindowsUpdate|SusClientId",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\WindowsUpdate|PingID",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\WindowsUpdate|AccountDomainSid"
+      ],
+      "why": "harmful",
+      "reason": "Deletes the identity Windows Update and management tools use for this PC; a repair step, not a tweak."
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\DriverSearching|DontPromptForWindowsUpdate",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\DriverSearching|DriverUpdateWizardWuSearchEnabled",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\DriverSearching|DontSearchWindowsUpdate",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\DriverSearching|DriverUpdateWizardWuSearchEnabled",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows\\DriverSearching|DriverUpdateWizardWuSearchEnabled",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows\\WindowsUpdate|ExcludeWUDriversInQualityUpdate"
+      ],
+      "why": "obsolete",
+      "reason": "Driver search values with no policy definition that covers them on build 26300 (XP and Vista era, or non-policy copies of policy names)."
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Device Metadata|DeviceMetadataServiceURL",
+        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\SettingSync|DeviceMetadataUploaded"
+      ],
+      "why": "not-a-change",
+      "reason": "Device metadata service address and upload flag; the download itself is blocked by PreventDeviceMetadataFromNetwork."
+    },
+    {
+      "targets": [
+        "reg|HKU\\S-1-5-20\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\DeliveryOptimization\\Settings|*",
+        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\DeliveryOptimization|SystemSettingsDownloadMode"
+      ],
+      "why": "out-of-scope",
+      "reason": "Per-account Delivery Optimization values under HKU or written by the Settings app; the catalogue sets the policy and Config values instead."
+    },
+    {
+      "targets": [
+        "task|\\Microsoft\\Windows\\DeliveryOptimization\\*",
+        "task|\\Microsoft\\Windows\\DeviceMetadataCache\\*"
+      ],
+      "why": "not-a-change",
+      "reason": "Cache and log paths listed by a disk cleaner, not scheduled tasks."
+    },
+    {
+      "targets": [
+        "reg|HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager|RemediationRequired"
+      ],
+      "why": "not-a-change",
+      "reason": "Marks content delivery as needing repair; not a user setting (suggested apps are handled by the shell area)."
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\WindowsUpdate\\Orchestrator\\UScheduler*|workCompleted",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\WindowsUpdate\\Orchestrator\\UScheduler_Oobe\\OutlookUpdate|BlockedOobeUpdaters"
+      ],
+      "why": "obsolete",
+      "reason": "Undocumented \"work already done\" flags for app installers. Microsoft says removing the app is enough to keep Outlook away on Windows 11, and Dev Home is discontinued.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/deployoffice/outlook/get-started/control-install"
+      ]
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\WindowsStore|RemoveWindowsStore",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\WindowsStore|DisableStoreApps"
+      ],
+      "why": "harmful",
+      "reason": "Turns the Store or all Store apps off; breaks app installs and updates. The values here are only read by a reporting script."
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\ReserveManager|ShippedWithReserves",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\ReserveManager|PassedPolicy",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\ReserveManager|MiscPolicyInfo"
+      ],
+      "why": "harmful",
+      "reason": "Hand-edited reserved storage bookkeeping; the documented DISM switch is used instead (reserved-storage entry).",
+      "refs": [
+        "https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/dism-storage-reserve?view=windows-11"
+      ]
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\PreviewBuilds|AllowBuildPreview",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\PreviewBuilds|EnableConfigFlighting",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\PreviewBuilds|EnableExperimentation",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate|ManagePreviewBuilds"
+      ],
+      "why": "obsolete",
+      "reason": "Preview build policies for Windows 10 up to 1703, shared-PC values or values without any definition; \"Manage preview builds\" replaces them.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/windows/deployment/update/waas-configure-wufb"
+      ]
+    },
+    {
+      "targets": [
+        "service|BITS"
+      ],
+      "why": "harmful",
+      "reason": "BITS carries background downloads for Windows Update, the Store, Defender and other programs; disabling it makes them stall or fail."
+    },
+    {
+      "targets": [
+        "service|DoSvc"
+      ],
+      "why": "harmful",
+      "reason": "Delivery Optimization also downloads Store apps and updates; disabling the service makes those downloads fail. Peer sharing is turned off by download mode instead.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/windows/deployment/do/waas-delivery-optimization-reference"
+      ]
+    },
+    {
+      "targets": [
+        "service|InstallService"
+      ],
+      "why": "harmful",
+      "reason": "Microsoft Store Install Service: without it Store installs and app updates fail."
+    },
+    {
+      "targets": [
+        "service|WaaSMedicSvc"
+      ],
+      "why": "harmful",
+      "reason": "Protected self-repair service; disabling it needs permission hacks and Windows restores it. Blocking is done with documented policies instead."
+    },
+    {
+      "targets": [
+        "task|\\Microsoft\\Windows\\UpdateOrchestrator*",
+        "task|\\Microsoft\\Windows\\WindowsUpdate*",
+        "task|\\Microsoft\\Windows\\WaaSMedic*",
+        "task|\\Microsoft\\Windows\\InstallService*"
+      ],
+      "why": "harmful",
+      "reason": "Disabling or deleting Windows Update, Orchestrator, Medic and Store install tasks leaves updates half broken and Windows recreates them; documented policies are used instead."
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate|TargetReleaseVersion",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate|TargetReleaseVersionInfo",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate|ProductVersion"
+      ],
+      "why": "not-a-change",
+      "reason": "Written only by the pin-feature-version procedure (pin-version entry), with values taken from the running system."
+    }
+  ]
+}

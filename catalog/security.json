@@ -1,0 +1,1911 @@
+{
+  "area": "security",
+  "title": {
+    "en": "Security features",
+    "es": "Funciones de seguridad"
+  },
+  "entries": [
+    {
+      "id": "security.remote-assistance",
+      "title": {
+        "en": "Turn off Remote Assistance invitations",
+        "es": "Desactivar las invitaciones de Asistencia remota"
+      },
+      "desc": {
+        "en": "Nobody can be invited to see or control this PC with the old Remote Assistance tool. Quick Assist is a separate app and is not touched.",
+        "es": "Ya no se puede invitar a nadie a ver o controlar este PC con la antigua Asistencia remota. Asistencia rápida es otra aplicación y no se toca."
+      },
+      "level": "balanced",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "breaks": {
+        "en": "A technician can no longer connect through a Remote Assistance invitation.",
+        "es": "Un técnico ya no podrá conectarse con una invitación de Asistencia remota."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Remote Assistance",
+          "name": "fAllowToGetHelp",
+          "kind": "DWord",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Remote Assistance",
+          "name": "fAllowFullControl",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Microsoft documents fAllowToGetHelp and that, with no policy set, the local setting decides. Build 26300 ships with both values at 1.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows-hardware/customize/desktop/unattend/microsoft-windows-remoteassistance-exe-fallowtogethelp",
+          "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-remoteassistance"
+        ]
+      }
+    },
+    {
+      "id": "security.remote-registry",
+      "title": {
+        "en": "Keep other computers out of the registry",
+        "es": "Impedir que otros equipos entren en el registro"
+      },
+      "desc": {
+        "en": "Disables the Remote Registry service, which lets other computers on the network change settings on this one. Windows already ships with it disabled; this puts it back if a program turned it on.",
+        "es": "Desactiva el servicio Registro remoto, que permite a otros equipos de la red cambiar ajustes en este. Windows ya lo trae desactivado; esto lo vuelve a dejar así si algún programa lo activó."
+      },
+      "level": "safe",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "service",
+          "name": "RemoteRegistry",
+          "startup": "Disabled"
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Microsoft describes the service as remote users changing this registry; disabled, only local users can. Disabled by default and without dependants on build 26300. The same page advises servers to keep it.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows-server/security/windows-services/security-guidelines-for-disabling-system-services-in-windows-server"
+        ]
+      }
+    },
+    {
+      "id": "security.remote-desktop",
+      "title": {
+        "en": "Block incoming Remote Desktop connections",
+        "es": "Bloquear las conexiones entrantes de Escritorio remoto"
+      },
+      "desc": {
+        "en": "Nobody can sign in to this PC with Remote Desktop. You can still connect from here to other computers. Windows ships this way; it matters if you or a program turned it on.",
+        "es": "Nadie podrá iniciar sesión en este PC por Escritorio remoto. Tú podrás seguir conectándote desde aquí a otros equipos. Windows viene así de fábrica; importa si tú o un programa lo activasteis."
+      },
+      "level": "strong",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "breaks": {
+        "en": "If you control this PC from another one with Remote Desktop, you lose access until you undo it sitting in front of it.",
+        "es": "Si controlas este PC desde otro con Escritorio remoto, te quedarás sin acceso hasta que lo deshagas delante de él."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Terminal Server",
+          "name": "fDenyTSConnections",
+          "kind": "DWord",
+          "value": 1
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Microsoft documents that without a policy the local Remote Desktop setting decides and that remote connections are not allowed by default. fDenyTSConnections is that local setting.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-remotedesktopservices"
+        ]
+      }
+    },
+    {
+      "id": "security.smb1",
+      "title": {
+        "en": "Remove the old SMBv1 file sharing",
+        "es": "Quitar el antiguo protocolo de red SMBv1"
+      },
+      "desc": {
+        "en": "Removes the 1980s version of Windows file sharing, known for its security holes. Current file sharing keeps working.",
+        "es": "Quita la versión más antigua del uso compartido de archivos, conocida por sus fallos de seguridad. El uso compartido actual sigue funcionando."
+      },
+      "level": "balanced",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "breaks": {
+        "en": "Very old network drives, printers with scan-to-folder, and Windows XP computers may stop connecting.",
+        "es": "Pueden dejar de conectarse discos de red muy antiguos, impresoras que escanean a carpeta y equipos con Windows XP."
+      },
+      "restart": "reboot",
+      "actions": [
+        {
+          "type": "feature",
+          "name": "SMB1Protocol",
+          "state": "disabled"
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Microsoft strongly advises against SMBv1 and documents this feature name. Windows 11 never installs it; Windows 10 Home and Pro may still have it.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows-server/storage/file-server/troubleshoot/detect-enable-and-disable-smbv1-v2-v3"
+        ]
+      }
+    },
+    {
+      "id": "security.smb-guest",
+      "title": {
+        "en": "Refuse network folders that ask for no password",
+        "es": "Rechazar carpetas de red que no piden contraseña"
+      },
+      "desc": {
+        "en": "Windows will not connect to shared folders as an anonymous guest, so a fake server cannot pass itself off as yours. Windows 11 Pro already does this; Home and Windows 10 Pro may not.",
+        "es": "Windows no se conectará a carpetas compartidas como invitado anónimo, así un servidor falso no puede hacerse pasar por el tuyo. Windows 11 Pro ya lo hace; Home y Windows 10 Pro puede que no."
+      },
+      "level": "strong",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "breaks": {
+        "en": "Network drives, routers and TV boxes that share files without a user name and password stop opening.",
+        "es": "Dejarán de abrirse los discos de red, routers y reproductores que comparten archivos sin usuario ni contraseña."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\LanmanWorkstation",
+          "name": "AllowInsecureGuestAuth",
+          "kind": "DWord",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SYSTEM\\CurrentControlSet\\Services\\LanmanWorkstation\\Parameters",
+          "name": "AllowInsecureGuestAuth",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Microsoft documents the risk and the defaults by edition. The policy is in LanmanWorkstation.admx and mrxsmb.sys of build 26300 contains the name.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows-server/storage/file-server/enable-insecure-guest-logons-smb2-and-smb3"
+        ]
+      }
+    },
+    {
+      "id": "security.file-sharing",
+      "title": {
+        "en": "Stop sharing folders and printers from this PC",
+        "es": "Dejar de compartir carpetas e impresoras desde este PC"
+      },
+      "desc": {
+        "en": "Disables the Server service, so other computers can no longer reach anything on this one. You can still open folders shared by others.",
+        "es": "Desactiva el servicio Servidor, así que los demás equipos ya no pueden acceder a nada de este. Tú podrás seguir abriendo carpetas compartidas por otros."
+      },
+      "level": "strong",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "breaks": {
+        "en": "Folders and printers shared from this PC disappear for the rest of the house or office, and remote management tools cannot connect.",
+        "es": "Las carpetas e impresoras compartidas desde este PC desaparecen para el resto de la casa u oficina, y las herramientas de administración remota no podrán conectarse."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "service",
+          "name": "LanmanServer",
+          "startup": "Disabled"
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Microsoft documents that without this service file, print and named-pipe sharing are unavailable. No service depends on it on build 26300.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows-server/security/windows-services/security-guidelines-for-disabling-system-services-in-windows-server"
+        ]
+      }
+    },
+    {
+      "id": "security.admin-shares",
+      "title": {
+        "en": "Remove the hidden shares of your drives (C$)",
+        "es": "Quitar los recursos ocultos de tus discos (C$)"
+      },
+      "desc": {
+        "en": "Windows stops sharing every drive in secret with administrators on the network. The folders you share yourself stay.",
+        "es": "Windows deja de compartir en secreto todos los discos con los administradores de la red. Las carpetas que compartas tú se mantienen."
+      },
+      "level": "strong",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "breaks": {
+        "en": "Company tools that install software through ADMIN$ stop working on this PC.",
+        "es": "Las herramientas de empresa que instalan programas a través de ADMIN$ dejan de funcionar en este PC."
+      },
+      "restart": "reboot",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SYSTEM\\CurrentControlSet\\Services\\LanmanServer\\Parameters",
+          "name": "AutoShareWks",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Microsoft names AutoShareWks with AutoShareServer as the values that stop these shares; absent means they are created. srvsvc.dll of build 26300 reads both.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/problems-administrative-shares-missing",
+          "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/remove-administrative-shares"
+        ]
+      }
+    },
+    {
+      "id": "security.anonymous-listing",
+      "title": {
+        "en": "Hide your shared folders from strangers",
+        "es": "Ocultar tus carpetas compartidas a desconocidos"
+      },
+      "desc": {
+        "en": "Someone on your network who has not signed in can no longer list the accounts and shared folders of this PC.",
+        "es": "Quien esté en tu red sin haber iniciado sesión ya no puede ver la lista de cuentas y carpetas compartidas de este PC."
+      },
+      "level": "strong",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "breaks": {
+        "en": "Other devices must sign in before they see what this PC shares.",
+        "es": "Los demás dispositivos tendrán que identificarse antes de ver lo que comparte este PC."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Lsa",
+          "name": "RestrictAnonymous",
+          "kind": "DWord",
+          "value": 1
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "This is \"Do not allow anonymous enumeration of SAM accounts and shares\": off by default on clients (0 on build 26300), effective without a restart.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/security-policy-settings/network-access-do-not-allow-anonymous-enumeration-of-sam-accounts-and-shares"
+        ]
+      }
+    },
+    {
+      "id": "security.ntlmv2-only",
+      "title": {
+        "en": "Refuse the oldest network passwords (NTLMv1)",
+        "es": "Rechazar las contraseñas de red más antiguas (NTLMv1)"
+      },
+      "desc": {
+        "en": "This PC only accepts the current form of Windows network sign-in. From Windows 11 24H2 the old one no longer exists, so this is only for earlier versions.",
+        "es": "Este PC solo acepta la forma actual de identificarse en red. Desde Windows 11 24H2 la antigua ya no existe, así que esto es solo para versiones anteriores."
+      },
+      "level": "strong",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "breaks": {
+        "en": "Very old computers and network drives cannot open folders shared by this PC.",
+        "es": "Los equipos y discos de red muy antiguos no podrán abrir carpetas compartidas por este PC."
+      },
+      "builds": {
+        "max": 26099
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Lsa",
+          "name": "LmCompatibilityLevel",
+          "kind": "DWord",
+          "value": 5
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Microsoft documents level 5 as \"Send NTLMv2 response only. Refuse LM & NTLM\". NTLMv1 was removed in Windows 11 24H2, hence the build limit.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/security-policy-settings/network-security-lan-manager-authentication-level",
+          "https://support.microsoft.com/en-us/help/5066470"
+        ]
+      }
+    },
+    {
+      "id": "security.netbios-names",
+      "title": {
+        "en": "Stop looking up computer names with NetBIOS",
+        "es": "Dejar de buscar equipos con NetBIOS"
+      },
+      "desc": {
+        "en": "Windows stops asking the whole network \"who is called this?\" with a 1980s protocol that lets an intruder answer and steal passwords.",
+        "es": "Windows deja de preguntar a toda la red «¿quién se llama así?» con un protocolo de los años 80 que permite a un intruso responder y robar contraseñas."
+      },
+      "level": "strong",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "breaks": {
+        "en": "Some old network devices can only be opened by their IP address, not by name.",
+        "es": "Algunos dispositivos de red antiguos solo se podrán abrir por su dirección IP, no por su nombre."
+      },
+      "builds": {
+        "min": 22621
+      },
+      "restart": "reboot",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows NT\\DNSClient",
+          "name": "EnableNetbios",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Policy \"Configure NetBIOS settings\", value 0 = never. Microsoft turns it off on all adapters in its Windows 11 25H2 security baseline; it came with the 22H2 templates. dnsapi.dll of build 26300 contains the name.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-dnsclient",
+          "https://techcommunity.microsoft.com/blog/Microsoft-Security-Baselines/windows-11-version-25h2-security-baseline/4456231"
+        ]
+      }
+    },
+    {
+      "id": "security.autorun",
+      "title": {
+        "en": "Nothing opens by itself when you plug in a drive",
+        "es": "Que nada se abra solo al conectar una unidad"
+      },
+      "desc": {
+        "en": "Turns off AutoPlay and AutoRun for USB sticks, cards and discs. You open them from File Explorer when you want.",
+        "es": "Desactiva la Reproducción automática para memorias USB, tarjetas y discos. Los abres desde el Explorador cuando quieras."
+      },
+      "level": "balanced",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "breaks": {
+        "en": "The window offering to open or import the photos no longer appears.",
+        "es": "Ya no aparece la ventana que ofrece abrir la unidad o importar las fotos."
+      },
+      "restart": "signout",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer",
+          "name": "NoDriveTypeAutoRun",
+          "kind": "DWord",
+          "value": 255
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer",
+          "name": "NoAutorun",
+          "kind": "DWord",
+          "value": 1
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Policies \"Turn off Autoplay\" (255 = all drives) and \"Set the default behavior for AutoRun\" (1 = never run commands) in AutoPlay.admx. The machine setting wins over the user one.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-autoplay"
+        ]
+      }
+    },
+    {
+      "id": "security.script-host",
+      "title": {
+        "en": "Block old .vbs and .js scripts",
+        "es": "Bloquear los antiguos scripts .vbs y .js"
+      },
+      "desc": {
+        "en": "Turns off Windows Script Host, a common way for email malware to run. PowerShell and web pages are not affected.",
+        "es": "Desactiva Windows Script Host, una vía habitual del malware que llega por correo. No afecta a PowerShell ni a las páginas web."
+      },
+      "level": "strong",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "breaks": {
+        "en": "Some installers, printer tools and office scripts fail with \"Windows Script Host access is disabled on this machine\".",
+        "es": "Algunos instaladores, utilidades de impresora y scripts de oficina fallan con el aviso de que el acceso a Windows Script Host está deshabilitado."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Microsoft\\Windows Script Host\\Settings",
+          "name": "Enabled",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Microsoft documents this exact value (DWORD 0, absent by default) and the message shown when a script is blocked.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/previous-versions/tn-archive/ee198684(v=technet.10)"
+        ]
+      }
+    },
+    {
+      "id": "security.lsa-protection",
+      "title": {
+        "en": "Protect saved sign-in passwords from theft",
+        "es": "Proteger del robo las contraseñas de inicio de sesión"
+      },
+      "desc": {
+        "en": "Windows runs the process that keeps your credentials as a protected process, so other programs cannot read them from memory. Many new PCs already have it.",
+        "es": "Windows ejecuta como protegido el proceso que guarda tus credenciales, para que otros programas no puedan leerlas de la memoria. Muchos PC nuevos ya lo tienen."
+      },
+      "level": "strong",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "breaks": {
+        "en": "Some old smart card, fingerprint or VPN software that plugs into the sign-in stops loading.",
+        "es": "Dejan de cargarse algunos programas antiguos de tarjeta, huella o VPN que se integran en el inicio de sesión."
+      },
+      "builds": {
+        "min": 22621
+      },
+      "restart": "reboot",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Lsa",
+          "name": "RunAsPPL",
+          "kind": "DWord",
+          "value": 2
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Microsoft documents RunAsPPL=2 as protection without a UEFI lock, enforced from Windows 11 22H2, so it can be undone from the registry.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows-server/security/credentials-protection-and-management/configuring-additional-lsa-protection"
+        ]
+      }
+    },
+    {
+      "id": "security.block-pua",
+      "title": {
+        "en": "Make Defender block adware and bundled junk",
+        "es": "Que Defender bloquee el adware y los programas de regalo"
+      },
+      "desc": {
+        "en": "Defender blocks potentially unwanted apps: ad programs and installers that slip in other software. By default it usually only writes them in a log.",
+        "es": "Defender bloquea las aplicaciones potencialmente no deseadas: programas con publicidad e instaladores que cuelan otro software. Por defecto suele limitarse a anotarlas."
+      },
+      "level": "strong",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "breaks": {
+        "en": "Some download managers, torrent apps and system tweakers are quarantined.",
+        "es": "Algunos gestores de descargas, programas de torrents y herramientas de ajuste acaban en cuarentena."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows Defender",
+          "name": "PUAProtection",
+          "kind": "DWord",
+          "value": 1
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Microsoft documents value 1 = block and that the default on PCs outside Defender for Endpoint is audit mode (2).",
+        "refs": [
+          "https://learn.microsoft.com/en-us/defender-endpoint/detect-block-potentially-unwanted-apps-microsoft-defender-antivirus",
+          "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-defender"
+        ]
+      }
+    },
+    {
+      "id": "security.defender-light-scans",
+      "title": {
+        "en": "Make Defender scans use less processor",
+        "es": "Que los análisis de Defender usen menos procesador"
+      },
+      "desc": {
+        "en": "Scans use up to 20% of the processor instead of 50%, and scheduled ones run at low priority. Protection stays the same.",
+        "es": "Los análisis usan hasta un 20 % del procesador en vez del 50 %, y los programados van con prioridad baja. La protección es la misma."
+      },
+      "level": "balanced",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "breaks": {
+        "en": "Full scans take longer to finish.",
+        "es": "Los análisis completos tardan más en acabar."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Scan",
+          "name": "AvgCPULoadFactor",
+          "kind": "DWord",
+          "value": 20
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Scan",
+          "name": "LowCpuPriority",
+          "kind": "DWord",
+          "value": 1
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Both policies are documented (default 50% and off). Microsoft notes that limits of 5-30% make scans longer and that scans on an idle PC may skip the limit.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-defender",
+          "https://learn.microsoft.com/en-us/defender-endpoint/schedule-antivirus-scans-group-policy"
+        ]
+      }
+    },
+    {
+      "id": "security.defender-core-telemetry",
+      "title": {
+        "en": "Stop Defender's usage reports",
+        "es": "Detener los informes de uso de Defender"
+      },
+      "desc": {
+        "en": "The Defender Core service stops sending performance and usage data to Microsoft. Virus detection, cloud checks and updates keep working.",
+        "es": "El servicio principal de Defender deja de enviar a Microsoft datos de uso y rendimiento. La detección de virus, las consultas a la nube y las actualizaciones siguen igual."
+      },
+      "level": "balanced",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Features",
+          "name": "DisableCoreService1DSTelemetry",
+          "kind": "DWord",
+          "value": 1
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Microsoft documents this policy value, 1 = off, and says it only affects how fast it notices problems such as slowness and false positives.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/defender-endpoint/microsoft-defender-core-service-overview"
+        ]
+      }
+    },
+    {
+      "id": "security.phishing-capture",
+      "title": {
+        "en": "Do not send screen contents when a site looks fake",
+        "es": "No enviar lo que hay en pantalla si una web parece falsa"
+      },
+      "desc": {
+        "en": "Phishing protection can collect what is on screen, sounds and app memory when you type your password in a suspicious place. This stops that collection; the warnings stay.",
+        "es": "La protección contra la suplantación puede recoger lo que hay en pantalla, sonidos y memoria de la aplicación cuando escribes tu contraseña en un sitio sospechoso. Esto lo impide; los avisos se mantienen."
+      },
+      "level": "safe",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "builds": {
+        "min": 26100
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WTDS\\Components",
+          "name": "CaptureThreatWindow",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Microsoft documents exactly what \"Automatic Data Collection\" gathers and that 0 stops it, from Windows 11 24H2.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-webthreatdefense"
+        ]
+      }
+    },
+    {
+      "id": "security.quiet-notifications",
+      "title": {
+        "en": "Only important warnings from Windows Security",
+        "es": "Solo avisos importantes de Seguridad de Windows"
+      },
+      "desc": {
+        "en": "Removes the \"no threats found\" style summaries. Warnings about real threats still appear.",
+        "es": "Quita los resúmenes del tipo «no se han encontrado amenazas». Los avisos de amenazas reales siguen apareciendo."
+      },
+      "level": "balanced",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows Defender Security Center\\Notifications",
+          "name": "DisableEnhancedNotifications",
+          "kind": "DWord",
+          "value": 1
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Microsoft documents that only notifications considered critical are shown.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-windowsdefendersecuritycenter"
+        ]
+      }
+    },
+    {
+      "id": "security.tray-icon",
+      "title": {
+        "en": "Hide the Windows Security icon next to the clock",
+        "es": "Ocultar el icono de Seguridad de Windows junto al reloj"
+      },
+      "desc": {
+        "en": "The shield disappears from the notification area. Protection does not change, and the app is still in the Start menu.",
+        "es": "El escudo desaparece del área de notificación. La protección no cambia y la aplicación sigue en el menú Inicio."
+      },
+      "level": "optional",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "signout",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows Defender Security Center\\Systray",
+          "name": "HideSystray",
+          "kind": "DWord",
+          "value": 1
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Documented policy; Microsoft says it needs a new sign-in or a restart.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-windowsdefendersecuritycenter"
+        ]
+      }
+    },
+    {
+      "id": "security.sample-submission",
+      "title": {
+        "en": "Never send your files to Microsoft for analysis",
+        "es": "No enviar nunca tus archivos a Microsoft para analizarlos"
+      },
+      "desc": {
+        "en": "Defender stops uploading suspicious files. It still asks the cloud about them using technical data, without the file itself.",
+        "es": "Defender deja de subir archivos sospechosos. Sigue consultando a la nube con datos técnicos, sin enviar el archivo."
+      },
+      "level": "optional",
+      "risk": "medium",
+      "security": true,
+      "undo": "full",
+      "breaks": {
+        "en": "You lose \"block at first sight\": a brand new virus that nobody has seen yet is more likely to get through.",
+        "es": "Pierdes el «bloqueo a primera vista»: es más fácil que se cuele un virus recién creado que nadie ha visto todavía."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Spynet",
+          "name": "SubmitSamplesConsent",
+          "kind": "DWord",
+          "value": 2
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Value 2 = never send. Microsoft states that it stops \"block at first sight\" from working and that \"always prompt\" (0) lowers protection too, so this cannot be called harmless.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/defender-endpoint/configure-block-at-first-sight-microsoft-defender-antivirus",
+          "https://learn.microsoft.com/en-us/defender-endpoint/cloud-protection-microsoft-antivirus-sample-submission",
+          "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-defender"
+        ]
+      }
+    },
+    {
+      "id": "security.defender-realtime",
+      "title": {
+        "en": "Turn off Defender real-time protection",
+        "es": "Desactivar la protección en tiempo real de Defender"
+      },
+      "desc": {
+        "en": "Defender stops checking files as you open them. Only sensible on a PC without internet or foreign USB sticks. If you install another antivirus, Defender steps aside by itself and you do not need this. Turn off Tamper Protection yourself first, in Windows Security > Virus & threat protection > Manage settings; until then this entry changes nothing.",
+        "es": "Defender deja de revisar los archivos cuando los abres. Solo tiene sentido en un PC sin internet ni memorias USB ajenas. Si instalas otro antivirus, Defender se aparta solo y no necesitas esto. Antes desactiva tú la Protección contra alteraciones en Seguridad de Windows > Protección contra virus y amenazas > Administrar la configuración; hasta entonces esta opción no cambia nada."
+      },
+      "level": "optional",
+      "risk": "high",
+      "security": true,
+      "undo": "full",
+      "breaks": {
+        "en": "Viruses, ransomware and password stealers run without anything stopping them. One bad download is enough to lose your files and accounts.",
+        "es": "Los virus, el ransomware y los ladrones de contraseñas se ejecutan sin que nada los pare. Basta una mala descarga para perder tus archivos y cuentas."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "procedure",
+          "name": "defender-policy",
+          "args": {
+            "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Real-Time Protection",
+            "name": "DisableRealtimeMonitoring",
+            "value": 1,
+            "status": "RealTimeProtectionEnabled",
+            "want": false
+          }
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Documented policy that still works, but Microsoft states it is not applied while Tamper Protection is on, even if the value is written.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-defender",
+          "https://learn.microsoft.com/en-us/defender-endpoint/tamper-protection-overview",
+          "https://learn.microsoft.com/en-us/windows-hardware/customize/desktop/unattend/security-malware-windows-defender-disableantispyware"
+        ]
+      }
+    },
+    {
+      "id": "security.defender-cloud",
+      "title": {
+        "en": "Turn off Defender cloud protection",
+        "es": "Desactivar la protección en la nube de Defender"
+      },
+      "desc": {
+        "en": "Defender stops asking Microsoft about suspicious files and sends no data about them. It relies only on what this PC already knows. Turn off Tamper Protection yourself first, in Windows Security > Virus & threat protection > Manage settings; until then this entry changes nothing.",
+        "es": "Defender deja de consultar a Microsoft sobre archivos sospechosos y no envía datos sobre ellos. Solo cuenta con lo que este PC ya conoce. Antes desactiva tú la Protección contra alteraciones en Seguridad de Windows > Protección contra virus y amenazas > Administrar la configuración; hasta entonces esta opción no cambia nada."
+      },
+      "level": "optional",
+      "risk": "high",
+      "security": true,
+      "undo": "full",
+      "breaks": {
+        "en": "New threats are recognised hours later, once the next update arrives. In the meantime they can infect the PC.",
+        "es": "Las amenazas nuevas se reconocen horas más tarde, cuando llega la siguiente actualización. Mientras tanto pueden infectar el PC."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "procedure",
+          "name": "defender-policy",
+          "args": {
+            "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Spynet",
+            "name": "SpynetReporting",
+            "value": 0,
+            "status": "MAPSReporting",
+            "want": 0
+          }
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Policy \"Join Microsoft MAPS\", 0 = disabled. Microsoft lists cloud protection among the settings that Tamper Protection keeps on.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-defender",
+          "https://learn.microsoft.com/en-us/defender-endpoint/tamper-protection-overview",
+          "https://learn.microsoft.com/en-us/defender-endpoint/cloud-protection-microsoft-antivirus-sample-submission"
+        ]
+      }
+    },
+    {
+      "id": "security.defender-scheduled-scan",
+      "title": {
+        "en": "Stop automatic Defender scans",
+        "es": "Detener los análisis automáticos de Defender"
+      },
+      "desc": {
+        "en": "Defender no longer scans the disk on its own. It still checks each file you open, and you can scan by hand.",
+        "es": "Defender ya no analiza el disco por su cuenta. Sigue revisando cada archivo que abres y puedes analizar a mano."
+      },
+      "level": "optional",
+      "risk": "high",
+      "security": true,
+      "undo": "full",
+      "breaks": {
+        "en": "A virus that was already on the disk before Defender learned about it can stay there unnoticed.",
+        "es": "Un virus que ya estaba en el disco antes de que Defender lo conociera puede quedarse ahí sin que nadie lo note."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "task",
+          "path": "\\Microsoft\\Windows\\Windows Defender\\",
+          "name": "Windows Defender Scheduled Scan"
+        }
+      ],
+      "evidence": {
+        "kind": "source",
+        "note": "Disabling the task removes the scheduled scan. The policy \"day of the week = never\" is not used because Microsoft lists \"never\" as its default already.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/defender-endpoint/schedule-antivirus-scans-group-policy"
+        ]
+      }
+    },
+    {
+      "id": "security.smartscreen",
+      "title": {
+        "en": "Turn off SmartScreen for downloaded programs",
+        "es": "Desactivar SmartScreen para los programas descargados"
+      },
+      "desc": {
+        "en": "Windows no longer warns \"Windows protected your PC\" when you open an unknown program. The browser has its own separate setting.",
+        "es": "Windows deja de avisar con «Windows protegió su PC» al abrir un programa desconocido. El navegador tiene su propio ajuste aparte."
+      },
+      "level": "optional",
+      "risk": "high",
+      "security": true,
+      "undo": "full",
+      "breaks": {
+        "en": "Fake installers and programs known to be dangerous open without any warning.",
+        "es": "Los instaladores falsos y los programas que se sabe que son peligrosos se abren sin ningún aviso."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\System",
+          "name": "EnableSmartScreen",
+          "kind": "DWord",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer",
+          "name": "SmartScreenEnabled",
+          "kind": "String",
+          "value": "Off"
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Policy \"Configure Windows Defender SmartScreen\", 0 = off and users cannot turn it on. SmartScreenEnabled is the switch behind the Windows Security page, so the page shows the truth.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/security/operating-system-security/virus-and-threat-protection/microsoft-defender-smartscreen/available-settings",
+          "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-smartscreen"
+        ]
+      }
+    },
+    {
+      "id": "security.phishing-protection",
+      "title": {
+        "en": "Turn off password phishing warnings",
+        "es": "Desactivar los avisos de robo de contraseña"
+      },
+      "desc": {
+        "en": "Windows stops watching where you type your sign-in password, and sends no reports about it.",
+        "es": "Windows deja de vigilar dónde escribes la contraseña de inicio de sesión y no envía informes sobre ello."
+      },
+      "level": "optional",
+      "risk": "high",
+      "security": true,
+      "undo": "full",
+      "breaks": {
+        "en": "Nothing warns you if you type your Windows password into a fake page or save it in Notepad.",
+        "es": "Nada te avisa si escribes la contraseña de Windows en una página falsa o la guardas en el Bloc de notas."
+      },
+      "builds": {
+        "min": 22621
+      },
+      "restart": "reboot",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WTDS\\Components",
+          "name": "ServiceEnabled",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Microsoft documents that 0 turns Enhanced Phishing Protection off: no events, no telemetry, no notices.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-webthreatdefense"
+        ]
+      }
+    },
+    {
+      "id": "security.download-mark",
+      "title": {
+        "en": "Do not mark downloaded files as coming from the internet",
+        "es": "No marcar los archivos descargados de internet"
+      },
+      "desc": {
+        "en": "New downloads open without the \"this file came from another computer\" question and without having to unblock them.",
+        "es": "Las descargas nuevas se abren sin la pregunta de si confías en un archivo de internet y sin tener que desbloquearlas."
+      },
+      "level": "optional",
+      "risk": "high",
+      "security": true,
+      "undo": "full",
+      "breaks": {
+        "en": "SmartScreen, Office protected view and part of Defender no longer know that a file came from the internet, so they let it open like any other.",
+        "es": "SmartScreen, la vista protegida de Office y parte de Defender dejan de saber que un archivo viene de internet y lo abren como cualquier otro."
+      },
+      "restart": "signout",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Policies\\Attachments",
+          "name": "SaveZoneInformation",
+          "kind": "DWord",
+          "value": 1
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "User policy \"Do not preserve zone information in file attachments\". Microsoft warns that without the mark Windows cannot assess the risk.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-attachmentmanager",
+          "https://learn.microsoft.com/en-us/defender-endpoint/configure-block-at-first-sight-microsoft-defender-antivirus"
+        ]
+      }
+    },
+    {
+      "id": "security.uac-no-dim",
+      "title": {
+        "en": "Ask for permission without darkening the screen",
+        "es": "Pedir permiso sin oscurecer la pantalla"
+      },
+      "desc": {
+        "en": "The administrator prompt appears as a normal window. Faster on slow graphics and visible in recordings.",
+        "es": "La pregunta de administrador sale como una ventana normal. Más rápida en gráficas lentas y visible en grabaciones."
+      },
+      "level": "optional",
+      "risk": "high",
+      "security": true,
+      "undo": "full",
+      "breaks": {
+        "en": "A malicious program already running can fake or press the \"Yes\" button for you.",
+        "es": "Un programa malicioso que ya esté en marcha puede falsificar la pregunta o pulsar «Sí» por ti."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System",
+          "name": "PromptOnSecureDesktop",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Documented value: 0 sends all elevation requests to the normal desktop.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/security/application-security/application-control/user-account-control/settings-and-configuration"
+        ]
+      }
+    },
+    {
+      "id": "security.uac-no-prompt",
+      "title": {
+        "en": "Give administrator permission without asking",
+        "es": "Dar permiso de administrador sin preguntar"
+      },
+      "desc": {
+        "en": "Programs that ask for administrator rights get them at once, with no prompt. User Account Control itself stays on, so Store apps keep working.",
+        "es": "Los programas que piden permisos de administrador los reciben al momento, sin preguntar. El Control de cuentas sigue activo, así que las aplicaciones de la Tienda funcionan."
+      },
+      "level": "optional",
+      "risk": "high",
+      "security": true,
+      "undo": "full",
+      "breaks": {
+        "en": "Any program you open, including a virus, can take over the whole PC without you noticing.",
+        "es": "Cualquier programa que abras, también un virus, puede hacerse con todo el PC sin que te enteres."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System",
+          "name": "ConsentPromptBehaviorAdmin",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Documented value: 0 = elevate without prompting. Microsoft: \"Use this option only in the most constrained environments\".",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/security/application-security/application-control/user-account-control/settings-and-configuration"
+        ]
+      }
+    },
+    {
+      "id": "security.memory-integrity",
+      "title": {
+        "en": "Turn off memory integrity to gain some speed in games",
+        "es": "Desactivar la integridad de memoria para ganar algo en juegos"
+      },
+      "desc": {
+        "en": "Turns off the check that isolates Windows drivers. The gain depends on the game and processor: often nothing, sometimes a few percent.",
+        "es": "Quita la comprobación que aísla los controladores de Windows. La mejora depende del juego y del procesador: a menudo nada, a veces unos pocos puntos."
+      },
+      "level": "optional",
+      "risk": "high",
+      "security": true,
+      "undo": "full",
+      "breaks": {
+        "en": "A faulty or malicious driver can take full control of Windows, and the block on known vulnerable drivers is weaker. Some anti-cheat systems may refuse to start the game.",
+        "es": "Un controlador defectuoso o malicioso puede tomar el control total de Windows, y se debilita el bloqueo de controladores vulnerables. Algún sistema antitrampas puede negarse a abrir el juego."
+      },
+      "restart": "reboot",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\DeviceGuard\\Scenarios\\HypervisorEnforcedCodeIntegrity",
+          "name": "Enabled",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Microsoft gives this value as the way to switch it off and has said it can cost performance in games. PCWorld measured mostly margin of error over 10 games, about 6% in the worst.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/security/hardware-security/enable-virtualization-based-protection-of-code-integrity",
+          "https://www.computerbase.de/2022-10/windows-11-gaming-performance-guide/",
+          "https://www.pcworld.com/article/541137/tested-does-windows-11-nuke-gaming-performance.html"
+        ]
+      }
+    },
+    {
+      "id": "security.vbs",
+      "title": {
+        "en": "Turn off virtualization-based security",
+        "es": "Desactivar la seguridad basada en virtualización"
+      },
+      "desc": {
+        "en": "Turns off the isolated area where Windows keeps its most delicate checks and passwords. Use it together with \"memory integrity\" if you want the most speed. It has no effect if it was locked in the firmware.",
+        "es": "Desactiva la zona aislada donde Windows guarda sus comprobaciones y contraseñas más delicadas. Úsalo junto con «integridad de memoria» si buscas la máxima velocidad. No tiene efecto si se bloqueó en el firmware."
+      },
+      "level": "optional",
+      "risk": "high",
+      "security": true,
+      "undo": "full",
+      "breaks": {
+        "en": "Credential theft and attacks on the Windows core become easier. Memory integrity and Credential Guard stop, and features that need them, such as Recall, may not work.",
+        "es": "Es más fácil robar credenciales y atacar el núcleo de Windows. Dejan de funcionar la integridad de memoria y Credential Guard, y puede que funciones que los necesitan, como Recall."
+      },
+      "restart": "reboot",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\DeviceGuard",
+          "name": "EnableVirtualizationBasedSecurity",
+          "kind": "DWord",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\DeviceGuard",
+          "name": "EnableVirtualizationBasedSecurity",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Policy \"Turn On Virtualization Based Security\" set to Disabled, and its local value. Microsoft documents that explicit values override the default and that a UEFI lock needs other steps.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/security/identity-protection/credential-guard/configure",
+          "https://learn.microsoft.com/en-us/windows/security/hardware-security/enable-virtualization-based-protection-of-code-integrity",
+          "https://www.computerbase.de/2022-10/windows-11-gaming-performance-guide/",
+          "https://www.pcworld.com/article/541137/tested-does-windows-11-nuke-gaming-performance.html"
+        ]
+      }
+    },
+    {
+      "id": "security.cpu-mitigations",
+      "title": {
+        "en": "Turn off the Spectre and Meltdown fixes",
+        "es": "Desactivar los parches de Spectre y Meltdown"
+      },
+      "desc": {
+        "en": "Turns off protections against processor flaws. Only noticeable on processors from about 2015 or earlier; on recent ones there is little to gain.",
+        "es": "Quita las protecciones contra fallos del procesador. Solo se nota en procesadores de 2015 o anteriores; en los recientes apenas se gana nada."
+      },
+      "level": "optional",
+      "risk": "high",
+      "security": true,
+      "undo": "full",
+      "breaks": {
+        "en": "A malicious program, or in the worst case a web page, could read passwords and keys from the memory of other programs.",
+        "es": "Un programa malicioso, o en el peor caso una página web, podría leer contraseñas y claves de la memoria de otros programas."
+      },
+      "restart": "reboot",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management",
+          "name": "FeatureSettingsOverride",
+          "kind": "DWord",
+          "value": 3
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Memory Management",
+          "name": "FeatureSettingsOverrideMask",
+          "kind": "DWord",
+          "value": 3
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Microsoft documents 3/3 as the value that disables them, and reports single-digit slowdowns on Skylake and later, larger ones on Haswell and earlier.",
+        "refs": [
+          "https://support.microsoft.com/en-us/topic/kb4073119-windows-client-guidance-for-it-pros-to-protect-against-silicon-based-microarchitectural-and-speculative-execution-side-channel-vulnerabilities-35820a8a-ae13-1299-88cc-357f104f5b11",
+          "https://www.microsoft.com/en-us/security/blog/2018/01/09/understanding-the-performance-impact-of-spectre-and-meltdown-mitigations-on-windows-systems/"
+        ]
+      }
+    },
+    {
+      "id": "security.auto-encryption",
+      "title": {
+        "en": "Do not let Windows encrypt the disk on its own",
+        "es": "Que Windows no cifre el disco por su cuenta"
+      },
+      "desc": {
+        "en": "Prevents automatic device encryption, which is on in most new installs with a Microsoft account. It does not decrypt a disk that is already encrypted, and you can still turn on BitLocker yourself.",
+        "es": "Impide el cifrado automático del dispositivo, activo en la mayoría de instalaciones nuevas con cuenta de Microsoft. No descifra un disco ya cifrado, y puedes activar BitLocker por tu cuenta."
+      },
+      "level": "optional",
+      "risk": "high",
+      "security": true,
+      "undo": "full",
+      "breaks": {
+        "en": "If the PC or its disk is stolen, whoever has it can read all your files without a password.",
+        "es": "Si te roban el PC o el disco, quien lo tenga puede leer todos tus archivos sin contraseña."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\BitLocker",
+          "name": "PreventDeviceEncryption",
+          "kind": "DWord",
+          "value": 1
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Microsoft documents this value and that 24H2 widened automatic encryption to far more PCs. It does not recommend it on PCs with Recall.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows-hardware/design/device-experiences/oem-bitlocker"
+        ]
+      }
+    },
+    {
+      "id": "security.allow-password-signin",
+      "title": {
+        "en": "Allow signing in with a password, or without one",
+        "es": "Permitir iniciar sesión con contraseña o sin ella"
+      },
+      "desc": {
+        "en": "Turns off \"only allow Windows Hello sign-in\" and brings back the box in netplwiz that lets Windows start without asking for a password. It does not turn on automatic sign-in by itself.",
+        "es": "Desactiva «permitir solo el inicio de sesión con Windows Hello» y devuelve la casilla de netplwiz que deja arrancar Windows sin pedir contraseña. Por sí solo no activa el inicio automático."
+      },
+      "level": "optional",
+      "risk": "medium",
+      "security": true,
+      "undo": "full",
+      "breaks": {
+        "en": "Your Microsoft account password works again on this PC, and it can be guessed or stolen, unlike a PIN tied to the device.",
+        "es": "La contraseña de tu cuenta de Microsoft vuelve a servir en este PC y, a diferencia de un PIN ligado al equipo, se puede adivinar o robar."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\PasswordLess\\Device",
+          "name": "DevicePasswordLessBuildVersion",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "observed",
+        "note": "Users confirm on Microsoft Q&A that 0 brings the netplwiz box back; the second page shows it is hidden by that Settings switch. The value is 2 on build 26300 with the switch on.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/answers/a/7173426",
+          "https://pureinfotech.com/fix-users-must-enter-name-password-option-missing-windows-10/"
+        ]
+      }
+    }
+  ],
+  "rejected": [
+    {
+      "targets": [
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows Defender|DisableAntiSpyware",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows Defender|DisableAntiVirus",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows Defender|DisableAntiSpyware",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows Defender|DisableAntiVirus"
+      ],
+      "why": "obsolete",
+      "reason": "Microsoft retired DisableAntiSpyware and DisableAntivirus as switches for Defender on client PCs; the names survive in the binaries, but Defender turns itself off only for another antivirus. Tamper Protection guards them too.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/windows-hardware/customize/desktop/unattend/security-malware-windows-defender-disableantispyware"
+      ]
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Real-Time Protection|DisableRealtimeMonitoring",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Spynet|SpynetReporting"
+      ],
+      "why": "not-a-change",
+      "reason": "Not dropped: security.defender-realtime and security.defender-cloud set these through the defender-policy procedure, because a plain write looks applied while Tamper Protection ignores it.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/defender-endpoint/tamper-protection-overview"
+      ]
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SOFTWARE\\Wow6432Node\\Policies\\Microsoft\\Windows Defender*"
+      ],
+      "why": "placebo",
+      "reason": "64-bit Defender reads the 64-bit policy key; the WOW6432Node copy is not its policy location."
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows Defender\\Features|*",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Services\\WdFilter\\Instances\\*"
+      ],
+      "why": "harmful",
+      "reason": "Switching off or working around Tamper Protection from outside is an evasion of protection. The user turns it off by hand in Windows Security, or it stays on.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/defender-endpoint/tamper-protection-overview"
+      ]
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Signature Updates|*"
+      ],
+      "why": "harmful",
+      "reason": "Never switched off while Defender stays on: these cut or delay virus definition updates, or the notice that they are out of date."
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Real-Time Protection|*"
+      ],
+      "why": "harmful",
+      "reason": "Partial cuts to real-time protection. DisableRealtimeMonitoring already decides the matter (security.defender-realtime); alone, each leaves a hole with no gain. Several names are in no policy of build 26300."
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Scan|*",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Policy Manager|*"
+      ],
+      "why": "harmful",
+      "reason": "Each hides a kind of file from scans (archives, network, scripts, heuristics) or only repeats a default. To make scans lighter use security.defender-light-scans."
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\MpEngine|*",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows Defender\\MpEngine|*"
+      ],
+      "why": "placebo",
+      "reason": "Zero is already the default for these cloud and engine options, or the value is a retired name (MpEnablePus is in no Defender file of build 26300)."
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\NIS*"
+      ],
+      "why": "placebo",
+      "reason": "Settings of the network inspection engine for servers and test labs; the retirement and throttle names are in no Defender file of build 26300."
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Reporting|DisableGenericRePorts"
+      ],
+      "why": "placebo",
+      "reason": "Documented as \"Configure Watson events\", but no file of Defender platform 4.18 on build 26300 contains the name, so nothing reads it.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-microsoftdefenderantivirus"
+      ]
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Reporting|*"
+      ],
+      "why": "placebo",
+      "reason": "Tracing options for support engineers, or the older twin of the Windows Security notification policy that security.quiet-notifications sets."
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\UX Configuration|*",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows Defender\\UX Configuration|*"
+      ],
+      "why": "out-of-scope",
+      "reason": "Hides Defender interface parts and restart notices without changing what it does. A pending restart after a cleaned infection must be seen."
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Windows Defender Exploit Guard\\*",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows Defender\\Windows defender Exploit Guard\\*",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows Defender\\Windows Defender\\*"
+      ],
+      "why": "placebo",
+      "reason": "Off by default on home PCs; writing 0 changes nothing."
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Exclusions|DisableAutoExclusions"
+      ],
+      "why": "placebo",
+      "reason": "Automatic exclusions exist only for server roles."
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows Defender|AllowFastServiceStartup",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows Defender|AllowFastService",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows Defender|ServiceKeepAlive",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows Defender|RandomizeScheduleTaskTimes",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows Defender|DisableLocalAdminMerge",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows Defender|FirstRunDisabled",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows Defender|HideExclusionsFromLocalAdmins"
+      ],
+      "why": "placebo",
+      "reason": "No effect a person would notice: service start priority, keep-alive, random scan times and merge rules for managed lists."
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows Defender|DisableRoutinelyTakingAction",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Threats*",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Remediation|*",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Quarantine|*"
+      ],
+      "why": "harmful",
+      "reason": "Defender would find threats and do nothing about them."
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Spynet|DisableBlockAtFirstSeen",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Spynet|LocalSettingOverrideSpynetReporting",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Spynet|DontReportInfectionInformation",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\SmartScreen|DontReportInfectionInformation"
+      ],
+      "why": "placebo",
+      "reason": "Unnecessary next to the policy: with no cloud protection there is no block at first sight, a set policy already wins over the local choice, and the report value belongs to the Malicious Software Removal Tool."
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Features|DisableCoreServiceECSIntegration"
+      ],
+      "why": "harmful",
+      "reason": "Turning this integration off stops Microsoft from sending urgent fixes for Defender faults between updates. Only the telemetry half is offered.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/defender-endpoint/microsoft-defender-core-service-overview"
+      ]
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows Defender\\*",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows Defender|*"
+      ],
+      "why": "not-a-change",
+      "reason": "Internal state that the Defender service writes and protects itself. The documented policy does the same job."
+    },
+    {
+      "targets": [
+        "service|SecurityHealthService",
+        "service|WdBoot",
+        "service|WdFilter",
+        "service|WdNisDrv",
+        "service|WdNisSvc",
+        "service|MsSecCore",
+        "service|MsSecFlt",
+        "service|MsSecWfp"
+      ],
+      "why": "harmful",
+      "reason": "These services and drivers are protected by Windows; changing them needs the rights of TrustedInstaller or a trick, which is a bypass. A half-disabled Defender also leaves Windows Security broken.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/defender-endpoint/tamper-protection-overview"
+      ]
+    },
+    {
+      "targets": [
+        "service|Sense"
+      ],
+      "why": "placebo",
+      "reason": "The Defender for Endpoint sensor only runs on PCs a company has enrolled; it is stopped everywhere else."
+    },
+    {
+      "targets": [
+        "service|SgrmAgent",
+        "service|SgrmBroker"
+      ],
+      "why": "obsolete",
+      "reason": "System Guard runtime monitor no longer exists on build 26300."
+    },
+    {
+      "targets": [
+        "service|webthreatdefsvc",
+        "service|webthreatdefusersvc"
+      ],
+      "why": "harmful",
+      "reason": "The documented policy (security.phishing-protection) turns the feature off cleanly; disabling its services does not add anything.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-webthreatdefense"
+      ]
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Services\\WinDefend|AutorunsDisabled",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Services\\Sense|AutorunsDisabled",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Services\\WdNisSvc|AutorunsDisabled"
+      ],
+      "why": "placebo",
+      "reason": "AutorunsDisabled is a bookkeeping name of the Sysinternals Autoruns tool; Windows does not read it."
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\WMI\\Autologger\\Defender*",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\WINEVT\\Channels\\Microsoft-Windows-Windows Defender*"
+      ],
+      "why": "harmful",
+      "reason": "Blinds the event logs used to notice an attack, for no gain."
+    },
+    {
+      "targets": [
+        "task|\\Microsoft\\Windows\\Windows Defender\\Windows Defender Cache Maintenance",
+        "task|\\Microsoft\\Windows\\Windows Defender\\Windows Defender Cleanup",
+        "task|\\Microsoft\\Windows\\Windows Defender\\Windows Defender Verification"
+      ],
+      "why": "harmful",
+      "reason": "Maintenance that keeps Defender itself healthy; it is not the scan."
+    },
+    {
+      "targets": [
+        "task|\\Microsoft\\Windows\\ExploitGuard*"
+      ],
+      "why": "placebo",
+      "reason": "Applies exploit protection sent by a company management server; on other PCs there is nothing to apply."
+    },
+    {
+      "targets": [
+        "task|\\Microsoft\\Windows\\AppID\\SmartScreenSpecific"
+      ],
+      "why": "obsolete",
+      "reason": "The task does not exist on build 26300."
+    },
+    {
+      "targets": [
+        "task|\\Microsoft\\Windows\\Defender*",
+        "task|\\Microsoft\\Windows\\DeviceGuard*",
+        "task|\\Microsoft\\Windows\\Windows Defender"
+      ],
+      "why": "not-a-change",
+      "reason": "WMI class names and folder names caught by the extraction, not scheduled tasks."
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows Defender Security Center\\Notifications|DisableNotifications"
+      ],
+      "why": "harmful",
+      "reason": "Hides every threat warning, so an infection goes unseen; Tamper Protection also guards notifications. security.quiet-notifications removes only the unimportant ones.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/defender-endpoint/tamper-protection-overview",
+        "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-windowsdefendersecuritycenter"
+      ]
+    },
+    {
+      "targets": [
+        "reg|HKCU\\Software\\Policies\\Microsoft\\Windows Defender Security Center\\*",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows Defender Security Center\\*"
+      ],
+      "why": "placebo",
+      "reason": "The policy is documented for the machine only; the per-user copy and the key of the app itself are not policy locations.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-windowsdefendersecuritycenter"
+      ]
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows Defender Security Center\\*"
+      ],
+      "why": "out-of-scope",
+      "reason": "Only hides pages of the Windows Security app or locks its settings. It removes nothing and makes the state of the PC harder to see.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-windowsdefendersecuritycenter"
+      ]
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Security Center|AntiVirusOverride",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Security Center|FirewallOverride",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Security Center|FirstRunDisabled"
+      ],
+      "why": "obsolete",
+      "reason": "Windows XP era overrides of Security Center; no file of build 26300 contains them."
+    },
+    {
+      "targets": [
+        "reg|HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run|Windows Defender",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run|WindowsDefender",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\StartupApproved\\Run|Windows Defender"
+      ],
+      "why": "obsolete",
+      "reason": "Startup entries of the Windows 8 and early Windows 10 Defender window, which no longer exists."
+    },
+    {
+      "targets": [
+        "reg|HK*\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run|SecurityHealth",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\StartupApproved\\Run|SecurityHealth"
+      ],
+      "why": "harmful",
+      "reason": "Deleting the startup entry of the Windows Security icon is a cruder way of hiding it; the documented policy in security.tray-icon does it and can be undone."
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\WTDS\\*"
+      ],
+      "why": "not-a-change",
+      "reason": "State the Windows Security app writes for itself, or the switches behind the policy already used in security.phishing-protection.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-webthreatdefense"
+      ]
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WTDS\\Components|NotifyMalicious",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WTDS\\Components|NotifyPasswordReuse",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WTDS\\Components|NotifyUnsafeApp"
+      ],
+      "why": "placebo",
+      "reason": "Off unless set; security.phishing-protection turns the whole feature off.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-webthreatdefense"
+      ]
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\SmartScreen|ConfigureAppInstall*"
+      ],
+      "why": "placebo",
+      "reason": "Installing from anywhere is already the default; only someone who chose the restriction has another value.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-smartscreen"
+      ]
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\System|ShellSmartScreenLevel"
+      ],
+      "why": "not-a-change",
+      "reason": "Chooses between warning and blocking while SmartScreen is on; it means nothing once it is off, and \"Warn\" is the default."
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Attachments|SaveZoneInformation",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Attachments|ScanWithAntiVirus",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Attachments|Main Criteria"
+      ],
+      "why": "placebo",
+      "reason": "Zone marking and antivirus calls are documented as per-user policies only; the HKCU value in security.download-mark does the job. Not calling the antivirus is already the default.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-attachmentmanager"
+      ]
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System|EnableLUA"
+      ],
+      "why": "harmful",
+      "reason": "Turns User Account Control off completely: every program runs as administrator all the time and Windows warns that security is reduced. security.uac-no-prompt removes the questions without that.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/windows/security/application-security/application-control/user-account-control/settings-and-configuration"
+      ]
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System|EnableInstallerDetection"
+      ],
+      "why": "harmful",
+      "reason": "Old installers would fail instead of asking for permission.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/windows/security/application-security/application-control/user-account-control/settings-and-configuration"
+      ]
+    },
+    {
+      "targets": [
+        "service|mpssvc",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\WindowsFirewall\\*|EnableFirewall"
+      ],
+      "why": "harmful",
+      "reason": "The firewall and its service are never switched off: other parts of Windows depend on it and it is what keeps the PC closed to the network."
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\WindowsFirewall\\*Logging|*"
+      ],
+      "why": "out-of-scope",
+      "reason": "Firewall logging for administrators."
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\CI\\Config|VulnerableDriverBlocklistEnable"
+      ],
+      "why": "harmful",
+      "reason": "Turns off the list of drivers known to be used in attacks, which is part of code signing checks. It is on by default.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/windows/security/hardware-security/enable-virtualization-based-protection-of-code-integrity"
+      ]
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\DeviceGuard*",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\CI\\State|HVCIEnabled",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\DeviceGuard|*"
+      ],
+      "why": "not-a-change",
+      "reason": "State written by Windows, or UEFI lock and hardware requirements that only matter while the feature is on. Clearing \"Locked\" in the registry does not remove a real UEFI lock.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/windows/security/hardware-security/enable-virtualization-based-protection-of-code-integrity",
+        "https://learn.microsoft.com/en-us/windows/security/identity-protection/credential-guard/configure"
+      ]
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel|MitigationOptions",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\kernel|MitigationAuditOptions"
+      ],
+      "why": "harmful",
+      "reason": "Undocumented bytes that switch off exploit protection (CFG, DEP, ASLR) for the whole system; games with anti-cheat need CFG."
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Virtualization|MinVmVersionForCpuBasedMitigations"
+      ],
+      "why": "out-of-scope",
+      "reason": "Only for Hyper-V hosts running virtual machines from very old hosts.",
+      "refs": [
+        "https://support.microsoft.com/en-us/topic/kb4073119-windows-client-guidance-for-it-pros-to-protect-against-silicon-based-microarchitectural-and-speculative-execution-side-channel-vulnerabilities-35820a8a-ae13-1299-88cc-357f104f5b11"
+      ]
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Lsa|RunAsPPLBoot",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Lsa|LsaCfgFlags"
+      ],
+      "why": "harmful",
+      "reason": "Turns off protection of the process that holds the passwords, for no measurable gain.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/windows/security/identity-protection/credential-guard/configure"
+      ]
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Lsa|LsaConfigFlags"
+      ],
+      "why": "placebo",
+      "reason": "Misspelt name; no file of build 26300 contains it."
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Lsa|NoLMHash",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Lsa|RestrictAnonymousSAM",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Services\\LanmanServer\\Parameters|RestrictNullSessAccess",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\SecurityProviders\\Wdigest|UseLogonCredential"
+      ],
+      "why": "obsolete",
+      "reason": "Already the default on every supported Windows (checked on build 26300, or stated by Microsoft for WDigest).",
+      "refs": [
+        "https://techcommunity.microsoft.com/blog/Microsoft-Security-Baselines/windows-11-version-25h2-security-baseline/4456231"
+      ]
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Services\\LanmanServer\\Parameters|IRPStackSize",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Services\\LanmanServer\\Parameters|autodisconnect",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Services\\LanmanServer\\Parameters|EnableOplocks",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Services\\LanmanServer\\Parameters|SharingViolationDelay",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Services\\LanmanServer\\Parameters|SharingViolationRetries",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Services\\LanmanServer\\Parameters|Size",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Services\\LanmanWorkstation\\Parameters|DisableBandwidthThrottling",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Services\\LanmanWorkstation\\Parameters|DirectoryCacheEntriesMax",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Services\\LanmanWorkstation\\Parameters|FileInfoCacheEntriesMax",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Services\\LanmanWorkstation\\Parameters|FileNotFoundCacheEntriesMax"
+      ],
+      "why": "placebo",
+      "reason": "File server tuning from the Windows 2000 and XP years; no effect on a home PC has been shown."
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Services\\LanmanServer\\Parameters|SMBv1"
+      ],
+      "why": "placebo",
+      "reason": "Not the documented name: the server value is SMB1. Removing the feature (security.smb1) covers client and server.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/windows-server/storage/file-server/troubleshoot/detect-enable-and-disable-smbv1-v2-v3"
+      ]
+    },
+    {
+      "targets": [
+        "service|LanmanWorkstation",
+        "service|mrxsmb",
+        "service|mrxsmb20"
+      ],
+      "why": "harmful",
+      "reason": "Without the network client you cannot open any shared folder or network drive, and Remote Desktop configuration depends on it. Only the server half is offered (security.file-sharing).",
+      "refs": [
+        "https://learn.microsoft.com/en-us/windows-server/security/windows-services/security-guidelines-for-disabling-system-services-in-windows-server"
+      ]
+    },
+    {
+      "targets": [
+        "service|NetBT",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\services\\NetBT\\Parameters\\Interfaces*"
+      ],
+      "why": "harmful",
+      "reason": "Disabling the driver is a blunt way to stop NetBIOS name lookups; security.netbios-names does it with the policy Microsoft uses in its own baseline."
+    },
+    {
+      "targets": [
+        "service|AppIDSvc",
+        "service|applockerfltr"
+      ],
+      "why": "not-a-change",
+      "reason": "Tools start this service to repair Windows Update or for app control. It starts only when needed."
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\SecurityProviders\\SCHANNEL*",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Cryptography\\*"
+      ],
+      "why": "out-of-scope",
+      "reason": "Protocol and cipher choices for servers. Current Windows already picks safe ones, and wrong values break websites and mail."
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WindowsUpdate|SetDisableUXWUAccess"
+      ],
+      "why": "harmful",
+      "reason": "Removes \"Check for updates\" from Settings, so the user can no longer install security fixes by hand."
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SOFTWARE\\Microsoft\\WindowsMitigation|UserPreference"
+      ],
+      "why": "out-of-scope",
+      "reason": "Undocumented store of the \"recommended troubleshooting\" choice in Settings; tools disagree on the value. The documented policy is TroubleshootingAllowRecommendations.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-troubleshooting"
+      ]
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows Photo Viewer\\Capabilities\\FileAssociations|*",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Applets\\Paint\\Capabilities\\FileAssociations|*"
+      ],
+      "why": "out-of-scope",
+      "reason": "Not a security matter: brings back an old image viewer or editor as a choice in \"Open with\". See docs/research/security.md for the exact values if another area wants it."
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SOFTWARE\\*VolumeCaches\\Thumbnail Cache|Autorun",
+        "reg|HKLM\\SOFTWARE\\WOW6432Node\\Microsoft\\Windows\\CurrentVersion\\Explorer\\VolumeCaches\\Thumbnail Cache|Autorun"
+      ],
+      "why": "out-of-scope",
+      "reason": "Not a security matter (\"Autorun\" here is a disk cleanup flag that keeps thumbnails). Only how-to pages describe it, nobody measured it, and Microsoft does not document the value."
+    },
+    {
+      "targets": [
+        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Ext\\Settings\\{2781761E-28E1-4109-99FE-B9D127C57AFE}|Disable Defender Antivirus UAC AMSI provider",
+        "reg|HKCU\\Software\\Policies\\Microsoft\\Windows Defender Security Center\\Notifications|hasLabel",
+        "reg|HKLM\\Software\\Classes\\CLSID\\{DDECE4B2-979F-4CDB-9F58-B036FE5A510C}|Disable Defender Firewall",
+        "reg|HKLM\\SOFTWARE\\Classes\\WOW6432Node\\Interface\\{024E9756-BA6C-4ad1-8321-87BAE78FD0E3}|Disable Defender Shell Service",
+        "reg|HKLM\\Software\\Microsoft\\Windows Defender Security Center\\Notifications|hasLabel",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\PasswordLess\\Device|hasLabel",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\ShellServiceObjects\\{F56F6FDD-AA9D-4618-A949-C1B91AF43B1A}|Disable Defender Firewall Control Panel applet",
+        "reg|HKLM\\Software\\Policies\\Microsoft\\Windows Defender Security Center\\Notifications|hasLabel",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows Defender Security Center|EnabledV9",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\BitLocker|hasLabel",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\CI\\Config|EnabledV9",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\CI\\Policy|hasLabel",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\DeviceGuard\\Scenarios\\HypervisorEnforcedCodeIntegrity|hasLabel",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\DeviceGuard|hasLabel",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Remote Assistance|hasLabel",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\SafeBoot\\Network\\WinDefend|Disable Defender Antivirus service always-on state",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Services\\MsSecCore|MsSecCore *",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Services\\MsSecFlt|MsSecFlt *",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Services\\MsSecWfp|MsSecWfp *",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Services\\SgrmAgent|SgrmAgent *",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Services\\SgrmBroker|SgrmBroker *",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Services\\WdBoot|WdBoot *",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Services\\WdFilter|WdFilter *",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Services\\WdNisDrv|WdNisDrv *",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Services\\WdNisSvc|WdNisSvc *",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Services\\webthreatdefsvc|webthreatdefsvc *",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Services\\webthreatdefusersvc|webthreatdefusersvc *",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Services\\SecurityHealthService|SecurityHealthService",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows Script Host|Settings"
+      ],
+      "why": "not-a-change",
+      "reason": "Labels, comments and existence checks caught by the extraction."
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\CI\\Policy|VerifiedAndReputablePolicyState"
+      ],
+      "why": "harmful",
+      "reason": "Smart App Control is switched off by hand in Windows Security > App & browser control. The registry method Microsoft documents (testing only) edits the hives offline from recovery, including a protected copy of this value: that is working around a protection. A plain live write is not documented to work.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/windows/apps/develop/smart-app-control/test-your-app-with-smart-app-control",
+        "https://support.microsoft.com/windows/smart-app-control-faq-285ea03d-fa88-4d56-882e-6698afdb7003"
+      ]
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Svchost|WebThreatDefense",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Ubpm|CriticalMaintenance_Defender*"
+      ],
+      "why": "harmful",
+      "reason": "Removes the plumbing of phishing protection and of Defender maintenance instead of using the documented switches."
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Services\\LanmanServer\\Parameters|AutoShareServer"
+      ],
+      "why": "placebo",
+      "reason": "Only for the Server editions; on client Windows the value is AutoShareWks (security.admin-shares).",
+      "refs": [
+        "https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/remove-administrative-shares"
+      ]
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SOFTWARE\\Microsoft\\WINDOWS\\DWM|InkGPUAccelOverrideVendorWhitelist",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Services\\DXGKrnl|DxgkCddSyncGPUAccess",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Services\\pci\\Parameters|ASPMOptOut"
+      ],
+      "why": "out-of-scope",
+      "reason": "Graphics and PCI power settings that landed in this list by name only."
+    }
+  ]
+}

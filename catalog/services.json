@@ -1,0 +1,2299 @@
+{
+  "area": "services",
+  "title": {
+    "en": "Services and background tasks",
+    "es": "Servicios y tareas en segundo plano"
+  },
+  "entries": [
+    {
+      "id": "services.printing",
+      "title": {
+        "en": "Turn off printing completely",
+        "es": "Desactivar la impresión por completo"
+      },
+      "desc": {
+        "en": "Stops the print spooler and its helpers. Only for a PC that never prints.",
+        "es": "Detiene la cola de impresión y sus auxiliares. Solo para un PC que nunca imprime."
+      },
+      "level": "optional",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "breaks": {
+        "en": "No printing of any kind, including cable printers and \"Microsoft Print to PDF\"; the printer list is empty.",
+        "es": "No se puede imprimir nada, ni con impresora por cable ni con «Microsoft Print to PDF»; la lista de impresoras queda vacía."
+      },
+      "restart": "reboot",
+      "actions": [
+        {
+          "type": "service",
+          "name": "Spooler",
+          "startup": "Disabled"
+        },
+        {
+          "type": "service",
+          "name": "PrintNotify",
+          "startup": "Disabled"
+        },
+        {
+          "type": "service",
+          "name": "PrintWorkflowUserSvc",
+          "startup": "Disabled"
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Microsoft: with the spooler stopped you cannot print or see printers; OK to disable if not a print server.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows-server/security/windows-services/security-guidelines-for-disabling-system-services-in-windows-server",
+          "https://learn.microsoft.com/en-us/windows/application-management/per-user-services-in-windows"
+        ]
+      }
+    },
+    {
+      "id": "services.bluetooth",
+      "title": {
+        "en": "Turn off Bluetooth",
+        "es": "Desactivar el Bluetooth"
+      },
+      "desc": {
+        "en": "Disables the Bluetooth services. Only for people who use no Bluetooth device at all.",
+        "es": "Desactiva los servicios de Bluetooth. Solo si no usas ningún aparato Bluetooth."
+      },
+      "level": "optional",
+      "risk": "high",
+      "security": false,
+      "undo": "full",
+      "breaks": {
+        "en": "Bluetooth headphones, mice, keyboards and gamepads stop working. If your only mouse or keyboard is Bluetooth, you lose it.",
+        "es": "Dejan de funcionar los auriculares, ratones, teclados y mandos Bluetooth. Si tu único ratón o teclado es Bluetooth, te quedas sin él."
+      },
+      "restart": "reboot",
+      "actions": [
+        {
+          "type": "service",
+          "name": "bthserv",
+          "startup": "Disabled"
+        },
+        {
+          "type": "service",
+          "name": "BTAGService",
+          "startup": "Disabled"
+        },
+        {
+          "type": "service",
+          "name": "BthAvctpSvc",
+          "startup": "Disabled"
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Microsoft: without the Bluetooth Support Service paired devices may stop working; BTAGService and BthAvctpSvc are the Bluetooth audio services.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows-server/security/windows-services/security-guidelines-for-disabling-system-services-in-windows-server"
+        ]
+      }
+    },
+    {
+      "id": "services.phone",
+      "title": {
+        "en": "Disconnect the PC from your phone",
+        "es": "Desvincular el PC del teléfono"
+      },
+      "desc": {
+        "en": "Blocks Phone Link and \"continue on PC\", and disables the telephony and SMS routing services.",
+        "es": "Bloquea Enlace Móvil y «continuar en el PC», y desactiva los servicios de telefonía y de SMS."
+      },
+      "level": "strong",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "breaks": {
+        "en": "Phone Link stops working, and some calling (VoIP) apps may not be able to make calls.",
+        "es": "Enlace Móvil deja de funcionar y algunas apps de llamadas (VoIP) pueden no poder llamar."
+      },
+      "restart": "reboot",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\System",
+          "name": "EnableMmx",
+          "kind": "DWord",
+          "value": 0
+        },
+        {
+          "type": "service",
+          "name": "PhoneSvc",
+          "startup": "Disabled"
+        },
+        {
+          "type": "service",
+          "name": "SmsRouter",
+          "startup": "Disabled"
+        },
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Mobility",
+          "name": "OptedIn",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Policy \"Phone-PC linking on this device\" (EnableMMX) blocks linking; PhoneSvc manages telephony state and is used by VoIP apps.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-grouppolicy",
+          "https://learn.microsoft.com/en-us/windows-server/security/windows-services/security-guidelines-for-disabling-system-services-in-windows-server",
+          "https://learn.microsoft.com/en-us/windows-server/remote/remote-desktop-services/rds-vdi-recommendations-2004"
+        ]
+      }
+    },
+    {
+      "id": "services.smart-card",
+      "title": {
+        "en": "Turn off smart cards",
+        "es": "Desactivar las tarjetas inteligentes"
+      },
+      "desc": {
+        "en": "Disables smart card reading. It saves nothing on a PC without a card reader.",
+        "es": "Desactiva la lectura de tarjetas inteligentes. En un PC sin lector no ahorra nada."
+      },
+      "level": "optional",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "breaks": {
+        "en": "ID cards with a chip (DNIe), company badges and bank or signing cards stop working.",
+        "es": "Dejan de funcionar el DNI electrónico, las tarjetas de empresa y las tarjetas de firma o bancarias."
+      },
+      "restart": "reboot",
+      "actions": [
+        {
+          "type": "service",
+          "name": "SCardSvr",
+          "startup": "Disabled"
+        },
+        {
+          "type": "service",
+          "name": "ScDeviceEnum",
+          "startup": "Disabled"
+        },
+        {
+          "type": "service",
+          "name": "SCPolicySvc",
+          "startup": "Disabled"
+        },
+        {
+          "type": "service",
+          "name": "CertPropSvc",
+          "startup": "Disabled"
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Microsoft: without the Smart Card service the computer cannot read smart cards.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows-server/security/windows-services/security-guidelines-for-disabling-system-services-in-windows-server"
+        ]
+      }
+    },
+    {
+      "id": "services.biometrics",
+      "title": {
+        "en": "Turn off fingerprint and face sign-in",
+        "es": "Desactivar el inicio de sesión con huella o cara"
+      },
+      "desc": {
+        "en": "Disables the Windows biometric service. You sign in with your PIN or password.",
+        "es": "Desactiva el servicio de biometría de Windows. Entrarás con tu PIN o contraseña."
+      },
+      "level": "optional",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "breaks": {
+        "en": "Windows Hello fingerprint and face stop working. PIN and password keep working.",
+        "es": "Windows Hello con huella y cara deja de funcionar. El PIN y la contraseña siguen funcionando."
+      },
+      "restart": "reboot",
+      "actions": [
+        {
+          "type": "service",
+          "name": "WbioSrvc",
+          "startup": "Disabled"
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "The Windows Biometric Service is what captures and compares biometric data.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows-server/security/windows-services/security-guidelines-for-disabling-system-services-in-windows-server"
+        ]
+      }
+    },
+    {
+      "id": "services.wallet-payments",
+      "title": {
+        "en": "Turn off wallet and NFC payments",
+        "es": "Desactivar la cartera y los pagos NFC"
+      },
+      "desc": {
+        "en": "Disables the wallet and contactless secure element services. Both only run when something asks for them.",
+        "es": "Desactiva los servicios de la cartera y de los pagos sin contacto. Solo se ejecutan cuando algo los pide."
+      },
+      "level": "strong",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "breaks": {
+        "en": "Apps that pay or read through NFC or a secure element stop working.",
+        "es": "Las apps que pagan o leen mediante NFC o un elemento seguro dejan de funcionar."
+      },
+      "restart": "reboot",
+      "actions": [
+        {
+          "type": "service",
+          "name": "WalletService",
+          "startup": "Disabled"
+        },
+        {
+          "type": "service",
+          "name": "SEMgrSvc",
+          "startup": "Disabled"
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Microsoft marks WalletService as OK to disable and lists Payments and NFC/SE Manager in its VDI guide.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows-server/security/windows-services/security-guidelines-for-disabling-system-services-in-windows-server",
+          "https://learn.microsoft.com/en-us/windows-server/remote/remote-desktop-services/rds-vdi-recommendations-2004"
+        ]
+      }
+    },
+    {
+      "id": "services.sensors",
+      "title": {
+        "en": "Turn off light and motion sensor monitoring",
+        "es": "Desactivar la vigilancia de sensores de luz y movimiento"
+      },
+      "desc": {
+        "en": "Disables the sensor monitoring service used on laptops and tablets.",
+        "es": "Desactiva el servicio que vigila los sensores en portátiles y tabletas."
+      },
+      "level": "optional",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "breaks": {
+        "en": "The screen brightness no longer adjusts by itself.",
+        "es": "El brillo de la pantalla deja de ajustarse solo."
+      },
+      "restart": "reboot",
+      "actions": [
+        {
+          "type": "service",
+          "name": "SensrSvc",
+          "startup": "Disabled"
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Microsoft: with it stopped the display brightness no longer adapts to the light.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows-server/security/windows-services/security-guidelines-for-disabling-system-services-in-windows-server"
+        ]
+      }
+    },
+    {
+      "id": "services.mail-calendar-sync",
+      "title": {
+        "en": "Stop mail, contacts and calendar sync services",
+        "es": "Detener la sincronización de correo, contactos y calendario"
+      },
+      "desc": {
+        "en": "Disables the per-user services that store and sync mail, contacts and calendar for Windows apps.",
+        "es": "Desactiva los servicios por usuario que guardan y sincronizan correo, contactos y calendario para las apps de Windows."
+      },
+      "level": "strong",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "breaks": {
+        "en": "Windows apps that use your contacts or calendar stop syncing them, and contacts can disappear from search.",
+        "es": "Las apps de Windows que usan tus contactos o calendario dejan de sincronizarlos y los contactos pueden no salir al buscar."
+      },
+      "restart": "reboot",
+      "actions": [
+        {
+          "type": "service",
+          "name": "OneSyncSvc",
+          "startup": "Disabled"
+        },
+        {
+          "type": "service",
+          "name": "PimIndexMaintenanceSvc",
+          "startup": "Disabled"
+        },
+        {
+          "type": "service",
+          "name": "UnistoreSvc",
+          "startup": "Disabled"
+        },
+        {
+          "type": "service",
+          "name": "UserDataSvc",
+          "startup": "Disabled"
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Microsoft documents what each template does and that apps using this data may not work without them.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/application-management/per-user-services-in-windows",
+          "https://learn.microsoft.com/en-us/windows-server/remote/remote-desktop-services/rds-vdi-recommendations-2004"
+        ]
+      }
+    },
+    {
+      "id": "services.cross-device",
+      "title": {
+        "en": "Turn off \"continue on another device\" and nearby sharing",
+        "es": "Desactivar «continuar en otro dispositivo» y compartir con cercanos"
+      },
+      "desc": {
+        "en": "Stops this PC from being discovered by your other devices and turns off Nearby sharing.",
+        "es": "Este PC deja de ser visible para tus otros dispositivos y se apaga Compartir con cercanos."
+      },
+      "level": "strong",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "breaks": {
+        "en": "Nearby sharing and resuming activities between your devices stop working.",
+        "es": "Dejan de funcionar Compartir con cercanos y retomar actividades entre tus dispositivos."
+      },
+      "restart": "reboot",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\System",
+          "name": "EnableCdp",
+          "kind": "DWord",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\CDP",
+          "name": "CdpSessionUserAuthzPolicy",
+          "kind": "DWord",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\CDP",
+          "name": "RomeSdkChannelUserAuthzPolicy",
+          "kind": "DWord",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\CDP",
+          "name": "NearShareChannelUserAuthzPolicy",
+          "kind": "DWord",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\CDP\\SettingsPage",
+          "name": "NearShareChannelUserAuthzPolicy",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Policy \"Continue experiences on this device\" (EnableCDP) makes the device undiscoverable; the HKCU values are the Settings toggles.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-grouppolicy"
+        ]
+      }
+    },
+    {
+      "id": "services.connected-devices",
+      "title": {
+        "en": "Disable the Connected Devices services",
+        "es": "Desactivar los servicios de dispositivos conectados"
+      },
+      "desc": {
+        "en": "Disables the background services behind device discovery and cross-device features. One of them starts with Windows.",
+        "es": "Desactiva los servicios en segundo plano de la detección y las funciones entre dispositivos. Uno arranca con Windows."
+      },
+      "level": "extreme",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "breaks": {
+        "en": "Phone, console and nearby-device features stop. Some users report that Night light settings stop responding.",
+        "es": "Se pierden las funciones con móvil, consola y dispositivos cercanos. Hay quien indica que la Luz nocturna deja de responder."
+      },
+      "restart": "reboot",
+      "actions": [
+        {
+          "type": "service",
+          "name": "CDPSvc",
+          "startup": "Disabled"
+        },
+        {
+          "type": "service",
+          "name": "CDPUserSvc",
+          "startup": "Disabled"
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Microsoft marks CDPUserSvc as OK to disable and lists both in its VDI guide.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows-server/security/windows-services/security-guidelines-for-disabling-system-services-in-windows-server",
+          "https://learn.microsoft.com/en-us/windows-server/remote/remote-desktop-services/rds-vdi-recommendations-2004",
+          "https://learn.microsoft.com/en-us/windows/application-management/per-user-services-in-windows"
+        ]
+      }
+    },
+    {
+      "id": "services.mobile-hotspot",
+      "title": {
+        "en": "Turn off mobile hotspot and internet sharing",
+        "es": "Desactivar la zona con cobertura inalámbrica y compartir Internet"
+      },
+      "desc": {
+        "en": "Disables the services that share this PC's connection with other devices.",
+        "es": "Desactiva los servicios que comparten la conexión de este PC con otros dispositivos."
+      },
+      "level": "optional",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "breaks": {
+        "en": "Mobile hotspot stops working, and virtual machines or sandboxes that share your connection can lose the network.",
+        "es": "Deja de funcionar la zona con cobertura inalámbrica, y las máquinas virtuales o el espacio aislado que comparten tu conexión pueden quedarse sin red."
+      },
+      "restart": "reboot",
+      "actions": [
+        {
+          "type": "service",
+          "name": "icssvc",
+          "startup": "Disabled"
+        },
+        {
+          "type": "service",
+          "name": "SharedAccess",
+          "startup": "Disabled"
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Microsoft describes icssvc (hotspot) and marks it OK to disable.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows-server/security/windows-services/security-guidelines-for-disabling-system-services-in-windows-server",
+          "https://learn.microsoft.com/en-us/windows-server/remote/remote-desktop-services/rds-vdi-recommendations-2004"
+        ]
+      }
+    },
+    {
+      "id": "services.scanners",
+      "title": {
+        "en": "Turn off scanners and camera import",
+        "es": "Desactivar escáneres e importación desde cámaras"
+      },
+      "desc": {
+        "en": "Disables Windows Image Acquisition, the layer scanners use.",
+        "es": "Desactiva Adquisición de imágenes de Windows (WIA), que es lo que usan los escáneres."
+      },
+      "level": "optional",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "breaks": {
+        "en": "Scanners and multifunction printers can no longer scan.",
+        "es": "Los escáneres y las impresoras multifunción dejan de escanear."
+      },
+      "restart": "reboot",
+      "actions": [
+        {
+          "type": "service",
+          "name": "StiSvc",
+          "startup": "Disabled"
+        },
+        {
+          "type": "service",
+          "name": "WiaRpc",
+          "startup": "Disabled"
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Microsoft: WIA provides image acquisition for scanners and cameras; OK to disable.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows-server/security/windows-services/security-guidelines-for-disabling-system-services-in-windows-server"
+        ]
+      }
+    },
+    {
+      "id": "services.network-discovery",
+      "title": {
+        "en": "Turn off network discovery",
+        "es": "Desactivar la detección de red"
+      },
+      "desc": {
+        "en": "Disables the services that find other devices on your network and make this PC visible to them.",
+        "es": "Desactiva los servicios que buscan otros equipos de tu red y hacen visible el tuyo."
+      },
+      "level": "optional",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "breaks": {
+        "en": "Network folders, printers and TVs stop appearing on their own; some apps cannot cast or open router ports (UPnP).",
+        "es": "Las carpetas, impresoras y teles de la red dejan de aparecer solas; algunas apps no podrán enviar a la tele ni abrir puertos del router (UPnP)."
+      },
+      "restart": "reboot",
+      "actions": [
+        {
+          "type": "service",
+          "name": "fdPHost",
+          "startup": "Disabled"
+        },
+        {
+          "type": "service",
+          "name": "FDResPub",
+          "startup": "Disabled"
+        },
+        {
+          "type": "service",
+          "name": "SSDPSRV",
+          "startup": "Disabled"
+        },
+        {
+          "type": "service",
+          "name": "upnphost",
+          "startup": "Disabled"
+        },
+        {
+          "type": "service",
+          "name": "lmhosts",
+          "startup": "Disabled"
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Microsoft: stopping Function Discovery Provider Host stops finding network devices and resources.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows-server/security/windows-services/security-guidelines-for-disabling-system-services-in-windows-server"
+        ]
+      }
+    },
+    {
+      "id": "services.link-tracking",
+      "title": {
+        "en": "Stop tracking moved files for shortcuts",
+        "es": "Dejar de seguir archivos movidos para los accesos directos"
+      },
+      "desc": {
+        "en": "Disables Distributed Link Tracking, which runs from startup to repair shortcuts when their target moves.",
+        "es": "Desactiva el seguimiento de vínculos distribuidos, que corre desde el arranque para reparar accesos directos cuando se mueve el archivo."
+      },
+      "level": "extreme",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "breaks": {
+        "en": "A shortcut to a file you moved may no longer find it.",
+        "es": "Un acceso directo a un archivo que has movido puede no encontrarlo."
+      },
+      "restart": "reboot",
+      "actions": [
+        {
+          "type": "service",
+          "name": "TrkWks",
+          "startup": "Disabled"
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Microsoft: the service maintains links between NTFS files within a computer or across a network.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows-server/security/windows-services/security-guidelines-for-disabling-system-services-in-windows-server"
+        ]
+      }
+    },
+    {
+      "id": "services.ip-helper",
+      "title": {
+        "en": "Disable IP Helper",
+        "es": "Desactivar el Asistente IP"
+      },
+      "desc": {
+        "en": "Disables IPv6 transition tunnels and local port forwarding. Normal wired and Wi-Fi networking is not affected.",
+        "es": "Desactiva los túneles de transición a IPv6 y el reenvío de puertos local. La red normal por cable o Wi-Fi no cambia."
+      },
+      "level": "extreme",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "breaks": {
+        "en": "Xbox multiplayer and party chat, \"netsh portproxy\" forwarding and some VPN or corporate tunnels can stop working.",
+        "es": "Pueden fallar el multijugador y el chat de Xbox, el reenvío con «netsh portproxy» y algunas VPN o túneles de empresa."
+      },
+      "restart": "reboot",
+      "actions": [
+        {
+          "type": "service",
+          "name": "iphlpsvc",
+          "startup": "Disabled"
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Microsoft describes IP Helper as providing tunnel connectivity using IPv6 transition technologies.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows-server/security/windows-services/security-guidelines-for-disabling-system-services-in-windows-server"
+        ]
+      }
+    },
+    {
+      "id": "services.push-notifications",
+      "title": {
+        "en": "Disable app notifications at the service level",
+        "es": "Desactivar las notificaciones de apps desde el servicio"
+      },
+      "desc": {
+        "en": "Disables the notification services completely, not just their pop-ups.",
+        "es": "Desactiva por completo los servicios de notificaciones, no solo sus avisos."
+      },
+      "level": "optional",
+      "risk": "high",
+      "security": false,
+      "undo": "full",
+      "breaks": {
+        "en": "No app can notify you (mail, chat, calendar, alarms of some apps), and parts of Settings or the notification panel may misbehave.",
+        "es": "Ninguna app podrá avisarte (correo, chat, calendario, alarmas de algunas apps) y partes de Configuración o del panel de notificaciones pueden fallar."
+      },
+      "restart": "reboot",
+      "actions": [
+        {
+          "type": "service",
+          "name": "WpnService",
+          "startup": "Disabled"
+        },
+        {
+          "type": "service",
+          "name": "WpnUserService",
+          "startup": "Disabled"
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Microsoft: these services host the platform for local and push notifications.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/application-management/per-user-services-in-windows"
+        ]
+      }
+    },
+    {
+      "id": "services.storage-sense-off",
+      "title": {
+        "en": "Turn off Storage Sense",
+        "es": "Desactivar el Sensor de almacenamiento"
+      },
+      "desc": {
+        "en": "Windows stops cleaning files on its own. You can no longer turn Storage Sense on while this is set.",
+        "es": "Windows deja de limpiar archivos por su cuenta. Mientras esté así no podrás activar el Sensor de almacenamiento."
+      },
+      "level": "optional",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "editions": [
+        "Professional",
+        "Enterprise",
+        "Education",
+        "IoTEnterprise"
+      ],
+      "restart": "signout",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\StorageSense",
+          "name": "AllowStorageSenseGlobal",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Policy Storage/AllowStorageSenseGlobal: disabled means Storage Sense is off and users cannot enable it.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-storage"
+        ]
+      }
+    },
+    {
+      "id": "services.storage-sense-keep-files",
+      "title": {
+        "en": "Never let Windows empty the Recycle Bin or Downloads",
+        "es": "Que Windows nunca vacíe la Papelera ni Descargas"
+      },
+      "desc": {
+        "en": "Storage Sense can still remove temporary files, but never touches the Recycle Bin or your Downloads folder.",
+        "es": "El Sensor de almacenamiento puede seguir borrando temporales, pero no toca la Papelera ni tu carpeta Descargas."
+      },
+      "level": "optional",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "editions": [
+        "Professional",
+        "Enterprise",
+        "Education",
+        "IoTEnterprise"
+      ],
+      "restart": "signout",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\StorageSense",
+          "name": "ConfigStorageSenseRecycleBinCleanupThreshold",
+          "kind": "DWord",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\StorageSense",
+          "name": "ConfigStorageSenseDownloadsCleanupThreshold",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Policy CSP Storage: a threshold of 0 means Storage Sense does not delete from the Recycle Bin or Downloads.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-storage"
+        ]
+      }
+    },
+    {
+      "id": "services.restore-point-frequency",
+      "title": {
+        "en": "Allow more than one restore point a day",
+        "es": "Permitir más de un punto de restauración al día"
+      },
+      "desc": {
+        "en": "Removes the 24-hour wait, so a restore point is created every time a program asks for one.",
+        "es": "Quita la espera de 24 horas: se crea un punto de restauración cada vez que un programa lo pide."
+      },
+      "level": "optional",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\SystemRestore",
+          "name": "SystemRestorePointCreationFrequency",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Documented value: 0 means System Restore never skips creating a new restore point.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/win32/sr/calling-srsetrestorepoint"
+        ]
+      }
+    },
+    {
+      "id": "services.system-restore-off",
+      "title": {
+        "en": "Turn off System Restore",
+        "es": "Desactivar Restaurar sistema"
+      },
+      "desc": {
+        "en": "No more restore points. You lose the easiest way back after a bad driver or change.",
+        "es": "No se crean más puntos de restauración. Pierdes la forma más fácil de volver atrás tras un mal controlador o cambio."
+      },
+      "level": "optional",
+      "risk": "high",
+      "security": false,
+      "undo": "partial",
+      "undoNote": {
+        "en": "System Restore can be turned on again, but restore points that were removed do not come back.",
+        "es": "Puedes volver a activarlo, pero los puntos de restauración eliminados no vuelven."
+      },
+      "breaks": {
+        "en": "You cannot roll Windows back to an earlier point.",
+        "es": "No podrás devolver Windows a un punto anterior."
+      },
+      "editions": [
+        "Professional",
+        "Enterprise",
+        "Education",
+        "IoTEnterprise"
+      ],
+      "restart": "reboot",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows NT\\SystemRestore",
+          "name": "DisableSR",
+          "kind": "DWord",
+          "value": 1
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "ADMX policy \"Turn off System Restore\" (SR_DisableSR).",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-systemrestore"
+        ]
+      }
+    },
+    {
+      "id": "services.registry-backup",
+      "title": {
+        "en": "Back up the registry again",
+        "es": "Volver a hacer copia del registro"
+      },
+      "desc": {
+        "en": "Restores the automatic registry copies that Windows stopped making in version 1803. Uses some disk space.",
+        "es": "Recupera las copias automáticas del registro que Windows dejó de hacer en la versión 1803. Ocupa algo de disco."
+      },
+      "level": "optional",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "reboot",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Configuration Manager",
+          "name": "EnablePeriodicBackup",
+          "kind": "DWord",
+          "value": 1
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Microsoft documents this value to re-enable periodic registry backups to RegBack.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/troubleshoot/windows-client/deployment/system-registry-no-backed-up-regback-folder"
+        ]
+      }
+    },
+    {
+      "id": "services.licence-validation",
+      "title": {
+        "en": "Stop sending activation validation data",
+        "es": "Dejar de enviar datos de validación de la activación"
+      },
+      "desc": {
+        "en": "Turns off the automatic report that volume (KMS) activation sends to Microsoft.",
+        "es": "Apaga el informe automático que la activación por volumen (KMS) envía a Microsoft."
+      },
+      "level": "balanced",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "reboot",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows NT\\CurrentVersion\\Software Protection Platform",
+          "name": "NoGenTicket",
+          "kind": "DWord",
+          "value": 1
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Microsoft's \"Manage connections\" article: NoGenTicket=1 opts out of sending KMS client activation data.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services"
+        ]
+      }
+    },
+    {
+      "id": "services.malware-tool-report",
+      "title": {
+        "en": "Stop the Malicious Software Removal Tool from reporting",
+        "es": "Que la Herramienta de eliminación de software malintencionado no envíe informes"
+      },
+      "desc": {
+        "en": "The monthly Microsoft cleaning tool still scans, but sends no report about what it found.",
+        "es": "La herramienta mensual de limpieza de Microsoft sigue analizando, pero no informa de lo que encuentra."
+      },
+      "level": "safe",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\MRT",
+          "name": "DontReportInfectionInformation",
+          "kind": "DWord",
+          "value": 1
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "KB891716: with this value the tool does not report infection information to Microsoft.",
+        "refs": [
+          "https://support.microsoft.com/help/891716"
+        ]
+      }
+    },
+    {
+      "id": "services.malware-tool-updates",
+      "title": {
+        "en": "Do not receive the Malicious Software Removal Tool",
+        "es": "No recibir la Herramienta de eliminación de software malintencionado"
+      },
+      "desc": {
+        "en": "Windows Update stops offering the monthly malware cleaning tool. This lowers your protection.",
+        "es": "Windows Update deja de ofrecer la herramienta mensual contra malware. Esto reduce tu protección."
+      },
+      "level": "optional",
+      "risk": "medium",
+      "security": true,
+      "undo": "full",
+      "breaks": {
+        "en": "Known widespread malware is no longer removed by the monthly tool.",
+        "es": "La herramienta mensual ya no eliminará el malware más extendido."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\MRT",
+          "name": "DontOfferThroughWUAU",
+          "kind": "DWord",
+          "value": 1
+        }
+      ],
+      "evidence": {
+        "kind": "observed",
+        "note": "Value read by Windows Update for years; Microsoft KB890830 covers preventing the offer.",
+        "refs": [
+          "https://support.microsoft.com/en-us/topic/remove-specific-prevalent-malware-with-windows-malicious-software-removal-tool-kb890830-ba51b71f-39cd-cdec-73eb-61979b0661e0"
+        ]
+      }
+    },
+    {
+      "id": "services.visual-studio-ceip",
+      "title": {
+        "en": "Leave the Visual Studio improvement program",
+        "es": "Salir del programa de mejora de Visual Studio"
+      },
+      "desc": {
+        "en": "Stops Visual Studio 2015 to 2022 from sending optional usage data. Does nothing without Visual Studio.",
+        "es": "Visual Studio 2015 a 2022 deja de enviar datos de uso opcionales. Sin Visual Studio no hace nada."
+      },
+      "level": "safe",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Microsoft\\VSCommon\\14.0\\SQM",
+          "name": "OptIn",
+          "kind": "DWord",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Wow6432Node\\Microsoft\\VSCommon\\14.0\\SQM",
+          "name": "OptIn",
+          "kind": "DWord",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Microsoft\\VSCommon\\15.0\\SQM",
+          "name": "OptIn",
+          "kind": "DWord",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Wow6432Node\\Microsoft\\VSCommon\\15.0\\SQM",
+          "name": "OptIn",
+          "kind": "DWord",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Microsoft\\VSCommon\\16.0\\SQM",
+          "name": "OptIn",
+          "kind": "DWord",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Wow6432Node\\Microsoft\\VSCommon\\16.0\\SQM",
+          "name": "OptIn",
+          "kind": "DWord",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Microsoft\\VSCommon\\17.0\\SQM",
+          "name": "OptIn",
+          "kind": "DWord",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Wow6432Node\\Microsoft\\VSCommon\\17.0\\SQM",
+          "name": "OptIn",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Microsoft documents SQM\\OptIn=0 to opt out of the Visual Studio Experience Improvement Program.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/visualstudio/ide/visual-studio-experience-improvement-program"
+        ]
+      }
+    },
+    {
+      "id": "services.firmware-software",
+      "title": {
+        "en": "Block software injected by the PC firmware",
+        "es": "Bloquear el software que inyecta el firmware del PC"
+      },
+      "desc": {
+        "en": "Stops the manufacturer's firmware from running its own program at every boot (WPBT), which some use to reinstall bloat.",
+        "es": "Impide que el firmware del fabricante ejecute su programa en cada arranque (WPBT), que algunos usan para reinstalar morralla."
+      },
+      "level": "strong",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "breaks": {
+        "en": "Anti-theft agents and manufacturer utilities that the firmware reinstalls stop coming back.",
+        "es": "Los sistemas antirrobo y utilidades del fabricante que el firmware reinstala dejan de volver."
+      },
+      "restart": "reboot",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager",
+          "name": "DisableWpbtExecution",
+          "kind": "DWord",
+          "value": 1
+        }
+      ],
+      "evidence": {
+        "kind": "observed",
+        "note": "Not documented by Microsoft; smss.exe contains the value name and security researchers document it as the off switch.",
+        "refs": [
+          "https://persistence-info.github.io/Data/wpbbin.html"
+        ]
+      }
+    },
+    {
+      "id": "services.driver-co-installers",
+      "title": {
+        "en": "Stop drivers from installing extra software",
+        "es": "Impedir que los controladores instalen programas extra"
+      },
+      "desc": {
+        "en": "Blocks device co-installers, the mechanism some peripherals use to launch their setup program when plugged in.",
+        "es": "Bloquea los coinstaladores, el mecanismo con el que algunos periféricos lanzan su instalador al conectarlos."
+      },
+      "level": "strong",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "breaks": {
+        "en": "Some devices lose their companion app or a few extra features until you install the maker's software yourself.",
+        "es": "Algunos aparatos se quedan sin su app o alguna función extra hasta que instales tú el programa del fabricante."
+      },
+      "restart": "reboot",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Device Installer",
+          "name": "DisableCoInstallers",
+          "kind": "DWord",
+          "value": 1
+        }
+      ],
+      "evidence": {
+        "kind": "observed",
+        "note": "SySS advisory SYSS-2021-058 recommends this value to stop vendor co-installers from running.",
+        "refs": [
+          "https://www.syss.de/fileadmin/dokumente/Publikationen/Advisories/SYSS-2021-058.txt"
+        ]
+      }
+    },
+    {
+      "id": "services.activity-history",
+      "title": {
+        "en": "Turn off activity history",
+        "es": "Desactivar el historial de actividad"
+      },
+      "desc": {
+        "en": "Windows stops recording what you open and stops uploading it to your Microsoft account.",
+        "es": "Windows deja de registrar lo que abres y de subirlo a tu cuenta Microsoft."
+      },
+      "level": "safe",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "reboot",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\System",
+          "name": "PublishUserActivities",
+          "kind": "DWord",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\System",
+          "name": "UploadUserActivities",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Microsoft's \"Manage connections\" article gives these policy values to turn off activity history.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services"
+        ]
+      }
+    },
+    {
+      "id": "services.share-suggestions",
+      "title": {
+        "en": "Remove app ads from the Share window",
+        "es": "Quitar la publicidad de apps de la ventana Compartir"
+      },
+      "desc": {
+        "en": "The Share window stops suggesting apps from the Store.",
+        "es": "La ventana Compartir deja de sugerir apps de la Store."
+      },
+      "level": "safe",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\CDP",
+          "name": "EnablePromotionalAppsForShare",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "source",
+        "note": "SharePickerUI.dll of build 26300 contains the value name.",
+        "refs": []
+      }
+    },
+    {
+      "id": "services.typing-insights",
+      "title": {
+        "en": "Turn off typing insights",
+        "es": "Desactivar la información de escritura"
+      },
+      "desc": {
+        "en": "Windows stops keeping statistics about how it helped you type.",
+        "es": "Windows deja de guardar estadísticas sobre cómo te ayuda al escribir."
+      },
+      "level": "safe",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "signout",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Input\\Settings",
+          "name": "InsightsEnabled",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "observed",
+        "note": "Value behind the \"Typing insights\" switch in Settings.",
+        "refs": []
+      }
+    },
+    {
+      "id": "services.narrator-online",
+      "title": {
+        "en": "Keep Narrator offline",
+        "es": "Narrador sin servicios en línea"
+      },
+      "desc": {
+        "en": "Narrator stops sending images and links to Microsoft to describe them.",
+        "es": "El Narrador deja de enviar imágenes y enlaces a Microsoft para describirlos."
+      },
+      "level": "optional",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "breaks": {
+        "en": "If you use Narrator, images without a text description are no longer described.",
+        "es": "Si usas el Narrador, las imágenes sin descripción dejan de describirse."
+      },
+      "restart": "signout",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Narrator\\NoRoam",
+          "name": "OnlineServicesEnabled",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "observed",
+        "note": "Value behind the Narrator option for online image descriptions, page titles and popular links.",
+        "refs": []
+      }
+    },
+    {
+      "id": "services.store-app-smartscreen",
+      "title": {
+        "en": "Stop checking web addresses used by Store apps",
+        "es": "No comprobar las direcciones web que usan las apps de la Store"
+      },
+      "desc": {
+        "en": "Turns off the SmartScreen check of web content in Store apps. This lowers your protection.",
+        "es": "Apaga la comprobación SmartScreen del contenido web en apps de la Store. Esto reduce tu protección."
+      },
+      "level": "optional",
+      "risk": "medium",
+      "security": true,
+      "undo": "full",
+      "breaks": {
+        "en": "Store apps can load known malicious addresses without warning.",
+        "es": "Las apps de la Store pueden cargar direcciones maliciosas sin avisar."
+      },
+      "restart": "signout",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\AppHost",
+          "name": "EnableWebContentEvaluation",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Microsoft's \"Manage connections\" article gives this value.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services"
+        ]
+      }
+    },
+    {
+      "id": "services.background-apps",
+      "title": {
+        "en": "Stop Store apps running in the background (Windows 10)",
+        "es": "Impedir que las apps de la Store funcionen en segundo plano (Windows 10)"
+      },
+      "desc": {
+        "en": "Switches off \"Let apps run in the background\" in Windows 10 settings.",
+        "es": "Apaga «Permitir que las aplicaciones se ejecuten en segundo plano» en Windows 10."
+      },
+      "level": "strong",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "breaks": {
+        "en": "Store apps stop notifying, syncing or ringing alarms while closed.",
+        "es": "Las apps de la Store dejan de avisar, sincronizar o sonar alarmas cuando están cerradas."
+      },
+      "builds": {
+        "max": 19045
+      },
+      "restart": "signout",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\BackgroundAccessApplications",
+          "name": "GlobalUserDisabled",
+          "kind": "DWord",
+          "value": 1
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Microsoft documents the \"Let apps run in the background\" switch; this value is what the switch stores.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services"
+        ]
+      }
+    },
+    {
+      "id": "services.app-archiving",
+      "title": {
+        "en": "Do not archive apps you rarely use",
+        "es": "No archivar las apps que usas poco"
+      },
+      "desc": {
+        "en": "Windows stops removing rarely used Store apps to free space.",
+        "es": "Windows deja de retirar las apps de la Store que usas poco para liberar espacio."
+      },
+      "level": "optional",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "builds": {
+        "min": 22000
+      },
+      "editions": [
+        "Professional",
+        "Enterprise",
+        "Education",
+        "IoTEnterprise"
+      ],
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\Appx",
+          "name": "AllowAutomaticAppArchiving",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Policy ApplicationManagement/AllowAutomaticAppArchiving.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-applicationmanagement"
+        ]
+      }
+    },
+    {
+      "id": "services.workplace-join-prompt",
+      "title": {
+        "en": "Stop the \"Allow my organization to manage my device\" prompt",
+        "es": "Quitar el aviso «Permitir que mi organización administre el dispositivo»"
+      },
+      "desc": {
+        "en": "Blocks registering this PC with a work or school directory when you sign in to an app with that account.",
+        "es": "Impide registrar este PC en el directorio del trabajo o centro de estudios al entrar en una app con esa cuenta."
+      },
+      "level": "strong",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "breaks": {
+        "en": "You cannot register the PC with your company or school, which some of them require for Office, Teams or mail.",
+        "es": "No podrás registrar el PC en tu empresa o centro, algo que algunos exigen para Office, Teams o el correo."
+      },
+      "restart": "reboot",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WorkplaceJoin",
+          "name": "BlockAADWorkplaceJoin",
+          "kind": "DWord",
+          "value": 1
+        },
+        {
+          "type": "registry",
+          "path": "HKCU\\SOFTWARE\\Policies\\Microsoft\\Windows\\WorkplaceJoin",
+          "name": "BlockAADWorkplaceJoin",
+          "kind": "DWord",
+          "value": 1
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Microsoft Entra device FAQ documents BlockAADWorkplaceJoin=1.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/entra/identity/devices/faq"
+        ]
+      }
+    },
+    {
+      "id": "services.media-drm",
+      "title": {
+        "en": "Block Windows Media DRM from going online",
+        "es": "Impedir que el DRM de Windows Media se conecte"
+      },
+      "desc": {
+        "en": "Old protected Windows Media files can no longer fetch licences or DRM updates.",
+        "es": "Los archivos antiguos protegidos de Windows Media ya no descargan licencias ni actualizaciones del DRM."
+      },
+      "level": "balanced",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "editions": [
+        "Professional",
+        "Enterprise",
+        "Education",
+        "IoTEnterprise"
+      ],
+      "restart": "reboot",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\WMDRM",
+          "name": "DisableOnline",
+          "kind": "DWord",
+          "value": 1
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Policy \"Prevent Windows Media DRM Internet Access\".",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-windowsmediadrm"
+        ]
+      }
+    },
+    {
+      "id": "services.font-streaming",
+      "title": {
+        "en": "Do not download fonts on demand",
+        "es": "No descargar fuentes bajo demanda"
+      },
+      "desc": {
+        "en": "Windows only uses the fonts already installed.",
+        "es": "Windows solo usa las fuentes ya instaladas."
+      },
+      "level": "balanced",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "reboot",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\System",
+          "name": "EnableFontProviders",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Microsoft's \"Manage connections\" article: font streaming is turned off with EnableFontProviders=0.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services"
+        ]
+      }
+    },
+    {
+      "id": "services.llmnr",
+      "title": {
+        "en": "Turn off multicast name resolution (LLMNR)",
+        "es": "Desactivar la resolución de nombres por multidifusión (LLMNR)"
+      },
+      "desc": {
+        "en": "Closes an old name lookup method that attackers on your network can abuse to steal credentials.",
+        "es": "Cierra un método antiguo para buscar nombres que un atacante en tu red puede usar para robar credenciales."
+      },
+      "level": "optional",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "breaks": {
+        "en": "On some home networks you can no longer reach another device by its short name.",
+        "es": "En algunas redes domésticas dejarás de encontrar otro equipo por su nombre corto."
+      },
+      "restart": "reboot",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows NT\\DNSClient",
+          "name": "EnableMulticast",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "ADMX policy \"Turn off multicast name resolution\".",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-dnsclient"
+        ]
+      }
+    },
+    {
+      "id": "services.wifi-setup-wizards",
+      "title": {
+        "en": "Turn off Windows Connect Now",
+        "es": "Desactivar Windows Connect Now"
+      },
+      "desc": {
+        "en": "Disables the old wizards that configure routers and wireless devices from this PC.",
+        "es": "Desactiva los asistentes antiguos para configurar routers y aparatos inalámbricos desde este PC."
+      },
+      "level": "optional",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "breaks": {
+        "en": "\"Set up a wireless router\" and \"Add a wireless device\" wizards stop working.",
+        "es": "Dejan de funcionar los asistentes para configurar un router o añadir un dispositivo inalámbrico."
+      },
+      "editions": [
+        "Professional",
+        "Enterprise",
+        "Education",
+        "IoTEnterprise"
+      ],
+      "restart": "reboot",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WCN\\Registrars",
+          "name": "EnableRegistrars",
+          "kind": "DWord",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WCN\\UI",
+          "name": "DisableWcnUi",
+          "kind": "DWord",
+          "value": 1
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "ADMX policies WCN_EnableRegistrar (disabled) and WCN_DisableWcnUi.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-windowsconnectnow"
+        ]
+      }
+    },
+    {
+      "id": "services.default-printer",
+      "title": {
+        "en": "Do not let Windows change your default printer",
+        "es": "Que Windows no cambie tu impresora predeterminada"
+      },
+      "desc": {
+        "en": "The default printer stays the one you pick instead of the last one used.",
+        "es": "La impresora predeterminada es la que tú elijas, no la última usada."
+      },
+      "level": "optional",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "signout",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows NT\\CurrentVersion\\Windows",
+          "name": "LegacyDefaultPrinterMode",
+          "kind": "DWord",
+          "value": 1
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "ADMX_Printing/LegacyDefaultPrinterMode: enabled means Windows does not manage the default printer.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-printing"
+        ]
+      }
+    },
+    {
+      "id": "services.blue-screen-no-restart",
+      "title": {
+        "en": "Stay on the blue screen after a crash",
+        "es": "No reiniciar solo tras un pantallazo azul"
+      },
+      "desc": {
+        "en": "Windows waits on the error screen so you can read it.",
+        "es": "Windows se queda en la pantalla de error para que puedas leerla."
+      },
+      "level": "optional",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "breaks": {
+        "en": "After a crash the PC stays frozen until you restart it yourself.",
+        "es": "Tras un fallo el PC se queda parado hasta que lo reinicies."
+      },
+      "restart": "reboot",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\CrashControl",
+          "name": "AutoReboot",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Microsoft documents AutoReboot=0.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/troubleshoot/windows-client/performance/configure-system-failure-and-recovery-options"
+        ]
+      }
+    },
+    {
+      "id": "services.small-crash-dumps",
+      "title": {
+        "en": "Save only small crash dumps",
+        "es": "Guardar solo volcados de memoria pequeños"
+      },
+      "desc": {
+        "en": "A crash writes a small file instead of a copy of kernel memory.",
+        "es": "Un fallo escribe un archivo pequeño en vez de una copia de la memoria del núcleo."
+      },
+      "level": "optional",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "breaks": {
+        "en": "Support has less information to diagnose a crash.",
+        "es": "Habrá menos datos para diagnosticar un fallo."
+      },
+      "restart": "reboot",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\CrashControl",
+          "name": "CrashDumpEnabled",
+          "kind": "DWord",
+          "value": 3
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Microsoft documents CrashDumpEnabled=3 as small memory dump.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/troubleshoot/windows-client/performance/configure-system-failure-and-recovery-options"
+        ]
+      }
+    },
+    {
+      "id": "services.utc-hardware-clock",
+      "title": {
+        "en": "Keep the hardware clock in UTC (dual boot with Linux)",
+        "es": "Reloj del equipo en UTC (arranque dual con Linux)"
+      },
+      "desc": {
+        "en": "Stops the time jumping by hours when you switch between Windows and Linux.",
+        "es": "Evita que la hora salte varias horas al cambiar entre Windows y Linux."
+      },
+      "level": "optional",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "breaks": {
+        "en": "Only useful with dual boot; if the other system expects local time, the clock will be wrong.",
+        "es": "Solo sirve con arranque dual; si el otro sistema espera hora local, el reloj irá mal."
+      },
+      "restart": "reboot",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\TimeZoneInformation",
+          "name": "RealTimeIsUniversal",
+          "kind": "DWord",
+          "value": 1
+        }
+      ],
+      "evidence": {
+        "kind": "observed",
+        "note": "Widely used value, not documented by Microsoft.",
+        "refs": [
+          "https://www.howtogeek.com/323390/how-to-fix-windows-and-linux-showing-different-times-when-dual-booting"
+        ]
+      }
+    },
+    {
+      "id": "services.autochk-data-task",
+      "title": {
+        "en": "Stop uploading disk check data",
+        "es": "Dejar de enviar datos de la comprobación de disco"
+      },
+      "desc": {
+        "en": "Disables the task that collects and uploads autochk statistics. The disk check itself is not touched.",
+        "es": "Desactiva la tarea que recoge y envía estadísticas de autochk. La comprobación del disco no cambia."
+      },
+      "level": "safe",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "task",
+          "path": "\\Microsoft\\Windows\\Autochk\\",
+          "name": "Proxy"
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Microsoft VDI guide: \"Proxy\" collects and uploads autochk SQM data if opted in.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows-server/remote/remote-desktop-services/rds-vdi-recommendations-2004"
+        ]
+      }
+    },
+    {
+      "id": "services.hardware-inventory-tasks",
+      "title": {
+        "en": "Stop the hardware census and TPM statistics tasks",
+        "es": "Detener las tareas de censo de hardware y estadísticas del TPM"
+      },
+      "desc": {
+        "en": "Disables the tasks that report device information and TPM usage statistics.",
+        "es": "Desactiva las tareas que informan de los datos del equipo y del uso del TPM."
+      },
+      "level": "safe",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "task",
+          "path": "\\Microsoft\\Windows\\Device Information\\",
+          "name": "Device"
+        },
+        {
+          "type": "task",
+          "path": "\\Microsoft\\Windows\\Device Information\\",
+          "name": "Device User"
+        },
+        {
+          "type": "task",
+          "path": "\\Microsoft\\Windows\\PI\\",
+          "name": "Sqm-Tasks"
+        }
+      ],
+      "evidence": {
+        "kind": "source",
+        "note": "Secure-Boot-Update in the same folder is left alone.",
+        "refs": []
+      }
+    },
+    {
+      "id": "services.mobile-broadband-metadata",
+      "title": {
+        "en": "Stop the mobile operator metadata task",
+        "es": "Detener la tarea de datos del operador móvil"
+      },
+      "desc": {
+        "en": "Disables the task that downloads carrier information for PCs with a SIM card.",
+        "es": "Desactiva la tarea que descarga datos del operador en equipos con tarjeta SIM."
+      },
+      "level": "balanced",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "task",
+          "path": "\\Microsoft\\Windows\\Mobile Broadband Accounts\\",
+          "name": "MNO Metadata Parser"
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Listed in Microsoft's VDI guide as the mobile broadband account metadata parser.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows-server/remote/remote-desktop-services/rds-vdi-recommendations-2004"
+        ]
+      }
+    }
+  ],
+  "rejected": [
+    {
+      "targets": [
+        "service|camsvc",
+        "service|cbdhsvc",
+        "service|CryptSvc",
+        "service|StateRepository",
+        "service|StorSvc",
+        "service|TrustedInstaller",
+        "service|Winmgmt",
+        "service|WlanSvc",
+        "service|NlaSvc",
+        "service|Audiosrv",
+        "service|FontCache",
+        "service|LicenseManager",
+        "service|AppReadiness"
+      ],
+      "why": "harmful",
+      "reason": "Windows or everyday features depend on them (app consent for camera and microphone, clipboard history, cryptography, app repository, storage, updates, licensing, WMI, Wi-Fi, audio, fonts, network awareness).",
+      "refs": [
+        "https://learn.microsoft.com/en-us/windows/application-management/per-user-services-in-windows",
+        "https://learn.microsoft.com/en-us/windows-server/security/windows-services/security-guidelines-for-disabling-system-services-in-windows-server"
+      ]
+    },
+    {
+      "targets": [
+        "service|wlidsvc"
+      ],
+      "why": "harmful",
+      "reason": "Needed to sign in with a Microsoft account (and features that depend on it).",
+      "refs": [
+        "https://learn.microsoft.com/en-us/windows-server/security/windows-services/security-guidelines-for-disabling-system-services-in-windows-server"
+      ]
+    },
+    {
+      "targets": [
+        "service|BDESVC",
+        "service|defragsvc",
+        "service|VSS",
+        "service|W32Time",
+        "service|RasMan",
+        "service|RmSvc",
+        "service|MMCSS",
+        "service|TPM",
+        "service|svsvc",
+        "service|WPDBusEnum",
+        "service|TapiSrv"
+      ],
+      "why": "harmful",
+      "reason": "Disabling breaks BitLocker management, disk optimisation and TRIM, backups and restore points, time sync, VPN, airplane mode, multimedia scheduling or USB phone and media access.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/windows-server/security/windows-services/security-guidelines-for-disabling-system-services-in-windows-server"
+      ]
+    },
+    {
+      "targets": [
+        "service|Ndu"
+      ],
+      "why": "harmful",
+      "reason": "Network usage driver behind the data usage statistics; the \"memory leak\" it is disabled for is an old, fixed bug and no current measurement shows a gain."
+    },
+    {
+      "targets": [
+        "service|WinDefend",
+        "service|wscsvc"
+      ],
+      "why": "harmful",
+      "reason": "Security components (Defender, Security Center) are protected; turning them off belongs to the security area, not to a service tweak."
+    },
+    {
+      "targets": [
+        "service|IsolationSession",
+        "service|IsoSessionCore"
+      ],
+      "why": "harmful",
+      "reason": "New, undocumented isolation services in Windows 11; nothing is known about what depends on them."
+    },
+    {
+      "targets": [
+        "service|AppID",
+        "service|AssignedAccessManagerSvc",
+        "service|CscService",
+        "service|diagsvc",
+        "service|EntAppSvc",
+        "service|fhsvc",
+        "service|GraphicsPerfSvc",
+        "service|HvHost",
+        "service|QWAVE",
+        "service|RasAuto",
+        "service|RetailDemo",
+        "service|Wecsvc",
+        "service|WebClient",
+        "service|WpcMonSvc",
+        "service|VSStandardCollectorService150",
+        "service|MixedRealityOpenXRSvc",
+        "service|Fax"
+      ],
+      "why": "placebo",
+      "reason": "Already Manual or trigger-start by default: they use nothing until a feature asks for them, so changing them saves nothing and disabling them only breaks that feature.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/windows-server/security/windows-services/security-guidelines-for-disabling-system-services-in-windows-server"
+      ]
+    },
+    {
+      "targets": [
+        "service|vmicguestinterface",
+        "service|vmicheartbeat",
+        "service|vmickvpexchange",
+        "service|vmicrdv",
+        "service|vmicshutdown",
+        "service|vmictimesync",
+        "service|vmicvmsession",
+        "service|vmicvss"
+      ],
+      "why": "placebo",
+      "reason": "Hyper-V guest services are trigger-started only inside a Hyper-V virtual machine: on a physical PC they never run, and in a VM they are wanted."
+    },
+    {
+      "targets": [
+        "service|AppVClient",
+        "service|NetTcpPortSharing",
+        "service|RemoteAccess",
+        "service|tzautoupdate"
+      ],
+      "why": "placebo",
+      "reason": "Disabled by default already (or not installed), so the change does nothing."
+    },
+    {
+      "targets": [
+        "service|HomeGroupListener",
+        "service|HomeGroupProvider"
+      ],
+      "why": "obsolete",
+      "reason": "HomeGroup was removed in Windows 10 1803."
+    },
+    {
+      "targets": [
+        "service|gupdate",
+        "service|gupdatem"
+      ],
+      "why": "obsolete",
+      "reason": "Old Google Update service names (current Chrome uses versioned updater services); stopping browser updates would also lower security."
+    },
+    {
+      "targets": [
+        "service|UEFI",
+        "service|Processor"
+      ],
+      "why": "not-a-change",
+      "reason": "Drivers or names that are not services a user would switch: the tools only query them."
+    },
+    {
+      "targets": [
+        "task|\\Microsoft\\Windows\\Defrag\\ScheduledDefrag",
+        "task|\\Microsoft\\Windows\\Chkdsk\\Proxy"
+      ],
+      "why": "harmful",
+      "reason": "Weekly TRIM/defragmentation and disk health checks."
+    },
+    {
+      "targets": [
+        "task|\\Microsoft\\Windows\\maintenance\\winsat"
+      ],
+      "why": "harmful",
+      "reason": "WinSAT measures the hardware during idle time; Windows uses the result and it costs nothing otherwise."
+    },
+    {
+      "targets": [
+        "task|\\Microsoft\\Windows\\UpdateAssistant",
+        "task|\\Microsoft\\Windows\\UpdateAssistant\\*"
+      ],
+      "why": "out-of-scope",
+      "reason": "Windows 10 upgrade assistant tasks belong to the update area."
+    },
+    {
+      "targets": [
+        "task|\\Microsoft\\Windows\\ErrorDetails\\EnableErrorDetailsUpdate",
+        "task|\\Microsoft\\Windows\\HelloFace\\FODCleanupTask"
+      ],
+      "why": "placebo",
+      "reason": "Downloads error descriptions or cleans Windows Hello face data on demand; no measurable cost and not data collection."
+    },
+    {
+      "targets": [
+        "task|\\Microsoft\\Windows\\AppRepository",
+        "task|\\Microsoft\\Windows\\AppRepository\\*",
+        "task|\\Microsoft\\Windows\\Autochk",
+        "task|\\Microsoft\\Windows\\Cookies",
+        "task|\\Microsoft\\Windows\\INetCache*",
+        "task|\\Microsoft\\Windows\\INetCookies*",
+        "task|\\Microsoft\\Windows\\Recent*",
+        "task|\\Microsoft\\Windows\\RetailDemo",
+        "task|\\Microsoft\\Windows\\RetailDemo\\*",
+        "task|\\Microsoft\\Windows\\Storage",
+        "task|\\Microsoft\\Windows\\Temporary Internet Files*",
+        "task|\\Microsoft\\Windows\\UsrClass.dat",
+        "task|\\Microsoft\\Windows\\WebCache*",
+        "task|\\Microsoft\\Windows\\WER\\*",
+        "task|\\Microsoft\\Windows\\History*",
+        "task|\\Microsoft\\Windows\\Caches*",
+        "task|\\Microsoft\\Windows\\DRM*"
+      ],
+      "why": "not-a-change",
+      "reason": "File or folder paths under AppData or ProgramData that cleaners delete, not scheduled tasks."
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion|CurrentBuild",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion|DisplayVersion",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion|ProductName",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion|ReleaseId",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion|UBR",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion|CurrentBuild).CurrentBuild",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control|PEFirmwareType",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\ComputerName\\ComputerName|ComputerName",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Nls\\Language|InstallLanguage"
+      ],
+      "why": "not-a-change",
+      "reason": "Values the tools only read (version, edition, firmware type, computer name, language)."
+    },
+    {
+      "targets": [
+        "reg|HKCU\\Software\\...|*",
+        "reg|HKLM\\System\\...|*",
+        "reg|HKU\\... (hive + key in one line)|*",
+        "reg|HKU\\Default|*",
+        "reg|HKU\\DefaultUser|*",
+        "reg|HKLM\\Software\\CurrentControlSet|Control",
+        "reg|HKLM\\Software\\Policies\\Microsoft\\Windows NT\\CurrentVersion|Software Protection Platform",
+        "reg|HKLM\\Software\\Microsoft\\PolicyManager\\current\\device|Update",
+        "reg|HKCU\\Printers|Defaults",
+        "reg|HKCU\\SOFTWARE\\CLASSES\\CLSID\\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\\InprocServer32|RegistryValueKind.String)",
+        "reg|HKCU\\SOFTWARE\\CLASSES\\CLSID\\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\\InprocServer32|null)",
+        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\RunOnce|UnattendedSetup",
+        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Applets\\Regedit|LastKey",
+        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\TaskManager|Preferences",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Services\\Dnscache|NameServer"
+      ],
+      "why": "not-a-change",
+      "reason": "Extraction artefacts, installer scaffolding (default user hive, RunOnce), per-app window state and script-specific values."
+    },
+    {
+      "targets": [
+        "reg|HKCU\\Control Panel\\Colors|Background",
+        "reg|HKCU\\Control Panel\\NotifyIconSettings|IsPromoted",
+        "reg|HKCU\\Software\\Classes\\Local Settings\\Software\\Microsoft\\Windows\\CurrentVersion\\TrayNotify|SystemTrayChevronVisibility",
+        "reg|HKCU\\SOFTWARE\\Microsoft\\Multimedia\\Audio|UserDuckingPreference",
+        "reg|HKCU\\Software\\Microsoft\\Narrator\\NoRoam|DuckAudio",
+        "reg|HKCU\\Software\\Microsoft\\Narrator\\NoRoam|ScriptingEnabled",
+        "reg|HKCU\\Software\\Microsoft\\Narrator\\NoRoam|WinEnterLaunchEnabled",
+        "reg|HKCU\\Software\\Microsoft\\Lighting|AmbientLightingEnabled",
+        "reg|HKCU\\Software\\Microsoft\\Lighting|ControlledByForegroundApp",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\CrashControl|DisplayParameters",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\CrashControl|DisableEmoticon",
+        "reg|HKCU\\Software\\Classes\\CLSID\\{031E4825-7B94-4dc3-B131-E946B44C8DD5}|System.IsPinnedToNameSpaceTree",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\MTCUVC|EnableMtcUvc",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion|RegisteredOrganization",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\OEMInformation|Model",
+        "reg|HKLM\\SOFTWARE\\Classes\\lnkfile|NeverShowExt",
+        "reg|HKCU\\Software\\Classes\\.*|(Default)",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\OEM\\Device\\Capture|NoPhysicalCameraLED"
+      ],
+      "why": "out-of-scope",
+      "reason": "Personal taste or accessibility preferences (colours, tray icons, sound ducking, Narrator shortcuts and audio, RGB lighting, BSOD text, pinned Libraries, old volume mixer, OEM branding). Not debloating, and changing them silently surprises people."
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SYSTEM\\Setup\\LabConfig|*"
+      ],
+      "why": "out-of-scope",
+      "reason": "Install-time hardware requirement bypasses belong to installation media, not to a running system."
+    },
+    {
+      "targets": [
+        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\StorageSense\\Parameters\\StoragePolicy|01",
+        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\StorageSense\\Parameters\\StoragePolicy|04",
+        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\StorageSense\\Parameters\\StoragePolicy|08",
+        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\StorageSense\\Parameters\\StoragePolicy|32",
+        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\StorageSense\\Parameters\\StoragePolicy|256",
+        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\StorageSense\\Parameters\\StoragePolicy|512",
+        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\StorageSense\\Parameters\\StoragePolicy|2048"
+      ],
+      "why": "out-of-scope",
+      "reason": "Storage Sense per-user preferences in an undocumented numeric format; the documented machine policies are used instead.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-storage"
+      ]
+    },
+    {
+      "targets": [
+        "reg|HKCU\\SOFTWARE\\Policies\\Microsoft\\Windows\\StorageSense|AllowStorageSenseGlobal"
+      ],
+      "why": "placebo",
+      "reason": "The Storage Sense policy is machine-only: the per-user copy is not read.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-storage"
+      ]
+    },
+    {
+      "targets": [
+        "reg|HKCU\\Software\\Policies\\Microsoft\\Windows\\Windows Feeds|EnableFeeds"
+      ],
+      "why": "placebo",
+      "reason": "News and interests is a machine policy; the per-user copy is ignored.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-feeds"
+      ]
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\AppModelUnlock|*",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\ClientForNFS\\CurrentVersion\\Default|*",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\.NETFramework\\v4.0.30319|SchUseStrongCrypto",
+        "reg|HKLM\\SOFTWARE\\Wow6432Node\\Microsoft\\.NETFramework\\v4.0.30319|SchUseStrongCrypto",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WinRM\\Client|AllowBasic",
+        "reg|HKLM\\Software\\Policies\\Microsoft\\Windows\\CredUI|DisablePasswordReveal"
+      ],
+      "why": "out-of-scope",
+      "reason": "Developer settings, NFS client tuning, .NET and WinRM hardening or password-box cosmetics: not debloating."
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\Installer|AlwaysInstallElevated",
+        "reg|HKLM\\Software\\Policies\\Microsoft\\SystemCertificates\\AuthRoot|DisableRootAutoUpdate",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\System|DisableHHDEP",
+        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\AppHost|PreventOverride",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\AppHost|PreventOverride",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WCN\\Registrars|Disable*Registrar"
+      ],
+      "why": "placebo",
+      "reason": "Sets what is already the default."
+    },
+    {
+      "targets": [
+        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Internet Settings\\Zones\\3|1806"
+      ],
+      "why": "harmful",
+      "reason": "Turns off the warning for files downloaded from the Internet."
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Schedule\\Maintenance|MaintenanceDisabled",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows NT\\SystemRestore|DisableConfig"
+      ],
+      "why": "harmful",
+      "reason": "Removing the maintenance schedule stops TRIM, updates of .NET images and scans; hiding the System Restore page only confuses.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-systemrestore"
+      ]
+    },
+    {
+      "targets": [
+        "reg|HKLM\\Software\\Microsoft\\Windows NT\\CurrentVersion\\Image File Execution Options\\CompatTelRunner.exe|Debugger"
+      ],
+      "why": "harmful",
+      "reason": "Hijacking an executable with Image File Execution Options is a malware technique that security software flags; disabling the task or policy is the clean way."
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Image File Execution Options\\software_reporter_tool.exe|Debugger"
+      ],
+      "why": "obsolete",
+      "reason": "Google removed the Chrome Cleanup Tool (software_reporter_tool) in 2023."
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\FeatureManagement\\Overrides\\8\\1694661260|*",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\WindowsRuntime\\ActivatableClassId\\ValueBanner.IdealStateFeatureControlProvider|ActivationType"
+      ],
+      "why": "harmful",
+      "reason": "Undocumented feature-flag overrides tied to one build, or a protected activation key that needs TrustedInstaller and that servicing restores."
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SOFTWARE\\Microsoft\\PolicyManager\\*|ExcludeWUDriversInQualityUpdate*",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\PolicyManager\\current\\device\\System|AllowExperimentation",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\PolicyManager\\current\\device\\Education|IsEducationEnvironment"
+      ],
+      "why": "placebo",
+      "reason": "PolicyManager is where MDM stores its own state, not a place to configure Windows; the real policies are covered by the update and telemetry areas."
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SOFTWARE\\Microsoft\\FTH|Enabled",
+        "reg|HKCU\\Software\\Microsoft\\input|IsInputAppPreloadEnabled",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\RemovalTools\\MpGears|HeartbeatTrackingIndex",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\CurrentVersion\\Internet Settings|CallLegacyWCMPolicies",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Teams|DisableInstallation",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Paint|DisableRemoveBackground",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Paint|DisableRemoveBackground",
+        "reg|HKCU\\Printers\\Defaults|NetID"
+      ],
+      "why": "placebo",
+      "reason": "Folklore: no documentation or measurement that they change performance or behaviour."
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Microsoft Antimalware*",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\PCHealth\\ErrorReporting|DoReport",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows Mail|ManualLaunchAllowed",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Mail|PreventRun",
+        "reg|HKLM\\Software\\Microsoft|DoNotUpdateToEdgeWithChromium",
+        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\DeviceAccess\\Global\\LooselyCoupled|InitialAppValue",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\SystemRestore|RPSessionInterval",
+        "reg|HKCU\\SOFTWARE\\Policies\\Microsoft\\PreviousVersions|DisableLocalPage"
+      ],
+      "why": "obsolete",
+      "reason": "For products or Windows versions that no longer exist: System Center Endpoint Protection / Security Essentials, XP error reporting, Windows Mail, legacy Edge, Windows 8 location, pre-Windows 10 restore and previous versions."
+    },
+    {
+      "targets": [
+        "reg|HKLM\\Software\\Policies\\Microsoft\\Windows NT\\CurrentVersion\\Software Protection Platform|NoAcquireGT"
+      ],
+      "why": "placebo",
+      "reason": "NoAcquireGT is only honoured by Windows Server 2016; client Windows uses NoGenTicket, covered.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services"
+      ]
+    },
+    {
+      "targets": [
+        "service|TermService",
+        "service|UmRdpService",
+        "service|SessionEnv"
+      ],
+      "why": "harmful",
+      "reason": "Microsoft says not to disable the Remote Desktop services; incoming connections are already off by default and Windows Sandbox relies on them.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/windows-server/security/windows-services/security-guidelines-for-disabling-system-services-in-windows-server"
+      ]
+    },
+    {
+      "targets": [
+        "task|\\Microsoft\\Windows\\media center\\*"
+      ],
+      "why": "obsolete",
+      "reason": "Windows Media Center was removed in Windows 10."
+    },
+    {
+      "targets": [
+        "task|\\Microsoft\\Windows\\.NET Framework",
+        "task|\\Microsoft\\Windows\\ActionCenterCache",
+        "task|\\Microsoft\\Windows\\AppCache",
+        "task|\\Microsoft\\Windows\\Burn",
+        "task|\\Microsoft\\Windows\\ClipSVC\\*.xml",
+        "task|\\Microsoft\\Windows\\INet*",
+        "task|\\Microsoft\\Windows\\PRICache",
+        "task|\\Microsoft\\Windows\\SendTo",
+        "task|\\Microsoft\\Windows\\Sqm\\*",
+        "task|\\Microsoft\\Windows\\TaskManager\\*",
+        "task|\\Microsoft\\Windows\\Templates*",
+        "task|\\Microsoft\\Windows\\wfp",
+        "task|\\Microsoft\\Windows\\Windows Anytime Upgrade",
+        "task|\\Microsoft\\Windows\\WindowsApps\\*",
+        "task|\\Microsoft\\Windows\\WebCache.old",
+        "task|\\Microsoft\\Windows\\Temporary Internet Files and INetCache",
+        "task|\\Microsoft\\Windows\\TaskScheduler - Instances",
+        "task|\\Microsoft\\Windows\\WER\\ERC"
+      ],
+      "why": "not-a-change",
+      "reason": "File or folder paths that cleaners delete, not scheduled tasks."
+    }
+  ]
+}

@@ -1,0 +1,2406 @@
+{
+  "area": "browsers",
+  "title": {
+    "en": "Edge, OneDrive, Office and other programs",
+    "es": "Edge, OneDrive, Office y otros programas"
+  },
+  "entries": [
+    {
+      "id": "browsers.edge-first-run",
+      "title": {
+        "en": "Skip the Edge welcome screens",
+        "es": "Saltar las pantallas de bienvenida de Edge"
+      },
+      "desc": {
+        "en": "Edge opens straight away the first time, without its welcome tour. Edge will then say it is managed by your organization.",
+        "es": "Edge se abre directamente la primera vez, sin el recorrido de bienvenida. Edge mostrará que lo administra tu organización."
+      },
+      "level": "safe",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge",
+          "name": "HideFirstRunExperience",
+          "kind": "DWord",
+          "value": 1
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Microsoft Edge policy, present and not deprecated in the Edge 161 templates, honoured without a domain.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies/HideFirstRunExperience"
+        ]
+      }
+    },
+    {
+      "id": "browsers.edge-background",
+      "title": {
+        "en": "Stop Edge running when you close it",
+        "es": "Que Edge no siga abierto al cerrarlo"
+      },
+      "desc": {
+        "en": "Turns off startup boost and background mode, so Edge does not load at sign-in or stay in memory. Edge will then say it is managed by your organization.",
+        "es": "Desactiva el arranque acelerado y el modo en segundo plano: Edge no se carga al iniciar sesión ni se queda en memoria. Edge mostrará que lo administra tu organización."
+      },
+      "level": "balanced",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge",
+          "name": "StartupBoostEnabled",
+          "kind": "DWord",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge",
+          "name": "BackgroundModeEnabled",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Microsoft Edge policy, present and not deprecated in the Edge 161 templates, honoured without a domain.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies/StartupBoostEnabled",
+          "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies/BackgroundModeEnabled"
+        ]
+      }
+    },
+    {
+      "id": "browsers.edge-shopping",
+      "title": {
+        "en": "No shopping assistant in Edge",
+        "es": "Sin asistente de compras en Edge"
+      },
+      "desc": {
+        "en": "Removes price comparison, coupons, cashback and express checkout pop-ups. Edge will then say it is managed by your organization.",
+        "es": "Quita los avisos de comparar precios, cupones, reembolsos y pago exprés. Edge mostrará que lo administra tu organización."
+      },
+      "level": "balanced",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge",
+          "name": "EdgeShoppingAssistantEnabled",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Microsoft Edge policy, present and not deprecated in the Edge 161 templates, honoured without a domain.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies/EdgeShoppingAssistantEnabled"
+        ]
+      }
+    },
+    {
+      "id": "browsers.edge-nags",
+      "title": {
+        "en": "No tips and promotions in Edge",
+        "es": "Sin consejos ni promociones en Edge"
+      },
+      "desc": {
+        "en": "Stops feature recommendations, Spotlight messages, the Acrobat subscription button and the campaign to make Edge and Bing your defaults. Edge will then say it is managed by your organization.",
+        "es": "Deja de mostrar recomendaciones, mensajes de Spotlight, el botón de suscripción de Acrobat y la campaña para poner Edge y Bing como predeterminados. Edge mostrará que lo administra tu organización."
+      },
+      "level": "safe",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge",
+          "name": "ShowRecommendationsEnabled",
+          "kind": "DWord",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge",
+          "name": "SpotlightExperiencesAndRecommendationsEnabled",
+          "kind": "DWord",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge",
+          "name": "DefaultBrowserSettingsCampaignEnabled",
+          "kind": "DWord",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge",
+          "name": "ShowAcrobatSubscriptionButton",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Microsoft Edge policy, present and not deprecated in the Edge 161 templates, honoured without a domain.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies/ShowRecommendationsEnabled",
+          "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies/SpotlightExperiencesAndRecommendationsEnabled",
+          "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies/DefaultBrowserSettingsCampaignEnabled",
+          "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies/ShowAcrobatSubscriptionButton"
+        ]
+      }
+    },
+    {
+      "id": "browsers.edge-default-check",
+      "title": {
+        "en": "Edge stops asking to be your default browser",
+        "es": "Edge deja de pedir ser tu navegador predeterminado"
+      },
+      "desc": {
+        "en": "Edge no longer checks at startup whether it is the default browser. Edge will then say it is managed by your organization.",
+        "es": "Edge ya no comprueba al abrirse si es el navegador predeterminado. Edge mostrará que lo administra tu organización."
+      },
+      "level": "safe",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge",
+          "name": "DefaultBrowserSettingEnabled",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Microsoft Edge policy, present and not deprecated in the Edge 161 templates, honoured without a domain.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies/DefaultBrowserSettingEnabled"
+        ]
+      }
+    },
+    {
+      "id": "browsers.edge-rewards",
+      "title": {
+        "en": "Hide Microsoft Rewards in Edge",
+        "es": "Ocultar Microsoft Rewards en Edge"
+      },
+      "desc": {
+        "en": "Removes the points programme and its notifications. Edge will then say it is managed by your organization.",
+        "es": "Quita el programa de puntos y sus notificaciones. Edge mostrará que lo administra tu organización."
+      },
+      "level": "balanced",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge",
+          "name": "ShowMicrosoftRewards",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Microsoft Edge policy, present and not deprecated in the Edge 161 templates, honoured without a domain.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies/ShowMicrosoftRewards"
+        ]
+      }
+    },
+    {
+      "id": "browsers.edge-telemetry",
+      "title": {
+        "en": "Edge stops sending usage data",
+        "es": "Edge deja de enviar datos de uso"
+      },
+      "desc": {
+        "en": "Turns off diagnostic data, the use of your browsing for ads and news, and the reporting of searches made on other search engines. Edge will then say it is managed by your organization.",
+        "es": "Desactiva los datos de diagnóstico, el uso de tu navegación para anuncios y noticias, y el registro de búsquedas hechas en otros buscadores. Edge mostrará que lo administra tu organización."
+      },
+      "level": "safe",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge",
+          "name": "DiagnosticData",
+          "kind": "DWord",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge",
+          "name": "PersonalizationReportingEnabled",
+          "kind": "DWord",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge",
+          "name": "Edge3PSerpTelemetryEnabled",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Microsoft Edge policy, present and not deprecated in the Edge 161 templates, honoured without a domain.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies/DiagnosticData",
+          "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies/PersonalizationReportingEnabled",
+          "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies/Edge3PSerpTelemetryEnabled"
+        ]
+      }
+    },
+    {
+      "id": "browsers.edge-feedback",
+      "title": {
+        "en": "No feedback surveys in Edge",
+        "es": "Sin encuestas ni comentarios en Edge"
+      },
+      "desc": {
+        "en": "Removes the feedback button and surveys. Edge will then say it is managed by your organization.",
+        "es": "Quita el botón de comentarios y las encuestas. Edge mostrará que lo administra tu organización."
+      },
+      "level": "safe",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge",
+          "name": "UserFeedbackAllowed",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Microsoft Edge policy, present and not deprecated in the Edge 161 templates, honoured without a domain.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies/UserFeedbackAllowed"
+        ]
+      }
+    },
+    {
+      "id": "browsers.edge-error-pages",
+      "title": {
+        "en": "No web suggestions on Edge error pages",
+        "es": "Sin sugerencias web en las páginas de error de Edge"
+      },
+      "desc": {
+        "en": "When a page fails to load, Edge does not send it to a Microsoft service for suggestions. Edge will then say it is managed by your organization.",
+        "es": "Cuando una página no carga, Edge no la envía a un servicio de Microsoft para sugerir alternativas. Edge mostrará que lo administra tu organización."
+      },
+      "level": "safe",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge",
+          "name": "AlternateErrorPagesEnabled",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Microsoft Edge policy, present and not deprecated in the Edge 161 templates, honoured without a domain.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies/AlternateErrorPagesEnabled"
+        ]
+      }
+    },
+    {
+      "id": "browsers.edge-sponsored-tiles",
+      "title": {
+        "en": "No preset sites on the Edge new tab",
+        "es": "Sin sitios preinstalados en la pestaña nueva de Edge"
+      },
+      "desc": {
+        "en": "Hides the default site tiles that come with Edge; your own stay. Edge will then say it is managed by your organization.",
+        "es": "Oculta los accesos a sitios que Edge trae puestos; los tuyos se quedan. Edge mostrará que lo administra tu organización."
+      },
+      "level": "safe",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge",
+          "name": "NewTabPageHideDefaultTopSites",
+          "kind": "DWord",
+          "value": 1
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Microsoft Edge policy, present and not deprecated in the Edge 161 templates, honoured without a domain.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies/NewTabPageHideDefaultTopSites"
+        ]
+      }
+    },
+    {
+      "id": "browsers.edge-news-feed",
+      "title": {
+        "en": "No news feed on the Edge new tab",
+        "es": "Sin noticias en la pestaña nueva de Edge"
+      },
+      "desc": {
+        "en": "The new tab page shows no Microsoft news, weather or ads. Edge will then say it is managed by your organization.",
+        "es": "La pestaña nueva deja de mostrar noticias, el tiempo y anuncios de Microsoft. Edge mostrará que lo administra tu organización."
+      },
+      "level": "balanced",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge",
+          "name": "NewTabPageContentEnabled",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Microsoft Edge policy, present and not deprecated in the Edge 161 templates, honoured without a domain.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies/NewTabPageContentEnabled"
+        ]
+      }
+    },
+    {
+      "id": "browsers.edge-quick-links",
+      "title": {
+        "en": "Hide all shortcuts on the Edge new tab",
+        "es": "Ocultar todos los accesos de la pestaña nueva de Edge"
+      },
+      "desc": {
+        "en": "Removes the whole row of site shortcuts, including yours. Edge will then say it is managed by your organization.",
+        "es": "Quita toda la fila de accesos directos, incluidos los tuyos. Edge mostrará que lo administra tu organización."
+      },
+      "level": "optional",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge",
+          "name": "NewTabPageQuickLinksEnabled",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Microsoft Edge policy, present and not deprecated in the Edge 161 templates, honoured without a domain.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies/NewTabPageQuickLinksEnabled"
+        ]
+      }
+    },
+    {
+      "id": "browsers.edge-newtab-chat",
+      "title": {
+        "en": "No chat prompts on the Edge new tab",
+        "es": "Sin invitaciones al chat en la pestaña nueva de Edge"
+      },
+      "desc": {
+        "en": "Removes the Copilot chat entry points from the new tab search box. Edge will then say it is managed by your organization.",
+        "es": "Quita los accesos al chat de Copilot del cuadro de búsqueda de la pestaña nueva. Edge mostrará que lo administra tu organización."
+      },
+      "level": "balanced",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge",
+          "name": "NewTabPageBingChatEnabled",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Microsoft Edge policy, present and not deprecated in the Edge 161 templates, honoured without a domain.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies/NewTabPageBingChatEnabled"
+        ]
+      }
+    },
+    {
+      "id": "browsers.edge-compose",
+      "title": {
+        "en": "No Copilot writing help in Edge",
+        "es": "Sin ayuda de redacción de Copilot en Edge"
+      },
+      "desc": {
+        "en": "Removes the Copilot button that drafts and rewrites text in web forms. Edge will then say it is managed by your organization.",
+        "es": "Quita el botón de Copilot que redacta y reescribe texto en formularios web. Edge mostrará que lo administra tu organización."
+      },
+      "level": "balanced",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge",
+          "name": "ComposeInlineEnabled",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Microsoft Edge policy, present and not deprecated in the Edge 161 templates, honoured without a domain.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies/ComposeInlineEnabled"
+        ]
+      }
+    },
+    {
+      "id": "browsers.edge-ai-themes",
+      "title": {
+        "en": "No AI-generated themes in Edge",
+        "es": "Sin temas generados con IA en Edge"
+      },
+      "desc": {
+        "en": "Removes the option to create browser themes with AI. Edge will then say it is managed by your organization.",
+        "es": "Quita la opción de crear temas del navegador con IA. Edge mostrará que lo administra tu organización."
+      },
+      "level": "safe",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge",
+          "name": "AIGenThemesEnabled",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Microsoft Edge policy, present and not deprecated in the Edge 161 templates, honoured without a domain.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies/AIGenThemesEnabled"
+        ]
+      }
+    },
+    {
+      "id": "browsers.edge-ai-apis",
+      "title": {
+        "en": "Websites cannot use Edge's built-in AI",
+        "es": "Las webs no pueden usar la IA integrada de Edge"
+      },
+      "desc": {
+        "en": "Pages lose access to Edge's local language, summary and writing models. Edge will then say it is managed by your organization.",
+        "es": "Las páginas pierden el acceso a los modelos locales de texto, resumen y redacción de Edge. Edge mostrará que lo administra tu organización."
+      },
+      "level": "balanced",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge",
+          "name": "BuiltInAIAPIsEnabled",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Microsoft Edge policy, present and not deprecated in the Edge 161 templates, honoured without a domain.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies/BuiltInAIAPIsEnabled"
+        ]
+      }
+    },
+    {
+      "id": "browsers.edge-ai-history",
+      "title": {
+        "en": "Plain search in Edge history",
+        "es": "Búsqueda normal en el historial de Edge"
+      },
+      "desc": {
+        "en": "History search only matches the exact words, without AI. Edge will then say it is managed by your organization.",
+        "es": "El historial solo busca las palabras exactas, sin IA. Edge mostrará que lo administra tu organización."
+      },
+      "level": "optional",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge",
+          "name": "EdgeHistoryAISearchEnabled",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Microsoft Edge policy, present and not deprecated in the Edge 161 templates, honoured without a domain.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies/EdgeHistoryAISearchEnabled"
+        ]
+      }
+    },
+    {
+      "id": "browsers.edge-searchbar",
+      "title": {
+        "en": "No Edge search bar on the desktop",
+        "es": "Sin barra de búsqueda de Edge en el escritorio"
+      },
+      "desc": {
+        "en": "Disables the floating search bar that Edge can put on your desktop. Edge will then say it is managed by your organization.",
+        "es": "Desactiva la barra de búsqueda flotante que Edge puede poner en tu escritorio. Edge mostrará que lo administra tu organización."
+      },
+      "level": "balanced",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge",
+          "name": "SearchbarAllowed",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Microsoft Edge policy, present and not deprecated in the Edge 161 templates, honoured without a domain.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies/SearchbarAllowed"
+        ]
+      }
+    },
+    {
+      "id": "browsers.edge-import-nag",
+      "title": {
+        "en": "Edge stops asking to copy your Chrome data",
+        "es": "Edge deja de pedir copiar tus datos de Chrome"
+      },
+      "desc": {
+        "en": "Edge does not offer to import Chrome data every time it starts. Edge will then say it is managed by your organization.",
+        "es": "Edge no ofrece importar los datos de Chrome cada vez que se abre. Edge mostrará que lo administra tu organización."
+      },
+      "level": "safe",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge",
+          "name": "ImportOnEachLaunch",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Microsoft Edge policy, present and not deprecated in the Edge 161 templates, honoured without a domain.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies/ImportOnEachLaunch"
+        ]
+      }
+    },
+    {
+      "id": "browsers.edge-search-suggestions",
+      "title": {
+        "en": "No search suggestions in Edge",
+        "es": "Sin sugerencias de búsqueda en Edge"
+      },
+      "desc": {
+        "en": "What you type in the address bar is not sent to the search engine until you press Enter. Edge will then say it is managed by your organization.",
+        "es": "Lo que escribes en la barra de direcciones no se envía al buscador hasta que pulsas Intro. Edge mostrará que lo administra tu organización."
+      },
+      "level": "optional",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge",
+          "name": "SearchSuggestEnabled",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Microsoft Edge policy, present and not deprecated in the Edge 161 templates, honoured without a domain.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies/SearchSuggestEnabled"
+        ]
+      }
+    },
+    {
+      "id": "browsers.edge-third-party-cookies",
+      "title": {
+        "en": "Block third-party cookies in Edge",
+        "es": "Bloquear cookies de terceros en Edge"
+      },
+      "desc": {
+        "en": "Sites other than the one you visit cannot set cookies. Some embedded logins and videos may fail. Edge will then say it is managed by your organization.",
+        "es": "Los sitios distintos del que visitas no pueden guardar cookies. Algunos inicios de sesión o vídeos incrustados pueden fallar. Edge mostrará que lo administra tu organización."
+      },
+      "level": "optional",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge",
+          "name": "BlockThirdPartyCookies",
+          "kind": "DWord",
+          "value": 1
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Microsoft Edge policy, present and not deprecated in the Edge 161 templates, honoured without a domain.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies/BlockThirdPartyCookies"
+        ]
+      }
+    },
+    {
+      "id": "browsers.edge-sync-off",
+      "title": {
+        "en": "Turn off Edge sync",
+        "es": "Desactivar la sincronización de Edge"
+      },
+      "desc": {
+        "en": "Favourites, passwords and history stay on this PC only. Edge will then say it is managed by your organization.",
+        "es": "Favoritos, contraseñas e historial se quedan solo en este PC. Edge mostrará que lo administra tu organización."
+      },
+      "level": "optional",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "breaks": {
+        "en": "Your other devices stop receiving changes from this PC.",
+        "es": "Tus otros dispositivos dejan de recibir los cambios de este PC."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge",
+          "name": "SyncDisabled",
+          "kind": "DWord",
+          "value": 1
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Microsoft Edge policy, present and not deprecated in the Edge 161 templates, honoured without a domain.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies/SyncDisabled"
+        ]
+      }
+    },
+    {
+      "id": "browsers.edge-signin-off",
+      "title": {
+        "en": "Block signing in to Edge",
+        "es": "Impedir iniciar sesión en Edge"
+      },
+      "desc": {
+        "en": "Edge cannot be linked to a Microsoft account. Edge will then say it is managed by your organization.",
+        "es": "Edge no se puede vincular a una cuenta de Microsoft. Edge mostrará que lo administra tu organización."
+      },
+      "level": "optional",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "breaks": {
+        "en": "Sync and automatic sign-in to Microsoft sites stop working in Edge.",
+        "es": "Dejan de funcionar la sincronización y el inicio de sesión automático en sitios de Microsoft."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge",
+          "name": "BrowserSignin",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Microsoft Edge policy, present and not deprecated in the Edge 161 templates, honoured without a domain.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies/BrowserSignin"
+        ]
+      }
+    },
+    {
+      "id": "browsers.edge-update-off",
+      "title": {
+        "en": "Stop Edge and WebView2 updates",
+        "es": "Detener las actualizaciones de Edge y WebView2"
+      },
+      "desc": {
+        "en": "Disables the updater's services and tasks. Edge and WebView2 stop receiving security fixes; do this only if you accept that.",
+        "es": "Desactiva los servicios y tareas del actualizador. Edge y WebView2 dejan de recibir parches de seguridad; hazlo solo si lo aceptas."
+      },
+      "level": "optional",
+      "risk": "high",
+      "security": true,
+      "undo": "full",
+      "breaks": {
+        "en": "No security updates for Edge or for the apps that use WebView2.",
+        "es": "Sin parches de seguridad para Edge ni para las apps que usan WebView2."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "service",
+          "name": "edgeupdate",
+          "startup": "Disabled"
+        },
+        {
+          "type": "service",
+          "name": "edgeupdatem",
+          "startup": "Disabled"
+        },
+        {
+          "type": "task",
+          "path": "\\",
+          "name": "MicrosoftEdgeUpdateTaskMachine*"
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "WebView2 and Edge receive security updates through Microsoft Edge Update; disabling it stops them.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/microsoft-edge/webview2/concepts/distribution",
+          "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-update-policies"
+        ]
+      }
+    },
+    {
+      "id": "browsers.edge-uninstall",
+      "title": {
+        "en": "Uninstall Microsoft Edge",
+        "es": "Desinstalar Microsoft Edge"
+      },
+      "desc": {
+        "en": "Removes the Edge browser and keeps your profile. WebView2 stays. Microsoft supports this only in the European Economic Area; elsewhere it is forced.",
+        "es": "Quita el navegador Edge y conserva tu perfil. WebView2 se queda. Microsoft solo lo permite en el Espacio Económico Europeo; fuera de él es forzado."
+      },
+      "level": "extreme",
+      "risk": "high",
+      "security": false,
+      "undo": "partial",
+      "undoNote": {
+        "en": "Edge is downloaded and installed again from Microsoft; taskbar pins and default-app choices are not restored.",
+        "es": "Edge se descarga e instala de nuevo desde Microsoft; no se recuperan los anclajes ni las apps predeterminadas."
+      },
+      "breaks": {
+        "en": "Links that only open in Edge (Start search, widgets, help) stop working, as do web apps installed with Edge. Install another browser first. Windows updates may bring Edge back.",
+        "es": "Dejan de abrirse los enlaces que solo abren en Edge (búsqueda de Inicio, widgets, ayuda) y las apps web instaladas con Edge. Instala antes otro navegador. Windows Update puede volver a instalarlo."
+      },
+      "restart": "reboot",
+      "actions": [
+        {
+          "type": "procedure",
+          "name": "edge-uninstall",
+          "args": {}
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Microsoft lets EEA PCs uninstall Edge;",
+        "refs": [
+          "https://blogs.windows.com/windows-insider/2023/11/16/previewing-changes-in-windows-to-comply-with-the-digital-markets-act-in-the-european-economic-area/",
+          "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-update-policies"
+        ]
+      }
+    },
+    {
+      "id": "browsers.webview2-uninstall",
+      "title": {
+        "en": "Uninstall the WebView2 runtime",
+        "es": "Desinstalar el motor WebView2"
+      },
+      "desc": {
+        "en": "Removes the web engine that many apps use to draw their windows. Part of Windows 11; not recommended.",
+        "es": "Quita el motor web que muchas apps usan para dibujar sus ventanas. Forma parte de Windows 11; no se recomienda."
+      },
+      "level": "optional",
+      "risk": "high",
+      "security": false,
+      "undo": "partial",
+      "undoNote": {
+        "en": "The runtime is reinstalled with Microsoft's installer; some apps may need reinstalling too.",
+        "es": "El motor se reinstala con el instalador de Microsoft; alguna app puede necesitar reinstalarse también."
+      },
+      "breaks": {
+        "en": "The new Outlook, Teams, Widgets, Windows web search, Office add-ins and many third-party apps stop opening or show blank windows.",
+        "es": "El nuevo Outlook, Teams, Widgets, la búsqueda web de Windows, los complementos de Office y muchas apps de terceros dejan de abrirse o se ven en blanco."
+      },
+      "restart": "reboot",
+      "actions": [
+        {
+          "type": "procedure",
+          "name": "webview2-uninstall",
+          "args": {}
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Microsoft documents that WebView2 is included in Windows 11 and that apps built on it need it.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/microsoft-edge/webview2/concepts/distribution"
+        ]
+      }
+    },
+    {
+      "id": "browsers.onedrive-no-folder-move",
+      "title": {
+        "en": "OneDrive cannot take over your folders",
+        "es": "OneDrive no puede llevarse tus carpetas"
+      },
+      "desc": {
+        "en": "Blocks OneDrive from moving Desktop, Documents and Pictures into the cloud. Folders already moved stay as they are.",
+        "es": "Impide que OneDrive mueva Escritorio, Documentos e Imágenes a la nube. Las carpetas ya movidas se quedan como están."
+      },
+      "level": "balanced",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\OneDrive",
+          "name": "KFMBlockOptIn",
+          "kind": "DWord",
+          "value": 1
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "OneDrive policy 'Prevent users from moving their Windows known folders to OneDrive' (value 1 blocks, 2 also moves them back).",
+        "refs": [
+          "https://learn.microsoft.com/en-us/sharepoint/use-group-policy"
+        ]
+      }
+    },
+    {
+      "id": "browsers.onedrive-block",
+      "title": {
+        "en": "Block OneDrive sync",
+        "es": "Bloquear la sincronización de OneDrive"
+      },
+      "desc": {
+        "en": "OneDrive cannot sync or be used as storage, but stays installed.",
+        "es": "OneDrive no puede sincronizar ni usarse como almacenamiento, aunque sigue instalado."
+      },
+      "level": "strong",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "breaks": {
+        "en": "Your files stop syncing; online-only files cannot be opened and apps cannot save to OneDrive.",
+        "es": "Tus archivos dejan de sincronizarse; los que solo están en la nube no se abren y las apps no pueden guardar en OneDrive."
+      },
+      "restart": "reboot",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\OneDrive",
+          "name": "DisableFileSyncNGSC",
+          "kind": "DWord",
+          "value": 1
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Windows policy 'Prevent the usage of OneDrive for file storage'.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-system#disableonedrivefilesync"
+        ]
+      }
+    },
+    {
+      "id": "browsers.onedrive-uninstall",
+      "title": {
+        "en": "Uninstall OneDrive",
+        "es": "Desinstalar OneDrive"
+      },
+      "desc": {
+        "en": "Removes the OneDrive app and stops Windows installing it for new users. Your files stay; it refuses if some exist only in the cloud or your folders are inside OneDrive.",
+        "es": "Quita la app OneDrive y evita que Windows la instale a usuarios nuevos. Tus archivos se quedan; no lo hace si hay archivos solo en la nube o tus carpetas están dentro de OneDrive."
+      },
+      "level": "strong",
+      "risk": "medium",
+      "security": false,
+      "undo": "partial",
+      "undoNote": {
+        "en": "OneDrive is installed again, but you have to sign in and choose your folders again.",
+        "es": "OneDrive se vuelve a instalar, pero tendrás que iniciar sesión y elegir otra vez tus carpetas."
+      },
+      "breaks": {
+        "en": "Files stop syncing and Office autosave to OneDrive stops.",
+        "es": "Los archivos dejan de sincronizarse y se pierde el autoguardado de Office en OneDrive."
+      },
+      "restart": "signout",
+      "actions": [
+        {
+          "type": "procedure",
+          "name": "onedrive-uninstall",
+          "args": {}
+        },
+        {
+          "type": "registry",
+          "path": "HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run",
+          "name": "OneDriveSetup",
+          "op": "delete"
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Microsoft documents uninstalling OneDrive and that no files are lost; the sync stops.",
+        "refs": [
+          "https://support.microsoft.com/en-us/office/turn-off-disable-or-uninstall-onedrive-f32a17ce-3336-40fe-9c38-6efb09f944b0"
+        ]
+      }
+    },
+    {
+      "id": "browsers.office-diagnostic-data",
+      "title": {
+        "en": "Office stops sending diagnostic data",
+        "es": "Office deja de enviar datos de diagnóstico"
+      },
+      "desc": {
+        "en": "Sets Office's diagnostic data level to none. Data the services need to work is still sent.",
+        "es": "Pone el nivel de diagnóstico de Office en ninguno. Se siguen enviando los datos que los servicios necesitan."
+      },
+      "level": "safe",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Policies\\Microsoft\\office\\common\\clienttelemetry",
+          "name": "sendtelemetry",
+          "kind": "DWord",
+          "value": 3
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Documented privacy control for Microsoft 365 Apps (enterprise and business); effect on personal subscriptions not verified.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/microsoft-365-apps/privacy/manage-privacy-controls"
+        ]
+      }
+    },
+    {
+      "id": "browsers.office-optional-experiences",
+      "title": {
+        "en": "No optional online features in Office",
+        "es": "Sin funciones en línea opcionales en Office"
+      },
+      "desc": {
+        "en": "Turns off Office extras that use Microsoft services outside your work agreement, such as online pictures or 3D maps.",
+        "es": "Desactiva los extras de Office que usan servicios de Microsoft aparte, como imágenes en línea o mapas 3D."
+      },
+      "level": "balanced",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Policies\\Microsoft\\office\\16.0\\common\\privacy",
+          "name": "controllerconnectedservicesenabled",
+          "kind": "DWord",
+          "value": 2
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Documented privacy control for Microsoft 365 Apps (enterprise and business); effect on personal subscriptions not verified.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/microsoft-365-apps/privacy/manage-privacy-controls"
+        ]
+      }
+    },
+    {
+      "id": "browsers.office-content-analysis",
+      "title": {
+        "en": "Office does not analyse your documents online",
+        "es": "Office no analiza tus documentos en línea"
+      },
+      "desc": {
+        "en": "Turns off the features that send document content to Microsoft, such as Designer, Translator and Editor suggestions.",
+        "es": "Desactiva las funciones que envían el contenido del documento a Microsoft, como Diseñador, Traductor y las sugerencias del Editor."
+      },
+      "level": "strong",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "breaks": {
+        "en": "Designer, Translator, dictation-style suggestions and similar features disappear.",
+        "es": "Desaparecen Diseñador, Traductor, las sugerencias inteligentes y funciones parecidas."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Policies\\Microsoft\\office\\16.0\\common\\privacy",
+          "name": "usercontentdisabled",
+          "kind": "DWord",
+          "value": 2
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Documented privacy control for Microsoft 365 Apps (enterprise and business); effect on personal subscriptions not verified.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/microsoft-365-apps/privacy/manage-privacy-controls"
+        ]
+      }
+    },
+    {
+      "id": "browsers.office-telemetry-tasks",
+      "title": {
+        "en": "Disable the old Office telemetry tasks",
+        "es": "Desactivar las tareas de telemetría antiguas de Office"
+      },
+      "desc": {
+        "en": "Disables the Office Telemetry Agent tasks of Office 2013 and 2016.",
+        "es": "Desactiva las tareas del agente de telemetría de Office 2013 y 2016."
+      },
+      "level": "safe",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "task",
+          "path": "\\Microsoft\\Office\\",
+          "name": "OfficeTelemetryAgentFallBack"
+        },
+        {
+          "type": "task",
+          "path": "\\Microsoft\\Office\\",
+          "name": "OfficeTelemetryAgentFallBack2016"
+        },
+        {
+          "type": "task",
+          "path": "\\Microsoft\\Office\\",
+          "name": "OfficeTelemetryAgentLogOn"
+        },
+        {
+          "type": "task",
+          "path": "\\Microsoft\\Office\\",
+          "name": "OfficeTelemetryAgentLogOn2016"
+        }
+      ],
+      "evidence": {
+        "kind": "source",
+        "note": "Removal of telemetry scheduled tasks; on PCs without these Office versions there is nothing to do.",
+        "refs": []
+      }
+    },
+    {
+      "id": "browsers.outlook-keep-classic",
+      "title": {
+        "en": "Keep classic Outlook",
+        "es": "Quedarte con el Outlook clásico"
+      },
+      "desc": {
+        "en": "Hides the 'Try the new Outlook' switch and blocks the automatic move to the new Outlook.",
+        "es": "Oculta el interruptor «Probar el nuevo Outlook» y bloquea el cambio automático al Outlook nuevo."
+      },
+      "level": "optional",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Policies\\Microsoft\\office\\16.0\\outlook\\preferences",
+          "name": "NewOutlookMigrationUserSetting",
+          "kind": "DWord",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Policies\\Microsoft\\office\\16.0\\outlook\\options\\general",
+          "name": "HideNewOutlookToggle",
+          "kind": "DWord",
+          "value": 1
+        },
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Policies\\Microsoft\\Office\\16.0\\Outlook\\Options\\General",
+          "name": "DoNewOutlookAutoMigration",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Microsoft documents the migration and toggle policies; an admin-controlled (tenant) migration can override them.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/microsoft-365-apps/outlook/get-started/control-install",
+          "https://learn.microsoft.com/en-us/exchange/clients-and-mobile-in-exchange-online/outlook-on-the-web/enable-disable-employee-access-new-outlook"
+        ]
+      }
+    },
+    {
+      "id": "browsers.media-player-online-lookup",
+      "title": {
+        "en": "Old Media Player stops looking up your music and discs",
+        "es": "El Reproductor antiguo deja de buscar datos de tu música y discos"
+      },
+      "desc": {
+        "en": "Windows Media Player no longer downloads album art and track names for your CDs, DVDs and files.",
+        "es": "Windows Media Player ya no descarga carátulas ni nombres de pistas de tus CD, DVD y archivos."
+      },
+      "level": "balanced",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Policies\\Microsoft\\WindowsMediaPlayer",
+          "name": "PreventCDDVDMetadataRetrieval",
+          "kind": "DWord",
+          "value": 1
+        },
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Policies\\Microsoft\\WindowsMediaPlayer",
+          "name": "PreventMusicFileMetadataRetrieval",
+          "kind": "DWord",
+          "value": 1
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Windows Media Player administrative template policies, read by wmp.dll in build 26300.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-windowsmediaplayer"
+        ]
+      }
+    },
+    {
+      "id": "browsers.media-sharing-off",
+      "title": {
+        "en": "No media library sharing on the network",
+        "es": "No compartir tu biblioteca multimedia en la red"
+      },
+      "desc": {
+        "en": "Stops this PC offering its music and videos to other devices, and disables the service that does it.",
+        "es": "Este PC deja de ofrecer música y vídeos a otros dispositivos y se desactiva el servicio que lo hace."
+      },
+      "level": "balanced",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "breaks": {
+        "en": "TVs and consoles stop finding this PC's media library.",
+        "es": "La tele o la consola dejan de encontrar la biblioteca de este PC."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\WindowsMediaPlayer",
+          "name": "PreventLibrarySharing",
+          "kind": "DWord",
+          "value": 1
+        },
+        {
+          "type": "service",
+          "name": "WMPNetworkSvc",
+          "startup": "Disabled"
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Windows Media Player policy 'Prevent media sharing'; WMPNetworkSvc only serves that sharing.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-windowsmediaplayer"
+        ]
+      }
+    },
+    {
+      "id": "browsers.firefox-telemetry",
+      "title": {
+        "en": "Firefox stops sending telemetry",
+        "es": "Firefox deja de enviar telemetría"
+      },
+      "desc": {
+        "en": "Firefox does not upload usage data, and its background default-browser agent is stopped.",
+        "es": "Firefox no sube datos de uso y se detiene su agente en segundo plano del navegador predeterminado."
+      },
+      "level": "safe",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Mozilla\\Firefox",
+          "name": "DisableTelemetry",
+          "kind": "DWord",
+          "value": 1
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Mozilla\\Firefox",
+          "name": "DisableDefaultBrowserAgent",
+          "kind": "DWord",
+          "value": 1
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Mozilla enterprise policies DisableTelemetry and DisableDefaultBrowserAgent.",
+        "refs": [
+          "https://firefox-admin-docs.mozilla.org/reference/policies/disabletelemetry/",
+          "https://firefox-admin-docs.mozilla.org/reference/policies/disabledefaultbrowseragent/"
+        ]
+      }
+    },
+    {
+      "id": "browsers.chrome-url-data",
+      "title": {
+        "en": "Chrome stops sending the pages you visit",
+        "es": "Chrome deja de enviar las páginas que visitas"
+      },
+      "desc": {
+        "en": "Turns off sending visited addresses to Google to improve search. Chrome will say it is managed by your organization.",
+        "es": "Desactiva el envío de las direcciones visitadas a Google. Chrome mostrará que lo administra tu organización."
+      },
+      "level": "safe",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Google\\Chrome",
+          "name": "UrlKeyedAnonymizedDataCollectionEnabled",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Chrome policy from Google's current templates; no domain requirement.",
+        "refs": [
+          "https://dl.google.com/dl/edgedl/chrome/policy/policy_templates.zip"
+        ]
+      }
+    },
+    {
+      "id": "browsers.chrome-gemini",
+      "title": {
+        "en": "No Gemini in Chrome",
+        "es": "Sin Gemini en Chrome"
+      },
+      "desc": {
+        "en": "Removes the Gemini integration from Chrome. Chrome will say it is managed by your organization.",
+        "es": "Quita la integración de Gemini de Chrome. Chrome mostrará que lo administra tu organización."
+      },
+      "level": "balanced",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Google\\Chrome",
+          "name": "GeminiSettings",
+          "kind": "DWord",
+          "value": 1
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Chrome GeminiSettings policy: 1 = not available.",
+        "refs": [
+          "https://dl.google.com/dl/edgedl/chrome/policy/policy_templates.zip"
+        ]
+      }
+    },
+    {
+      "id": "browsers.brave-telemetry",
+      "title": {
+        "en": "Brave stops sending usage data",
+        "es": "Brave deja de enviar datos de uso"
+      },
+      "desc": {
+        "en": "Turns off the usage ping, product analytics and address-based data collection. Brave will say it is managed by your organization.",
+        "es": "Desactiva el ping de uso, la analítica de producto y la recogida de datos por dirección. Brave mostrará que lo administra tu organización."
+      },
+      "level": "safe",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\BraveSoftware\\Brave",
+          "name": "BraveStatsPingEnabled",
+          "kind": "DWord",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\BraveSoftware\\Brave",
+          "name": "BraveP3AEnabled",
+          "kind": "DWord",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\BraveSoftware\\Brave",
+          "name": "UrlKeyedAnonymizedDataCollectionEnabled",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Policies from Brave's official templates.",
+        "refs": [
+          "https://brave-browser-downloads.s3.brave.com/latest/policy_templates.zip"
+        ]
+      }
+    },
+    {
+      "id": "browsers.brave-extras",
+      "title": {
+        "en": "Remove Brave's crypto and paid extras",
+        "es": "Quitar los extras de pago y cripto de Brave"
+      },
+      "desc": {
+        "en": "Removes Rewards, Wallet, VPN, Talk and News. Brave will say it is managed by your organization.",
+        "es": "Quita Rewards, la cartera, la VPN, Talk y las noticias. Brave mostrará que lo administra tu organización."
+      },
+      "level": "balanced",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\BraveSoftware\\Brave",
+          "name": "BraveRewardsDisabled",
+          "kind": "DWord",
+          "value": 1
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\BraveSoftware\\Brave",
+          "name": "BraveWalletDisabled",
+          "kind": "DWord",
+          "value": 1
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\BraveSoftware\\Brave",
+          "name": "BraveVPNDisabled",
+          "kind": "DWord",
+          "value": 1
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\BraveSoftware\\Brave",
+          "name": "BraveTalkDisabled",
+          "kind": "DWord",
+          "value": 1
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\BraveSoftware\\Brave",
+          "name": "BraveNewsDisabled",
+          "kind": "DWord",
+          "value": 1
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Policies from Brave's official templates.",
+        "refs": [
+          "https://brave-browser-downloads.s3.brave.com/latest/policy_templates.zip"
+        ]
+      }
+    },
+    {
+      "id": "browsers.brave-ai",
+      "title": {
+        "en": "No AI chat in Brave",
+        "es": "Sin chat de IA en Brave"
+      },
+      "desc": {
+        "en": "Removes Leo, Brave's assistant. Brave will say it is managed by your organization.",
+        "es": "Quita Leo, el asistente de Brave. Brave mostrará que lo administra tu organización."
+      },
+      "level": "balanced",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\BraveSoftware\\Brave",
+          "name": "BraveAIChatEnabled",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Policies from Brave's official templates.",
+        "refs": [
+          "https://brave-browser-downloads.s3.brave.com/latest/policy_templates.zip"
+        ]
+      }
+    },
+    {
+      "id": "browsers.brave-tor",
+      "title": {
+        "en": "No Tor windows in Brave",
+        "es": "Sin ventanas Tor en Brave"
+      },
+      "desc": {
+        "en": "Removes private windows with Tor. Brave will say it is managed by your organization.",
+        "es": "Quita las ventanas privadas con Tor. Brave mostrará que lo administra tu organización."
+      },
+      "level": "optional",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\BraveSoftware\\Brave",
+          "name": "TorDisabled",
+          "kind": "DWord",
+          "value": 1
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Policies from Brave's official templates.",
+        "refs": [
+          "https://brave-browser-downloads.s3.brave.com/latest/policy_templates.zip"
+        ]
+      }
+    },
+    {
+      "id": "browsers.visual-studio-telemetry",
+      "title": {
+        "en": "Visual Studio out of the experience program",
+        "es": "Visual Studio fuera del programa de mejora"
+      },
+      "desc": {
+        "en": "Stops Visual Studio's optional diagnostic data. Required data is still sent.",
+        "es": "Detiene los datos de diagnóstico opcionales de Visual Studio. Los obligatorios se siguen enviando."
+      },
+      "level": "safe",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\VisualStudio\\SQM",
+          "name": "OptIn",
+          "kind": "DWord",
+          "value": 0
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Microsoft documents this group policy key for the VS Experience Improvement Program.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/visualstudio/ide/diagnostic-data-collection"
+        ]
+      }
+    },
+    {
+      "id": "browsers.vscode-telemetry",
+      "title": {
+        "en": "Turn off VS Code telemetry",
+        "es": "Desactivar la telemetría de VS Code"
+      },
+      "desc": {
+        "en": "Sets VS Code's telemetry policy to off. Extensions that collect on their own are not covered.",
+        "es": "Pone la política de telemetría de VS Code en «off». No cubre extensiones que recojan datos por su cuenta."
+      },
+      "level": "safe",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\VSCode",
+          "name": "TelemetryLevel",
+          "kind": "String",
+          "value": "off"
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "VS Code enterprise policy TelemetryLevel.",
+        "refs": [
+          "https://code.visualstudio.com/docs/enterprise/telemetry",
+          "https://code.visualstudio.com/docs/enterprise/policies"
+        ]
+      }
+    },
+    {
+      "id": "browsers.adobe-reader-cloud",
+      "title": {
+        "en": "Adobe Reader without cloud services",
+        "es": "Adobe Reader sin servicios en la nube"
+      },
+      "desc": {
+        "en": "Turns off Adobe's cloud tools, signing, settings sync, third-party storage and upgrade messages.",
+        "es": "Desactiva las herramientas en la nube, la firma, la sincronización de ajustes, el almacenamiento de terceros y los avisos de mejora."
+      },
+      "level": "optional",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "breaks": {
+        "en": "Exporting or combining PDFs online, Adobe Sign and cloud storage stop working in Reader.",
+        "es": "Dejan de funcionar en Reader la exportación y unión de PDF en línea, Adobe Sign y el almacenamiento en la nube."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Adobe\\Acrobat Reader\\DC\\FeatureLockDown\\cServices",
+          "name": "bToggleAdobeDocumentServices",
+          "kind": "DWord",
+          "value": 1
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Adobe\\Acrobat Reader\\DC\\FeatureLockDown\\cServices",
+          "name": "bToggleAdobeSign",
+          "kind": "DWord",
+          "value": 1
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Adobe\\Acrobat Reader\\DC\\FeatureLockDown\\cServices",
+          "name": "bTogglePrefsSync",
+          "kind": "DWord",
+          "value": 1
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Adobe\\Acrobat Reader\\DC\\FeatureLockDown\\cServices",
+          "name": "bToggleWebConnectors",
+          "kind": "DWord",
+          "value": 1
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Adobe\\Acrobat Reader\\DC\\FeatureLockDown",
+          "name": "bAcroSuppressUpsell",
+          "kind": "DWord",
+          "value": 1
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Adobe's Preference Reference documents these lockdown values (1 disables).",
+        "refs": [
+          "https://www.adobe.com/devnet-docs/acrobatetk/tools/PrefRef/Windows/FeatureLockDown.html"
+        ]
+      }
+    },
+    {
+      "id": "browsers.adobe-updater-off",
+      "title": {
+        "en": "Stop Adobe's background updater",
+        "es": "Detener el actualizador de Adobe"
+      },
+      "desc": {
+        "en": "Disables Adobe's update service. Reader stops getting security fixes on its own.",
+        "es": "Desactiva el servicio de actualización de Adobe. Reader deja de recibir solo los parches de seguridad."
+      },
+      "level": "optional",
+      "risk": "high",
+      "security": true,
+      "undo": "full",
+      "breaks": {
+        "en": "No automatic security updates for Adobe programs.",
+        "es": "Sin actualizaciones de seguridad automáticas en los programas de Adobe."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "service",
+          "name": "AdobeARMservice",
+          "startup": "Disabled"
+        }
+      ],
+      "evidence": {
+        "kind": "source",
+        "note": "Disables the updater service installed by Adobe Reader and Acrobat.",
+        "refs": []
+      }
+    },
+    {
+      "id": "browsers.nvidia-telemetry-service",
+      "title": {
+        "en": "Disable NVIDIA's telemetry service",
+        "es": "Desactivar el servicio de telemetría de NVIDIA"
+      },
+      "desc": {
+        "en": "Disables the telemetry service that older NVIDIA drivers installed. Newer drivers no longer have it.",
+        "es": "Desactiva el servicio de telemetría que instalaban los drivers antiguos de NVIDIA. Los nuevos ya no lo tienen."
+      },
+      "level": "safe",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "service",
+          "name": "NvTelemetryContainer",
+          "startup": "Disabled"
+        }
+      ],
+      "evidence": {
+        "kind": "source",
+        "note": "Removal of a telemetry service; nothing to do where it does not exist.",
+        "refs": []
+      }
+    }
+  ],
+  "rejected": [
+    {
+      "targets": [
+        "task|\\Microsoft\\EdgeUpdate\\*",
+        "task|\\Microsoft\\Edge\\Application",
+        "task|\\Microsoft\\Edge\\Application\\*\\Installer\\setup.exe",
+        "task|\\Microsoft\\Edge\\Application\\9*",
+        "task|\\Microsoft\\Edge\\Application\\edge.exe",
+        "task|\\Microsoft\\Edge\\Application\\msedge.exe",
+        "task|\\Microsoft\\Edge\\Application\\pwahelper.exe",
+        "task|\\Microsoft\\Edge\\Edge*.dat",
+        "task|\\Microsoft\\Edge\\User Data\\*",
+        "task|\\Microsoft\\Office\\*\\BackstageInAppNavCache",
+        "task|\\Microsoft\\Office\\16.0\\*",
+        "task|\\Microsoft\\Office\\DLP\\*",
+        "task|\\Microsoft\\Office\\Heartbeat*",
+        "task|\\Microsoft\\Office\\OTele",
+        "task|\\Microsoft\\Office\\OfficeTelemetry\\*",
+        "task|\\Microsoft\\Office\\Outlook\\*",
+        "task|\\Microsoft\\Office\\Recent",
+        "task|\\Microsoft\\Office\\UnsavedFiles",
+        "task|\\Microsoft\\VisualStudio\\*",
+        "task|\\Microsoft\\Windows\\Defender MSFT_MpPreference Add ControlledFolderAccessProtectedFolders {oneDriveDirsFinal}",
+        "task|\\Microsoft\\Windows\\OneDrive*",
+        "task|\\Microsoft\\Windows\\Start Menu\\Programs\\Adobe offers.lnk",
+        "task|\\Microsoft\\Windows\\Start Menu\\Programs\\OneDrive*.lnk",
+        "task|\\Microsoft\\Windows\\Start Menu\\Programs\\OneDrive.exe",
+        "task|\\Microsoft\\Windows\\Start Menu\\Programs\\OneDrive.lnk",
+        "task|\\Microsoft\\Windows\\Start Menu\\Programs\\edge.lnk"
+      ],
+      "why": "not-a-change",
+      "reason": "File or folder paths picked up from cleanup lists and uninstall scripts, not scheduled tasks or settings.",
+      "refs": []
+    },
+    {
+      "targets": [
+        "task|\\Microsoft\\Office\\*"
+      ],
+      "why": "harmful",
+      "reason": "A wildcard over every Office task also disables licensing and update tasks.",
+      "refs": []
+    },
+    {
+      "targets": [
+        "task|\\Microsoft\\Office\\Office 15 Subscription Heartbeat",
+        "task|\\Microsoft\\Office\\Office 16 Subscription Heartbeat",
+        "task|\\Microsoft\\Office\\Office ClickToRun Service Monitor",
+        "task|\\Microsoft\\Office\\Office Performance Monitor"
+      ],
+      "why": "harmful",
+      "reason": "Disabling licence heartbeat or Click-to-Run monitor tasks can deactivate Office or stop its security updates.",
+      "refs": []
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Schedule\\TaskCache\\Tree\\Microsoft\\Office\\Office Actions Server|Id",
+        "task|\\Microsoft\\Office\\Office Actions Server"
+      ],
+      "why": "out-of-scope",
+      "reason": "Office Actions Server belongs to Office's AI helpers, removed by the apps area package entry; its task was not verified.",
+      "refs": []
+    },
+    {
+      "targets": [
+        "reg|*\\Services\\MicrosoftEdgeElevationService|*",
+        "service|MicrosoftEdgeElevationService"
+      ],
+      "why": "harmful",
+      "reason": "Edge's elevation service protects the cookie and password encryption; without it sign-ins are lost.",
+      "refs": []
+    },
+    {
+      "targets": [
+        "reg|*AppxAllUserStore\\Deprovisioned\\*",
+        "reg|*\\EdgeUpdateDev|AllowUninstall",
+        "reg|*\\EdgeUpdate\\ClientState\\*|*",
+        "reg|*\\EdgeUpdate\\Clients\\*|*",
+        "reg|*\\Microsoft\\EdgeWebView|true)",
+        "reg|*\\Microsoft\\Edge|true)",
+        "reg|*\\Services\\edgeupdate*|*",
+        "reg|*\\UScheduler_Oobe\\EdgeUpdate|*",
+        "reg|*\\Uninstall\\Microsoft EdgeWebView|*",
+        "reg|HKCR\\AppID\\MicrosoftEdgeUpdate.exe|*",
+        "reg|HKCU\\Software\\Microsoft\\EdgeUpdate|true)",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\EdgeUpdate\\ClientState\\{56EB18F8-B008-4CBD-B6D2-8C97FE7E9062}|experiment_control_labels",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\EdgeUpdate\\Clients\\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}|pv 2^>NUL ^| findstr",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\EdgeUpdate|DoNotUpdateToEdgeWithChromium",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\EdgeUpdate|CreateDesktopShortcutDefault",
+        "reg|HKLM\\SOFTWARE\\WOW6432Node\\Microsoft\\EdgeUpdateDev|AllowUninstall",
+        "reg|HKLM\\SOFTWARE\\WOW6432Node\\Microsoft\\EdgeUpdate\\ClientState\\{56EB18F8-B008-4CBD-B6D2-8C97FE7E9062}|experiment_control_labels",
+        "reg|HKLM\\SOFTWARE\\WOW6432Node\\Microsoft\\EdgeUpdate\\Clients\\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}|pv 2^>NUL ^| findstr",
+        "reg|HKLM\\SOFTWARE\\WOW6432Node\\Microsoft\\EdgeUpdate|true)"
+      ],
+      "why": "not-a-change",
+      "reason": "Edge and WebView2 removal steps; the edge-uninstall and webview2-uninstall procedures do this and clean up after themselves.",
+      "refs": []
+    },
+    {
+      "targets": [
+        "reg|*EdgeUpdate|DoNotUpdateToEdgeWithChromium"
+      ],
+      "why": "obsolete",
+      "reason": "Blocks the 2020 replacement of legacy Edge by Chromium Edge, which every supported build already ships.",
+      "refs": []
+    },
+    {
+      "targets": [
+        "reg|*\\Policies\\Microsoft\\EdgeUpdate|*"
+      ],
+      "why": "out-of-scope",
+      "reason": "Edge Update policy only honoured on domain-joined PCs.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-update-policies"
+      ]
+    },
+    {
+      "targets": [
+        "reg|*\\Policies\\Microsoft\\Edge\\Recommended|*"
+      ],
+      "why": "not-a-change",
+      "reason": "The mandatory policy already forces the value; a Recommended copy adds nothing.",
+      "refs": []
+    },
+    {
+      "targets": [
+        "reg|HKCU\\SOFTWARE\\Policies\\Microsoft\\Edge|MetricsReportingEnabled",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge|EdgeCollectionsEnabled",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge|GamerModeEnabled",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge|MetricsReportingEnabled",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge|WalletDonationEnabled",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge|WebWidgetAllowed"
+      ],
+      "why": "obsolete",
+      "reason": "Obsolete or removed Edge feature according to the Edge 161 policy templates (Collections removed in 153, Gamer Mode in 141, Wallet donations removed, search bar policy replaced by SearchbarAllowed, MetricsReportingEnabled dead since 88).",
+      "refs": [
+        "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies/EdgeCollectionsEnabled",
+        "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies/GamerModeEnabled"
+      ]
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge|AutofillCreditCardEnabled"
+      ],
+      "why": "obsolete",
+      "reason": "Deprecated policy; Microsoft replaced it with AutofillSettings, and saving cards is a personal choice.",
+      "refs": []
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge|ConfigureDoNotTrack"
+      ],
+      "why": "placebo",
+      "reason": "Do Not Track is ignored by almost every website.",
+      "refs": []
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge|EdgeAssetDeliveryServiceEnabled"
+      ],
+      "why": "harmful",
+      "reason": "Blocks the models and data files several Edge features need, including protections.",
+      "refs": []
+    },
+    {
+      "targets": [
+        "reg|*\\Policies\\Microsoft\\Edge\\ExtensionInstallBlocklist|*",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge|BlueprintGWAAvailability",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge|ExtensionManifestV2Availability",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge|LocalProvidersEnabled",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge|MicrosoftEdgeInsiderPromotionEnabled",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge|RemixAvailability",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge|TabServicesEnabled"
+      ],
+      "why": "out-of-scope",
+      "reason": "Extension support, Remix, tab grouping and local suggestions are not bloat.",
+      "refs": []
+    },
+    {
+      "targets": [
+        "reg|HKCU\\SOFTWARE\\Policies\\Microsoft\\Edge|PersonalizationReportingEnabled",
+        "reg|HKCU\\SOFTWARE\\Policies\\Microsoft\\Edge|SpotlightExperiencesAndRecommendationsEnabled",
+        "reg|HKCU\\SOFTWARE\\Policies\\Microsoft\\Edge|UserFeedbackAllowed"
+      ],
+      "why": "placebo",
+      "reason": "Per-user copies of Edge policies that the machine entry already sets.",
+      "refs": []
+    },
+    {
+      "targets": [
+        "reg|*\\Edge\\SmartScreen*",
+        "reg|*\\Policies\\Microsoft\\Edge|SmartScreenEnabled"
+      ],
+      "why": "harmful",
+      "reason": "Turns SmartScreen off; that belongs to the security area as an explicit choice.",
+      "refs": []
+    },
+    {
+      "targets": [
+        "reg|*|operation:*",
+        "reg|HKCR\\AppID\\MicrosoftEdgeUpdate.exe|true)",
+        "reg|HKCU\\SOFTWARE\\Policies\\Microsoft\\OneDrive|hasLabel",
+        "reg|HKCU\\Software\\Adobe\\MediaBrowser\\MRU|Clear Microsoft Paint recent files history",
+        "reg|HKCU\\Software\\Gabest\\Media Player Classic\\Recent File List|Clear DirectX recent application history",
+        "reg|HKCU\\Software\\Microsoft\\EdgeUpdate|true)",
+        "reg|HKCU\\Software\\Microsoft\\EdgeWebView|true)",
+        "reg|HKCU\\Software\\Microsoft\\Edge\\SmartScreenEnabled|0)",
+        "reg|HKCU\\Software\\Microsoft\\Edge\\SmartScreenPuaEnabled|0)",
+        "reg|HKCU\\Software\\Microsoft\\Office\\16.0\\Excel\\Options|hasLabel",
+        "reg|HKCU\\Software\\Microsoft\\Office\\16.0\\OneNote\\Options\\Other|hasLabel",
+        "reg|HKCU\\Software\\Microsoft\\Office\\16.0\\Word\\Options|hasLabel",
+        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\microphone\\Microsoft.MicrosoftOfficeHub_8wekyb3d8bbwe|hasLabel",
+        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\ComDlg32\\LastVisitedPidlMRULegacy|Clear Adobe recent file history",
+        "reg|HKCU\\Software\\Policies\\Microsoft\\Edge|valueName",
+        "reg|HKCU\\Software\\Policies\\Microsoft\\office\\16.0\\common\\privacy|hasLabel",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\EdgeWebView|true)",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\WindowsUpdate\\Orchestrator\\UScheduler_Oobe\\EdgeUpdate|true)",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\NavPane\\ShowOneDrive|ValueName",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge|hasLabel",
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\OneDrive|hasLabel",
+        "reg|HKLM\\SOFTWARE\\WOW6432Node\\Microsoft\\EdgeUpdate|true)",
+        "reg|HKLM\\SOFTWARE\\WOW6432Node\\Microsoft\\EdgeWebView|true)",
+        "reg|HKLM\\SOFTWARE\\WOW6432Node\\Microsoft\\Edge|true)",
+        "reg|HKLM\\SOFTWARE\\WOW6432Node\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\Microsoft EdgeWebView|true)",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Services\\MicrosoftEdgeElevationService|true)",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Services\\WMPNetworkSvc|hasLabel",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Services\\edgeupdatem|true)",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Services\\edgeupdate|true)",
+        "reg|HKLM\\Software\\NVIDIA Corporation\\Global\\FTS|hasLabel",
+        "reg|HKLM\\Software\\Policies\\Microsoft\\Edge|valueName"
+      ],
+      "why": "not-a-change",
+      "reason": "Garbled or placeholder values from script variables.",
+      "refs": []
+    },
+    {
+      "targets": [
+        "reg|*AppContainer\\Storage\\microsoft.microsoftedge_8wekyb3d8bbwe\\*",
+        "reg|*Image File Execution Options*|MicrosoftEdge.exe*",
+        "reg|*Image File Execution Options\\MicrosoftEdge.exe|*",
+        "reg|*\\Microsoft\\Internet Explorer\\*",
+        "reg|*\\Microsoft\\Internet Explorer|*",
+        "reg|*\\Policies\\Microsoft\\MicrosoftEdge\\*",
+        "reg|*\\Policies\\Microsoft\\MicrosoftEdge|*"
+      ],
+      "why": "obsolete",
+      "reason": "Internet Explorer and legacy (EdgeHTML) Edge are gone from supported Windows.",
+      "refs": []
+    },
+    {
+      "targets": [
+        "reg|*\\Policies\\Microsoft\\Windows\\EdgeUI|DisableRecentApps",
+        "reg|*\\Policies\\Microsoft\\Windows\\EdgeUI|TurnOffBackstack"
+      ],
+      "why": "obsolete",
+      "reason": "Windows 8.1 charms, app switcher and Start tracking settings.",
+      "refs": []
+    },
+    {
+      "targets": [
+        "reg|*\\Policies\\Microsoft\\Windows\\EdgeUI|AllowEdgeSwipe",
+        "reg|*\\Policies\\Microsoft\\Windows\\EdgeUI|DisableMFUTracking"
+      ],
+      "why": "out-of-scope",
+      "reason": "Start menu and touch-gesture settings, not browser settings.",
+      "refs": []
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SOFTWARE\\Wow6432Node\\Policies\\Microsoft\\Windows\\OneDrive|DisableFileSyncNGSC"
+      ],
+      "why": "placebo",
+      "reason": "HKLM\\SOFTWARE\\Policies is shared between 32 and 64-bit views; the normal path already covers it.",
+      "refs": []
+    },
+    {
+      "targets": [
+        "reg|*\\Windows\\OneDrive|DisableFileSync",
+        "reg|*\\windows\\skydrive|disablefilesync"
+      ],
+      "why": "obsolete",
+      "reason": "Windows 8.1 OneDrive policy.",
+      "refs": []
+    },
+    {
+      "targets": [
+        "reg|HKCU\\SOFTWARE\\Policies\\Microsoft\\OneDrive|KFMBlockOptIn"
+      ],
+      "why": "placebo",
+      "reason": "OneDrive's KFM policy is machine-wide only; the HKCU copy is not read.",
+      "refs": []
+    },
+    {
+      "targets": [
+        "reg|*CrossDeviceResume\\Configuration|IsOneDriveResumeAllowed",
+        "reg|*NavPane\\ShowOneDrive|*",
+        "reg|*Notifications\\Settings\\Microsoft.SkyDrive.Desktop|Enabled",
+        "reg|*\\FSLogix\\ODFC|IncludeOneDrive",
+        "reg|*\\Microsoft\\OneDrive|*",
+        "reg|*\\Uninstall\\OneDriveSetup.exe|*",
+        "reg|HKCU\\*\\RunOnce|HideOneDriveExplorer",
+        "reg|HKCU\\Environment|OneDrive",
+        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run|OneDrive",
+        "reg|HKU\\*|OneDriveSetup"
+      ],
+      "why": "not-a-change",
+      "reason": "Version and state values that OneDrive's own setup writes; the uninstall procedure reads them.",
+      "refs": []
+    },
+    {
+      "targets": [
+        "reg|*\\Microsoft\\Office\\1?.0\\Common|QMEnable",
+        "reg|*\\Microsoft\\office\\1?.0\\common|qmenable",
+        "reg|*\\Office\\*Common\\ClientTelemetry|DisableTelemetry",
+        "reg|*\\Office\\*Common\\ClientTelemetry|VerboseLogging",
+        "reg|*\\Office\\*\\Common\\Feedback|Enabled",
+        "reg|*\\Office\\1?.0\\*\\Options*|EnableLogging",
+        "reg|*\\Office\\1?.0\\*\\Options\\Calendar|EnableCalendarLogging",
+        "reg|*\\Office\\1?.0\\Common|updatereliabilitydata",
+        "reg|*\\Office\\1?.0\\osm|*",
+        "reg|*\\office\\16.0\\common|sendcustomerdata",
+        "reg|*\\office\\16.0\\osm\\*|*"
+      ],
+      "why": "placebo",
+      "reason": "Office logging, telemetry-dashboard (OSM), CEIP and feedback values that are off by default or not read by Microsoft 365; the documented privacy policies are used instead.",
+      "refs": []
+    },
+    {
+      "targets": [
+        "reg|*Outlook\\Options\\General|DisablePreviewPlace",
+        "reg|*Outlook\\Preferences|EnablePreviewPlace",
+        "reg|*Outlook\\Profiles\\*",
+        "reg|*\\Common\\MailSettings*|*",
+        "reg|*\\Outlook\\Addins*",
+        "reg|*\\WritingAssistant|Enabled",
+        "reg|*\\office\\16.0\\writingassistant|*"
+      ],
+      "why": "out-of-scope",
+      "reason": "Office preferences (mail signatures, preview pane, writing assistant, labels) unrelated to bloat.",
+      "refs": []
+    },
+    {
+      "targets": [
+        "reg|HKCU\\SOFTWARE\\Microsoft\\Office\\16.0\\Outlook\\Preferences|UseNewOutlook",
+        "reg|HKCU\\Software\\Microsoft\\Office\\16.0\\Outlook\\Options\\General|DoNewOutlookAutoMigration",
+        "reg|HKCU\\Software\\Microsoft\\Office\\16.0\\Outlook\\Options\\General|HideNewOutlookToggle",
+        "reg|HKCU\\Software\\Policies\\Microsoft\\Office\\16.0\\Outlook\\Options|HideNewOutlookToggle"
+      ],
+      "why": "not-a-change",
+      "reason": "User preference written by Outlook itself; the migration policy is used instead.",
+      "refs": []
+    },
+    {
+      "targets": [
+        "reg|*Microsoft.MicrosoftOfficeHub_8wekyb3d8bbwe*"
+      ],
+      "why": "out-of-scope",
+      "reason": "State and permissions of the Microsoft 365 hub app, removed by the apps area.",
+      "refs": []
+    },
+    {
+      "targets": [
+        "reg|HKCU\\SOFTWARE\\Microsoft\\MediaPlayer\\Preferences|AcceptedPrivacyStatement",
+        "reg|HKCU\\SOFTWARE\\Microsoft\\MediaPlayer\\Preferences|UsageTracking"
+      ],
+      "why": "placebo",
+      "reason": "No Microsoft documentation and no measured effect for this legacy Media Player preference.",
+      "refs": []
+    },
+    {
+      "targets": [
+        "reg|*\\WindowsMediaPlayer|PreventRadioPresetsRetrieval"
+      ],
+      "why": "obsolete",
+      "reason": "Radio tuner of Windows XP's player (supported on pre-Vista only).",
+      "refs": []
+    },
+    {
+      "targets": [
+        "reg|*Gabest\\Media Player Classic\\*",
+        "reg|*\\CommandStore\\shell\\wmp*",
+        "reg|*\\Services\\WMPNetworkSvc|*"
+      ],
+      "why": "out-of-scope",
+      "reason": "Context-menu command and service metadata, not bloat.",
+      "refs": []
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SOFTWARE\\Policies\\Google\\Chrome|ChromeCleanupEnabled",
+        "reg|HKLM\\SOFTWARE\\Policies\\Google\\Chrome|ChromeCleanupReportingEnabled",
+        "reg|HKLM\\SOFTWARE\\Policies\\Google\\Chrome|PrivacySandbox*",
+        "reg|HKLM\\SOFTWARE\\Policies\\Google\\Chrome|SafeBrowsingExtendedReportingEnabled"
+      ],
+      "why": "obsolete",
+      "reason": "Removed from Chrome's current templates (Chrome Cleanup tool, extended reporting) or deprecated Privacy Sandbox switches.",
+      "refs": [
+        "https://dl.google.com/dl/edgedl/chrome/policy/policy_templates.zip"
+      ]
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SOFTWARE\\Policies\\Google\\Chrome|CloudReportingEnabled",
+        "reg|HKLM\\SOFTWARE\\Policies\\Google\\Chrome|DeviceMetricsReportingEnabled",
+        "reg|HKLM\\SOFTWARE\\Policies\\Google\\Chrome|MetricsReportingEnabled"
+      ],
+      "why": "placebo",
+      "reason": "Chrome honours MetricsReportingEnabled on Windows only when the PC is domain-joined, Entra-joined or enrolled.",
+      "refs": [
+        "https://dl.google.com/dl/edgedl/chrome/policy/policy_templates.zip"
+      ]
+    },
+    {
+      "targets": [
+        "reg|HKCU\\Software\\Google\\Chrome|GeminiSettings",
+        "reg|HKLM\\SOFTWARE\\Google\\Chrome|GeminiSettings"
+      ],
+      "why": "placebo",
+      "reason": "Non-policy or per-user copies of the Chrome Gemini setting.",
+      "refs": []
+    },
+    {
+      "targets": [
+        "reg|*\\Policies\\Google\\Chrome\\*",
+        "reg|HKLM\\SOFTWARE\\Policies\\Google\\Chrome|AIModeSettings",
+        "reg|HKLM\\SOFTWARE\\Policies\\Google\\Chrome|AutofillPredictionSettings",
+        "reg|HKLM\\SOFTWARE\\Policies\\Google\\Chrome|BackgroundModeEnabled",
+        "reg|HKLM\\SOFTWARE\\Policies\\Google\\Chrome|BlockThirdPartyCookies",
+        "reg|HKLM\\SOFTWARE\\Policies\\Google\\Chrome|ChromeCleanupEnabled",
+        "reg|HKLM\\SOFTWARE\\Policies\\Google\\Chrome|ChromeCleanupReportingEnabled",
+        "reg|HKLM\\SOFTWARE\\Policies\\Google\\Chrome|ChromeSuggestionsSettings",
+        "reg|HKLM\\SOFTWARE\\Policies\\Google\\Chrome|CloudReportingEnabled",
+        "reg|HKLM\\SOFTWARE\\Policies\\Google\\Chrome|CreateThemesSettings",
+        "reg|HKLM\\SOFTWARE\\Policies\\Google\\Chrome|DeviceMetricsReportingEnabled",
+        "reg|HKLM\\SOFTWARE\\Policies\\Google\\Chrome|ExtensionManifestV2Availability",
+        "reg|HKLM\\SOFTWARE\\Policies\\Google\\Chrome|FindAndFillWithGeminiSettings",
+        "reg|HKLM\\SOFTWARE\\Policies\\Google\\Chrome|GeminiSettings",
+        "reg|HKLM\\SOFTWARE\\Policies\\Google\\Chrome|GeminiSparkSettings",
+        "reg|HKLM\\SOFTWARE\\Policies\\Google\\Chrome|HardwareAccelerationModeEnabled",
+        "reg|HKLM\\SOFTWARE\\Policies\\Google\\Chrome|HelpMeWriteSettings",
+        "reg|HKLM\\SOFTWARE\\Policies\\Google\\Chrome|HighEfficiencyModeEnabled",
+        "reg|HKLM\\SOFTWARE\\Policies\\Google\\Chrome|HistorySearchSettings",
+        "reg|HKLM\\SOFTWARE\\Policies\\Google\\Chrome|MetricsReportingEnabled",
+        "reg|HKLM\\SOFTWARE\\Policies\\Google\\Chrome|PrivacySandboxAdMeasurementEnabled",
+        "reg|HKLM\\SOFTWARE\\Policies\\Google\\Chrome|PrivacySandboxAdTopicsEnabled",
+        "reg|HKLM\\SOFTWARE\\Policies\\Google\\Chrome|PrivacySandboxPromptEnabled",
+        "reg|HKLM\\SOFTWARE\\Policies\\Google\\Chrome|PrivacySandboxSiteEnabledAdsEnabled",
+        "reg|HKLM\\SOFTWARE\\Policies\\Google\\Chrome|RemoteAccessHostAllowClientPairing",
+        "reg|HKLM\\SOFTWARE\\Policies\\Google\\Chrome|RemoteAccessHostFirewallTraversal",
+        "reg|HKLM\\SOFTWARE\\Policies\\Google\\Chrome|RemoteAccessHostRequireCurtain",
+        "reg|HKLM\\SOFTWARE\\Policies\\Google\\Chrome|SafeBrowsingExtendedReportingEnabled",
+        "reg|HKLM\\SOFTWARE\\Policies\\Google\\Chrome|SafeBrowsingProtectionLevel",
+        "reg|HKLM\\SOFTWARE\\Policies\\Google\\Chrome|SafeBrowsingSurveysEnabled",
+        "reg|HKLM\\SOFTWARE\\Policies\\Google\\Chrome|SearchContentSharingSettings",
+        "reg|HKLM\\SOFTWARE\\Policies\\Google\\Chrome|SmartTabSharingSettings",
+        "reg|HKLM\\SOFTWARE\\Policies\\Google\\Chrome|TabCompareSettings",
+        "reg|HKLM\\SOFTWARE\\Policies\\Google\\Chrome|ThirdPartyAiChatSettings",
+        "reg|HKLM\\SOFTWARE\\Policies\\Google\\Chrome|UrlKeyedAnonymizedDataCollectionEnabled",
+        "reg|HKLM\\SOFTWARE\\Policies\\Google\\Chrome|UserFeedbackAllowed",
+        "reg|HKLM\\SOFTWARE\\Policies\\Google\\Chrome|VoiceTypingSettings",
+        "reg|HKLM\\SOFTWARE\\Policies\\Google\\Chrome|WebRtcEventLogCollectionAllowed",
+        "reg|HKLM\\Software\\Policies\\Google\\Chrome|ChromeEnabled"
+      ],
+      "why": "out-of-scope",
+      "reason": "Other Chrome preferences, AI toggles not reviewed yet, or settings that weaken or change security.",
+      "refs": []
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SOFTWARE\\Policies\\BraveSoftware\\Brave|SafeBrowsingExtendedReportingEnabled"
+      ],
+      "why": "obsolete",
+      "reason": "Removed from Brave's templates.",
+      "refs": [
+        "https://brave-browser-downloads.s3.brave.com/latest/policy_templates.zip"
+      ]
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SOFTWARE\\Policies\\BraveSoftware\\Brave|BackgroundModeEnabled",
+        "reg|HKLM\\SOFTWARE\\Policies\\BraveSoftware\\Brave|BraveAIChatEnabled",
+        "reg|HKLM\\SOFTWARE\\Policies\\BraveSoftware\\Brave|BraveNewsDisabled",
+        "reg|HKLM\\SOFTWARE\\Policies\\BraveSoftware\\Brave|BraveP3AEnabled",
+        "reg|HKLM\\SOFTWARE\\Policies\\BraveSoftware\\Brave|BravePlaylistEnabled",
+        "reg|HKLM\\SOFTWARE\\Policies\\BraveSoftware\\Brave|BraveRewardsDisabled",
+        "reg|HKLM\\SOFTWARE\\Policies\\BraveSoftware\\Brave|BraveSpeedreaderEnabled",
+        "reg|HKLM\\SOFTWARE\\Policies\\BraveSoftware\\Brave|BraveStatsPingEnabled",
+        "reg|HKLM\\SOFTWARE\\Policies\\BraveSoftware\\Brave|BraveTalkDisabled",
+        "reg|HKLM\\SOFTWARE\\Policies\\BraveSoftware\\Brave|BraveVPNDisabled",
+        "reg|HKLM\\SOFTWARE\\Policies\\BraveSoftware\\Brave|BraveWalletDisabled",
+        "reg|HKLM\\SOFTWARE\\Policies\\BraveSoftware\\Brave|BraveWaybackMachineEnabled",
+        "reg|HKLM\\SOFTWARE\\Policies\\BraveSoftware\\Brave|BraveWebDiscoveryEnabled",
+        "reg|HKLM\\SOFTWARE\\Policies\\BraveSoftware\\Brave|DefaultBrowserSettingEnabled",
+        "reg|HKLM\\SOFTWARE\\Policies\\BraveSoftware\\Brave|FeedbackSurveysEnabled",
+        "reg|HKLM\\SOFTWARE\\Policies\\BraveSoftware\\Brave|IPFSEnabled",
+        "reg|HKLM\\SOFTWARE\\Policies\\BraveSoftware\\Brave|MediaRecommendationsEnabled",
+        "reg|HKLM\\SOFTWARE\\Policies\\BraveSoftware\\Brave|MetricsReportingEnabled",
+        "reg|HKLM\\SOFTWARE\\Policies\\BraveSoftware\\Brave|PromotionsEnabled",
+        "reg|HKLM\\SOFTWARE\\Policies\\BraveSoftware\\Brave|SafeBrowsingExtendedReportingEnabled",
+        "reg|HKLM\\SOFTWARE\\Policies\\BraveSoftware\\Brave|ShoppingListEnabled",
+        "reg|HKLM\\SOFTWARE\\Policies\\BraveSoftware\\Brave|TorDisabled",
+        "reg|HKLM\\SOFTWARE\\Policies\\BraveSoftware\\Brave|UrlKeyedAnonymizedDataCollectionEnabled"
+      ],
+      "why": "out-of-scope",
+      "reason": "Brave preferences that are taste, not bloat or data collection.",
+      "refs": []
+    },
+    {
+      "targets": [
+        "reg|*\\Mozilla\\Firefox|DisablePocket*"
+      ],
+      "why": "obsolete",
+      "reason": "Firefox removed Pocket and the DisablePocket policy is deprecated.",
+      "refs": [
+        "https://firefox-admin-docs.mozilla.org/reference/policies/disablepocket/"
+      ]
+    },
+    {
+      "targets": [
+        "reg|*\\Policies\\Mozilla\\Firefox|*"
+      ],
+      "why": "out-of-scope",
+      "reason": "Other Firefox preferences (location, acceleration, tracking protection, crash reports, welcome page).",
+      "refs": []
+    },
+    {
+      "targets": [
+        "reg|*\\Policies\\Microsoft\\VisualStudio\\Feedback|*",
+        "reg|*\\VisualStudio\\DiagnosticsHub|LogLevel",
+        "reg|*\\VisualStudio\\IntelliCode*|DisableRemoteAnalysis",
+        "reg|HKCU\\Software\\Microsoft\\VisualStudio\\Telemetry|TurnOffSwitch"
+      ],
+      "why": "placebo",
+      "reason": "Value names that Visual Studio's feedback and telemetry libraries may read, but Microsoft documents none of them for current versions.",
+      "refs": []
+    },
+    {
+      "targets": [
+        "reg|*\\VisualStudio\\SQM*Group Policy|OptIn",
+        "reg|*\\VisualStudio\\Setup|ConcurrentDownloads"
+      ],
+      "why": "out-of-scope",
+      "reason": "Installer tuning or a duplicate of the SQM policy with a garbled path.",
+      "refs": []
+    },
+    {
+      "targets": [
+        "reg|*NVIDIA Corporation\\*"
+      ],
+      "why": "placebo",
+      "reason": "Undocumented NVIDIA registry values from old driver generations; no measured effect.",
+      "refs": []
+    },
+    {
+      "targets": [
+        "reg|*NvTray|StartOnLogin"
+      ],
+      "why": "out-of-scope",
+      "reason": "NVIDIA tray autostart is a startup choice, not telemetry.",
+      "refs": []
+    },
+    {
+      "targets": [
+        "reg|*\\cServices|bTogglePrefSync"
+      ],
+      "why": "placebo",
+      "reason": "The reference spells it bTogglePrefsSync; the misspelt value does nothing.",
+      "refs": []
+    },
+    {
+      "targets": [
+        "reg|*\\Adobe ARM\\*|iCheck",
+        "reg|*\\FeatureLockDown*|bDisableTrustedFolders",
+        "reg|*\\FeatureLockDown*|bDisableTrustedSites",
+        "reg|*\\FeatureLockDown*|bEnableFlash",
+        "reg|*\\FeatureLockDown*|bEnhancedSecurity*",
+        "reg|*\\FeatureLockDown*|bProtectedMode",
+        "reg|*\\FeatureLockDown*|bUpdater",
+        "reg|*\\FeatureLockDown*|iFileAttachmentPerms",
+        "reg|*\\FeatureLockDown*|iProtectedView",
+        "reg|*\\FeatureLockDown*|iURLPerms",
+        "reg|*\\FeatureLockDown*|iUnknownURLPerms",
+        "reg|*\\Installer|DisableMaintenance"
+      ],
+      "why": "harmful",
+      "reason": "Weakens Reader's security or disables its updates.",
+      "refs": []
+    },
+    {
+      "targets": [
+        "reg|*\\Adobe *",
+        "reg|*\\Adobe\\*"
+      ],
+      "why": "out-of-scope",
+      "reason": "Other Adobe preferences and recent-file cleanup.",
+      "refs": []
+    },
+    {
+      "targets": [
+        "reg|HKCU\\Software\\Piriform\\CCleaner|*"
+      ],
+      "why": "out-of-scope",
+      "reason": "CCleaner preferences with no vendor documentation and no measured effect.",
+      "refs": []
+    },
+    {
+      "targets": [
+        "reg|*I/O System|CountOperations",
+        "reg|*Session Manager|PendingFileRenameOperations*"
+      ],
+      "why": "not-a-change",
+      "reason": "Windows bookkeeping value read by scripts to know whether a reboot is pending.",
+      "refs": []
+    },
+    {
+      "targets": [
+        "reg|*\\Run|MicrosoftEdgeAutoLaunch_*"
+      ],
+      "why": "not-a-change",
+      "reason": "Edge's autostart entry, which it rewrites itself; the edge-background policy turns the feature off.",
+      "refs": []
+    },
+    {
+      "targets": [
+        "reg|*\\DataCollection|MicrosoftEdgeDataOptIn*"
+      ],
+      "why": "obsolete",
+      "reason": "Opt-in for Microsoft 365 analytics of legacy Edge.",
+      "refs": []
+    },
+    {
+      "targets": [
+        "reg|*\\OperationStatusManager|EnthusiastMode"
+      ],
+      "why": "out-of-scope",
+      "reason": "",
+      "refs": []
+    }
+  ]
+}
