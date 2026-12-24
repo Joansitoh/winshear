@@ -1,7 +1,7 @@
 ﻿# Store apps for real: the sandbox has none, so it installs winget (from Microsoft's GitHub, signature checked by Windows) and with it
 # real apps, removes them with their catalogue entries, and undoes that. Needs network. Sandbox only, -As User.
-$ErrorActionPreference = 'Stop'; $ProgressPreference = 'SilentlyContinue'
-if (-not (Test-Path 'C:\repo') -or $env:WINSHEAR_NO_APPLY -or [Security.Principal.WindowsIdentity]::GetCurrent().User.Value -notmatch '-504$') { 'Refusing: this only runs inside the sandbox.'; exit 99 }
+. "$PSScriptRoot\..\guard.ps1"
+$ProgressPreference = 'SilentlyContinue'
 Import-Module C:\repo\engine\winshear.psm1
 $fail = 0; $clock = [Diagnostics.Stopwatch]::StartNew()
 function Check($name, $ok, $more) { "{0} {1,4:n0}s  {2}  {3}" -f $(if ($ok) { 'ok  ' } else { $script:fail++; 'FAIL' }), $clock.Elapsed.TotalSeconds, $name, $more }

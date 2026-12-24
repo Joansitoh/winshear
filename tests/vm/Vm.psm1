@@ -1,0 +1,94 @@
+# A full Windows for what the sandbox cannot do. Needs tools/vm/Enable-HyperV.ps1 once (and a restart); no administrator after that.
+#   New-TestVm -Iso <official evaluation ISO>   installs Windows without questions and leaves the checkpoint 'clean'
+#   Reset-TestVm                                back to 'clean', signed in
+#   Invoke-TestVm -Script tests/x.ps1           copies the repo in, runs a script there, brings back C:\out
+#   Save-VmScreen -Path x.png                   what the screen shows
+Set-StrictMode -Version 1; $ErrorActionPreference = 'Stop'; $ProgressPreference = 'SilentlyContinue'
+$script:Home1 = 'C:\winshear-vm'; $script:Name = 'winshear-test'; $script:Repo = (Resolve-Path "$PSScriptRoot\..\..").Path
+
+function Get-VmCredential {
+    # A throwaway password for a throwaway machine, kept in the folder only the owner can read
+    $f = "$Home1\password.txt"
+    if (-not (Test-Path $f)) { 'Wz1-' + [guid]::NewGuid().ToString('N').Substring(0, 16) | Set-Content $f -NoNewline }
+    [pscredential]::new('tester', (ConvertTo-SecureString (Get-Content $f -Raw) -AsPlainText -Force))
+}
+
+function New-Iso([string]$folder, [string]$iso) {
+    # Windows' own disc writer (IMAPI2), so nothing has to be installed
+    $image = New-Object -ComObject IMAPI2FS.MsftFileSystemImage; $image.FileSystemsToCreate = 3; $image.VolumeName = 'ANSWER'; $image.Root.AddTree($folder, $false)
+    if (-not ('IsoWriter' -as [type])) { Add-Type 'using System; using System.IO; using System.Runtime.InteropServices.ComTypes; public static class IsoWriter { public static void Write(object s, string p) { var i = (IStream)s; var b = new byte[65536]; var n = System.Runtime.InteropServices.Marshal.AllocHGlobal(4); try { using (var f = File.Create(p)) while (true) { i.Read(b, b.Length, n); int r = System.Runtime.InteropServices.Marshal.ReadInt32(n); if (r == 0) break; f.Write(b, 0, r); } } finally { System.Runtime.InteropServices.Marshal.FreeHGlobal(n); } } }' }
+    [IsoWriter]::Write($image.CreateResultImage().ImageStream, $iso)
+}
+
+function Get-VmWmi([string]$class) {
+    $vm = Get-CimInstance -Namespace root\virtualization\v2 -ClassName Msvm_ComputerSystem -Filter "ElementName='$Name'"
+    if ($class) { Get-CimAssociatedInstance -InputObject $vm -ResultClassName $class } else { $vm }
+}
+function Send-VmKey([int]$code) { [void](Invoke-CimMethod -InputObject (Get-VmWmi Msvm_Keyboard) -MethodName TypeKey -Arguments @{ keyCode = [uint32]$code }) }
+
+function Save-VmScreen([Parameter(Mandatory)][string]$Path, [int]$Width = 1280, [int]$Height = 800) {
+    $set = Get-VmWmi Msvm_VirtualSystemSettingData | Where-Object VirtualSystemType -eq 'Microsoft:Hyper-V:System:Realized'
+    $svc = Get-CimInstance -Namespace root\virtualization\v2 -ClassName Msvm_VirtualSystemManagementService
+    $r = Invoke-CimMethod -InputObject $svc -MethodName GetVirtualSystemThumbnailImage -Arguments @{ TargetSystem = $set; WidthPixels = [uint16]$Width; HeightPixels = [uint16]$Height }
+    if (-not $r.ImageData) { throw 'The machine shows nothing' }
+    Add-Type -AssemblyName System.Drawing
+    $b = [Drawing.Bitmap]::new($Width, $Height, [Drawing.Imaging.PixelFormat]::Format16bppRgb565)
+    $d = $b.LockBits([Drawing.Rectangle]::new(0, 0, $Width, $Height), 'WriteOnly', $b.PixelFormat)
+    [Runtime.InteropServices.Marshal]::Copy([byte[]]$r.ImageData, 0, $d.Scan0, $r.ImageData.Count); $b.UnlockBits($d)
+    $b.Save($Path, [Drawing.Imaging.ImageFormat]::Png); $b.Dispose()
+}
+
+function Wait-TestVm([int]$Minutes = 10) {
+    # Until someone is signed in and the desktop is there
+    $end = (Get-Date).AddMinutes($Minutes)
+    while ($true) {
+        try { if (Invoke-Command -VMName $Name -Credential (Get-VmCredential) -ErrorAction Stop { [bool](Get-Process explorer -ErrorAction SilentlyContinue) }) { return } } catch { }
+        if ((Get-Date) -gt $end) { throw "The machine is not ready after $Minutes minutes" }
+        Start-Sleep 5
+    }
+}
+
+function New-TestVm([Parameter(Mandatory)][string]$Iso, [int]$MemoryGB = 8, [int]$Cpu = 6) {
+    if (Get-VM $Name -ErrorAction SilentlyContinue) { throw "$Name already exists" }
+    $c = Get-VmCredential; $answer = "$Home1\answer"; New-Item -ItemType Directory -Force $answer | Out-Null
+    [IO.File]::ReadAllText("$PSScriptRoot\autounattend.xml").Replace('{{PASSWORD}}', $c.GetNetworkCredential().Password) | Set-Content "$answer\autounattend.xml" -Encoding utf8
+    New-Iso $answer "$Home1\answer.iso"; Remove-Item $answer -Recurse
+    [void](New-VM -Name $Name -Generation 2 -MemoryStartupBytes ($MemoryGB * 1GB) -Path $Home1 -NewVHDPath "$Home1\$Name.vhdx" -NewVHDSizeBytes 80GB -SwitchName 'Default Switch')
+    Set-VM $Name -ProcessorCount $Cpu -StaticMemory -AutomaticCheckpointsEnabled $false -AutomaticStartAction Nothing -AutomaticStopAction TurnOff -CheckpointType Standard
+    Set-VMVideo $Name -HorizontalResolution 1280 -VerticalResolution 800 -ResolutionType Single
+    Add-VMDvdDrive $Name -Path $Iso; Add-VMDvdDrive $Name -Path "$Home1\answer.iso"
+    Set-VMFirmware $Name -FirstBootDevice (Get-VMDvdDrive $Name | Where-Object Path -eq $Iso)
+    Start-VM $Name
+    1..12 | ForEach-Object { Start-Sleep -Milliseconds 900; try { Send-VmKey 0x20 } catch { } }   # "press any key to boot from CD"
+}
+
+function Complete-TestVm {
+    # After the first sign-in: takes the discs out and keeps this state
+    Wait-TestVm 45
+    Get-VMDvdDrive $Name | Remove-VMDvdDrive; Remove-Item "$Home1\answer.iso" -ErrorAction SilentlyContinue
+    Start-Sleep 60   # first start: Windows is still settling
+    Checkpoint-VM $Name -SnapshotName clean
+}
+
+function Reset-TestVm([string]$Checkpoint = 'clean') {
+    Restore-VMSnapshot -VMName $Name -Name $Checkpoint -Confirm:$false
+    if ((Get-VM $Name).State -ne 'Running') { Start-VM $Name }
+    Wait-TestVm
+}
+
+function Restart-TestVm { Invoke-Command -VMName $Name -Credential (Get-VmCredential) { shutdown.exe /r /t 0 }; Start-Sleep 15; Wait-TestVm }
+
+function Invoke-TestVm([Parameter(Mandatory)][string]$Script, [string[]]$Arguments, [string]$OutDir = "$Repo\out\vm", [int]$Minutes = 30) {
+    $s = New-PSSession -VMName $Name -Credential (Get-VmCredential)
+    try {
+        $zip = "$env:TEMP\winshear-repo.zip"; git -C $Repo archive --format=zip -o $zip "$(git -C $Repo stash create)$(if (-not (git -C $Repo status --porcelain -uno)) { 'HEAD' })"
+        Copy-Item $zip -Destination C:\repo.zip -ToSession $s -Force
+        Invoke-Command -Session $s { Remove-Item C:\repo -Recurse -Force -ErrorAction SilentlyContinue; Expand-Archive C:\repo.zip C:\repo -Force; New-Item -ItemType Directory -Force C:\out | Out-Null; Remove-Item C:\out\* -Recurse -Force; New-Item C:\winshear-test-machine -ItemType File -Force | Out-Null }
+        $rel = [IO.Path]::GetRelativePath($Repo, (Resolve-Path $Script).Path); $log = "C:\out\$($rel -replace '[\\/ ]', '_').log"
+        $job = Invoke-Command -Session $s -AsJob { param($f, $a, $l) & cmd.exe /c "powershell -NoProfile -ExecutionPolicy Bypass -File ""C:\repo\$f"" $a > ""$l"" 2>&1"; $LASTEXITCODE } -ArgumentList $rel, ($Arguments -join ' '), $log
+        if (-not (Wait-Job $job -Timeout ($Minutes * 60))) { Stop-Job $job; $code = 'timeout' } else { $code = Receive-Job $job }
+        New-Item -ItemType Directory -Force $OutDir | Out-Null; Copy-Item C:\out\* -Destination $OutDir -FromSession $s -Recurse -Force
+        [pscustomobject]@{ Script = $rel; ExitCode = $code; Log = Join-Path $OutDir (Split-Path $log -Leaf) }
+    } finally { Remove-PSSession $s }
+}
+Export-ModuleMember -Function *-TestVm, Save-VmScreen, Send-VmKey, Get-VmCredential

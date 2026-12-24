@@ -1,6 +1,5 @@
 ﻿# The temporary files cleaner: what must go, what must stay, and links it must not follow. Sandbox only, -As User.
-$ErrorActionPreference = 'Stop'
-if (-not (Test-Path 'C:\repo') -or $env:WINSHEAR_NO_APPLY -or [Security.Principal.WindowsIdentity]::GetCurrent().User.Value -notmatch '-504$') { 'Refusing: this only runs inside the sandbox.'; exit 99 }
+. "$PSScriptRoot\..\guard.ps1"
 Import-Module C:\repo\engine\winshear.psm1
 $fail = 0; function Check($name, $ok, $more) { if ($ok) { "ok    $name  $more" } else { "FAIL  $name  $more"; $script:fail++ } }
 $old = (Get-Date).AddDays(-30); $data = New-Object byte[] (6MB)

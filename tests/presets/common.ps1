@@ -1,7 +1,5 @@
 ﻿# Shared by the preset tests: refuses outside the sandbox, picks the entries, and looks at Windows without the engine.
-$ErrorActionPreference = 'Stop'
-if (-not (Test-Path 'C:\repo') -or $env:WINSHEAR_NO_APPLY -or [Security.Principal.WindowsIdentity]::GetCurrent().User.Value -notmatch '-504$') {   # 504: the sandbox's own account
-    'Refusing: this only runs inside the sandbox.'; exit 99 }
+. "$PSScriptRoot\..\guard.ps1"
 Import-Module C:\repo\engine\winshear.psm1
 $ctx = Get-WinshearContext; $clock = [Diagnostics.Stopwatch]::StartNew(); $fail = 0
 function Say($t) { '{0,5:n0}s  {1}' -f $clock.Elapsed.TotalSeconds, $t }

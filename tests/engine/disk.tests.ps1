@@ -1,6 +1,5 @@
 ﻿# Disk health, scanner, and the clean-ups that can run in the sandbox. Sandbox only, -As User.
-$ErrorActionPreference = 'Stop'
-if (-not (Test-Path 'C:\repo') -or $env:WINSHEAR_NO_APPLY -or [Security.Principal.WindowsIdentity]::GetCurrent().User.Value -notmatch '-504$') { 'Refusing: this only runs inside the sandbox.'; exit 99 }
+. "$PSScriptRoot\..\guard.ps1"
 Import-Module C:\repo\engine\winshear.psm1
 $fail = 0; function Check($name, $ok, $more) { if ($ok) { "ok    $name  $more" } else { "FAIL  $name  $more"; $script:fail++ } }
 $cat = @(Get-WinshearCatalog); function Run($id) { Invoke-WinshearApply ($cat | Where-Object id -eq $id) }

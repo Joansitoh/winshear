@@ -1,7 +1,7 @@
 ﻿# Installs from the Store the apps a normal Windows 11 comes with, measures each on disk, and removes them with their catalogue entries.
 # It also proves that every storeId leads to the package its entry removes. About 8 minutes. Sandbox only, -As User. Writes C:\out\apps.json.
-$ErrorActionPreference = 'Stop'; $ProgressPreference = 'SilentlyContinue'
-if (-not (Test-Path 'C:\repo') -or $env:WINSHEAR_NO_APPLY -or [Security.Principal.WindowsIdentity]::GetCurrent().User.Value -notmatch '-504$') { 'Refusing: this only runs inside the sandbox.'; exit 99 }
+. "$PSScriptRoot\..\guard.ps1"
+$ProgressPreference = 'SilentlyContinue'
 Import-Module C:\repo\engine\winshear.psm1
 $clock = [Diagnostics.Stopwatch]::StartNew(); $d = "$env:TEMP\winget"; New-Item -ItemType Directory -Force $d | Out-Null
 [Net.ServicePointManager]::SecurityProtocol = 'Tls12'; $web = New-Object Net.WebClient; $base = 'https://github.com/microsoft/winget-cli/releases/latest/download'

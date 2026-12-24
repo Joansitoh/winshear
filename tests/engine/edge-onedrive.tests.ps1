@@ -1,7 +1,5 @@
 ﻿# Edge, WebView2 and OneDrive: uninstall, verify, reinstall with undo. Needs network. Sandbox only, -As User.
-$ErrorActionPreference = 'Stop'
-if (-not (Test-Path 'C:\repo') -or $env:WINSHEAR_NO_APPLY -or [Security.Principal.WindowsIdentity]::GetCurrent().User.Value -notmatch '-504$') {   # 504: the sandbox's own account
-    'Refusing: this only runs inside the sandbox.'; exit 99 }
+. "$PSScriptRoot\..\guard.ps1"
 Import-Module C:\repo\engine\winshear.psm1
 $ctx = Get-WinshearContext; $fail = 0
 function Check($name, $ok, $more) { if ($ok) { "ok    $name  $more" } else { "FAIL  $name  $more"; $script:fail++ } }
