@@ -1,11 +1,13 @@
 # PowerShell 7 module. A full Windows for what the sandbox cannot do. Needs tools/vm/Enable-HyperV.ps1 once (and a restart); no administrator after that.
-#   New-TestVm -Iso <official evaluation ISO>   installs Windows without questions and leaves the checkpoint 'clean'
-#   Reset-TestVm                                back to 'clean', signed in
+#   New-TestVm -Iso <official evaluation ISO>   installs Windows without questions
+#   Complete-TestVm                             waits for it and keeps its disk as the base, never written again
+#   Reset-TestVm                                a clean machine: starts from the base in half a minute, signed in
 #   Invoke-TestVm -Script tests/x.ps1           copies the repo in, runs a script there, brings back C:\out
 #   Save-VmScreen -Path x.png                   what the screen shows
+# Every function takes -Name: Reset-TestVm -Name winshear-test-2 makes a second machine from the same base, to test two things at once (4 GB of memory each).
 Set-StrictMode -Version 1; $ErrorActionPreference = 'Stop'; $ProgressPreference = 'SilentlyContinue'
 $script:Name = 'winshear-test'; $script:Home1 = 'C:\winshear-vm'   # -Folder of New-TestVm; an existing machine knows its own
-if ($x = Get-VM $Name -ErrorAction SilentlyContinue) { $script:Home1 = Split-Path $x.Path }
+if ($x = @(Get-VM 'winshear-test*' -ErrorAction SilentlyContinue)[0]) { $script:Home1 = Split-Path $x.Path }
 $script:Repo = (Resolve-Path "$PSScriptRoot\..\..").Path
 
 function Get-VmCredential {
@@ -26,9 +28,9 @@ function Get-VmWmi([string]$class) {
     $vm = Get-CimInstance -Namespace root\virtualization\v2 -ClassName Msvm_ComputerSystem -Filter "ElementName='$Name'"
     if ($class) { Get-CimAssociatedInstance -InputObject $vm -ResultClassName $class } else { $vm }
 }
-function Send-VmKey([int]$code) { [void](Invoke-CimMethod -InputObject (Get-VmWmi Msvm_Keyboard) -MethodName TypeKey -Arguments @{ keyCode = [uint32]$code }) }
+function Send-VmKey([int]$code, [string]$Name = $script:Name) { [void](Invoke-CimMethod -InputObject (Get-VmWmi Msvm_Keyboard) -MethodName TypeKey -Arguments @{ keyCode = [uint32]$code }) }
 
-function Save-VmScreen([Parameter(Mandatory)][string]$Path, [int]$Width = 1280, [int]$Height = 800) {
+function Save-VmScreen([Parameter(Mandatory)][string]$Path, [int]$Width = 1280, [int]$Height = 800, [string]$Name = $script:Name) {
     $set = Get-VmWmi Msvm_VirtualSystemSettingData | Where-Object VirtualSystemType -eq 'Microsoft:Hyper-V:System:Realized'
     $svc = Get-CimInstance -Namespace root\virtualization\v2 -ClassName Msvm_VirtualSystemManagementService
     $r = Invoke-CimMethod -InputObject $svc -MethodName GetVirtualSystemThumbnailImage -Arguments @{ TargetSystem = $set; WidthPixels = [uint16]$Width; HeightPixels = [uint16]$Height }
@@ -40,7 +42,7 @@ function Save-VmScreen([Parameter(Mandatory)][string]$Path, [int]$Width = 1280, 
     $b.Save($Path, [Drawing.Imaging.ImageFormat]::Png); $b.Dispose()
 }
 
-function Wait-TestVm([int]$Minutes = 10) {
+function Wait-TestVm([int]$Minutes = 10, [string]$Name = $script:Name) {
     # Until tester's own desktop has been there for 20 seconds. Setup shows an explorer of another account, and then updates and restarts.
     $end = (Get-Date).AddMinutes($Minutes); $since = $null
     while ($true) {
@@ -52,6 +54,11 @@ function Wait-TestVm([int]$Minutes = 10) {
     }
 }
 
+function Set-TestVm {
+    Set-VM $Name -ProcessorCount $Cpu -StaticMemory -AutomaticCheckpointsEnabled $false -AutomaticStartAction Nothing -AutomaticStopAction TurnOff -CheckpointType Standard
+    Set-VMVideo $Name -HorizontalResolution 1280 -VerticalResolution 800 -ResolutionType Single
+}
+
 function New-TestVm([Parameter(Mandatory)][string]$Iso, [string]$Folder = $Home1, [string]$Language = (Get-UICulture).Name, [int]$MemoryGB = 8, [int]$Cpu = 6) {
     if (Get-VM $Name -ErrorAction SilentlyContinue) { throw "$Name already exists" }
     # -Language must be the one of the ISO, or setup stops and asks
@@ -60,8 +67,7 @@ function New-TestVm([Parameter(Mandatory)][string]$Iso, [string]$Folder = $Home1
     [IO.File]::ReadAllText("$PSScriptRoot\autounattend.xml").Replace('{{PASSWORD}}', $c.GetNetworkCredential().Password).Replace('{{LANGUAGE}}', $Language) | Set-Content "$answer\autounattend.xml" -Encoding utf8
     New-Iso $answer "$Home1\answer.iso"; Remove-Item $answer -Recurse
     [void](New-VM -Name $Name -Generation 2 -MemoryStartupBytes ($MemoryGB * 1GB) -Path $Home1 -NewVHDPath "$Home1\$Name.vhdx" -NewVHDSizeBytes 80GB -SwitchName 'Default Switch')
-    Set-VM $Name -ProcessorCount $Cpu -StaticMemory -AutomaticCheckpointsEnabled $false -AutomaticStartAction Nothing -AutomaticStopAction TurnOff -CheckpointType Standard
-    Set-VMVideo $Name -HorizontalResolution 1280 -VerticalResolution 800 -ResolutionType Single
+    Set-TestVm
     Add-VMDvdDrive $Name -Path $Iso; Add-VMDvdDrive $Name -Path "$Home1\answer.iso"
     Set-VMFirmware $Name -FirstBootDevice (Get-VMDvdDrive $Name | Where-Object Path -eq $Iso)
     Start-VM $Name
@@ -78,26 +84,38 @@ function Complete-TestVm {
         $end = (Get-Date).AddMinutes(25); $quiet = 0
         while ($quiet -lt 9 -and (Get-Date) -lt $end) { Start-Sleep 10; if (Get-Process setup, MicrosoftEdge_X64_*, MicrosoftEdge_ARM64_* -ErrorAction SilentlyContinue) { $quiet = 0 } else { $quiet++ } }
     }
-    Checkpoint-VM $Name -SnapshotName clean
+    Invoke-Command -VMName $Name -Credential (Get-VmCredential) { shutdown.exe /s /t 0 }
+    while ((Get-VM $Name).State -ne 'Off') { Start-Sleep 2 }
+    $disk = (Get-VMHardDiskDrive $Name).Path; Remove-VM $Name -Force; Move-Item $disk "$Home1\base.vhdx"; Set-ItemProperty "$Home1\base.vhdx" IsReadOnly $true
 }
 
-function Reset-TestVm([string]$Checkpoint = 'clean') {
-    Restore-VMSnapshot -VMName $Name -Name $Checkpoint -Confirm:$false
-    if ((Get-VM $Name).State -ne 'Running') { Start-VM $Name }
-    Wait-TestVm
+function Reset-TestVm([string]$Name = $script:Name, [int]$MemoryGB = 4, [int]$Cpu = 6) {
+    # The machine is only the differences with the base: throw them away and start again
+    if ($Name -notlike 'winshear-test*') { throw 'Only machines of this project: winshear-test*' }
+    $disk = "$Home1\$Name.vhdx"; if (-not (Test-Path "$Home1\base.vhdx")) { throw 'No base yet: New-TestVm, then Complete-TestVm' }
+    if (Get-VM $Name -ErrorAction SilentlyContinue) { Stop-VM $Name -TurnOff -Force -WarningAction SilentlyContinue; Remove-VM $Name -Force }
+    if (Test-Path $disk) { Remove-Item $disk }
+    [void](New-VHD -Path $disk -ParentPath "$Home1\base.vhdx" -Differencing)
+    [void](New-VM -Name $Name -Generation 2 -MemoryStartupBytes ($MemoryGB * 1GB) -Path $Home1 -VHDPath $disk -SwitchName 'Default Switch')
+    Set-TestVm; Start-VM $Name; Wait-TestVm -Name $Name
 }
 
-function Restart-TestVm { Invoke-Command -VMName $Name -Credential (Get-VmCredential) { shutdown.exe /r /t 0 }; Start-Sleep 15; Wait-TestVm }
+function Remove-TestVm([string]$Name = $script:Name) {
+    if ($Name -notlike 'winshear-test*') { throw 'Only machines of this project: winshear-test*' }
+    Stop-VM $Name -TurnOff -Force -WarningAction SilentlyContinue; Remove-VM $Name -Force; Remove-Item "$Home1\$Name.vhdx"
+}
+
+function Restart-TestVm([string]$Name = $script:Name) { Invoke-Command -VMName $Name -Credential (Get-VmCredential) { shutdown.exe /r /t 0 }; Start-Sleep 15; Wait-TestVm -Name $Name }
 
 function Connect-Vm {
-    # Refused now and then for some seconds, above all just after a checkpoint
+    # Refused now and then for some seconds, above all just after starting
     for ($i = 1; ; $i++) { try { return New-PSSession -VMName $Name -Credential (Get-VmCredential) -ErrorAction Stop } catch { if ($i -ge 10) { throw }; Start-Sleep 4 } }
 }
 
-function Invoke-TestVm([Parameter(Mandatory)][string]$Script, [string[]]$Arguments, [string]$OutDir = "$Repo\out\vm", [int]$Minutes = 30, [switch]$Keep) {   # -Keep: leave what earlier steps wrote in C:\out
+function Invoke-TestVm([Parameter(Mandatory)][string]$Script, [string[]]$Arguments, [string]$OutDir = "$Repo\out\vm", [int]$Minutes = 30, [switch]$Keep, [string]$Name = $script:Name) {   # -Keep: leave what earlier steps wrote in C:\out
     $s = Connect-Vm
     try {
-        $zip = "$env:TEMP\winshear-repo.zip"; git -C $Repo archive --format=zip -o $zip "$(git -C $Repo stash create)$(if (-not (git -C $Repo status --porcelain -uno)) { 'HEAD' })"
+        $zip = "$env:TEMP\$Name-repo.zip"; git -C $Repo archive --format=zip -o $zip "$(git -C $Repo stash create)$(if (-not (git -C $Repo status --porcelain -uno)) { 'HEAD' })"
         Copy-Item $zip -Destination C:\repo.zip -ToSession $s -Force
         Invoke-Command -Session $s { Remove-Item C:\repo -Recurse -Force -ErrorAction SilentlyContinue; Expand-Archive C:\repo.zip C:\repo -Force; New-Item -ItemType Directory -Force C:\out | Out-Null; if (-not $using:Keep) { Remove-Item C:\out\* -Recurse -Force }; New-Item C:\winshear-test-machine -ItemType File -Force | Out-Null }
         $rel = [IO.Path]::GetRelativePath($Repo, (Resolve-Path $Script).Path); $log = "C:\out\$($rel -replace '[\\/ ]', '_').log"
@@ -117,4 +135,4 @@ function Invoke-TestVm([Parameter(Mandatory)][string]$Script, [string[]]$Argumen
         [pscustomobject]@{ Script = $rel; ExitCode = $code; Log = Join-Path $OutDir (Split-Path $log -Leaf) }
     } finally { Remove-PSSession $s }
 }
-Export-ModuleMember -Function *-TestVm, Save-VmScreen, Send-VmKey, Get-VmCredential
+Export-ModuleMember -Function New-TestVm, Complete-TestVm, Reset-TestVm, Restart-TestVm, Remove-TestVm, Wait-TestVm, Invoke-TestVm, Save-VmScreen, Send-VmKey, Get-VmCredential
