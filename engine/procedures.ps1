@@ -280,7 +280,7 @@ $script:Procedures = @{
                     if (-not (Test-Path -LiteralPath $stub)) { [void](New-Item -ItemType Directory $stub); $madeDir = $true }
                     if (-not (Test-Path -LiteralPath "$stub\MicrosoftEdge.exe")) { [void](New-Item -ItemType File "$stub\MicrosoftEdge.exe"); $madeFile = $true }
                     Get-Process msedge -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
-                    [void](Invoke-Program $exe $arguments, '--force-uninstall', '--silent' 300 0, 19, 29)   # without --silent it waits for an answer nobody sees
+                    [void](Invoke-Program $exe $arguments, '--force-uninstall', '--silent' 300 0, 19, 29)   # no window, no questions
                 } finally {
                     if ($madeDir) { Remove-Item -LiteralPath $stub -Recurse -Force } elseif ($madeFile) { Remove-Item -LiteralPath "$stub\MicrosoftEdge.exe" -Force }
                 }

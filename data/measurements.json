@@ -1,0 +1,511 @@
+{
+ "apps": {
+  "edgeMB": 2324,
+  "apps": [
+   {
+    "id": "ai.copilot-app",
+    "level": "balanced",
+    "package": "Microsoft.Copilot",
+    "storeId": "9NHT9RB2F4HD",
+    "installed": true,
+    "mb": 310.7,
+    "removed": true
+   },
+   {
+    "id": "apps.solitaire",
+    "level": "strong",
+    "package": "Microsoft.MicrosoftSolitaireCollection",
+    "storeId": "9WZDNCRFHWD2",
+    "installed": false,
+    "mb": 0,
+    "removed": false
+   },
+   {
+    "id": "apps.news",
+    "level": "balanced",
+    "package": "Microsoft.BingNews",
+    "storeId": "9WZDNCRFHVFW",
+    "installed": true,
+    "mb": 29,
+    "removed": true
+   },
+   {
+    "id": "apps.weather",
+    "level": "strong",
+    "package": "Microsoft.BingWeather",
+    "storeId": "9WZDNCRFJ3Q2",
+    "installed": true,
+    "mb": 29.5,
+    "removed": true
+   },
+   {
+    "id": "apps.bing-search",
+    "level": "balanced",
+    "package": "Microsoft.BingSearch",
+    "storeId": "9NZBF4GT040C",
+    "installed": true,
+    "mb": 21.4,
+    "removed": true
+   },
+   {
+    "id": "apps.office-hub",
+    "level": "balanced",
+    "package": "Microsoft.MicrosoftOfficeHub",
+    "storeId": "9WZDNCRD29V9",
+    "installed": true,
+    "mb": 325.9,
+    "removed": true
+   },
+   {
+    "id": "apps.teams",
+    "level": "strong",
+    "package": "MSTeams",
+    "storeId": "XP8BT8DW290MPQ",
+    "installed": true,
+    "mb": 392.3,
+    "removed": true
+   },
+   {
+    "id": "apps.outlook-new",
+    "level": "strong",
+    "package": "Microsoft.OutlookForWindows",
+    "storeId": "9NRX63209R7B",
+    "installed": true,
+    "mb": 75.9,
+    "removed": true
+   },
+   {
+    "id": "apps.clipchamp",
+    "level": "strong",
+    "package": "Clipchamp.Clipchamp",
+    "storeId": "9P1J8S7CCWWT",
+    "installed": true,
+    "mb": 64.3,
+    "removed": true
+   },
+   {
+    "id": "apps.phone-link",
+    "level": "strong",
+    "package": "Microsoft.YourPhone",
+    "storeId": "9NMPJ99VJBWV",
+    "installed": true,
+    "mb": 177.7,
+    "removed": true
+   },
+   {
+    "id": "apps.dev-home",
+    "level": "strong",
+    "package": "Microsoft.Windows.DevHome",
+    "storeId": "9N8MHTPHNGVV",
+    "installed": true,
+    "mb": 155.8,
+    "removed": true
+   },
+   {
+    "id": "apps.widgets",
+    "level": "strong",
+    "package": "MicrosoftWindows.Client.WebExperience",
+    "storeId": "9MSSGKG348SP",
+    "installed": true,
+    "mb": 161.2,
+    "removed": true
+   },
+   {
+    "id": "apps.widgets",
+    "level": "strong",
+    "package": "Microsoft.StartExperiencesApp",
+    "storeId": "9PC1H9VN18CM",
+    "installed": true,
+    "mb": 3.8,
+    "removed": true
+   },
+   {
+    "id": "apps.quick-assist",
+    "level": "strong",
+    "package": "MicrosoftCorporationII.QuickAssist",
+    "storeId": "9P7BP5VNWKX5",
+    "installed": true,
+    "mb": 2.8,
+    "removed": true
+   },
+   {
+    "id": "apps.family",
+    "level": "balanced",
+    "package": "MicrosoftCorporationII.MicrosoftFamily",
+    "storeId": "9PDJDJS743XF",
+    "installed": true,
+    "mb": 1.2,
+    "removed": true
+   },
+   {
+    "id": "apps.feedback-hub",
+    "level": "balanced",
+    "package": "Microsoft.WindowsFeedbackHub",
+    "storeId": "9NBLGGH4R32N",
+    "installed": true,
+    "mb": 82,
+    "removed": true
+   },
+   {
+    "id": "apps.get-help",
+    "level": "strong",
+    "package": "Microsoft.GetHelp",
+    "storeId": "9PKDZBMV1H3T",
+    "installed": true,
+    "mb": 272.2,
+    "removed": true
+   },
+   {
+    "id": "apps.power-automate",
+    "level": "strong",
+    "package": "Microsoft.PowerAutomateDesktop",
+    "storeId": "9NFTCH6J7FHV",
+    "installed": true,
+    "mb": 1253.1,
+    "removed": true
+   },
+   {
+    "id": "apps.movies-tv",
+    "level": "balanced",
+    "package": "Microsoft.ZuneVideo",
+    "storeId": "9WZDNCRFJ3P2",
+    "installed": true,
+    "mb": 33.2,
+    "removed": true
+   },
+   {
+    "id": "apps.media-player",
+    "level": "extreme",
+    "package": "Microsoft.ZuneMusic",
+    "storeId": "9WZDNCRFJ3PT",
+    "installed": true,
+    "mb": 36.4,
+    "removed": true
+   },
+   {
+    "id": "apps.todo",
+    "level": "strong",
+    "package": "Microsoft.Todos",
+    "storeId": "9NBLGGH5R558",
+    "installed": true,
+    "mb": 75.1,
+    "removed": true
+   },
+   {
+    "id": "apps.sticky-notes",
+    "level": "strong",
+    "package": "Microsoft.MicrosoftStickyNotes",
+    "storeId": "9NBLGGH4QGHW",
+    "installed": true,
+    "mb": 38.7,
+    "removed": true
+   },
+   {
+    "id": "apps.clock",
+    "level": "strong",
+    "package": "Microsoft.WindowsAlarms",
+    "storeId": "9WZDNCRFJ3PR",
+    "installed": true,
+    "mb": 24.5,
+    "removed": true
+   },
+   {
+    "id": "apps.camera",
+    "level": "strong",
+    "package": "Microsoft.WindowsCamera",
+    "storeId": "9WZDNCRFJBBG",
+    "installed": true,
+    "mb": 23.2,
+    "removed": true
+   },
+   {
+    "id": "apps.sound-recorder",
+    "level": "strong",
+    "package": "Microsoft.WindowsSoundRecorder",
+    "storeId": "9WZDNCRFHWKN",
+    "installed": true,
+    "mb": 9.5,
+    "removed": true
+   },
+   {
+    "id": "apps.paint",
+    "level": "strong",
+    "package": "Microsoft.Paint",
+    "storeId": "9PCFS5B6T72H",
+    "installed": true,
+    "mb": 436.5,
+    "removed": true
+   },
+   {
+    "id": "apps.photos",
+    "level": "extreme",
+    "package": "Microsoft.Windows.Photos",
+    "storeId": "9WZDNCRFJBH4",
+    "installed": true,
+    "mb": 527,
+    "removed": true
+   },
+   {
+    "id": "apps.calculator",
+    "level": "extreme",
+    "package": "Microsoft.WindowsCalculator",
+    "storeId": "9WZDNCRFHVN5",
+    "installed": false,
+    "mb": 0,
+    "removed": false
+   },
+   {
+    "id": "apps.notepad",
+    "level": "extreme",
+    "package": "Microsoft.WindowsNotepad",
+    "storeId": "9MSMLRH6LZF3",
+    "installed": false,
+    "mb": 0,
+    "removed": false
+   },
+   {
+    "id": "apps.snipping-tool",
+    "level": "extreme",
+    "package": "Microsoft.ScreenSketch",
+    "storeId": "9MZ95KL8MR0L",
+    "installed": true,
+    "mb": 584.6,
+    "removed": true
+   },
+   {
+    "id": "apps.terminal",
+    "level": "extreme",
+    "package": "Microsoft.WindowsTerminal",
+    "storeId": "9N0DX20HK701",
+    "installed": true,
+    "mb": 18.5,
+    "removed": true
+   },
+   {
+    "id": "apps.xbox-app",
+    "level": "strong",
+    "package": "Microsoft.GamingApp",
+    "storeId": "9MV0B5HZVK9Z",
+    "installed": true,
+    "mb": 357.5,
+    "removed": true
+   },
+   {
+    "id": "apps.game-bar",
+    "level": "strong",
+    "package": "Microsoft.XboxGamingOverlay",
+    "storeId": "9NZKPSTSNW4P",
+    "installed": true,
+    "mb": 33.6,
+    "removed": true
+   },
+   {
+    "id": "apps.game-bar",
+    "level": "strong",
+    "package": "Microsoft.XboxSpeechToTextOverlay",
+    "storeId": "9P086NHDNB9W",
+    "installed": true,
+    "mb": 0.7,
+    "removed": true
+   }
+  ]
+ },
+ "runs": [
+  {
+   "set": "balanced",
+   "before": {
+    "uptime": 76,
+    "processes": 82,
+    "servicesRunning": 83,
+    "servicesAuto": 59,
+    "servicesDisabled": 29,
+    "tasksEnabled": 195,
+    "ramUsedMB": 1835,
+    "committedMB": 1613,
+    "diskUsedMB": 5067,
+    "storeApps": 40
+   },
+   "after": {
+    "uptime": 75,
+    "processes": 79,
+    "servicesRunning": 77,
+    "servicesAuto": 58,
+    "servicesDisabled": 31,
+    "tasksEnabled": 184,
+    "ramUsedMB": 1697,
+    "committedMB": 1467,
+    "diskUsedMB": 5069,
+    "storeApps": 40
+   },
+   "restored": {
+    "uptime": 76,
+    "processes": 78,
+    "servicesRunning": 79,
+    "servicesAuto": 59,
+    "servicesDisabled": 29,
+    "tasksEnabled": 195,
+    "ramUsedMB": 1735,
+    "committedMB": 1513,
+    "diskUsedMB": 5081,
+    "storeApps": 40
+   },
+   "health": {
+    "explorer": true,
+    "startMenu": true,
+    "dns": true,
+    "https": true,
+    "audio": true,
+    "printing": true,
+    "firewall": true,
+    "updates": true
+   }
+  },
+  {
+   "set": "strong",
+   "before": {
+    "uptime": 75,
+    "processes": 81,
+    "servicesRunning": 82,
+    "servicesAuto": 59,
+    "servicesDisabled": 29,
+    "tasksEnabled": 195,
+    "ramUsedMB": 1846,
+    "committedMB": 1604,
+    "diskUsedMB": 5053,
+    "storeApps": 40
+   },
+   "after": {
+    "uptime": 76,
+    "processes": 77,
+    "servicesRunning": 74,
+    "servicesAuto": 55,
+    "servicesDisabled": 42,
+    "tasksEnabled": 183,
+    "ramUsedMB": 1657,
+    "committedMB": 1446,
+    "diskUsedMB": 5065,
+    "storeApps": 40
+   },
+   "restored": {
+    "uptime": 76,
+    "processes": 78,
+    "servicesRunning": 79,
+    "servicesAuto": 59,
+    "servicesDisabled": 29,
+    "tasksEnabled": 195,
+    "ramUsedMB": 1729,
+    "committedMB": 1500,
+    "diskUsedMB": 5080,
+    "storeApps": 40
+   },
+   "health": {
+    "explorer": true,
+    "startMenu": true,
+    "dns": true,
+    "https": true,
+    "audio": true,
+    "printing": true,
+    "firewall": true,
+    "updates": true
+   }
+  },
+  {
+   "set": "extreme",
+   "before": {
+    "uptime": 76,
+    "processes": 81,
+    "servicesRunning": 82,
+    "servicesAuto": 59,
+    "servicesDisabled": 29,
+    "tasksEnabled": 195,
+    "ramUsedMB": 1835,
+    "committedMB": 1593,
+    "diskUsedMB": 5053,
+    "storeApps": 40
+   },
+   "after": {
+    "uptime": 77,
+    "processes": 76,
+    "servicesRunning": 70,
+    "servicesAuto": 51,
+    "servicesDisabled": 55,
+    "tasksEnabled": 184,
+    "ramUsedMB": 1664,
+    "committedMB": 1437,
+    "diskUsedMB": 5088,
+    "storeApps": 31
+   },
+   "restored": {
+    "uptime": 76,
+    "processes": 78,
+    "servicesRunning": 79,
+    "servicesAuto": 58,
+    "servicesDisabled": 29,
+    "tasksEnabled": 197,
+    "ramUsedMB": 1738,
+    "committedMB": 1505,
+    "diskUsedMB": 5097,
+    "storeApps": 40
+   },
+   "health": {
+    "explorer": true,
+    "startMenu": true,
+    "dns": true,
+    "https": true,
+    "audio": true,
+    "printing": true,
+    "firewall": true,
+    "updates": true
+   }
+  },
+  {
+   "set": "extreme",
+   "before": {
+    "uptime": 77,
+    "processes": 81,
+    "servicesRunning": 83,
+    "servicesAuto": 59,
+    "servicesDisabled": 29,
+    "tasksEnabled": 195,
+    "ramUsedMB": 1844,
+    "committedMB": 1617,
+    "diskUsedMB": 5055,
+    "storeApps": 40
+   },
+   "after": {
+    "uptime": 75,
+    "processes": 76,
+    "servicesRunning": 70,
+    "servicesAuto": 51,
+    "servicesDisabled": 55,
+    "tasksEnabled": 184,
+    "ramUsedMB": 1649,
+    "committedMB": 1439,
+    "diskUsedMB": 5088,
+    "storeApps": 31
+   },
+   "restored": {
+    "uptime": 75,
+    "processes": 78,
+    "servicesRunning": 79,
+    "servicesAuto": 58,
+    "servicesDisabled": 29,
+    "tasksEnabled": 197,
+    "ramUsedMB": 1720,
+    "committedMB": 1512,
+    "diskUsedMB": 5095,
+    "storeApps": 40
+   },
+   "health": {
+    "explorer": true,
+    "startMenu": true,
+    "dns": true,
+    "https": true,
+    "audio": true,
+    "printing": true,
+    "firewall": true,
+    "updates": true
+   }
+  }
+ ]
+}
