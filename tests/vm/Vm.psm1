@@ -126,7 +126,7 @@ function Invoke-TestVm([Parameter(Mandatory)][string]$Script, [string[]]$Argumen
             $do = New-ScheduledTaskAction -Execute conhost.exe -Argument '--headless cmd.exe /c C:\run.cmd'
             $who = New-ScheduledTaskPrincipal -UserId "$env:COMPUTERNAME\tester" -LogonType Interactive -RunLevel Highest
             $how = New-ScheduledTaskSettingsSet -ExecutionTimeLimit 0 -AllowStartIfOnBatteries -Priority 4
-            Register-ScheduledTask -TaskName winshear-run -Action $do -Principal $who -Settings $how -Force | Start-ScheduledTask
+            Register-ScheduledTask -TaskName test-run -Action $do -Principal $who -Settings $how -Force | Start-ScheduledTask
         } -ArgumentList $rel, ($Arguments -join ' '), $log
         $end = (Get-Date).AddMinutes($Minutes); $code = ''
         while (-not $code) { Start-Sleep 3; if ((Get-Date) -gt $end) { $code = 'timeout' } else { if ($s.State -ne 'Opened') { Remove-PSSession $s; $s = Connect-Vm }; try { $code = [string](Invoke-Command -Session $s { Get-Content C:\run.exit -ErrorAction SilentlyContinue }) } catch { } } }

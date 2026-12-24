@@ -80,8 +80,8 @@ $null = Invoke-WinshearUndo
 New-Item "$P\locked" -Force | Out-Null; Set-ItemProperty "$P\locked" v 1
 
 $prep = "$env:TEMP\lock.ps1"; "`$s=New-Object Security.AccessControl.RegistrySecurity; `$s.SetSecurityDescriptorSddlForm('O:SYG:SYD:PAI(A;CI;KA;;;SY)(A;CI;KR;;;BA)'); Set-Acl 'HKLM:\SOFTWARE\winshear-test\locked' `$s" | Set-Content $prep
-cmd /c "schtasks /create /tn wztest /ru SYSTEM /sc once /st 23:59 /f /tr ""powershell -NoProfile -ExecutionPolicy Bypass -File $prep"" >nul 2>&1 & schtasks /run /tn wztest >nul 2>&1"; Start-Sleep 4; schtasks.exe /delete /tn wztest /f | Out-Null
-$denied = $false; try { Set-ItemProperty "$P\locked" v 2 } catch { $denied = $true }
+cmd /c "schtasks /create /tn wztest /ru SYSTEM /sc once /st 23:59 /f /tr ""powershell -NoProfile -ExecutionPolicy Bypass -File $prep"" >nul 2>&1 & schtasks /run /tn wztest >nul 2>&1"
+$denied = $false; for ($i = 0; $i -lt 60 -and -not $denied; $i++) { Start-Sleep -Milliseconds 500; try { Set-ItemProperty "$P\locked" v 1 } catch { $denied = $true } }; schtasks.exe /delete /tn wztest /f | Out-Null
 $sddl = (Get-Acl "$P\locked").Sddl
 $r = Apply (Entry 'locked' @((Reg "$T\locked" 'v' 'DWord' 9), (Reg "$T\locked" 'w' 'DWord' 9)))
 Check 'protected key written without touching its permissions' ($denied -and $r.Status -eq 'applied' -and (Get-ItemProperty "$P\locked").v -eq 9 -and (Get-Acl "$P\locked").Sddl -eq $sddl); $r.Errors
