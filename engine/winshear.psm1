@@ -527,12 +527,15 @@ $AppxType = @{
 
 # ---------- Windows capabilities and optional features ----------
 
-function Add-Capability([string]$name) {
-    # Windows Update keeps believing it is blocked for a while after the policy is gone (0x8024...): starting it again is enough
-    try { Add-WindowsCapability -Online -Name $name } catch {
-        if ($_.Exception.Message -notmatch '0x8024') { throw }
-        Restart-Service wuauserv -Force; Start-Sleep 5; Add-WindowsCapability -Online -Name $name
+function Add-Capability([string[]]$names) {
+    # In one request: Windows plans, downloads and patches per request, and that is what takes minutes
+    $a = @('/Online', '/English', '/NoRestart', '/Quiet', '/Add-Capability') + @($names | ForEach-Object { "/CapabilityName:$_" }); $dism = "$env:SystemRoot\System32\Dism.exe"
+    $code = Invoke-Program $dism $a 10800 0, 3010, 0x80240438, 0x8024500C, 0x8024002E
+    if ($code -notin 0, 3010) {
+        # Windows Update keeps believing it is blocked for a while after the policy is gone: starting it again is enough
+        Restart-Service wuauserv -Force; Start-Sleep 5; $code = Invoke-Program $dism $a 10800 0, 3010
     }
+    if ($code -eq 3010) { foreach ($n in $names) { Add-Note "$n`: finishes after a restart" } }
 }
 
 $CapabilityType = @{
@@ -550,7 +553,9 @@ $CapabilityType = @{
     }
     Undo = {
         param($a, $s)
-        try { foreach ($n in $s.core.installed) { if ((Add-Capability $n).RestartNeeded) { Add-Note "$n`: finishes after a restart" } } } finally { $script:Cache.Remove('Caps'); $script:Cache.Remove('Feats') }   # some features live inside a capability
+        $own = @($s.core.installed); if (-not $own.Count) { return }
+        $all = @($own + $script:Together | Where-Object { $_ } | Select-Object -Unique); $script:Together = @()
+        try { try { Add-Capability $all } catch { if ($all.Count -eq $own.Count) { throw }; Add-Capability $own } } finally { $script:Cache.Remove('Caps'); $script:Cache.Remove('Feats') }   # some features live inside a capability
     }
 }
 
@@ -912,6 +917,8 @@ function Invoke-WinshearUndo {
         }
         $me = (Get-WinshearContext).UserSid
         $groups = @($open | Group-Object key | Sort-Object { ($_.Group | ForEach-Object { [int]$_.seq } | Measure-Object -Maximum).Maximum } -Descending)
+        # The first capability of the list brings back all of them (Add-Capability)
+        $script:Together = @($groups | ForEach-Object { $_.Group } | Where-Object { $_.action.type -eq 'capability' } | ForEach-Object { $_.before.core.installed } | Where-Object { $_ } | Select-Object -Unique); $asked = $false
         $n = 0
         $results = foreach ($g in $groups) {
             $n++
@@ -927,10 +934,11 @@ function Invoke-WinshearUndo {
                 } else { $gone = $false }
                 $now = if (-not $gone) { & $t.Read $a $sid }
                 $oldest = $list[-1].before
-                if ($gone -or (Test-SameState $oldest $now) -or ($t.Drift -and (& $t.Test $a $now) -eq 'absent')) { $r.Status = 'already' }   # back, or the thing itself is gone
+                if ($gone -or (Test-SameState $oldest $now) -or ($t.Drift -and (& $t.Test $a $now) -eq 'absent')) { $r.Status = if ($asked -and $a.type -eq 'capability') { 'restored' } else { 'already' } }   # back, or the thing itself is gone
                 elseif ($t.Drift -and -not $Force -and $last.is -eq 'done' -and (& $t.Test $a $now) -eq 'off') {
                     $r.Status = 'changed-since'; $r.Error = 'Something else changed it after winshear did, so it is left alone.'
                 } else {
+                    if ($a.type -eq 'capability') { $asked = $true }
                     # One value: straight to the oldest record. A set of things (apps, tasks): each record knows about its own, newest first.
                     foreach ($x in $(if ($t.Drift) { , $list[-1] } else { $list })) {
                         & $t.Undo $x.action $x.before $sid | Out-Null
