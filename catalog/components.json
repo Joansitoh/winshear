@@ -1062,10 +1062,13 @@
       ],
       "evidence": {
         "kind": "docs",
-        "note": "Narrator uses it, and Language.Speech depends on it: remove that first.",
+        "note": "Narrator uses it, and Language.Speech depends on it: remove that first. On build 26300 Windows calls it a permanent package and refuses (tried 2026-12-24).",
         "refs": [
           "https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/features-on-demand-language-fod?view=windows-11"
         ]
+      },
+      "builds": {
+        "max": 26299
       }
     },
     {

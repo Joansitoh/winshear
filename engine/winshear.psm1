@@ -180,6 +180,48 @@ function Remove-CreatedKeys($r, [string]$from) {
     }
 }
 
+# ---------- local group policy ----------
+# From build 26300 a Windows driver (UCPD) lets only Windows itself write some policies, such as the widgets one. The way Microsoft gives an administrator
+# is the policy file that gpedit edits, and that is what this does. Format: https://learn.microsoft.com/en-us/previous-versions/windows/desktop/policy/registry-policy-file-format
+
+function Read-PolicyFile([string]$file) {
+    # one item per setting: key, name and the bytes as they are
+    if (-not [IO.File]::Exists($file)) { return }
+    $b = [IO.File]::ReadAllBytes($file); $u = [Text.Encoding]::Unicode; $i = 8
+    if ($b.Length -lt 8 -or [BitConverter]::ToUInt32($b, 0) -ne 0x67655250 -or [BitConverter]::ToUInt32($b, 4) -ne 1) { throw "$file is not a policy file, so it was left alone." }
+    while ($i -lt $b.Length) {
+        $from = $i; $i += 2; $text = @()   # "["
+        foreach ($n in 1, 2) { $z = $i; while ($b[$z] -or $b[$z + 1]) { $z += 2 }; $text += $u.GetString($b, $i, $z - $i); $i = $z + 4 }   # text, zero, ";"
+        $i += 12 + [BitConverter]::ToInt32($b, $i + 6) + 2   # type ";" size ";" data "]"
+        if ($i -gt $b.Length -or $u.GetString($b, $i - 2, 2) -ne ']') { throw "$file is not a policy file, so it was left alone." }
+        [pscustomobject]@{ key = $text[0]; name = $text[1]; bytes = [byte[]]$b[$from..($i - 1)] }
+    }
+}
+
+function Set-LocalPolicy([string]$key, [string]$name, $value) {
+    # $value: a DWord, or null to take the setting out
+    $dir = Join-Path $env:SystemRoot 'System32\GroupPolicy'; $file = "$dir\Machine\Registry.pol"; $ini = "$dir\gpt.ini"; $u = [Text.Encoding]::Unicode
+    $keep = @(Read-PolicyFile $file | Where-Object { $_.key -ne $key -or $_.name -ne $name })
+    $m = New-Object IO.MemoryStream; $w = New-Object IO.BinaryWriter $m
+    $w.Write([uint32]0x67655250); $w.Write([uint32]1); foreach ($x in $keep) { $w.Write([byte[]]$x.bytes) }
+    if ($null -ne $value) {
+        $w.Write($u.GetBytes("[$key`0;$name`0;")); $w.Write([uint32]4); $w.Write($u.GetBytes(';')); $w.Write([uint32]4); $w.Write($u.GetBytes(';')); $w.Write([uint32]$value); $w.Write($u.GetBytes(']'))
+    }
+    $w.Flush(); [void][IO.Directory]::CreateDirectory("$dir\Machine")
+    # Windows reads the file again only when the version of the machine half (the low 16 bits) changes
+    $text = if ([IO.File]::Exists($ini)) { [IO.File]::ReadAllText($ini) } else { "[General]`r`n" }
+    $v = if ($text -match '(?im)^\s*Version\s*=\s*(\d+)') { [uint32]$Matches[1] } else { [uint32]0 }
+    $v = ($v -band 0xFFFF0000L) -bor ((($v -band 0xFFFF) + 1) -band 0xFFFF)
+    $text = if ($text -match '(?im)^\s*Version\s*=') { $text -replace '(?im)^\s*Version\s*=\s*\d+', "Version=$v" } else { $text.TrimEnd() + "`r`nVersion=$v`r`n" }
+    $ext = '[{35378EAC-683F-11D2-A89A-00C04FBBCFA2}{D02B1F72-3407-48AE-BA88-E8213C6761F1}]'   # "this policy has registry settings"
+    if ($text -notmatch '(?im)^\s*gPCMachineExtensionNames\s*=') { $text = $text.TrimEnd() + "`r`ngPCMachineExtensionNames=$ext`r`n" }
+    elseif ($text -notlike "*{35378EAC-683F-11D2-A89A-00C04FBBCFA2}*") { $text = $text -replace '(?im)^(\s*gPCMachineExtensionNames\s*=)', "`$1$ext" }
+    [IO.File]::WriteAllBytes($file, $m.ToArray()); [IO.File]::WriteAllText($ini, $text, [Text.Encoding]::ASCII)
+    [void](Invoke-Program "$env:SystemRoot\System32\gpupdate.exe" '/target:computer', '/wait:90' 120)
+}
+
+function Test-PolicyPath($a) { $a.path -like 'HKLM\SOFTWARE\Policies\*' }
+
 $RegistryType = @{
     Drift = $true
     Read  = {
@@ -215,6 +257,9 @@ $RegistryType = @{
         try {
             if ($a.op -eq 'delete') { $k.DeleteValue($a.name, $false) }
             else { $k.SetValue($a.name, (ConvertTo-RegData $a.kind $a.value), [Microsoft.Win32.RegistryValueKind]$a.kind) }
+        } catch {
+            if (-not (Test-Denied $_) -or -not (Test-PolicyPath $a) -or $a.op -or $a.kind -ne 'DWord') { throw }
+            Set-LocalPolicy $r.Sub $a.name $a.value
         } finally { $k.Close() }
     }
     Undo  = {
@@ -226,11 +271,17 @@ $RegistryType = @{
             try { Write-RegTree $k $s.core.tree } finally { $k.Close() }
             return
         }
+        if ((Test-PolicyPath $a) -and @(Read-PolicyFile "$env:SystemRoot\System32\GroupPolicy\Machine\Registry.pol" | Where-Object { $_.key -eq $r.Sub -and $_.name -eq $a.name }).Count) {
+            # it lives in the policy file: changed only in the registry, Windows would put it back
+            Set-LocalPolicy $r.Sub $a.name $(if ($s.core.present) { $s.core.value })
+        }
         if ($s.core.present) {
+            if (Test-SameState $s (& $RegistryType.Read $a $sid)) { return }
             $k = Open-RegKey $r $true
             try { $k.SetValue($a.name, (ConvertTo-RegData $s.core.kind $s.core.value), [Microsoft.Win32.RegistryValueKind]$s.core.kind) } finally { $k.Close() }
         } else {
             $k = Open-RegKey $r $false
+            if ($k -and $a.name -notin $k.GetValueNames()) { $k.Close(); $k = $null }
             if ($k) {
                 $k.Close(); $k = Open-RegKey $r $true
                 try { $k.DeleteValue($a.name, $false) } finally { $k.Close() }
@@ -476,6 +527,14 @@ $AppxType = @{
 
 # ---------- Windows capabilities and optional features ----------
 
+function Add-Capability([string]$name) {
+    # Windows Update keeps believing it is blocked for a while after the policy is gone (0x8024...): starting it again is enough
+    try { Add-WindowsCapability -Online -Name $name } catch {
+        if ($_.Exception.Message -notmatch '0x8024') { throw }
+        Restart-Service wuauserv -Force; Start-Sleep 5; Add-WindowsCapability -Online -Name $name
+    }
+}
+
 $CapabilityType = @{
     Read = {
         param($a)
@@ -487,11 +546,11 @@ $CapabilityType = @{
     Test = { param($a, $s) if (-not $s.core) { 'unknown' } elseif (@($s.core.installed).Count) { 'off' } else { 'on' } }
     Set  = {
         param($a, $s)
-        try { foreach ($n in $s.core.installed) { if ((Remove-WindowsCapability -Online -Name $n).RestartNeeded) { Add-Note "$n`: finishes after a restart" } } } finally { $script:Cache.Remove('Caps') }
+        try { foreach ($n in $s.core.installed) { if ((Remove-WindowsCapability -Online -Name $n).RestartNeeded) { Add-Note "$n`: finishes after a restart" } } } finally { $script:Cache.Remove('Caps'); $script:Cache.Remove('Feats') }   # some features live inside a capability
     }
     Undo = {
         param($a, $s)
-        try { foreach ($n in $s.core.installed) { if ((Add-WindowsCapability -Online -Name $n).RestartNeeded) { Add-Note "$n`: finishes after a restart" } } } finally { $script:Cache.Remove('Caps') }
+        try { foreach ($n in $s.core.installed) { if ((Add-Capability $n).RestartNeeded) { Add-Note "$n`: finishes after a restart" } } } finally { $script:Cache.Remove('Caps'); $script:Cache.Remove('Feats') }   # some features live inside a capability
     }
 }
 
@@ -804,8 +863,8 @@ function Invoke-WinshearApply {
             if ($OnProgress) { & $OnProgress 0 $all.Count $null $null }
             $e = New-RestorePoint "winshear $($run.Id)"; if ($e) { Write-Warning "No restore point: $e" }
         }
-        # Removals first and services last, so nothing is switched off while a removal still needs it.
-        $rank = @{ appx = 0; procedure = 1; capability = 2; feature = 3; task = 4; registry = 5; service = 6 }
+        # Removals first, so nothing is switched off while a removal still needs it. Services before registry: some write their own settings as they stop (DiagTrack, its AutoLogger).
+        $rank = @{ appx = 0; procedure = 1; capability = 2; feature = 3; task = 4; service = 5; registry = 6 }
         $results = foreach ($e in ($all | Sort-Object { ($_.actions | ForEach-Object { $rank[[string]$_.type] } | Measure-Object -Maximum).Maximum }, id)) {
             $n++
             if ($OnProgress) { & $OnProgress $n $all.Count $e $null | Out-Null }   # starting; the call with a result follows

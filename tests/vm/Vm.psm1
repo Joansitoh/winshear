@@ -129,7 +129,7 @@ function Invoke-TestVm([Parameter(Mandatory)][string]$Script, [string[]]$Argumen
             Register-ScheduledTask -TaskName test-run -Action $do -Principal $who -Settings $how -Force | Start-ScheduledTask
         } -ArgumentList $rel, ($Arguments -join ' '), $log
         $end = (Get-Date).AddMinutes($Minutes); $code = ''
-        while (-not $code) { Start-Sleep 3; if ((Get-Date) -gt $end) { $code = 'timeout' } else { if ($s.State -ne 'Opened') { Remove-PSSession $s; $s = Connect-Vm }; try { $code = [string](Invoke-Command -Session $s { Get-Content C:\run.exit -ErrorAction SilentlyContinue }) } catch { } } }
+        while (-not $code) { Start-Sleep 3; if ((Get-Date) -gt $end) { $code = 'timeout'; Invoke-Command -Session $s { Stop-ScheduledTask test-run; Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" | Where-Object CommandLine -like '*C:\repo\*' | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }; Start-Sleep 2 } } else { if ($s.State -ne 'Opened') { Remove-PSSession $s; $s = Connect-Vm }; try { $code = [string](Invoke-Command -Session $s { Get-Content C:\run.exit -ErrorAction SilentlyContinue }) } catch { } } }
         New-Item -ItemType Directory -Force $OutDir | Out-Null; Copy-Item C:\out\* -Destination $OutDir -FromSession $s -Recurse -Force
         [pscustomobject]@{ Script = $rel; ExitCode = $code; Log = Join-Path $OutDir (Split-Path $log -Leaf) }
     } finally { Remove-PSSession $s }

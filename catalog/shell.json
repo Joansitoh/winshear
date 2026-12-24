@@ -1100,7 +1100,7 @@
       ],
       "evidence": {
         "kind": "docs",
-        "note": "Windows 11 policy, Pro and up. Written successfully from PowerShell on build 26100 with the UCPD driver running. Not documented for Home.",
+        "note": "Windows 11 policy, Pro and up. Build 26300 lets no program write it (UCPD driver): the engine then uses the local policy file, as gpedit does, and the widget leaves the taskbar at once (seen on 26300). DisableWidgetsBoard can be written there but leaves the widget in the taskbar. Not documented for Home.",
         "refs": [
           "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-newsandinterests",
           "https://learn.microsoft.com/en-us/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services"

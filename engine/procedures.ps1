@@ -424,7 +424,8 @@ $script:Procedures = @{
     'previous-windows' = @{   # C:\Windows.old, through Windows' own cleaner
         OneWay = $true
         Space = { Get-FolderSize "$env:SystemDrive\Windows.old" }
-        Read = { param($x) [pscustomobject]@{ core = [pscustomobject]@{ present = Test-Path -LiteralPath "$env:SystemDrive\Windows.old" } } }
+        Read = { param($x) [pscustomobject]@{ core = [pscustomobject]@{ present = [bool](Get-ChildItem -LiteralPath "$env:SystemDrive\Windows.old" -Recurse -File -Force -ErrorAction SilentlyContinue | Select-Object -First 1) }   # 26H2 comes with an empty one
+        } }
         Test = { param($x, $s) if ($s.core.present) { 'off' } else { 'absent' } }
         Set  = { param($x) Assert-NoPendingUpdate; [void](Invoke-Program "$env:SystemRoot\System32\cleanmgr.exe" '/autoclean' 1800) }
     }

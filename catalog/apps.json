@@ -2916,48 +2916,6 @@
       }
     },
     {
-      "id": "apps.app-installer",
-      "title": {
-        "en": "Remove App Installer (winget)",
-        "es": "Quitar el Instalador de aplicación (winget)"
-      },
-      "desc": {
-        "en": "Removes winget and double-click installation of app packages.",
-        "es": "Quita winget y la instalación de paquetes de apps con doble clic."
-      },
-      "level": "optional",
-      "risk": "high",
-      "security": false,
-      "undo": "partial",
-      "undoNote": {
-        "en": "winshear cannot reinstall it by itself: install \"App Installer\" from the Microsoft Store by hand, then run undo again for the other apps.",
-        "es": "winshear no puede reinstalarlo solo: instala «Instalador de aplicación» a mano desde Microsoft Store y después vuelve a deshacer las demás apps."
-      },
-      "breaks": {
-        "en": "winget and .msix installers stop working; many tools depend on winget. winshear also needs winget to put back the Store apps it removed, so undoing other apps becomes a manual job.",
-        "es": "Dejan de funcionar winget y los instaladores .msix; muchas herramientas dependen de winget. winshear también lo necesita para devolver las apps de la Store que haya quitado, así que deshacer otras apps pasa a ser un trabajo manual."
-      },
-      "restart": "none",
-      "actions": [
-        {
-          "type": "appx",
-          "name": "Microsoft.DesktopAppInstaller",
-          "storeId": "9NBLGGH4NNS1"
-        },
-        {
-          "type": "appx",
-          "name": "Microsoft.Winget.Source"
-        }
-      ],
-      "evidence": {
-        "kind": "source",
-        "note": "Plain removal of a Store package; Store ids checked against the Microsoft Store catalogue.",
-        "refs": [
-          "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9NBLGGH4NNS1&market=US&languages=en-US"
-        ]
-      }
-    },
-    {
       "id": "apps.store",
       "title": {
         "en": "Remove the Microsoft Store",
@@ -3758,6 +3716,15 @@
       ],
       "why": "not-a-change",
       "reason": "Graph types and permissions, PowerShell or .NET class names, winget ids, file names and quick-action ids mistaken for package names."
+    },
+    {
+      "targets": [
+        "appx|Microsoft.DesktopAppInstaller",
+        "appx|Microsoft.Winget.Source"
+      ],
+      "why": "harmful",
+      "reason": "It is winget: without it no removed app can come back by itself. Windows 11 26H2 also refuses (\"this app is part of Windows\", tried 2026-12-24).",
+      "refs": []
     }
   ]
 }
