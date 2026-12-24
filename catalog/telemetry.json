@@ -12,8 +12,8 @@
         "es": "Enviar a Microsoft los mínimos datos de diagnóstico que permita tu edición"
       },
       "desc": {
-        "en": "Sets the diagnostic data policy to 0. Enterprise, Education and Server send none. Home and Pro treat 0 as 1: they still send required data, but no optional data (browsing, app usage, full crash dumps), and the switch in Settings is locked.",
-        "es": "Pone la directiva de datos de diagnóstico a 0. Enterprise, Education y Server no envían nada. Home y Pro tratan el 0 como 1: siguen enviando los datos obligatorios, pero ninguno opcional (navegación, uso de aplicaciones, volcados completos), y el interruptor de Configuración queda bloqueado."
+        "en": "Home and Pro still send the data Microsoft calls required, but nothing optional (browsing, app usage, full crash dumps). Enterprise and Education send none. The switch in Settings is locked.",
+        "es": "Home y Pro siguen enviando los datos que Microsoft llama obligatorios, pero ninguno opcional (navegación, uso de apps, volcados de memoria completos). Enterprise y Education no envían nada. El interruptor de Configuración queda bloqueado."
       },
       "level": "safe",
       "risk": "low",
@@ -87,7 +87,7 @@
       },
       "desc": {
         "en": "Disables \"Connected User Experiences and Telemetry\" (DiagTrack) and its start-up trace. This is what stops Home and Pro from sending even required diagnostic data through it. It does not stop error reporting, activation, updates or other apps' own telemetry.",
-        "es": "Desactiva «Experiencias del usuario y telemetría asociadas» (DiagTrack) y su traza de arranque. Es lo que impide que Home y Pro envíen por él incluso los datos obligatorios. No detiene los informes de errores, la activación, las actualizaciones ni la telemetría propia de otras aplicaciones."
+        "es": "Desactiva «Experiencias del usuario y telemetría asociadas» (DiagTrack) y su traza de arranque. Es lo que impide que Home y Pro envíen por él incluso los datos obligatorios. No detiene los informes de errores, la activación, las actualizaciones ni la telemetría propia de otras apps."
       },
       "level": "strong",
       "risk": "medium",
@@ -139,7 +139,7 @@
         "en": "Disables dmwappushservice. It only starts on demand to route device-management messages; a home PC rarely uses it, so the privacy and speed gain is very small.",
         "es": "Desactiva dmwappushservice. Solo arranca cuando hace falta para repartir mensajes de administración de dispositivos; un PC doméstico casi no lo usa, así que se gana muy poco en privacidad y en velocidad."
       },
-      "level": "strong",
+      "level": "extreme",
       "risk": "medium",
       "security": false,
       "undo": "full",
@@ -171,7 +171,7 @@
       },
       "desc": {
         "en": "Disables the Compatibility Appraiser tasks (CompatTelRunner.exe), known for heavy disk and CPU use, and application usage telemetry.",
-        "es": "Desactiva las tareas del evaluador de compatibilidad (CompatTelRunner.exe), conocidas por usar mucho disco y procesador, y la telemetría de uso de aplicaciones."
+        "es": "Desactiva las tareas del evaluador de compatibilidad (CompatTelRunner.exe), conocidas por usar mucho disco y procesador, y la telemetría de uso de apps."
       },
       "level": "balanced",
       "risk": "medium",
@@ -179,13 +179,6 @@
       "undo": "full",
       "restart": "none",
       "actions": [
-        {
-          "type": "registry",
-          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppCompat",
-          "name": "AITEnable",
-          "kind": "DWord",
-          "value": 0
-        },
         {
           "type": "task",
           "path": "\\Microsoft\\Windows\\Application Experience\\",
@@ -221,7 +214,7 @@
       },
       "breaks": {
         "en": "Windows may take longer to notice that your PC is ready for a new version, and Windows Backup may not list your installed apps.",
-        "es": "Windows puede tardar más en ver que tu PC está listo para una versión nueva, y Copia de seguridad de Windows puede no recoger tus aplicaciones instaladas."
+        "es": "Windows puede tardar más en ver que tu PC está listo para una versión nueva, y Copias de seguridad de Windows puede no recoger tus apps instaladas."
       }
     },
     {
@@ -232,7 +225,7 @@
       },
       "desc": {
         "en": "Turns off the Inventory Collector, which lists your apps, files, devices and drivers and sends the list to Microsoft.",
-        "es": "Desactiva el recopilador de inventario, que anota tus aplicaciones, archivos, dispositivos y controladores y envía la lista a Microsoft."
+        "es": "Desactiva el recopilador de inventario, que anota tus apps, archivos, dispositivos y controladores y envía la lista a Microsoft."
       },
       "level": "safe",
       "risk": "low",
@@ -305,7 +298,7 @@
         "es": "Salir del Programa de mejora de la experiencia del usuario"
       },
       "desc": {
-        "en": "Opts out of the old usage-statistics programme and disables its scheduled tasks.",
+        "en": "Opts out of the old usage-statistics program and disables its scheduled tasks.",
         "es": "Te saca del antiguo programa de estadísticas de uso y desactiva sus tareas programadas."
       },
       "level": "safe",
@@ -372,7 +365,7 @@
         "es": "Dejar de enviar estadísticas de salud del disco"
       },
       "desc": {
-        "en": "Disables the task that collects disk and system information for the improvement programme. The disk failure warning stays on.",
+        "en": "Disables the task that collects disk and system information for the improvement program. The disk failure warning stays on.",
         "es": "Desactiva la tarea que recopila datos del disco y del sistema para el programa de mejora. El aviso de fallo de disco sigue activo."
       },
       "level": "safe",
@@ -550,8 +543,8 @@
         "es": "Desactivar el identificador de publicidad"
       },
       "desc": {
-        "en": "Apps can no longer use a per-user ID to show you personalised ads. You still see ads, just not targeted with it.",
-        "es": "Las aplicaciones ya no pueden usar un identificador tuyo para personalizar anuncios. Seguirás viendo anuncios, pero no dirigidos con él."
+        "en": "Apps can no longer use a per-user ID to show you personalized ads. You still see ads, just not targeted with it.",
+        "es": "Las apps ya no pueden usar un identificador tuyo para personalizar anuncios. Seguirás viendo anuncios, pero no dirigidos con él."
       },
       "level": "safe",
       "risk": "low",
@@ -670,7 +663,7 @@
       },
       "desc": {
         "en": "Stops inking and typing samples and handwriting error reports being sent to improve Microsoft's recognition.",
-        "es": "Deja de enviar muestras de escritura y de tinta, y los errores de reconocimiento de escritura, para mejorar el reconocimiento de Microsoft."
+        "es": "Deja de enviar a Microsoft muestras de lo que escribes con el teclado o el lápiz y los errores al reconocer tu letra."
       },
       "level": "safe",
       "risk": "low",
@@ -835,17 +828,17 @@
       "id": "telemetry.voice-activation",
       "title": {
         "en": "Stop apps listening for a wake word",
-        "es": "Impedir que las aplicaciones escuchen palabras de activación"
+        "es": "Impedir que las apps escuchen palabras de activación"
       },
       "desc": {
         "en": "Store apps cannot be woken by voice, also on the lock screen.",
-        "es": "Las aplicaciones de la Store no pueden activarse con la voz, tampoco en la pantalla de bloqueo."
+        "es": "Las apps de la Store no pueden activarse con la voz, tampoco en la pantalla de bloqueo."
       },
       "level": "balanced",
       "risk": "medium",
       "security": false,
       "undo": "full",
-      "restart": "none",
+      "restart": "signout",
       "actions": [
         {
           "type": "registry",
@@ -881,6 +874,20 @@
           "name": "VoiceActivationEnableAboveLockscreen",
           "kind": "DWord",
           "value": 0
+        },
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Speech_OneCore\\Settings\\VoiceActivation\\UserPreferenceForAllApps",
+          "name": "AgentActivationEnabled",
+          "kind": "DWord",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Speech_OneCore\\Settings\\VoiceActivation\\UserPreferenceForAllApps",
+          "name": "AgentActivationOnLockScreenEnabled",
+          "kind": "DWord",
+          "value": 0
         }
       ],
       "evidence": {
@@ -903,18 +910,32 @@
       },
       "desc": {
         "en": "Windows stops keeping and syncing a list of the apps, files and sites you used.",
-        "es": "Windows deja de guardar y sincronizar una lista de las aplicaciones, archivos y webs que usas."
+        "es": "Windows deja de guardar y sincronizar una lista de las apps, archivos y webs que usas."
       },
-      "level": "safe",
-      "risk": "low",
+      "level": "balanced",
+      "risk": "medium",
       "security": false,
       "undo": "full",
-      "restart": "none",
+      "restart": "signout",
       "actions": [
         {
           "type": "registry",
           "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\System",
           "name": "EnableActivityFeed",
+          "kind": "DWord",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\System",
+          "name": "PublishUserActivities",
+          "kind": "DWord",
+          "value": 0
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\System",
+          "name": "UploadUserActivities",
           "kind": "DWord",
           "value": 0
         }
@@ -926,6 +947,10 @@
           "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-privacy",
           "https://learn.microsoft.com/en-us/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services"
         ]
+      },
+      "breaks": {
+        "en": "On Windows 10, Timeline (Win+Tab) no longer shows what you were doing on earlier days.",
+        "es": "En Windows 10, la Línea de tiempo (Win+Tab) deja de mostrar lo que hacías días atrás."
       }
     },
     {
@@ -1152,7 +1177,7 @@
       },
       "desc": {
         "en": "No app, website or Windows feature can get your location, and you cannot switch it on in Settings.",
-        "es": "Ninguna aplicación, web ni función de Windows puede saber dónde estás, y no podrás activarlo desde Configuración."
+        "es": "Ninguna app, web ni función de Windows puede saber dónde estás, y no podrás activarlo desde Configuración."
       },
       "level": "strong",
       "risk": "medium",
@@ -1189,8 +1214,8 @@
         ]
       },
       "breaks": {
-        "en": "Maps and weather cannot locate you, the time zone no longer changes by itself, night light cannot follow sunset, and Find my device cannot locate the PC.",
-        "es": "Mapas y El Tiempo no te localizan, la zona horaria no cambia sola, la luz nocturna no puede seguir el atardecer y Buscar mi dispositivo no puede localizar el PC."
+        "en": "Maps and weather cannot locate you, the time zone no longer changes by itself, night light cannot follow sunset, and Find my device cannot locate the PC. On Windows 11 24H2 and later, apps and the netsh wlan command can no longer list Wi-Fi networks or see which one you are connected to (router, printer and Wi-Fi analyser tools).",
+        "es": "Mapas y El Tiempo no te localizan, la zona horaria no cambia sola, la luz nocturna no puede seguir el atardecer y Buscar mi dispositivo no puede localizar el PC. En Windows 11 24H2 y posteriores, las aplicaciones y el comando netsh wlan ya no pueden listar las redes Wi-Fi ni ver a cuál estás conectado (utilidades de routers, impresoras y analizadores de Wi-Fi)."
       }
     },
     {
@@ -1237,6 +1262,13 @@
           "type": "task",
           "path": "\\Microsoft\\Windows\\Maps\\",
           "name": "MapsToastTask"
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\Maps",
+          "name": "AutoDownloadAndUpdateMapData",
+          "kind": "DWord",
+          "value": 0
         }
       ],
       "evidence": {
@@ -1249,7 +1281,7 @@
       },
       "breaks": {
         "en": "Apps that use downloaded offline maps stop showing them.",
-        "es": "Las aplicaciones que usan mapas sin conexión dejan de mostrarlos."
+        "es": "Las apps que usan mapas sin conexión dejan de mostrarlos."
       }
     },
     {
@@ -1292,11 +1324,11 @@
       "id": "telemetry.app-diagnostics",
       "title": {
         "en": "Stop apps reading information about other apps",
-        "es": "Impedir que las aplicaciones lean datos de otras aplicaciones"
+        "es": "Impedir que las apps lean datos de otras apps"
       },
       "desc": {
         "en": "Store apps cannot get diagnostic information about other running apps.",
-        "es": "Las aplicaciones de la Store no pueden obtener datos de diagnóstico de otras aplicaciones abiertas."
+        "es": "Las apps de la Store no pueden obtener datos de diagnóstico de otras apps abiertas."
       },
       "level": "balanced",
       "risk": "medium",
@@ -1321,18 +1353,18 @@
       },
       "breaks": {
         "en": "A Store system monitor may stop listing other apps.",
-        "es": "Un monitor del sistema de la Store puede dejar de mostrar otras aplicaciones."
+        "es": "Un monitor del sistema de la Store puede dejar de mostrar otras apps."
       }
     },
     {
       "id": "telemetry.app-personal-data",
       "title": {
-        "en": "Deny apps your contacts, calendar, mail and account details",
-        "es": "Negar a las aplicaciones tus contactos, calendario, correo y datos de cuenta"
+        "en": "Stop apps reading your contacts, calendar, mail and account details",
+        "es": "Impedir que las apps lean tus contactos, calendario, correo y datos de cuenta"
       },
       "desc": {
         "en": "Store apps cannot read contacts, calendar, email, messages, call history, tasks or your account name and picture.",
-        "es": "Las aplicaciones de la Store no pueden leer contactos, calendario, correo, mensajes, historial de llamadas, tareas ni el nombre y la foto de tu cuenta."
+        "es": "Las apps de la Store no pueden leer contactos, calendario, correo, mensajes, historial de llamadas, tareas ni el nombre y la foto de tu cuenta."
       },
       "level": "optional",
       "risk": "medium",
@@ -1405,12 +1437,12 @@
     {
       "id": "telemetry.app-phone-calls",
       "title": {
-        "en": "Deny apps making phone calls",
-        "es": "Negar a las aplicaciones hacer llamadas"
+        "en": "Stop apps making phone calls",
+        "es": "Impedir que las apps hagan llamadas"
       },
       "desc": {
         "en": "Store apps cannot place calls.",
-        "es": "Las aplicaciones de la Store no pueden hacer llamadas."
+        "es": "Las apps de la Store no pueden hacer llamadas."
       },
       "level": "optional",
       "risk": "medium",
@@ -1441,12 +1473,12 @@
     {
       "id": "telemetry.app-notifications",
       "title": {
-        "en": "Deny apps reading your notifications",
-        "es": "Negar a las aplicaciones leer tus notificaciones"
+        "en": "Stop apps reading your notifications",
+        "es": "Impedir que las apps lean tus notificaciones"
       },
       "desc": {
         "en": "Store apps cannot read the notifications of other apps.",
-        "es": "Las aplicaciones de la Store no pueden leer las notificaciones de otras."
+        "es": "Las apps de la Store no pueden leer las notificaciones de otras."
       },
       "level": "optional",
       "risk": "medium",
@@ -1471,18 +1503,18 @@
       },
       "breaks": {
         "en": "Apps that mirror notifications to a phone or watch stop working.",
-        "es": "Las aplicaciones que copian las notificaciones al móvil o al reloj dejan de funcionar."
+        "es": "Las apps que copian las notificaciones al móvil o al reloj dejan de funcionar."
       }
     },
     {
       "id": "telemetry.app-devices",
       "title": {
-        "en": "Deny apps radios, motion sensors and nearby devices",
-        "es": "Negar a las aplicaciones las radios, los sensores de movimiento y los dispositivos cercanos"
+        "en": "Stop apps using Bluetooth and other radios, motion sensors and nearby devices",
+        "es": "Impedir que las apps usen Bluetooth y otras radios, los sensores de movimiento y los dispositivos cercanos"
       },
       "desc": {
         "en": "Store apps cannot switch Bluetooth and other radios, sync with unpaired or trusted devices, or read motion data.",
-        "es": "Las aplicaciones de la Store no pueden controlar Bluetooth y otras radios, sincronizar con dispositivos no emparejados o de confianza, ni leer el movimiento."
+        "es": "Las apps de la Store no pueden controlar Bluetooth y otras radios, sincronizar con dispositivos no emparejados o de confianza, ni leer el movimiento."
       },
       "level": "optional",
       "risk": "medium",
@@ -1528,18 +1560,18 @@
       },
       "breaks": {
         "en": "Store companion apps for headphones, wearables and other accessories may stop connecting.",
-        "es": "Las aplicaciones de la Store para auriculares, pulseras y otros accesorios pueden dejar de conectar."
+        "es": "Las apps de la Store para auriculares, pulseras y otros accesorios pueden dejar de conectar."
       }
     },
     {
       "id": "telemetry.app-camera",
       "title": {
-        "en": "Deny Store apps the camera",
-        "es": "Negar la cámara a las aplicaciones de la Store"
+        "en": "Stop Store apps using the camera",
+        "es": "Impedir que las apps de la Store usen la cámara"
       },
       "desc": {
         "en": "Blocks camera access for Store apps.",
-        "es": "Bloquea el acceso a la cámara a las aplicaciones de la Store."
+        "es": "Bloquea el acceso a la cámara a las apps de la Store."
       },
       "level": "optional",
       "risk": "medium",
@@ -1570,12 +1602,12 @@
     {
       "id": "telemetry.app-microphone",
       "title": {
-        "en": "Deny Store apps the microphone",
-        "es": "Negar el micrófono a las aplicaciones de la Store"
+        "en": "Stop Store apps using the microphone",
+        "es": "Impedir que las apps de la Store usen el micrófono"
       },
       "desc": {
         "en": "Blocks microphone access for Store apps.",
-        "es": "Bloquea el acceso al micrófono a las aplicaciones de la Store."
+        "es": "Bloquea el acceso al micrófono a las apps de la Store."
       },
       "level": "optional",
       "risk": "medium",
@@ -1600,20 +1632,20 @@
       },
       "breaks": {
         "en": "Calls and recordings in Store apps have no sound from your microphone.",
-        "es": "En las llamadas y grabaciones de las aplicaciones de la Store no se oirá tu micrófono."
+        "es": "En las llamadas y grabaciones de las apps de la Store no se oirá tu micrófono."
       }
     },
     {
       "id": "telemetry.app-background",
       "title": {
         "en": "Stop Store apps running in the background",
-        "es": "Impedir que las aplicaciones de la Store se ejecuten en segundo plano"
+        "es": "Impedir que las apps de la Store se ejecuten en segundo plano"
       },
       "desc": {
         "en": "Store apps only run while open. A matter of resources and taste more than privacy.",
-        "es": "Las aplicaciones de la Store solo funcionan mientras están abiertas. Es más cuestión de recursos y gustos que de privacidad."
+        "es": "Las apps de la Store solo funcionan mientras están abiertas. Es más cuestión de recursos y gustos que de privacidad."
       },
-      "level": "optional",
+      "level": "extreme",
       "risk": "medium",
       "security": false,
       "undo": "full",
@@ -1636,7 +1668,7 @@
       },
       "breaks": {
         "en": "Store apps stop notifying while closed: messages, mail and alarms can be missed.",
-        "es": "Las aplicaciones de la Store dejan de avisar si están cerradas: puedes perder mensajes, correos y alarmas."
+        "es": "Las apps de la Store dejan de avisar si están cerradas: puedes perder mensajes, correos y alarmas."
       }
     },
     {
@@ -1646,8 +1678,8 @@
         "es": "Impedir que Windows compruebe la conexión con servidores de Microsoft"
       },
       "desc": {
-        "en": "Turns off the request to msftconnecttest.com that tells Windows whether there is Internet.",
-        "es": "Desactiva la consulta a msftconnecttest.com con la que Windows sabe si hay Internet."
+        "en": "Turns off the request to msftconnecttest.com that tells Windows whether there is an internet connection.",
+        "es": "Desactiva la consulta a msftconnecttest.com con la que Windows sabe si hay internet."
       },
       "level": "optional",
       "risk": "medium",
@@ -1672,7 +1704,7 @@
       },
       "breaks": {
         "en": "The network icon may say \"No Internet\", some apps think you are offline and hotel or airport login pages do not open by themselves.",
-        "es": "El icono de red puede decir «Sin Internet», algunas aplicaciones creen que no hay conexión y las páginas de acceso de hoteles o aeropuertos no se abren solas."
+        "es": "El icono de red puede decir «Sin Internet», algunas apps creen que no hay conexión y las páginas de acceso de hoteles o aeropuertos no se abren solas."
       }
     },
     {
@@ -2214,6 +2246,14 @@
       ],
       "why": "out-of-scope",
       "reason": "Per-user copy of the search location policy set by shell.search-location."
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppCompat|AITEnable"
+      ],
+      "why": "obsolete",
+      "reason": "Windows 7 policy; no file of build 26300 contains the name.",
+      "refs": []
     }
   ]
 }

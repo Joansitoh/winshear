@@ -9,11 +9,11 @@
       "id": "shell.silent-app-installs",
       "title": {
         "en": "Stop Windows installing promoted apps on its own",
-        "es": "Impedir que Windows instale solo apps promocionadas"
+        "es": "Impedir que Windows instale por su cuenta apps promocionadas"
       },
       "desc": {
-        "en": "Turns off the per-user switches that let Windows download suggested apps and games without asking.",
-        "es": "Apaga los interruptores de tu usuario que permiten a Windows descargar apps y juegos sugeridos sin preguntar."
+        "en": "Turns off the switches in your account that let Windows download suggested apps and games without asking.",
+        "es": "Apaga en tu cuenta los interruptores que permiten a Windows descargar apps y juegos sugeridos sin preguntar."
       },
       "level": "safe",
       "risk": "low",
@@ -59,8 +59,8 @@
     {
       "id": "shell.consumer-features",
       "title": {
-        "en": "Turn off Microsoft consumer experiences",
-        "es": "Desactivar las experiencias de consumidor de Microsoft"
+        "en": "Stop Microsoft promoting apps and services in Windows",
+        "es": "Impedir que Microsoft promocione apps y servicios en Windows"
       },
       "desc": {
         "en": "Group policy that stops promoted apps, Start suggestions and account-based consumer content.",
@@ -117,7 +117,7 @@
       },
       "desc": {
         "en": "Turns off \"Get tips and suggestions when using Windows\".",
-        "es": "Desactiva \"Obtener consejos y sugerencias al usar Windows\"."
+        "es": "Desactiva «Obtener recomendaciones y sugerencias al usar Windows»."
       },
       "level": "safe",
       "risk": "low",
@@ -196,7 +196,7 @@
       "id": "shell.scoobe",
       "title": {
         "en": "No \"Let's finish setting up your PC\" screen",
-        "es": "Sin la pantalla \"Terminemos de configurar tu PC\""
+        "es": "Sin la pantalla «Terminemos de configurar tu PC»"
       },
       "desc": {
         "en": "Stops the recurring full-screen prompt to sign in, back up to OneDrive or buy services.",
@@ -270,11 +270,11 @@
       "id": "shell.settings-account-ads",
       "title": {
         "en": "No Microsoft account and Microsoft 365 banners in Settings",
-        "es": "Sin anuncios de cuenta Microsoft y Microsoft 365 en Configuración"
+        "es": "Sin anuncios de cuenta de Microsoft y Microsoft 365 en Configuración"
       },
       "desc": {
-        "en": "Policy that turns off cloud account content such as subscription offers on the Settings home page.",
-        "es": "Directiva que apaga el contenido de cuenta en la nube, como las ofertas de suscripción de la portada de Configuración."
+        "en": "Turns off the account notifications in Settings: offers and reminders about your Microsoft account and Microsoft 365.",
+        "es": "Desactiva las notificaciones de cuenta de Configuración: ofertas y recordatorios sobre tu cuenta de Microsoft y Microsoft 365."
       },
       "level": "safe",
       "risk": "low",
@@ -307,7 +307,7 @@
       },
       "desc": {
         "en": "Turns off \"Show suggestions occasionally in Start\".",
-        "es": "Desactiva \"Mostrar sugerencias ocasionalmente en Inicio\"."
+        "es": "Desactiva «Mostrar sugerencias ocasionalmente en Inicio»."
       },
       "level": "safe",
       "risk": "low",
@@ -344,7 +344,7 @@
       },
       "desc": {
         "en": "Turns off \"Show recommendations for tips, shortcuts, new apps and more\".",
-        "es": "Desactiva \"Mostrar recomendaciones de sugerencias, accesos directos, nuevas apps y más\"."
+        "es": "Desactiva «Mostrar recomendaciones para sugerencias, accesos directos, nuevas aplicaciones y mucho más»."
       },
       "level": "safe",
       "risk": "low",
@@ -412,7 +412,7 @@
       },
       "desc": {
         "en": "Turns off \"sync provider notifications\", the banners shown above your files.",
-        "es": "Desactiva las \"notificaciones del proveedor de sincronización\", los carteles que salen encima de tus archivos."
+        "es": "Desactiva las «notificaciones del proveedor de sincronización», los carteles que salen encima de tus archivos."
       },
       "level": "safe",
       "risk": "low",
@@ -438,7 +438,7 @@
       "id": "shell.suggested-toasts",
       "title": {
         "en": "No \"Suggested\" notifications",
-        "es": "Sin notificaciones de \"Sugerencias\""
+        "es": "Sin notificaciones de «Sugerencias»"
       },
       "desc": {
         "en": "Silences the notification sender Windows uses to advertise its own services.",
@@ -468,7 +468,7 @@
       "id": "shell.backup-reminder",
       "title": {
         "en": "No Windows Backup reminders",
-        "es": "Sin recordatorios de Copia de seguridad de Windows"
+        "es": "Sin recordatorios de Copias de seguridad de Windows"
       },
       "desc": {
         "en": "Silences the notifications asking you to turn on backup to OneDrive.",
@@ -502,7 +502,7 @@
       },
       "desc": {
         "en": "Keeps your lock screen picture but removes \"fun facts, tips and more\".",
-        "es": "Mantiene la imagen de bloqueo pero quita las \"curiosidades, sugerencias y más\"."
+        "es": "Mantiene la imagen de bloqueo pero quita las «curiosidades, sugerencias y más»."
       },
       "level": "safe",
       "risk": "low",
@@ -639,13 +639,13 @@
       "id": "shell.spotlight-features",
       "title": {
         "en": "Turn off all Windows Spotlight",
-        "es": "Desactivar todo Windows Spotlight"
+        "es": "Desactivar todo el Contenido destacado de Windows"
       },
       "desc": {
         "en": "No rotating lock screen or desktop pictures and no content downloaded for them.",
         "es": "Sin fondos rotativos en el bloqueo ni en el escritorio, y sin descargar contenido para ellos."
       },
-      "level": "optional",
+      "level": "extreme",
       "risk": "medium",
       "security": false,
       "undo": "full",
@@ -710,11 +710,11 @@
       "id": "shell.desktop-spotlight",
       "title": {
         "en": "No Spotlight wallpaper on the desktop",
-        "es": "Sin fondo de Spotlight en el escritorio"
+        "es": "Sin Contenido destacado de Windows en el escritorio"
       },
       "desc": {
         "en": "Removes the Spotlight collection and its \"Learn about this picture\" desktop icon.",
-        "es": "Quita la colección Spotlight y su icono \"Más información sobre esta imagen\" del escritorio."
+        "es": "Quita la colección Contenido destacado de Windows y su icono «Más información sobre esta imagen» del escritorio."
       },
       "level": "optional",
       "risk": "low",
@@ -783,11 +783,11 @@
         "en": "Removes Bing results and web suggestions from Start and taskbar search.",
         "es": "Quita los resultados de Bing y las sugerencias web de la búsqueda."
       },
-      "level": "safe",
-      "risk": "low",
+      "level": "balanced",
+      "risk": "medium",
       "security": false,
       "undo": "full",
-      "restart": "explorer",
+      "restart": "signout",
       "actions": [
         {
           "type": "registry",
@@ -846,6 +846,10 @@
           "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-search",
           "https://learn.microsoft.com/en-us/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services"
         ]
+      },
+      "breaks": {
+        "en": "Typing a question in Start no longer searches the web. Use your browser for that.",
+        "es": "Al escribir una pregunta en Inicio ya no se busca en la web. Usa el navegador para eso."
       }
     },
     {
@@ -856,7 +860,7 @@
       },
       "desc": {
         "en": "Turns off \"search highlights\", the daily themed content in search.",
-        "es": "Desactiva los \"aspectos destacados de la búsqueda\", el contenido diario que aparece en ella."
+        "es": "Desactiva los «aspectos destacados de búsqueda», el contenido diario que aparece en ella."
       },
       "level": "safe",
       "risk": "low",
@@ -931,7 +935,7 @@
       ],
       "evidence": {
         "kind": "docs",
-        "note": "AllowCloudSearch is documented for Pro and up; the SearchSettings values are the Settings toggles.",
+        "note": "AllowCloudSearch is documented for Pro and up; the SearchSettings values are the Settings toggles. Not documented for Home.",
         "refs": [
           "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-search"
         ]
@@ -1067,11 +1071,11 @@
       "id": "shell.widgets",
       "title": {
         "en": "Turn off Widgets and the news feed",
-        "es": "Desactivar los Widgets y el feed de noticias"
+        "es": "Desactivar los widgets y sus noticias"
       },
       "desc": {
-        "en": "Removes the Widgets button, the panel and its news, for every user. Done by policy because Windows blocks changing the taskbar value directly.",
-        "es": "Quita el botón de Widgets, el panel y sus noticias para todos los usuarios. Se hace por directiva porque Windows bloquea cambiar el valor de la barra de tareas."
+        "en": "Removes the Widgets button, the panel and its news, for every user.",
+        "es": "Quita el botón de Widgets, el panel y sus noticias para todos los usuarios."
       },
       "level": "balanced",
       "risk": "medium",
@@ -1096,7 +1100,7 @@
       ],
       "evidence": {
         "kind": "docs",
-        "note": "Windows 11 policy, Pro and up. Written successfully from PowerShell on build 26100 with the UCPD driver running.",
+        "note": "Windows 11 policy, Pro and up. Written successfully from PowerShell on build 26100 with the UCPD driver running. Not documented for Home.",
         "refs": [
           "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-newsandinterests",
           "https://learn.microsoft.com/en-us/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services"
@@ -1142,7 +1146,7 @@
       "id": "shell.news-interests-win10",
       "title": {
         "en": "Remove \"News and interests\" from the Windows 10 taskbar",
-        "es": "Quitar \"Noticias e intereses\" de la barra de Windows 10"
+        "es": "Quitar «Noticias e intereses» de la barra de Windows 10"
       },
       "desc": {
         "en": "Hides the weather and news button next to the clock.",
@@ -1275,7 +1279,7 @@
       "undo": "full",
       "breaks": {
         "en": "Jump lists and \"Recent\" stay empty, so reopening a file takes more steps.",
-        "es": "Las listas de accesos y \"Recientes\" quedan vacías; reabrir un archivo cuesta más."
+        "es": "Las listas de accesos y «Recientes» quedan vacías; reabrir un archivo cuesta más."
       },
       "restart": "explorer",
       "actions": [
@@ -1303,7 +1307,7 @@
       },
       "desc": {
         "en": "Turns off the tracking used for \"most used\" apps in Start and search ranking.",
-        "es": "Desactiva el registro que alimenta las apps \"más usadas\" de Inicio y el orden de la búsqueda."
+        "es": "Desactiva el registro que alimenta las apps «más usadas» de Inicio y el orden de la búsqueda."
       },
       "level": "optional",
       "risk": "low",
@@ -1329,7 +1333,7 @@
       "id": "shell.start-most-used",
       "title": {
         "en": "Hide \"Most used\" apps in Start",
-        "es": "Ocultar las apps \"Más usadas\" en Inicio"
+        "es": "Ocultar las apps «Más usadas» en Inicio"
       },
       "desc": {
         "en": "Removes the list of most used apps from the Start menu.",
@@ -1378,7 +1382,7 @@
       "id": "shell.start-recently-added",
       "title": {
         "en": "Hide \"Recently added\" apps in Start",
-        "es": "Ocultar las apps \"Agregadas recientemente\" en Inicio"
+        "es": "Ocultar las apps «Agregadas recientemente» en Inicio"
       },
       "desc": {
         "en": "Start no longer lists newly installed apps at the top.",
@@ -1421,7 +1425,7 @@
       },
       "desc": {
         "en": "Selects the \"More pins\" layout.",
-        "es": "Elige el diseño \"Más anclados\"."
+        "es": "Elige el diseño «Más anclados»."
       },
       "level": "optional",
       "risk": "low",
@@ -1492,8 +1496,8 @@
         "en": "Hides the Phone Link side panel next to the Start menu.",
         "es": "Oculta el panel lateral de Enlace Móvil junto al menú Inicio."
       },
-      "level": "balanced",
-      "risk": "low",
+      "level": "strong",
+      "risk": "medium",
       "security": false,
       "undo": "full",
       "builds": {
@@ -1513,6 +1517,10 @@
         "kind": "observed",
         "note": "Companion switch for the Phone Link package. Windows 11 24H2 and later.",
         "refs": []
+      },
+      "breaks": {
+        "en": "The Start menu no longer shows your phone's battery, messages and photos.",
+        "es": "El menú Inicio deja de mostrar la batería, los mensajes y las fotos de tu móvil."
       }
     },
     {
@@ -1560,7 +1568,7 @@
       "id": "shell.meet-now",
       "title": {
         "en": "Remove \"Meet Now\" from the Windows 10 taskbar",
-        "es": "Quitar \"Reunirse ahora\" de la barra de Windows 10"
+        "es": "Quitar «Reunirse ahora» de la barra de Windows 10"
       },
       "desc": {
         "en": "Hides the Skype Meet Now icon next to the clock.",
@@ -1744,10 +1752,10 @@
       "id": "shell.taskbar-end-task",
       "title": {
         "en": "Add \"End task\" to the taskbar right-click menu",
-        "es": "Añadir \"Finalizar tarea\" al clic derecho de la barra"
+        "es": "Añadir «Finalizar tarea» al clic derecho de la barra"
       },
       "desc": {
-        "en": "Lets you kill a frozen app without opening Task Manager.",
+        "en": "Lets you close a frozen app without opening Task Manager.",
         "es": "Permite cerrar una app colgada sin abrir el Administrador de tareas."
       },
       "level": "optional",
@@ -1841,7 +1849,7 @@
       },
       "desc": {
         "en": "Hides \"My People\" from the taskbar.",
-        "es": "Oculta \"Mis contactos\" de la barra de tareas."
+        "es": "Oculta «Mis contactos» de la barra de tareas."
       },
       "level": "safe",
       "risk": "low",
@@ -1874,7 +1882,7 @@
       },
       "desc": {
         "en": "You see that \"invoice.pdf.exe\" is a program, not a document.",
-        "es": "Ves que \"factura.pdf.exe\" es un programa y no un documento."
+        "es": "Ves que «factura.pdf.exe» es un programa y no un documento."
       },
       "level": "optional",
       "risk": "low",
@@ -1960,7 +1968,7 @@
       "id": "shell.explorer-this-pc",
       "title": {
         "en": "Open File Explorer on \"This PC\"",
-        "es": "Abrir el Explorador en \"Este equipo\""
+        "es": "Abrir el Explorador en «Este equipo»"
       },
       "desc": {
         "en": "Instead of Home or Quick access.",
@@ -1990,7 +1998,7 @@
       "id": "shell.explorer-home",
       "title": {
         "en": "Remove \"Home\" from the Explorer sidebar",
-        "es": "Quitar \"Inicio\" del panel lateral del Explorador"
+        "es": "Quitar «Inicio» del panel lateral del Explorador"
       },
       "desc": {
         "en": "Hides the Home page with recent and recommended files.",
@@ -2023,7 +2031,7 @@
       "id": "shell.explorer-gallery",
       "title": {
         "en": "Remove \"Gallery\" from the Explorer sidebar",
-        "es": "Quitar \"Galería\" del panel lateral del Explorador"
+        "es": "Quitar «Galería» del panel lateral del Explorador"
       },
       "desc": {
         "en": "Your photos stay where they are.",
@@ -2090,7 +2098,7 @@
       },
       "desc": {
         "en": "Right click shows every option at once, without \"Show more options\".",
-        "es": "El clic derecho muestra todas las opciones sin pasar por \"Mostrar más opciones\"."
+        "es": "El clic derecho muestra todas las opciones sin pasar por «Mostrar más opciones»."
       },
       "level": "optional",
       "risk": "low",
@@ -2119,7 +2127,7 @@
       "id": "shell.context-share",
       "title": {
         "en": "Remove \"Share\" from the right-click menu",
-        "es": "Quitar \"Compartir\" del menú contextual"
+        "es": "Quitar «Compartir» del menú contextual"
       },
       "desc": {
         "en": "Blocks the modern Share entry.",
@@ -2349,13 +2357,13 @@
       "id": "shell.internet-open-with",
       "title": {
         "en": "No \"Look for an app in the Store\" for unknown files",
-        "es": "Sin \"Buscar una app en la Store\" para archivos desconocidos"
+        "es": "Sin «Buscar una app en la Store» para archivos desconocidos"
       },
       "desc": {
         "en": "The Open with dialog only offers programs you already have.",
-        "es": "El diálogo \"Abrir con\" solo ofrece programas que ya tienes."
+        "es": "El diálogo «Abrir con» solo ofrece programas que ya tienes."
       },
-      "level": "balanced",
+      "level": "optional",
       "risk": "low",
       "security": false,
       "undo": "full",
@@ -2382,50 +2390,6 @@
         "refs": [
           "https://learn.microsoft.com/en-us/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services"
         ]
-      }
-    },
-    {
-      "id": "shell.publishing-wizards",
-      "title": {
-        "en": "No online print and web publishing wizards",
-        "es": "Sin asistentes de impresión en línea ni publicación web"
-      },
-      "desc": {
-        "en": "Removes \"Order prints\" and \"Publish to the web\" tasks from Explorer.",
-        "es": "Quita las tareas \"Pedir copias\" y \"Publicar en la web\" del Explorador."
-      },
-      "level": "balanced",
-      "risk": "low",
-      "security": false,
-      "undo": "full",
-      "restart": "none",
-      "actions": [
-        {
-          "type": "registry",
-          "path": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer",
-          "name": "NoOnlinePrintsWizard",
-          "kind": "DWord",
-          "value": 1
-        },
-        {
-          "type": "registry",
-          "path": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer",
-          "name": "NoPublishingWizard",
-          "kind": "DWord",
-          "value": 1
-        },
-        {
-          "type": "registry",
-          "path": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer",
-          "name": "NoWebServices",
-          "kind": "DWord",
-          "value": 1
-        }
-      ],
-      "evidence": {
-        "kind": "observed",
-        "note": "Group Policy \"Turn off Order Prints / Publish to Web tasks\"; legacy features.",
-        "refs": []
       }
     },
     {
@@ -2611,7 +2575,7 @@
       "id": "shell.startup-app-toast",
       "title": {
         "en": "No \"an app was set to start automatically\" notices",
-        "es": "Sin avisos de \"una app se inicia automáticamente\""
+        "es": "Sin avisos de «una app se inicia automáticamente»"
       },
       "desc": {
         "en": "Silences the startup app notifications.",
@@ -2641,7 +2605,7 @@
       "id": "shell.security-maintenance-toast",
       "title": {
         "en": "Silence \"Security and Maintenance\" notifications",
-        "es": "Silenciar los avisos de \"Seguridad y mantenimiento\""
+        "es": "Silenciar los avisos de «Seguridad y mantenimiento»"
       },
       "desc": {
         "en": "Stops reminders about backup, disk health and similar. They are also how Windows warns you of problems.",
@@ -2923,7 +2887,7 @@
       },
       "desc": {
         "en": "Detailed messages instead of \"Please wait\".",
-        "es": "Mensajes detallados en vez de \"Espera\"."
+        "es": "Mensajes detallados en vez de «Espera»."
       },
       "level": "optional",
       "risk": "low",
@@ -2951,7 +2915,7 @@
       "id": "shell.snap-suggestions",
       "title": {
         "en": "No snap layout pop-ups",
-        "es": "Sin ventanitas de diseños de acoplamiento"
+        "es": "Sin ventanas emergentes con diseños de acoplamiento"
       },
       "desc": {
         "en": "Hides the layout flyouts on the maximize button and the top edge; snapping with keys still works.",
@@ -3020,12 +2984,12 @@
     {
       "id": "shell.aero-shake",
       "title": {
-        "en": "Shaking a window does not minimise the others",
+        "en": "Shaking a window does not minimize the others",
         "es": "Agitar una ventana no minimiza las demás"
       },
       "desc": {
         "en": "Turns off \"title bar window shake\".",
-        "es": "Desactiva el \"agitar la barra de título\"."
+        "es": "Desactiva el «agitar la barra de título»."
       },
       "level": "optional",
       "risk": "low",
@@ -3138,38 +3102,6 @@
       }
     },
     {
-      "id": "shell.autoplay",
-      "title": {
-        "en": "No AutoPlay when plugging in drives",
-        "es": "Sin reproducción automática al conectar unidades"
-      },
-      "desc": {
-        "en": "Windows does nothing on its own when you insert a USB stick or card.",
-        "es": "Windows no hace nada solo al insertar un USB o una tarjeta."
-      },
-      "level": "optional",
-      "risk": "low",
-      "security": false,
-      "undo": "full",
-      "restart": "none",
-      "actions": [
-        {
-          "type": "registry",
-          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\AutoplayHandlers",
-          "name": "DisableAutoplay",
-          "kind": "DWord",
-          "value": 1
-        }
-      ],
-      "evidence": {
-        "kind": "docs",
-        "note": "Settings > AutoPlay, listed in Microsoft's settings reference.",
-        "refs": [
-          "https://learn.microsoft.com/en-us/windows/apps/develop/settings/settings-common"
-        ]
-      }
-    },
-    {
       "id": "shell.first-logon-animation",
       "title": {
         "en": "No \"Hi, we are getting things ready\" for new users",
@@ -3212,7 +3144,7 @@
       "id": "shell.restart-sign-in",
       "title": {
         "en": "Do not sign in automatically after an update restart",
-        "es": "No iniciar sesión sola tras reiniciar por actualización"
+        "es": "No iniciar sesión automáticamente tras reiniciar por una actualización"
       },
       "desc": {
         "en": "Windows stays at the sign-in screen until you type your password.",
@@ -3244,7 +3176,7 @@
       "id": "shell.taskbar-companion",
       "title": {
         "en": "Remove \"Ask Copilot\" from the taskbar",
-        "es": "Quitar \"Preguntar a Copilot\" de la barra de tareas"
+        "es": "Quitar «Preguntar a Copilot» de la barra de tareas"
       },
       "desc": {
         "en": "Turns off the Copilot box that newer builds put in the taskbar search.",
@@ -3409,7 +3341,7 @@
       "id": "shell.shortcut-suffix",
       "title": {
         "en": "New shortcuts without the \"- Shortcut\" suffix",
-        "es": "Accesos directos nuevos sin el sufijo \"- Acceso directo\""
+        "es": "Accesos directos nuevos sin el sufijo «- Acceso directo»"
       },
       "desc": {
         "en": "Only affects shortcuts created from now on.",
@@ -3508,7 +3440,7 @@
     {
       "id": "shell.notification-center",
       "title": {
-        "en": "Remove the notification centre",
+        "en": "Remove the notification center",
         "es": "Quitar el centro de notificaciones"
       },
       "desc": {
@@ -3587,7 +3519,7 @@
       "id": "shell.new-app-alert",
       "title": {
         "en": "No \"you have a new app that can open this file\" notices",
-        "es": "Sin avisos de \"tienes una app nueva que puede abrir este archivo\""
+        "es": "Sin avisos de «tienes una app nueva que puede abrir este archivo»"
       },
       "desc": {
         "en": "Stops that pop-up after installing programs.",
@@ -3613,13 +3545,17 @@
         "refs": [
           "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-windowsexplorer"
         ]
+      },
+      "breaks": {
+        "en": "Windows no longer offers to use a newly installed program for your files; choose it in Settings > Apps > Default apps.",
+        "es": "Windows deja de ofrecerte usar un programa recién instalado con tus archivos; elígelo en Configuración > Aplicaciones > Aplicaciones predeterminadas."
       }
     },
     {
       "id": "shell.account-health-toast",
       "title": {
         "en": "No Microsoft account \"health\" notifications",
-        "es": "Sin notificaciones de \"estado\" de la cuenta Microsoft"
+        "es": "Sin notificaciones de «estado» de la cuenta de Microsoft"
       },
       "desc": {
         "en": "Silences the account prompts sent as notifications.",
@@ -3653,7 +3589,7 @@
       },
       "desc": {
         "en": "Turns off \"Automatically save my restartable apps\".",
-        "es": "Desactiva \"Guardar mis aplicaciones reiniciables y reiniciarlas\"."
+        "es": "Desactiva «Guardar automáticamente mis aplicaciones reiniciables y reiniciarlas cuando vuelva a iniciar sesión»."
       },
       "level": "optional",
       "risk": "low",
@@ -4273,6 +4209,16 @@
       ],
       "why": "obsolete",
       "reason": "Narrower duplicates of the Spotlight, widgets and notification policies used by the entries, or HKCU copies of machine policies.",
+      "refs": []
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer|NoOnlinePrintsWizard",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer|NoPublishingWizard",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer|NoWebServices"
+      ],
+      "why": "obsolete",
+      "reason": "Tasks of the Windows XP folder side panel, which current Explorer does not have.",
       "refs": []
     }
   ]

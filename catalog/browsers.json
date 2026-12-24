@@ -75,6 +75,10 @@
           "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies/StartupBoostEnabled",
           "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies/BackgroundModeEnabled"
         ]
+      },
+      "breaks": {
+        "en": "Websites and web apps installed with Edge cannot notify you while Edge is closed.",
+        "es": "Las webs y apps web instaladas con Edge no pueden avisarte con Edge cerrado."
       }
     },
     {
@@ -103,10 +107,14 @@
       ],
       "evidence": {
         "kind": "docs",
-        "note": "Microsoft Edge policy, present and not deprecated in the Edge 161 templates, honoured without a domain.",
+        "note": "Microsoft Edge policy, present and not deprecated in the Edge 161 templates. Microsoft's page says it does not apply to a profile signed in with a personal Microsoft account; not measured.",
         "refs": [
           "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies/EdgeShoppingAssistantEnabled"
         ]
+      },
+      "breaks": {
+        "en": "Edge no longer finds coupons or compares prices for you.",
+        "es": "Edge deja de buscar cupones y comparar precios por ti."
       }
     },
     {
@@ -156,44 +164,12 @@
       ],
       "evidence": {
         "kind": "docs",
-        "note": "Microsoft Edge policy, present and not deprecated in the Edge 161 templates, honoured without a domain.",
+        "note": "Microsoft Edge policy, present and not deprecated in the Edge 161 templates. Microsoft's page says it does not apply to a profile signed in with a personal Microsoft account; not measured.",
         "refs": [
           "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies/ShowRecommendationsEnabled",
           "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies/SpotlightExperiencesAndRecommendationsEnabled",
           "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies/DefaultBrowserSettingsCampaignEnabled",
           "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies/ShowAcrobatSubscriptionButton"
-        ]
-      }
-    },
-    {
-      "id": "browsers.edge-default-check",
-      "title": {
-        "en": "Edge stops asking to be your default browser",
-        "es": "Edge deja de pedir ser tu navegador predeterminado"
-      },
-      "desc": {
-        "en": "Edge no longer checks at startup whether it is the default browser. Edge will then say it is managed by your organization.",
-        "es": "Edge ya no comprueba al abrirse si es el navegador predeterminado. Edge mostrará que lo administra tu organización."
-      },
-      "level": "safe",
-      "risk": "low",
-      "security": false,
-      "undo": "full",
-      "restart": "none",
-      "actions": [
-        {
-          "type": "registry",
-          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge",
-          "name": "DefaultBrowserSettingEnabled",
-          "kind": "DWord",
-          "value": 0
-        }
-      ],
-      "evidence": {
-        "kind": "docs",
-        "note": "Microsoft Edge policy, present and not deprecated in the Edge 161 templates, honoured without a domain.",
-        "refs": [
-          "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies/DefaultBrowserSettingEnabled"
         ]
       }
     },
@@ -204,7 +180,7 @@
         "es": "Ocultar Microsoft Rewards en Edge"
       },
       "desc": {
-        "en": "Removes the points programme and its notifications. Edge will then say it is managed by your organization.",
+        "en": "Removes the points program and its notifications. Edge will then say it is managed by your organization.",
         "es": "Quita el programa de puntos y sus notificaciones. Edge mostrará que lo administra tu organización."
       },
       "level": "balanced",
@@ -223,10 +199,14 @@
       ],
       "evidence": {
         "kind": "docs",
-        "note": "Microsoft Edge policy, present and not deprecated in the Edge 161 templates, honoured without a domain.",
+        "note": "Microsoft Edge policy, present and not deprecated in the Edge 161 templates. Microsoft's page says it does not apply to a profile signed in with a personal Microsoft account; not measured.",
         "refs": [
           "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies/ShowMicrosoftRewards"
         ]
+      },
+      "breaks": {
+        "en": "You stop seeing and earning Rewards points in Edge.",
+        "es": "Dejas de ver y acumular puntos de Rewards en Edge."
       }
     },
     {
@@ -335,7 +315,7 @@
       ],
       "evidence": {
         "kind": "docs",
-        "note": "Microsoft Edge policy, present and not deprecated in the Edge 161 templates, honoured without a domain.",
+        "note": "Microsoft Edge policy, present and not deprecated in the Edge 161 templates. Microsoft's page says it does not apply to a profile signed in with a personal Microsoft account; not measured.",
         "refs": [
           "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies/AlternateErrorPagesEnabled"
         ]
@@ -367,7 +347,7 @@
       ],
       "evidence": {
         "kind": "docs",
-        "note": "Microsoft Edge policy, present and not deprecated in the Edge 161 templates, honoured without a domain.",
+        "note": "Microsoft Edge policy, present and not deprecated in the Edge 161 templates. Microsoft's page says it does not apply to a profile signed in with a personal Microsoft account; not measured.",
         "refs": [
           "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies/NewTabPageHideDefaultTopSites"
         ]
@@ -399,7 +379,7 @@
       ],
       "evidence": {
         "kind": "docs",
-        "note": "Microsoft Edge policy, present and not deprecated in the Edge 161 templates, honoured without a domain.",
+        "note": "Microsoft Edge policy, present and not deprecated in the Edge 161 templates. Microsoft's page says it does not apply to a profile signed in with a personal Microsoft account; not measured.",
         "refs": [
           "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies/NewTabPageContentEnabled"
         ]
@@ -463,7 +443,7 @@
       ],
       "evidence": {
         "kind": "docs",
-        "note": "Microsoft Edge policy, present and not deprecated in the Edge 161 templates, honoured without a domain.",
+        "note": "Microsoft Edge policy, present and not deprecated in the Edge 161 templates. Microsoft's page says it does not apply to a profile signed in with a personal Microsoft account; not measured.",
         "refs": [
           "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies/NewTabPageBingChatEnabled"
         ]
@@ -472,14 +452,14 @@
     {
       "id": "browsers.edge-compose",
       "title": {
-        "en": "No Copilot writing help in Edge",
-        "es": "Sin ayuda de redacción de Copilot en Edge"
+        "en": "No Copilot writing help in Edge (work accounts)",
+        "es": "Sin ayuda de redacción de Copilot en Edge (cuentas de trabajo)"
       },
       "desc": {
         "en": "Removes the Copilot button that drafts and rewrites text in web forms. Edge will then say it is managed by your organization.",
         "es": "Quita el botón de Copilot que redacta y reescribe texto en formularios web. Edge mostrará que lo administra tu organización."
       },
-      "level": "balanced",
+      "level": "optional",
       "risk": "low",
       "security": false,
       "undo": "full",
@@ -495,7 +475,7 @@
       ],
       "evidence": {
         "kind": "docs",
-        "note": "Microsoft Edge policy, present and not deprecated in the Edge 161 templates, honoured without a domain.",
+        "note": "Microsoft Edge policy, present and not deprecated in the Edge 161 templates. Microsoft's page says it does not apply to a profile signed in with a personal Microsoft account; not measured.",
         "refs": [
           "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies/ComposeInlineEnabled"
         ]
@@ -527,7 +507,7 @@
       ],
       "evidence": {
         "kind": "docs",
-        "note": "Microsoft Edge policy, present and not deprecated in the Edge 161 templates, honoured without a domain.",
+        "note": "Microsoft Edge policy, present and not deprecated in the Edge 161 templates. Microsoft's page says it does not apply to a profile signed in with a personal Microsoft account; not measured.",
         "refs": [
           "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies/AIGenThemesEnabled"
         ]
@@ -559,7 +539,7 @@
       ],
       "evidence": {
         "kind": "docs",
-        "note": "Microsoft Edge policy, present and not deprecated in the Edge 161 templates, honoured without a domain.",
+        "note": "Microsoft Edge policy, present and not deprecated in the Edge 161 templates. Microsoft's page says it does not apply to a profile signed in with a personal Microsoft account; not measured.",
         "refs": [
           "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies/BuiltInAIAPIsEnabled"
         ]
@@ -732,7 +712,7 @@
         "es": "Desactivar la sincronización de Edge"
       },
       "desc": {
-        "en": "Favourites, passwords and history stay on this PC only. Edge will then say it is managed by your organization.",
+        "en": "Favorites, passwords and history stay on this PC only. Edge will then say it is managed by your organization.",
         "es": "Favoritos, contraseñas e historial se quedan solo en este PC. Edge mostrará que lo administra tu organización."
       },
       "level": "optional",
@@ -874,7 +854,7 @@
       ],
       "evidence": {
         "kind": "docs",
-        "note": "Microsoft lets EEA PCs uninstall Edge;",
+        "note": "Microsoft lets EEA PCs uninstall Edge; The uninstaller could not be tried in Windows Sandbox (it refuses to delete files of its base image): not tested on a full Windows yet.",
         "refs": [
           "https://blogs.windows.com/windows-insider/2023/11/16/previewing-changes-in-windows-to-comply-with-the-digital-markets-act-in-the-european-economic-area/",
           "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-update-policies"
@@ -949,6 +929,10 @@
         "refs": [
           "https://learn.microsoft.com/en-us/sharepoint/use-group-policy"
         ]
+      },
+      "breaks": {
+        "en": "You cannot turn on OneDrive backup of Desktop, Documents and Pictures.",
+        "es": "No podrás activar la copia de Escritorio, Documentos e Imágenes en OneDrive."
       }
     },
     {
@@ -1038,8 +1022,8 @@
         "es": "Office deja de enviar datos de diagnóstico"
       },
       "desc": {
-        "en": "Sets Office's diagnostic data level to none. Data the services need to work is still sent.",
-        "es": "Pone el nivel de diagnóstico de Office en ninguno. Se siguen enviando los datos que los servicios necesitan."
+        "en": "Sets Office's diagnostic data level to none. Data the services need to work is still sent. Microsoft documents this for work and school subscriptions only.",
+        "es": "Pone el nivel de diagnóstico de Office en ninguno. Se siguen enviando los datos que los servicios necesitan. Microsoft solo lo documenta para suscripciones de trabajo o estudios."
       },
       "level": "safe",
       "risk": "low",
@@ -1073,8 +1057,8 @@
         "en": "Turns off Office extras that use Microsoft services outside your work agreement, such as online pictures or 3D maps.",
         "es": "Desactiva los extras de Office que usan servicios de Microsoft aparte, como imágenes en línea o mapas 3D."
       },
-      "level": "balanced",
-      "risk": "low",
+      "level": "strong",
+      "risk": "medium",
       "security": false,
       "undo": "full",
       "restart": "none",
@@ -1093,6 +1077,10 @@
         "refs": [
           "https://learn.microsoft.com/en-us/microsoft-365-apps/privacy/manage-privacy-controls"
         ]
+      },
+      "breaks": {
+        "en": "You can no longer insert online pictures or use 3D Maps in Office.",
+        "es": "Ya no podrás insertar imágenes en línea ni usar Mapas 3D en Office."
       }
     },
     {
@@ -1110,8 +1098,8 @@
       "security": false,
       "undo": "full",
       "breaks": {
-        "en": "Designer, Translator, dictation-style suggestions and similar features disappear.",
-        "es": "Desaparecen Diseñador, Traductor, las sugerencias inteligentes y funciones parecidas."
+        "en": "Designer, Translator, text predictions, suggested replies, automatic picture descriptions and Copilot in Office stop working.",
+        "es": "Dejan de funcionar Diseñador, Traductor, las predicciones de texto, las respuestas sugeridas, la descripción automática de imágenes y Copilot en Office."
       },
       "restart": "none",
       "actions": [
@@ -1403,6 +1391,10 @@
         "refs": [
           "https://dl.google.com/dl/edgedl/chrome/policy/policy_templates.zip"
         ]
+      },
+      "breaks": {
+        "en": "Gemini is no longer available inside Chrome.",
+        "es": "Gemini deja de estar disponible dentro de Chrome."
       }
     },
     {
@@ -1461,8 +1453,8 @@
         "en": "Removes Rewards, Wallet, VPN, Talk and News. Brave will say it is managed by your organization.",
         "es": "Quita Rewards, la cartera, la VPN, Talk y las noticias. Brave mostrará que lo administra tu organización."
       },
-      "level": "balanced",
-      "risk": "low",
+      "level": "strong",
+      "risk": "medium",
       "security": false,
       "undo": "full",
       "restart": "none",
@@ -1509,6 +1501,10 @@
         "refs": [
           "https://brave-browser-downloads.s3.brave.com/latest/policy_templates.zip"
         ]
+      },
+      "breaks": {
+        "en": "You cannot open your Brave Wallet, use Brave VPN (even if you pay for it) or collect Rewards until you undo this. Save your wallet recovery phrase first.",
+        "es": "No podrás abrir tu cartera de Brave, usar Brave VPN (aunque la pagues) ni acumular Rewards hasta que lo deshagas. Guarda antes la frase de recuperación de la cartera."
       }
     },
     {
@@ -1576,46 +1572,14 @@
       }
     },
     {
-      "id": "browsers.visual-studio-telemetry",
-      "title": {
-        "en": "Visual Studio out of the experience program",
-        "es": "Visual Studio fuera del programa de mejora"
-      },
-      "desc": {
-        "en": "Stops Visual Studio's optional diagnostic data. Required data is still sent.",
-        "es": "Detiene los datos de diagnóstico opcionales de Visual Studio. Los obligatorios se siguen enviando."
-      },
-      "level": "safe",
-      "risk": "low",
-      "security": false,
-      "undo": "full",
-      "restart": "none",
-      "actions": [
-        {
-          "type": "registry",
-          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\VisualStudio\\SQM",
-          "name": "OptIn",
-          "kind": "DWord",
-          "value": 0
-        }
-      ],
-      "evidence": {
-        "kind": "docs",
-        "note": "Microsoft documents this group policy key for the VS Experience Improvement Program.",
-        "refs": [
-          "https://learn.microsoft.com/en-us/visualstudio/ide/diagnostic-data-collection"
-        ]
-      }
-    },
-    {
       "id": "browsers.vscode-telemetry",
       "title": {
         "en": "Turn off VS Code telemetry",
         "es": "Desactivar la telemetría de VS Code"
       },
       "desc": {
-        "en": "Sets VS Code's telemetry policy to off. Extensions that collect on their own are not covered.",
-        "es": "Pone la política de telemetría de VS Code en «off». No cubre extensiones que recojan datos por su cuenta."
+        "en": "Turns off telemetry in VS Code for everyone on this PC. Extensions that collect data on their own are not covered.",
+        "es": "Desactiva la telemetría de VS Code para todos los usuarios de este PC. No cubre las extensiones que recogen datos por su cuenta."
       },
       "level": "safe",
       "risk": "low",
@@ -1711,8 +1675,8 @@
         "es": "Detener el actualizador de Adobe"
       },
       "desc": {
-        "en": "Disables Adobe's update service. Reader stops getting security fixes on its own.",
-        "es": "Desactiva el servicio de actualización de Adobe. Reader deja de recibir solo los parches de seguridad."
+        "en": "Disables Adobe's update service. Reader no longer gets security fixes automatically.",
+        "es": "Desactiva el servicio de actualización de Adobe. Reader deja de recibir automáticamente los parches de seguridad."
       },
       "level": "optional",
       "risk": "high",
@@ -1744,7 +1708,7 @@
       },
       "desc": {
         "en": "Disables the telemetry service that older NVIDIA drivers installed. Newer drivers no longer have it.",
-        "es": "Desactiva el servicio de telemetría que instalaban los drivers antiguos de NVIDIA. Los nuevos ya no lo tienen."
+        "es": "Desactiva el servicio de telemetría que instalaban los controladores antiguos de NVIDIA. Los nuevos ya no lo tienen."
       },
       "level": "safe",
       "risk": "low",
@@ -2401,6 +2365,16 @@
       "why": "out-of-scope",
       "reason": "",
       "refs": []
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge|DefaultBrowserSettingEnabled"
+      ],
+      "why": "placebo",
+      "reason": "Microsoft documents that this policy only works on Windows 7. DefaultBrowserSettingsCampaignEnabled covers the prompt.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-browser-policies/defaultbrowsersettingenabled"
+      ]
     }
   ]
 }

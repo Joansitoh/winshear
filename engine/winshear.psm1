@@ -19,15 +19,19 @@ function Get-WinshearContext {
     <# What this PC is and who the changes are for. HKCU means the person signed in, even when elevated as another account. #>
     param([string]$UserSid)
     if ($script:Ctx -and -not $UserSid) { return $script:Ctx }
-    $id = [Security.Principal.WindowsIdentity]::GetCurrent()
+    $id = [Security.Principal.WindowsIdentity]::GetCurrent(); $shell = $null
     if (-not $UserSid) {
         $UserSid = $id.User.Value
         $session = [Diagnostics.Process]::GetCurrentProcess().SessionId
-        $shell = @(Get-CimInstance Win32_Process -Filter "Name='explorer.exe' AND SessionId=$session" -ErrorAction SilentlyContinue)[0]
+        for ($i = 0; $i -lt 5 -and -not $shell; $i++) {   # Explorer may be restarting right now
+            if ($i) { Start-Sleep 1 }
+            $shell = @(Get-CimInstance Win32_Process -Filter "Name='explorer.exe' AND SessionId=$session" -ErrorAction SilentlyContinue)[0]
+            if (-not $session) { break }
+        }
         if ($shell) {
             $owner = (Invoke-CimMethod -InputObject $shell -MethodName GetOwnerSid -ErrorAction SilentlyContinue).Sid
             if ($owner) { $UserSid = $owner }
-        }
+        } elseif ($session) { Write-Warning "No desktop found in this session: per-user settings go to $($id.Name)." }
     }
     $cv = Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion'
     $script:Ctx = [pscustomobject]@{
@@ -136,13 +140,14 @@ function Read-RegData([Microsoft.Win32.RegistryKey]$key, [string]$name) {
     [pscustomobject][ordered]@{ name = $name; kind = $kind; value = $v }
 }
 
-function Read-RegTree([Microsoft.Win32.RegistryKey]$key) {
+function Read-RegTree([Microsoft.Win32.RegistryKey]$key, [int]$level = 0) {
+    if ($level -gt 14) { throw 'This key is nested too deep to be saved, so it is left alone.' }   # ConvertTo-Json cuts deeper trees without a word
     # ponytail: permissions of the deleted keys are not saved; they come back with inherited ones. Save the SDDL if an entry ever needs it.
     [pscustomobject][ordered]@{
         values = @($key.GetValueNames() | ForEach-Object { Read-RegData $key $_ })
         keys   = @($key.GetSubKeyNames() | ForEach-Object {
             $s = $key.OpenSubKey($_)
-            try { [pscustomobject][ordered]@{ name = $_; tree = Read-RegTree $s } } finally { $s.Close() }
+            try { [pscustomobject][ordered]@{ name = $_; tree = Read-RegTree $s ($level + 1) } } finally { $s.Close() }
         })
     }
 }
@@ -308,21 +313,17 @@ $ServiceType = @{
         }
         if ($a.startup -eq 'Disabled') {
             Stop-ServiceTree $a.name
-            foreach ($i in Get-ServiceInstances $a.name) { Stop-ServiceTree $i }
+            if ((Read-Service $a.name).PerUser) { foreach ($i in Get-ServiceInstances $a.name) { Stop-ServiceTree $i } }
         }
     }
     Undo  = {
         param($a, $s)
         if (-not $s.core.startup) { return }
         Set-ServiceStartup $a.name $s.core.startup
-        $now = @(Get-ServiceInstances $a.name)
-        if ((Read-Service $a.name).PerUser) { foreach ($i in $now) { try { Set-ServiceStartup $i $s.core.startup } catch { Add-Note "$i`: changes at the next sign-in" } } }
+        if ((Read-Service $a.name).PerUser) { foreach ($i in Get-ServiceInstances $a.name) { try { Set-ServiceStartup $i $s.core.startup } catch { Add-Note "$i`: changes at the next sign-in" } } }
         foreach ($n in @($s.running) + @($s.depends)) {
-            $names = if (Get-ServiceObject $n) { @($n) } else { @() }
-            foreach ($o in $names) {
-                $c = Get-ServiceObject $o
-                try { if ($c.Status -ne 'Running') { $c.Start(); $c.WaitForStatus('Running', [TimeSpan]::FromSeconds(8)) } } catch { Add-Note "$o`: starts again after a restart" }
-            }
+            $c = Get-ServiceObject $n; if (-not $c) { continue }
+            try { if ($c.Status -ne 'Running') { $c.Start(); $c.WaitForStatus('Running', [TimeSpan]::FromSeconds(8)) } } catch { Add-Note "$n`: starts again after a restart" }
         }
     }
 }
@@ -407,6 +408,12 @@ function Get-AppxCache {
     $script:Cache
 }
 
+function Get-Winget {
+    # From the protected install folder, not through PATH: that alias lives where the user's own programs can write.
+    $p = @(Get-AppxPackage Microsoft.DesktopAppInstaller | Where-Object { $_.InstallLocation } | ForEach-Object { Join-Path $_.InstallLocation 'winget.exe' } | Where-Object { Test-Path -LiteralPath $_ })
+    if ($p) { $p[0] }
+}
+
 function Clear-AppxCache { $script:Cache.Remove('Appx'); $script:Cache.Remove('Prov') }
 
 function Remove-SystemApp($p) {
@@ -440,20 +447,24 @@ $AppxType = @{
     Undo = {
         param($a, $s)
         if (-not (Get-WinshearContext).SameUser) { throw 'Apps can only be put back from the account that uses them: sign in with it, or reinstall them from the Store.' }
+        $link = if ($a.storeId) { "https://apps.microsoft.com/detail/$($a.storeId)" } else { 'the Store' }
         try {
             $here = @((Get-AppxCache).Appx | Where-Object { @($_.Users).Count } | ForEach-Object { $_.Family })
             foreach ($p in $s.packages) {
                 try { [Microsoft.Win32.Registry]::LocalMachine.DeleteSubKeyTree("$AppxStore\Deprovisioned\$($p.Family)", $false) } catch { Add-Note "$($p.Name): Windows still remembers it as removed" }
+                foreach ($u in @($p.Users) + 'S-1-5-18') { try { [Microsoft.Win32.Registry]::LocalMachine.DeleteSubKeyTree("$AppxStore\EndOfLife\$u\$($p.Full)", $false) } catch { } }
                 if ($p.Family -in $here) { continue }
                 $manifest = if ($p.Location) { Join-Path $p.Location 'AppxManifest.xml' }
                 if ($manifest -and (Test-Path -LiteralPath $manifest)) { Add-AppxPackage -Register $manifest -DisableDevelopmentMode; continue }
                 if (-not $a.storeId) { Stop-Manual "$($p.Name): its files are gone and it is not in the Store. It comes back with a Windows repair install." }
-                $w = Get-Command winget.exe -ErrorAction SilentlyContinue
-                if (-not $w) { Stop-Manual "$($p.Name): install it by hand from https://apps.microsoft.com/detail/$($a.storeId)" }
-                & $w.Source install --id $a.storeId --source msstore --accept-package-agreements --accept-source-agreements --silent | Out-Null
-                if ($LASTEXITCODE) { Stop-Manual "$($p.Name): the Store could not install it (code $LASTEXITCODE). Link: https://apps.microsoft.com/detail/$($a.storeId)" }
+                $w = Get-Winget
+                if (-not $w) { Stop-Manual "$($p.Name): install it by hand from $link" }
+                & $w install --id $a.storeId --source msstore --accept-package-agreements --accept-source-agreements --silent | Out-Null
+                if ($LASTEXITCODE) { Stop-Manual "$($p.Name): the Store could not install it (code $LASTEXITCODE). Link: $link" }
             }
             if (@($s.prov).Count) { Add-Note 'Installed again for this user only; new users will not get it' }
+            $me = (Get-WinshearContext).UserSid
+            if (@($s.packages | Where-Object { @($_.Users | Where-Object { $_ -ne $me }).Count }).Count) { Stop-Manual "$($a.name): other accounts on this PC had it too. Each has to install it from $link" }
         } finally { Clear-AppxCache }
     }
     Back = { param($a, $s, $now) -not @($s.core.apps | Where-Object { $_ -notin $now.core.apps }).Count }
@@ -491,15 +502,16 @@ $FeatureType = @{
             $s = $script:Cache.FeatsCim[$a.name]
         }
         # Pending counts as done: it completes at the next restart.
-        $s = if ($s -like 'Enable*') { 'enabled' } elseif ($s -eq 'DisabledWithPayloadRemoved') { 'removed' } elseif ($s -like 'Disable*') { 'disabled' } else { $null }
-        [pscustomobject]@{ core = [pscustomobject][ordered]@{ state = $s } }
+        $s = if ($s -like 'Enable*') { 'enabled' } elseif ($s -like 'Disable*') { 'disabled' } else { $null }
+        $parts = @(if ($script:Cache.Feats) { $script:Cache.Feats.Keys | Where-Object { $_ -like "$($a.name)-*" -and $script:Cache.Feats[$_] -like 'Enable*' } | Sort-Object })   # its own sub-features
+        [pscustomobject]@{ core = [pscustomobject][ordered]@{ state = $s; parts = $parts } }
     }
     Test = {
         param($a, $s)
-        if (-not $s.core.state) { 'absent' } elseif ($s.core.state -eq $a.state -or ($a.state -eq 'disabled' -and $s.core.state -eq 'removed')) { 'on' } else { 'off' }
+        if (-not $s.core.state) { 'absent' } elseif ($s.core.state -eq $a.state) { 'on' } else { 'off' }
     }
     Set  = { param($a, $s) Set-Feature $a.name $a.state }
-    Undo = { param($a, $s) Set-Feature $a.name $(if ($s.core.state -eq 'enabled') { 'enabled' } else { 'disabled' }) }
+    Undo = { param($a, $s) Set-Feature $a.name $s.core.state; foreach ($p in $s.core.parts) { Set-Feature $p 'enabled' } }
 }
 
 function Set-Feature([string]$name, [string]$state) {
@@ -513,8 +525,7 @@ function Set-Feature([string]$name, [string]$state) {
 # ---------- procedures ----------
 
 $script:Procedures = @{}
-$procedureFile = Join-Path $PSScriptRoot 'procedures.ps1'
-if (Test-Path $procedureFile) { . $procedureFile }
+. ([scriptblock]::Create([IO.File]::ReadAllText((Join-Path $PSScriptRoot 'procedures.ps1'))))   # not by path: brackets in a folder name would be read as a pattern
 
 function Get-Procedure($a) { $p = $script:Procedures[[string]$a.name]; if (-not $p) { throw "Unknown procedure '$($a.name)'" }; $p }
 
@@ -533,8 +544,10 @@ $script:Types = @{ registry = $RegistryType; service = $ServiceType; task = $Tas
 function ConvertTo-Stable($o) { (ConvertTo-Json $o -Depth 60 -Compress | ConvertFrom-Json) | ConvertTo-Json -Depth 60 -Compress }
 function Test-SameState($x, $y) { (ConvertTo-Stable $x.core) -ceq (ConvertTo-Stable $y.core) }
 
+function Test-PerUser($a) { ($a.type -eq 'registry' -and $a.path -like 'HKCU\*') -or ($a.type -eq 'procedure' -and (Get-Procedure $a).PerUser) }
+
 function Get-TargetKey($a, [string]$sid) {
-    $who = if ($a.type -eq 'registry' -and $a.path -like 'HKCU\*') { $sid } else { '' }
+    $who = if (Test-PerUser $a) { $sid } else { '' }
     $what = switch ($a.type) {
         'registry' { "$($a.path)|$(if ($a.op -eq 'deleteKey') { '\' } else { $a.name })" }
         'task' { "$($a.path)$($a.name)" }
@@ -550,15 +563,26 @@ function Get-TargetKey($a, [string]$sid) {
 #   {"ref":7,"is":"done"}  the change took      {"ref":7,"is":"closed"}  nothing left to undo
 # A line that never got an "is" (power cut) is still undoable.
 
+function Test-Protected($item) {
+    # Owned by administrators or SYSTEM, inheriting nothing, and nobody else may write.
+    $trusted = 'S-1-5-32-544', 'S-1-5-18'
+    if ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) { return $false }
+    $acl = $item.GetAccessControl('Owner,Access'); $id = [Security.Principal.SecurityIdentifier]
+    if ($acl.GetOwner($id).Value -notin $trusted -or -not $acl.AreAccessRulesProtected) { return $false }
+    $write = [Security.AccessControl.FileSystemRights]'Write,Delete,DeleteSubdirectoriesAndFiles,ChangePermissions,TakeOwnership'
+    -not @($acl.GetAccessRules($true, $true, $id) | Where-Object { $_.AccessControlType -eq 'Allow' -and $_.IdentityReference.Value -notin $trusted -and ($_.FileSystemRights -band $write) }).Count
+}
+
 function Initialize-StateDir {
     # Undo runs as administrator and trusts these files, so nobody else may write them.
     $dir = (Get-WinshearContext).StateDir
     $admins = [Security.Principal.SecurityIdentifier]'S-1-5-32-544'; $system = [Security.Principal.SecurityIdentifier]'S-1-5-18'; $users = [Security.Principal.SecurityIdentifier]'S-1-5-32-545'
     $item = Get-Item -LiteralPath $dir -Force -ErrorAction SilentlyContinue
     if ($item) {
-        $owner = $item.GetAccessControl('Owner').GetOwner([Security.Principal.SecurityIdentifier])
-        if (-not ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) -and $owner -in $admins, $system) { return $dir }
-        Rename-Item -LiteralPath $dir "winshear.untrusted-$([DateTime]::Now.ToString('yyyyMMddHHmmss'))"
+        if (Test-Protected $item) { return $dir }
+        $aside = "winshear.untrusted-$([DateTime]::Now.ToString('yyyyMMddHHmmss'))"
+        Rename-Item -LiteralPath $dir $aside
+        Write-Warning "$dir could be written by others, so its history is not used. It was set aside as $aside."
     }
     $acl = New-Object Security.AccessControl.DirectorySecurity
     $acl.SetAccessRuleProtection($true, $false); $acl.SetOwner($admins)
@@ -566,6 +590,7 @@ function Initialize-StateDir {
         $acl.AddAccessRule((New-Object Security.AccessControl.FileSystemAccessRule($r[0], $r[1], 'ContainerInherit,ObjectInherit', 'None', 'Allow')))
     }
     [void][IO.Directory]::CreateDirectory($dir, $acl)
+    if (-not (Test-Protected (Get-Item -LiteralPath $dir -Force))) { throw "$dir could not be created safely." }   # someone else was faster
     $dir
 }
 
@@ -612,13 +637,13 @@ function Get-WinshearCatalog {
 $script:Levels = 'safe', 'balanced', 'strong', 'extreme'
 
 function Select-WinshearEntry {
-    <# Picks entries by preset and/or by id. Ids may use *. Optional and security entries only come by id. #>
+    <# Picks entries by preset and/or by id. Ids may use *, but entries that lower security or cannot be undone only come by their exact id. #>
     param([Parameter(Mandatory)]$Catalog, [string]$Preset, [string[]]$Only, [string[]]$Skip)
     $levels = if ($Preset) { $n = $script:Levels.IndexOf($Preset); if ($n -lt 0) { throw "Unknown preset '$Preset'. Presets: $($script:Levels -join ', ')" }; $script:Levels[0..$n] } else { @() }
     foreach ($o in $Only) { if (-not @($Catalog | Where-Object { $_.id -like $o }).Count) { throw "No entry matches '$o'" } }
     $Catalog | Where-Object {
         $e = $_
-        ($e.level -in $levels -or @($Only | Where-Object { $_ -and $e.id -like $_ }).Count) -and -not @($Skip | Where-Object { $_ -and $e.id -like $_ }).Count
+        ($e.level -in $levels -or @($Only | Where-Object { $_ -and ($e.id -eq $_ -or (-not $e.security -and $e.undo -ne 'none' -and $e.id -like $_)) }).Count) -and -not @($Skip | Where-Object { $_ -and $e.id -like $_ }).Count
     }
 }
 
@@ -666,6 +691,16 @@ function Enter-Exclusive {
     $m
 }
 
+function Set-CreatedKey($before, [string]$sub, $run) {
+    # A key may exist, or have a parent, only because an earlier change of ours created it: whichever is undone last must remove it,
+    # so every one of them remembers the highest key we created on its path.
+    foreach ($o in $run.Open) {
+        foreach ($c in @($o.before.created) + @($o.before.group | ForEach-Object { $_.before.created })) {
+            if ($c -and "$sub\".StartsWith("$c\", 'OrdinalIgnoreCase') -and (-not $before.created -or $c.Length -lt $before.created.Length)) { $before | Add-Member created $c -Force }
+        }
+    }
+}
+
 function Invoke-Action($entry, $a, $run) {
     # -> state (on | already | absent | failed), error, notes
     $sid = (Get-WinshearContext).UserSid; $t = $script:Types[[string]$a.type]
@@ -678,16 +713,16 @@ function Invoke-Action($entry, $a, $run) {
         if ($state -eq 'on') { $r.State = 'already'; return $r }
         if ($state -eq 'absent') { $r.State = 'absent'; return $r }
         if ($state -ne 'off') { throw 'Its current state cannot be read, so it is left alone.' }
-        if ($a.type -eq 'registry' -and $before.created -eq $null -and -not $before.core.present) {
-            # The key may exist only because an earlier change of ours created it: whoever is undone last must remove it.
-            $sub = (Resolve-RegPath $a.path $sid).Sub
-            $mine = $run.Open | Where-Object { $_.before.created -and "$sub\" -like "$([Management.Automation.WildcardPattern]::Escape($_.before.created))\*" } | Select-Object -First 1
-            if ($mine) { $before | Add-Member created $mine.before.created -Force }
-        }
+        if ($a.type -eq 'registry' -and -not $before.core.present) { Set-CreatedKey $before (Resolve-RegPath $a.path $sid).Sub $run }
+        foreach ($g in $before.group) { if (-not $g.before.core.present) { Set-CreatedKey $g.before (Resolve-RegPath $g.action.path $sid).Sub $run } }
         $run.Seq++; $seq = $run.Seq
-        $record = [pscustomobject][ordered]@{ seq = $seq; run = $run.Id; time = [DateTime]::Now.ToString('s'); entry = $entry.id; key = Get-TargetKey $a $sid; sid = $sid; action = $a; before = $before }
+        $record = [pscustomobject][ordered]@{ v = 1; seq = $seq; run = $run.Id; time = [DateTime]::Now.ToString('s'); entry = $entry.id; key = Get-TargetKey $a $sid; sid = $sid; action = $a; before = $before }
         $oneWay = $a.type -eq 'procedure' -and (Get-Procedure $a).OneWay
-        if (-not $oneWay) { Write-Journal $record; [void]$run.Open.Add($record) }
+        if (-not $oneWay) {
+            $saved = [Text.Encoding]::UTF8.GetString([Text.Encoding]::UTF8.GetBytes((ConvertTo-Json $record -Depth 60 -Compress))) | ConvertFrom-Json
+            if (-not (Test-SameState $saved.before $before)) { $oneWay = $true; throw 'Its current value cannot be saved exactly, so it is left alone.' }
+            Write-Journal $record; [void]$run.Open.Add($record)
+        }
         & $t.Set $a $before $sid | Out-Null
         if ((& $t.Test $a (& $t.Read $a $sid)) -notin 'on', 'absent') { throw 'The change did not take: Windows or another program keeps the previous value.' }
         if (-not $oneWay) { Write-Journal @{ ref = $seq; is = 'done' } }
@@ -720,6 +755,7 @@ function Invoke-WinshearApply {
         $run = @{ Id = [DateTime]::Now.ToString('yyyyMMdd-HHmmss'); Seq = [int]($j | ForEach-Object { $_.seq } | Measure-Object -Maximum).Maximum; Open = New-Object Collections.ArrayList }
         foreach ($o in $j) { if ($o.is -ne 'closed') { [void]$run.Open.Add($o) } }
         $all = @($Entries); $n = 0
+        $root = Get-TaskFolder '\'; foreach ($t in @($root.GetTasks(1))) { if ($t.Name -match '^winshear-[0-9a-f]{32}$') { $root.DeleteTask($t.Name, 0) } }   # left by a power cut
         if ($RestorePoint) {
             if ($OnProgress) { & $OnProgress 0 $all.Count $null $null }
             $e = New-RestorePoint "winshear $($run.Id)"; if ($e) { Write-Warning "No restore point: $e" }
@@ -752,7 +788,7 @@ function Invoke-WinshearApply {
 
 function Invoke-WinshearUndo {
     <# Puts back the values recorded before our changes: everything, some entries, or back to before a given run.
-       A value that something else changed after us is left alone unless -Force.
+       A value that something else changed after us is left alone unless -Force. -Force also closes what only the person can do.
        Status per change: restored | already | changed-since | manual (only the person can, Error says how) | failed #>
     param([string[]]$Only, [string]$Run, [switch]$Force, [scriptblock]$OnProgress)
     Assert-MayChange
@@ -760,34 +796,52 @@ function Invoke-WinshearUndo {
     try {
         [void](Initialize-StateDir)
         $open = @(Read-Journal | Where-Object { $_.is -ne 'closed' })
-        if ($Run) { if ($Run -notin @($open | ForEach-Object { $_.run })) { throw "Nothing to undo from run '$Run'" }; $open = @($open | Where-Object { $_.run -ge $Run }) }   # and every later run
+        if ($Run) {   # and every later run
+            $from = ($open | Where-Object { $_.run -eq $Run } | ForEach-Object { [int]$_.seq } | Measure-Object -Minimum).Minimum
+            if (-not $from) { throw "Nothing to undo from run '$Run'" }
+            $open = @($open | Where-Object { [int]$_.seq -ge $from })
+        }
         if ($Only) {
             # by target, not by entry: the same target may have been changed again under another name
             $keys = @($open | Where-Object { $e = $_.entry; @($Only | Where-Object { $e -like $_ }).Count } | ForEach-Object { $_.key } | Select-Object -Unique)
+            if (-not $keys) { throw "Nothing to undo for '$($Only -join ', ')'" }
             $open = @($open | Where-Object { $_.key -in $keys })
         }
+        $me = (Get-WinshearContext).UserSid
         $groups = @($open | Group-Object key | Sort-Object { ($_.Group | ForEach-Object { [int]$_.seq } | Measure-Object -Maximum).Maximum } -Descending)
         $n = 0
         $results = foreach ($g in $groups) {
             $n++
-            $list = @($g.Group | Sort-Object { [int]$_.seq }); $first = $list[0]; $last = $list[-1]
-            $a = $last.action; $before = $first.before; $sid = $first.sid
+            $list = @($g.Group | Sort-Object { [int]$_.seq } -Descending); $last = $list[0]; $a = $last.action; $sid = $last.sid   # newest first
             $script:Notes = New-Object Collections.Generic.List[string]
             $r = [pscustomobject]@{ Entry = $last.entry; Action = $a; Status = 'failed'; Error = $null; Notes = $script:Notes }
             try {
                 $t = $script:Types[[string]$a.type]; if (-not $t) { throw "Unknown action type '$($a.type)'" }
-                $isBack = { param($now) if ($t.Back) { & $t.Back $a $before $now } else { Test-SameState $before $now } }
-                $now = & $t.Read $a $sid
-                if (Test-SameState $before $now) { $r.Status = 'already' }
+                if (Test-PerUser $a) {
+                    if (-not (Test-Path -LiteralPath "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\ProfileList\$sid") -and $sid -ne $me) { $gone = $true } else { $gone = $false }
+                    if ($a.type -eq 'procedure' -and $sid -ne $me -and -not $gone) { Stop-Manual 'It belongs to another account: undo it from there.' }
+                } else { $gone = $false }
+                $now = if (-not $gone) { & $t.Read $a $sid }
+                $oldest = $list[-1].before
+                if ($gone -or (Test-SameState $oldest $now) -or ($t.Drift -and (& $t.Test $a $now) -eq 'absent')) { $r.Status = 'already' }   # back, or the thing itself is gone
                 elseif ($t.Drift -and -not $Force -and $last.is -eq 'done' -and (& $t.Test $a $now) -eq 'off') {
                     $r.Status = 'changed-since'; $r.Error = 'Something else changed it after winshear did, so it is left alone.'
                 } else {
-                    & $t.Undo $a $before $sid | Out-Null
-                    if (-not (& $isBack (& $t.Read $a $sid))) { throw 'The previous value did not come back: Windows or another program keeps the current one.' }
+                    # One value: straight to the oldest record. A set of things (apps, tasks): each record knows about its own, newest first.
+                    foreach ($x in $(if ($t.Drift) { , $list[-1] } else { $list })) {
+                        & $t.Undo $x.action $x.before $sid | Out-Null
+                        $now = & $t.Read $x.action $sid
+                        $back = if ($t.Back) { & $t.Back $x.action $x.before $now } else { Test-SameState $x.before $now }
+                        if (-not $back) { throw 'The previous value did not come back: Windows or another program keeps the current one.' }
+                    }
                     $r.Status = 'restored'
                 }
-                if ($r.Status -ne 'changed-since') { foreach ($x in $list) { Write-Journal @{ ref = [int]$x.seq; is = 'closed' } } }
-            } catch { $r.Error = $_.Exception.Message } finally { $script:Notes = $null }
+            } catch {
+                $r.Error = $_.Exception.Message
+                if ($_.Exception.Data['manual']) { $r.Status = 'manual' }
+            } finally { $script:Notes = $null }
+            # -Force also stops asking about what only the person can do
+            if ($r.Status -in 'restored', 'already' -or ($Force -and $r.Status -eq 'manual')) { foreach ($x in $list) { Write-Journal @{ ref = [int]$x.seq; is = 'closed' } } }
             if ($OnProgress) { & $OnProgress $n $groups.Count $r | Out-Null }
             $r
         }

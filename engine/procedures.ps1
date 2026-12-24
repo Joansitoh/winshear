@@ -22,7 +22,7 @@ function Invoke-Program([string]$exe, [string[]]$arguments, [int]$seconds = 600,
     $p.StartInfo.FileName = $exe; $p.StartInfo.Arguments = $arguments -join ' '
     $p.StartInfo.UseShellExecute = $false; $p.StartInfo.CreateNoWindow = $true
     [void]$p.Start()
-    if (-not $p.WaitForExit($seconds * 1000)) { throw "$(Split-Path $exe -Leaf) has not finished after $seconds seconds" }
+    if (-not $p.WaitForExit($seconds * 1000)) { throw "$(Split-Path $exe -Leaf) is still running after $seconds seconds. Wait for it and look again" }
     if ($p.ExitCode -notin $ok) { throw "$(Split-Path $exe -Leaf) ended with code $($p.ExitCode)" }
     $p.ExitCode
 }
@@ -67,9 +67,13 @@ function Get-SignedDownload([string]$url, [string]$name) {
     $file = Join-Path $dir $name
     [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
     (New-Object Net.WebClient).DownloadFile($url, $file)
-    $sig = Get-AuthenticodeSignature -LiteralPath $file
-    if ($sig.Status -ne 'Valid' -or $sig.SignerCertificate.Subject -notmatch '(^|, )O=Microsoft Corporation(,|$)') { Remove-Item -LiteralPath $file; throw "$name is not signed by Microsoft, so it was not run." }
+    try { Assert-MicrosoftSigned $file } catch { Remove-Item -LiteralPath $file; throw }
     $file
+}
+
+function Assert-MicrosoftSigned([string]$file) {
+    $sig = Get-AuthenticodeSignature -LiteralPath $file
+    if ($sig.Status -ne 'Valid' -or $sig.SignerCertificate.Subject -notmatch '(^|, )O=Microsoft Corporation(,|$)') { throw "$file is not signed by Microsoft, so it was not run." }
 }
 
 function Use-EdgeUninstallPermit([scriptblock]$do) {
@@ -104,7 +108,7 @@ function Get-WebViewVersion {
 }
 
 function Read-UserValue([string]$sid, [string]$path, [string]$name) {
-    $k = [Microsoft.Win32.Registry]::Users.OpenSubKey("$sid\$path"); if ($k) { try { [string]$k.GetValue($name) } finally { $k.Close() } }
+    $k = [Microsoft.Win32.Registry]::Users.OpenSubKey("$sid\$path"); if ($k) { try { [string]$k.GetValue($name, $null, 'DoNotExpandEnvironmentNames') } finally { $k.Close() } }
 }
 
 function Get-UserProfile([string]$sid) { [string](Get-ItemProperty "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\ProfileList\$sid" -ErrorAction SilentlyContinue).ProfileImagePath }
@@ -141,7 +145,8 @@ function Assert-OneDriveSafe([string]$sid) {
             foreach ($i in (New-Object IO.DirectoryInfo $todo.Pop()).EnumerateFileSystemInfos()) {
                 $bits = [int]$i.Attributes
                 if ($bits -band 0x441000) { throw "Some files exist only in the cloud, for example $($i.FullName). In File Explorer, right-click the OneDrive folder > Always keep on this device, wait until it finishes, and try again. Nothing was changed." }
-                if (($bits -band 0x10) -and -not ($bits -band 0x400)) { $todo.Push($i.FullName) }
+                # cloud folders also carry the reparse mark; only real links are skipped
+                if (($bits -band 0x10) -and (-not ($bits -band 0x400) -or -not (Get-Item -LiteralPath $i.FullName -Force).LinkType)) { $todo.Push($i.FullName) }
             }
         }
     }
@@ -286,10 +291,11 @@ $script:Procedures = @{
                 Get-AppxProvisionedPackage -Online | Where-Object { $_.DisplayName -eq 'Microsoft.MicrosoftEdge.Stable' } | Remove-AppxProvisionedPackage -Online | Out-Null
                 Get-AppxPackage -AllUsers Microsoft.MicrosoftEdge.Stable | Remove-AppxPackage -AllUsers
             } catch { Add-Note "Edge's Store package stays: $($_.Exception.Message)" }
+            Clear-AppxCache
         }
         Undo = {
             param($x, $s)
-            $arch = if ($env:PROCESSOR_ARCHITECTURE -eq 'ARM64') { 'arm64' } else { 'x64' }
+            $arch = if ($env:PROCESSOR_ARCHITECTURE -eq 'ARM64') { 'arm64' } elseif ([Environment]::Is64BitOperatingSystem) { 'x64' } else { 'x86' }
             [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
             $list = (New-Object Net.WebClient).DownloadString('https://edgeupdates.microsoft.com/api/products?view=enterprise') | ConvertFrom-Json
             $rel = @(($list | Where-Object { $_.Product -eq 'Stable' }).Releases | Where-Object { $_.Platform -eq 'Windows' -and $_.Architecture -eq $arch } | Sort-Object { [version]$_.ProductVersion } -Descending)[0]
@@ -319,6 +325,7 @@ $script:Procedures = @{
     }
 
     'onedrive-uninstall' = @{   # the program only; the OneDrive folder and its files stay where they are
+        PerUser = $true
         # ponytail: accounts created later get OneDrive again from the default profile; clean that hive too if someone asks
         Read = { param($x, $sid) $i = Get-OneDriveInstall $sid; [pscustomobject]@{ core = [pscustomobject]@{ scope = $i.scope }; uninstall = $i.uninstall } }
         Test = { param($x, $s) if ($s.core.scope) { 'off' } else { 'on' } }
@@ -328,6 +335,7 @@ $script:Procedures = @{
             if ($s.core.scope -eq 'user' -and -not (Get-WinshearContext).SameUser) { throw 'OneDrive belongs to the signed-in user: run winshear from that account.' }
             if ($s.uninstall -notmatch '(?i)^"?([a-z]:\\[^"]+?\.exe)"?\s*(.*)$') { throw "OneDrive has an uninstaller of a kind not known here: $($s.uninstall)" }
             $exe = $Matches[1]; $arguments = $Matches[2]
+            Assert-MicrosoftSigned $exe   # its path comes from the user's part of the registry
             Get-Process OneDrive -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
             [void](Invoke-Program $exe $arguments 300)
             $end = [DateTime]::UtcNow.AddSeconds(60)

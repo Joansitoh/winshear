@@ -13,11 +13,11 @@ Without arguments it opens the window. From the command line:
 Presets: safe, balanced, strong, extreme. Each includes the previous ones. None lowers security: those entries only run when named with -Only.
 Exit code: 0 all good, 1 something failed, 2 wrong use or refused.
 .PARAMETER Only
-Entry ids, * allowed: -Only telemetry.*,apps.clipchamp
+Entry ids, * allowed: -Only telemetry.*,apps.clipchamp. Entries that lower security or cannot be undone need their exact id.
 .PARAMETER Skip
 Entry ids to leave out of a preset.
 .PARAMETER Force
-undo: also restore values that something else changed after winshear.
+undo: also restore values that something else changed after winshear, and stop listing what only you can put back.
 .PARAMETER Json
 Results as JSON, for scripts.
 #>
@@ -35,7 +35,7 @@ $Only = @($Only | ForEach-Object { "$_".Split(',') } | Where-Object { $_ }); $Sk
 
 if ($PSVersionTable.PSEdition -eq 'Core' -or ([Environment]::Is64BitOperatingSystem -and -not [Environment]::Is64BitProcess)) {
     $ps = "$env:SystemRoot\$(if ([Environment]::Is64BitProcess) { 'System32' } else { 'Sysnative' })\WindowsPowerShell\v1.0\powershell.exe"
-    $pass = @($Command); foreach ($p in $PSBoundParameters.GetEnumerator()) { if ($p.Key -ne 'Command') { $pass += "-$($p.Key)"; if ($p.Value -isnot [switch]) { $pass += @($p.Value) -join ',' } } }
+    $pass = @($Command); foreach ($p in $PSBoundParameters.GetEnumerator()) { if ($p.Key -ne 'Command' -and -not ($p.Value -is [switch] -and -not $p.Value)) { $pass += "-$($p.Key)"; if ($p.Value -isnot [switch]) { $pass += @($p.Value) -join ',' } } }
     & $ps -NoProfile -ExecutionPolicy Bypass -File $PSCommandPath @pass
     exit $LASTEXITCODE
 }
@@ -97,6 +97,7 @@ try {
             "`n$($_.Group[0].Entry.areaTitle.$Lang)"
             foreach ($s in $_.Group) {
                 Show-Entry $s.Entry $s.Status
+                $s.Details | Where-Object { $_.Error } | ForEach-Object { "      ! $($_.Error)" }
                 if ($Command -ne 'status') {
                     if ($s.Entry.breaks) { "      $(T 'You lose' 'Pierdes'): $($s.Entry.breaks.$Lang)" }
                     if ($s.Entry.undoNote) { "      $(T 'Undo' 'Deshacer'): $($s.Entry.undoNote.$Lang)" }
@@ -113,6 +114,7 @@ try {
         if ($Json) { throw 'Add -Yes to apply with -Json.' }
         if ((Read-Host "`n$(T 'Apply these changes? (y/n)' '¿Aplicar estos cambios? (s/n)')") -notmatch '^[ysYS]') { exit 2 }
     }
+    if (-not $Json) { $picked | Where-Object { $_.security -or $_.undo -eq 'none' } | ForEach-Object { Show-Entry $_; if ($_.breaks) { "      $(T 'You lose' 'Pierdes'): $($_.breaks.$Lang)" } } }   # said even with -Yes
     $r = @(Invoke-WinshearApply -Entries $picked -RestorePoint:(-not $NoRestorePoint) -OnProgress $(if (-not $Json) { { param($n, $of, $e, $res) if ($res) { Write-Host ("[{0}/{1}] {2}  {3}" -f $n, $of, $words[$res.Status], $e.title.$Lang); $res.Errors | ForEach-Object { Write-Host "      $_" }; $res.Notes | ForEach-Object { Write-Host "      $_" } } } }))
     if ($Json) { Out @($r | ForEach-Object { [ordered]@{ id = $_.Id; status = $_.Status; errors = $_.Errors; notes = $_.Notes; restart = $_.Restart } }) }
     else {

@@ -13,7 +13,7 @@
       },
       "desc": {
         "en": "Turns off Windows game captures, including background recording of the last few minutes. Game Bar itself stays.",
-        "es": "Desactiva las capturas de juegos de Windows, incluida la grabación en segundo plano de los últimos minutos. La barra de juego sigue ahí."
+        "es": "Desactiva las capturas de juegos de Windows, incluida la grabación en segundo plano de los últimos minutos. Game Bar sigue ahí."
       },
       "level": "strong",
       "risk": "medium",
@@ -66,13 +66,13 @@
       "id": "gaming.game-bar-controller-button",
       "title": {
         "en": "Xbox button no longer opens Game Bar",
-        "es": "El botón Xbox del mando deja de abrir la barra de juego"
+        "es": "El botón Xbox del mando deja de abrir Game Bar"
       },
       "desc": {
         "en": "Pressing the Xbox button on a controller does not open Game Bar.",
-        "es": "Al pulsar el botón Xbox del mando no se abre la barra de juego."
+        "es": "Al pulsar el botón Xbox del mando no se abre Game Bar."
       },
-      "level": "optional",
+      "level": "strong",
       "risk": "low",
       "security": false,
       "undo": "full",
@@ -102,7 +102,7 @@
         "en": "Disables Xbox sign-in, cloud saves and Xbox networking. They only start when something asks, so this frees almost nothing; do it only if you never use Xbox or Game Pass.",
         "es": "Desactiva el inicio de sesión de Xbox, las partidas en la nube y la red de Xbox. Solo arrancan cuando algo los pide, así que apenas libera nada: hazlo solo si nunca usas Xbox ni Game Pass."
       },
-      "level": "strong",
+      "level": "extreme",
       "risk": "medium",
       "security": false,
       "undo": "full",
@@ -173,9 +173,11 @@
         }
       ],
       "evidence": {
-        "kind": "source",
+        "kind": "docs",
         "note": "Removes Xbox accessory management; the service is trigger-started by the hardware.",
-        "refs": []
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/iot/iot-enterprise/optimize/services"
+        ]
       }
     },
     {
@@ -185,8 +187,8 @@
         "es": "Desactivar la hibernación y borrar su archivo"
       },
       "desc": {
-        "en": "Removes hibernation and hiberfil.sys, which takes several gigabytes. Fast startup stops working too.",
-        "es": "Quita la hibernación y el archivo hiberfil.sys, que ocupa varios gigas. El inicio rápido también deja de funcionar."
+        "en": "Removes hibernation and hiberfil.sys, which takes several gigabytes. Fast startup stops working too. On laptops that sleep with Modern Standby this also removes the automatic save when the battery runs low.",
+        "es": "Quita la hibernación y el archivo hiberfil.sys, que ocupa varios gigas. El inicio rápido también deja de funcionar. En portátiles con Modern Standby también desaparece el guardado automático cuando la batería se agota."
       },
       "level": "strong",
       "risk": "medium",
@@ -258,8 +260,8 @@
         "es": "No ralentizar las apps en segundo plano"
       },
       "desc": {
-        "en": "Turns off Power Throttling, so programs you are not looking at run at full speed. Only useful if a recorder or server slows down when minimised.",
-        "es": "Desactiva la limitación de energía para que los programas que no ves vayan a toda velocidad. Solo sirve si un grabador o un servidor se frena al minimizarlo."
+        "en": "Turns off Power Throttling, so programs you are not looking at run at full speed. Only useful if a recording program or a server slows down when minimized.",
+        "es": "Desactiva la limitación de energía para que los programas que no ves vayan a toda velocidad. Solo sirve si un programa de grabación o un servidor se frena al minimizarlo."
       },
       "level": "optional",
       "risk": "medium",
@@ -350,13 +352,13 @@
         "en": "Stops Windows preloading the programs you use most. No frame-rate gain has been shown; Microsoft only lists it for dedicated real-time devices.",
         "es": "Windows deja de precargar los programas que más usas. No está demostrado que mejore los FPS; Microsoft solo lo propone para equipos dedicados de tiempo real."
       },
-      "level": "extreme",
+      "level": "optional",
       "risk": "medium",
       "security": false,
       "undo": "full",
       "breaks": {
-        "en": "Programs can take longer to open, above all on a hard disk.",
-        "es": "Los programas pueden tardar más en abrirse, sobre todo con disco duro."
+        "en": "Programs can take longer to open, above all on a hard disk. Windows may also stop compressing memory, so a PC with little RAM fills up sooner (reported, not measured here).",
+        "es": "Los programas pueden tardar más en abrirse, sobre todo con disco duro. Puede que Windows deje además de comprimir la memoria, así que un PC con poca RAM se llena antes (hay quien lo indica; aquí no se ha medido)."
       },
       "restart": "none",
       "actions": [
@@ -368,9 +370,10 @@
       ],
       "evidence": {
         "kind": "docs",
-        "note": "Microsoft lists disabling SysMain in its real-time device setup guide.",
+        "note": "Microsoft's service guidance says not to disable SysMain; it lists it only for custom real-time devices. No gain measured on a PC.",
         "refs": [
-          "https://learn.microsoft.com/en-us/windows/iot/iot-enterprise/soft-real-time/soft-real-time-device"
+          "https://learn.microsoft.com/en-us/windows/iot/iot-enterprise/soft-real-time/soft-real-time-device",
+          "https://learn.microsoft.com/en-us/windows/iot/iot-enterprise/optimize/services"
         ]
       }
     },
@@ -617,7 +620,7 @@
         "en": "Print Screen copies the screen to the clipboard, as before.",
         "es": "Impr Pant copia la pantalla al portapapeles, como antes."
       },
-      "level": "optional",
+      "level": "extreme",
       "risk": "low",
       "security": false,
       "undo": "full",
@@ -841,34 +844,6 @@
         "refs": [
           "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/security-policy-settings/shutdown-clear-virtual-memory-pagefile"
         ]
-      }
-    },
-    {
-      "id": "gaming.power-diagnostics-task",
-      "title": {
-        "en": "Turn off the power efficiency analysis task",
-        "es": "Desactivar la tarea de análisis de eficiencia energética"
-      },
-      "desc": {
-        "en": "Windows stops analysing power use in the background. You will not notice any change.",
-        "es": "Windows deja de analizar el consumo en segundo plano. No notarás cambios."
-      },
-      "level": "balanced",
-      "risk": "low",
-      "security": false,
-      "undo": "full",
-      "restart": "none",
-      "actions": [
-        {
-          "type": "task",
-          "path": "\\Microsoft\\Windows\\Power Efficiency Diagnostics\\",
-          "name": "AnalyzeSystem"
-        }
-      ],
-      "evidence": {
-        "kind": "source",
-        "note": "Removes a background diagnostic run.",
-        "refs": []
       }
     },
     {
@@ -1730,6 +1705,14 @@
       ],
       "why": "out-of-scope",
       "reason": "View preference of one app (status bar)."
+    },
+    {
+      "targets": [
+        "task|\\Microsoft\\Windows\\Power Efficiency Diagnostics\\AnalyzeSystem"
+      ],
+      "why": "placebo",
+      "reason": "No measured cost and no visible effect;",
+      "refs": []
     }
   ]
 }

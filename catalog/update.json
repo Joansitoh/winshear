@@ -15,13 +15,13 @@
         "en": "Updates still download and install, but the restart waits until you do it.",
         "es": "Las actualizaciones se siguen descargando e instalando, pero el reinicio espera a que lo hagas tú."
       },
-      "level": "balanced",
-      "risk": "medium",
-      "security": false,
+      "level": "optional",
+      "risk": "high",
+      "security": true,
       "undo": "full",
       "breaks": {
-        "en": "Security fixes only take effect after a restart, so you have to restart from time to time. Settings will say some options are managed by your organization.",
-        "es": "Los parches de seguridad solo se aplican al reiniciar, así que tienes que reiniciar de vez en cuando. Configuración dirá que algunas opciones las administra tu organización."
+        "en": "If you never restart, security fixes never take effect and your PC stays exposed. You have to restart it yourself every month. Settings will say some options are managed by your organization.",
+        "es": "Si nunca reinicias, los parches de seguridad no llegan a aplicarse y tu PC queda expuesto. Tienes que reiniciarlo tú cada mes. Configuración dirá que algunas opciones las administra tu organización."
       },
       "restart": "none",
       "actions": [
@@ -45,7 +45,8 @@
         "note": "Microsoft documents both values together. It also warns that on PCs where nobody signs out, updates can wait for a restart indefinitely. Behaviour on Windows 11 not tested here.",
         "refs": [
           "https://learn.microsoft.com/en-us/windows/deployment/update/waas-restart",
-          "https://learn.microsoft.com/en-us/windows/deployment/update/waas-wu-settings"
+          "https://learn.microsoft.com/en-us/windows/deployment/update/waas-wu-settings",
+          "https://learn.microsoft.com/en-us/windows/deployment/update/waas-restart"
         ]
       }
     },
@@ -103,7 +104,7 @@
       ],
       "evidence": {
         "kind": "docs",
-        "note": "Microsoft documents the policy values (Pro and above) and the 18 hour maximum. The UX\\Settings pair is what the Settings app stores, for Home. An update deadline overrides active hours.",
+        "note": "Microsoft documents the policy values (Pro and above) and the 18 hour maximum. The UX\\Settings pair is what the Settings app stores, for Home. An update deadline overrides active hours. On Home, not verified while automatic adjustment is on.",
         "refs": [
           "https://learn.microsoft.com/en-us/windows/deployment/update/waas-restart",
           "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-update"
@@ -221,12 +222,12 @@
         "es": "Windows Update no sustituye tus controladores"
       },
       "desc": {
-        "en": "Monthly updates no longer include hardware drivers. Get graphics, firmware and other drivers from the manufacturer.",
-        "es": "Las actualizaciones mensuales dejan de incluir controladores. Descarga los de la gráfica, el firmware y demás desde el fabricante."
+        "en": "Monthly updates no longer include hardware drivers or firmware: get them from the manufacturer. This lowers your protection, because their security fixes stop arriving on their own.",
+        "es": "Las actualizaciones mensuales dejan de incluir controladores y firmware: descárgalos del fabricante. Esto reduce tu protección, porque sus correcciones de seguridad dejan de llegar solas."
       },
-      "level": "strong",
+      "level": "optional",
       "risk": "medium",
-      "security": false,
+      "security": true,
       "undo": "full",
       "breaks": {
         "en": "Driver and firmware fixes, including some security ones, no longer arrive on their own.",
@@ -274,7 +275,7 @@
       "undo": "full",
       "breaks": {
         "en": "Some new devices (printers, webcams, Wi-Fi adapters, controllers) will not work until you install their driver yourself.",
-        "es": "Algunos dispositivos nuevos (impresoras, cámaras, adaptadores wifi, mandos) no funcionarán hasta que instales tú su controlador."
+        "es": "Algunos dispositivos nuevos (impresoras, cámaras, adaptadores Wi-Fi, mandos) no funcionarán hasta que instales tú su controlador."
       },
       "restart": "none",
       "actions": [
@@ -316,8 +317,8 @@
         "es": "No instalar apps del fabricante al conectar un dispositivo"
       },
       "desc": {
-        "en": "Stops Windows from downloading the companion apps and icons that hardware makers attach to their devices.",
-        "es": "Evita que Windows descargue las apps y los iconos que los fabricantes asocian a sus dispositivos."
+        "en": "Stops Windows from downloading the companion apps and icons that hardware makers attach to their devices. Apps that come with the driver itself are still installed.",
+        "es": "Evita que Windows descargue las apps y los iconos que los fabricantes asocian a sus dispositivos. Las apps que vienen con el propio controlador se siguen instalando."
       },
       "level": "balanced",
       "risk": "low",
@@ -346,7 +347,7 @@
       ],
       "evidence": {
         "kind": "docs",
-        "note": "Policy \"Prevent automatic download of applications associated with device metadata\" (DeviceSetup.admx); the CurrentVersion value is the Device Installation Settings dialog.",
+        "note": "Policy \"Prevent automatic download of applications associated with device metadata\" (DeviceSetup.admx); the CurrentVersion value is the Device Installation Settings dialog. Device metadata is deprecated since May 2025; apps delivered through the driver package are not affected.",
         "refs": [
           "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-devicesetup"
         ]
@@ -648,7 +649,7 @@
       "id": "update.no-store-auto-updates",
       "title": {
         "en": "Do not update Store apps automatically",
-        "es": "No actualizar solas las apps de la Store"
+        "es": "No actualizar automáticamente las apps de la Store"
       },
       "desc": {
         "en": "Apps only update when you ask from the Store. Fixes for security holes in those apps also wait.",
@@ -695,7 +696,7 @@
       },
       "desc": {
         "en": "Turns off \"install on my devices\" from the Microsoft Store website or another device.",
-        "es": "Desactiva el \"instalar en mis dispositivos\" desde la web de la Microsoft Store u otro equipo."
+        "es": "Desactiva el «instalar en mis dispositivos» desde la web de la Microsoft Store u otro equipo."
       },
       "level": "balanced",
       "risk": "low",
@@ -771,54 +772,6 @@
         "note": "Documented by Microsoft for Windows 10. On Windows 11 newer than 23H2 it cannot be blocked: removing the app is enough and it does not come back.",
         "refs": [
           "https://learn.microsoft.com/en-us/deployoffice/outlook/get-started/control-install"
-        ]
-      }
-    },
-    {
-      "id": "update.no-map-updates",
-      "title": {
-        "en": "Do not update offline maps automatically",
-        "es": "No actualizar solos los mapas sin conexión"
-      },
-      "desc": {
-        "en": "Downloaded maps are only updated when you ask.",
-        "es": "Los mapas descargados solo se actualizan cuando lo pides."
-      },
-      "level": "safe",
-      "risk": "low",
-      "security": false,
-      "undo": "full",
-      "editions": [
-        "Professional",
-        "ProfessionalN",
-        "ProfessionalWorkstation",
-        "ProfessionalWorkstationN",
-        "ProfessionalEducation",
-        "ProfessionalEducationN",
-        "Enterprise",
-        "EnterpriseN",
-        "EnterpriseS",
-        "EnterpriseSN",
-        "Education",
-        "EducationN",
-        "IoTEnterprise",
-        "IoTEnterpriseS"
-      ],
-      "restart": "none",
-      "actions": [
-        {
-          "type": "registry",
-          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\Maps",
-          "name": "AutoDownloadAndUpdateMapData",
-          "kind": "DWord",
-          "value": 0
-        }
-      ],
-      "evidence": {
-        "kind": "docs",
-        "note": "WinMaps.admx \"Turn off Automatic Download and Update of Map Data\", documented for Pro and above.",
-        "refs": [
-          "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-maps"
         ]
       }
     },
@@ -917,7 +870,7 @@
       ],
       "evidence": {
         "kind": "docs",
-        "note": "KB5005463: installed by Windows Update on Windows 10 20H2 and later, not on Windows 11, and can be uninstalled. Microsoft does not say it stays away.",
+        "note": "KB5005463: installed by Windows Update on Windows 10 20H2 and later, not on Windows 11, and can be uninstalled. Microsoft does not say it stays away. Only found when the program name is in English.",
         "refs": [
           "https://support.microsoft.com/kb/5005463"
         ]

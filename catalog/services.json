@@ -242,7 +242,7 @@
         "en": "Disables the wallet and contactless secure element services. Both only run when something asks for them.",
         "es": "Desactiva los servicios de la cartera y de los pagos sin contacto. Solo se ejecutan cuando algo los pide."
       },
-      "level": "strong",
+      "level": "extreme",
       "risk": "medium",
       "security": false,
       "undo": "full",
@@ -360,11 +360,11 @@
       "id": "services.cross-device",
       "title": {
         "en": "Turn off \"continue on another device\" and nearby sharing",
-        "es": "Desactivar «continuar en otro dispositivo» y compartir con cercanos"
+        "es": "Desactivar «continuar en otro dispositivo» y el uso compartido en proximidad"
       },
       "desc": {
         "en": "Stops this PC from being discovered by your other devices and turns off Nearby sharing.",
-        "es": "Este PC deja de ser visible para tus otros dispositivos y se apaga Compartir con cercanos."
+        "es": "Este PC deja de ser visible para tus otros dispositivos y se apaga el uso compartido en proximidad."
       },
       "level": "strong",
       "risk": "medium",
@@ -372,7 +372,7 @@
       "undo": "full",
       "breaks": {
         "en": "Nearby sharing and resuming activities between your devices stop working.",
-        "es": "Dejan de funcionar Compartir con cercanos y retomar actividades entre tus dispositivos."
+        "es": "Dejan de funcionar el uso compartido en proximidad y retomar actividades entre tus dispositivos."
       },
       "restart": "reboot",
       "actions": [
@@ -465,7 +465,7 @@
       "id": "services.mobile-hotspot",
       "title": {
         "en": "Turn off mobile hotspot and internet sharing",
-        "es": "Desactivar la zona con cobertura inalámbrica y compartir Internet"
+        "es": "Desactivar la zona con cobertura inalámbrica y compartir internet"
       },
       "desc": {
         "en": "Disables the services that share this PC's connection with other devices.",
@@ -560,11 +560,6 @@
       },
       "restart": "reboot",
       "actions": [
-        {
-          "type": "service",
-          "name": "fdPHost",
-          "startup": "Disabled"
-        },
         {
           "type": "service",
           "name": "FDResPub",
@@ -924,7 +919,12 @@
         "refs": [
           "https://learn.microsoft.com/en-us/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services"
         ]
-      }
+      },
+      "editions": [
+        "Enterprise",
+        "Education",
+        "IoTEnterprise"
+      ]
     },
     {
       "id": "services.malware-tool-report",
@@ -1065,13 +1065,21 @@
           "name": "OptIn",
           "kind": "DWord",
           "value": 0
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\VisualStudio\\SQM",
+          "name": "OptIn",
+          "kind": "DWord",
+          "value": 0
         }
       ],
       "evidence": {
         "kind": "docs",
         "note": "Microsoft documents SQM\\OptIn=0 to opt out of the Visual Studio Experience Improvement Program.",
         "refs": [
-          "https://learn.microsoft.com/en-us/visualstudio/ide/visual-studio-experience-improvement-program"
+          "https://learn.microsoft.com/en-us/visualstudio/ide/visual-studio-experience-improvement-program",
+          "https://learn.microsoft.com/en-us/visualstudio/ide/diagnostic-data-collection"
         ]
       }
     },
@@ -1083,7 +1091,7 @@
       },
       "desc": {
         "en": "Stops the manufacturer's firmware from running its own program at every boot (WPBT), which some use to reinstall bloat.",
-        "es": "Impide que el firmware del fabricante ejecute su programa en cada arranque (WPBT), que algunos usan para reinstalar morralla."
+        "es": "Impide que el firmware del fabricante ejecute su programa en cada arranque (WPBT), que algunos usan para reinstalar programas no deseados."
       },
       "level": "strong",
       "risk": "medium",
@@ -1141,48 +1149,9 @@
       ],
       "evidence": {
         "kind": "observed",
-        "note": "SySS advisory SYSS-2021-058 recommends this value to stop vendor co-installers from running.",
+        "note": "SySS recommends this value against co-installer attacks. Which devices lose something has not been measured.",
         "refs": [
           "https://www.syss.de/fileadmin/dokumente/Publikationen/Advisories/SYSS-2021-058.txt"
-        ]
-      }
-    },
-    {
-      "id": "services.activity-history",
-      "title": {
-        "en": "Turn off activity history",
-        "es": "Desactivar el historial de actividad"
-      },
-      "desc": {
-        "en": "Windows stops recording what you open and stops uploading it to your Microsoft account.",
-        "es": "Windows deja de registrar lo que abres y de subirlo a tu cuenta Microsoft."
-      },
-      "level": "safe",
-      "risk": "low",
-      "security": false,
-      "undo": "full",
-      "restart": "reboot",
-      "actions": [
-        {
-          "type": "registry",
-          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\System",
-          "name": "PublishUserActivities",
-          "kind": "DWord",
-          "value": 0
-        },
-        {
-          "type": "registry",
-          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\System",
-          "name": "UploadUserActivities",
-          "kind": "DWord",
-          "value": 0
-        }
-      ],
-      "evidence": {
-        "kind": "docs",
-        "note": "Microsoft's \"Manage connections\" article gives these policy values to turn off activity history.",
-        "refs": [
-          "https://learn.microsoft.com/en-us/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services"
         ]
       }
     },
@@ -1440,44 +1409,6 @@
       }
     },
     {
-      "id": "services.media-drm",
-      "title": {
-        "en": "Block Windows Media DRM from going online",
-        "es": "Impedir que el DRM de Windows Media se conecte"
-      },
-      "desc": {
-        "en": "Old protected Windows Media files can no longer fetch licences or DRM updates.",
-        "es": "Los archivos antiguos protegidos de Windows Media ya no descargan licencias ni actualizaciones del DRM."
-      },
-      "level": "balanced",
-      "risk": "low",
-      "security": false,
-      "undo": "full",
-      "editions": [
-        "Professional",
-        "Enterprise",
-        "Education",
-        "IoTEnterprise"
-      ],
-      "restart": "reboot",
-      "actions": [
-        {
-          "type": "registry",
-          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\WMDRM",
-          "name": "DisableOnline",
-          "kind": "DWord",
-          "value": 1
-        }
-      ],
-      "evidence": {
-        "kind": "docs",
-        "note": "Policy \"Prevent Windows Media DRM Internet Access\".",
-        "refs": [
-          "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-admx-windowsmediadrm"
-        ]
-      }
-    },
-    {
       "id": "services.font-streaming",
       "title": {
         "en": "Do not download fonts on demand",
@@ -1519,7 +1450,7 @@
         "en": "Closes an old name lookup method that attackers on your network can abuse to steal credentials.",
         "es": "Cierra un método antiguo para buscar nombres que un atacante en tu red puede usar para robar credenciales."
       },
-      "level": "optional",
+      "level": "strong",
       "risk": "medium",
       "security": false,
       "undo": "full",
@@ -1741,8 +1672,8 @@
         "es": "Dejar de enviar datos de la comprobación de disco"
       },
       "desc": {
-        "en": "Disables the task that collects and uploads autochk statistics. The disk check itself is not touched.",
-        "es": "Desactiva la tarea que recoge y envía estadísticas de autochk. La comprobación del disco no cambia."
+        "en": "Disables the task that collects and uploads disk check statistics. The disk check itself is not touched.",
+        "es": "Desactiva la tarea que recoge y envía estadísticas de la comprobación de disco. La comprobación en sí no cambia."
       },
       "level": "safe",
       "risk": "low",
@@ -1767,12 +1698,12 @@
     {
       "id": "services.hardware-inventory-tasks",
       "title": {
-        "en": "Stop the hardware census and TPM statistics tasks",
-        "es": "Detener las tareas de censo de hardware y estadísticas del TPM"
+        "en": "Stop reporting this PC's hardware details",
+        "es": "Dejar de informar sobre el hardware de este PC"
       },
       "desc": {
-        "en": "Disables the tasks that report device information and TPM usage statistics.",
-        "es": "Desactiva las tareas que informan de los datos del equipo y del uso del TPM."
+        "en": "Disables the tasks that report the characteristics of the PC and how its security chip (TPM) is used.",
+        "es": "Desactiva las tareas que informan de las características del PC y del uso de su chip de seguridad (TPM)."
       },
       "level": "safe",
       "risk": "low",
@@ -2328,6 +2259,24 @@
       ],
       "why": "not-a-change",
       "reason": "File or folder paths that cleaners delete, not scheduled tasks."
+    },
+    {
+      "targets": [
+        "service|fdPHost"
+      ],
+      "why": "harmful",
+      "reason": "Network printers that Windows added by itself (WSD port) are found through it and would show as offline.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/windows/iot/iot-enterprise/optimize/services"
+      ]
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\WMDRM|DisableOnline"
+      ],
+      "why": "obsolete",
+      "reason": "The old Windows Media DRM services are gone; no file of build 26300 reads the value.",
+      "refs": []
     }
   ]
 }

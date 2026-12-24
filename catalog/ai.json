@@ -49,7 +49,7 @@
       ],
       "evidence": {
         "kind": "docs",
-        "note": "DisableAIDataAnalysis turns off saving snapshots and deletes saved ones. Pro, Enterprise, Education; 24H2 26100.3915 and later.",
+        "note": "DisableAIDataAnalysis turns off saving snapshots and deletes saved ones. Pro, Enterprise, Education; 24H2 26100.3915 and later. Not documented for Home.",
         "refs": [
           "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-windowsai",
           "https://learn.microsoft.com/en-us/windows/client-management/manage-recall"
@@ -112,7 +112,7 @@
       ],
       "evidence": {
         "kind": "docs",
-        "note": "AllowRecallEnablement=0 disables the Recall component, removes its bits and deletes snapshots, after a restart. 24H2 26100.3915 and later.",
+        "note": "AllowRecallEnablement=0 disables the Recall component, removes its bits and deletes snapshots, after a restart. 24H2 26100.3915 and later. Not documented for Home.",
         "refs": [
           "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-windowsai",
           "https://learn.microsoft.com/en-us/windows/client-management/manage-recall"
@@ -166,7 +166,7 @@
       ],
       "evidence": {
         "kind": "docs",
-        "note": "DisableClickToDo policy, machine and user. The HKCU Shell\\ClickToDo value is the user's own switch (read by DiscoveryOverlay.dll). Does not affect Click to Do inside Recall.",
+        "note": "DisableClickToDo policy, machine and user. The HKCU Shell\\ClickToDo value is the user's own switch (read by DiscoveryOverlay.dll). Does not affect Click to Do inside Recall. Not documented for Home.",
         "refs": [
           "https://learn.microsoft.com/en-us/windows/client-management/manage-click-to-do",
           "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-windowsai"
@@ -231,7 +231,7 @@
       "undo": "full",
       "breaks": {
         "en": "AI agents cannot use the files, settings or app connectors.",
-        "es": "Los agentes de IA no pueden usar los conectores de archivos, configuración ni aplicaciones."
+        "es": "Los agentes de IA no pueden usar los conectores de archivos, configuración ni apps."
       },
       "editions": [
         "Enterprise",
@@ -256,47 +256,6 @@
         "refs": [
           "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-windowsai"
         ]
-      }
-    },
-    {
-      "id": "ai.voice-agent-activation",
-      "title": {
-        "en": "Stop assistants from listening for their wake word",
-        "es": "Que los asistentes no escuchen su palabra de activación"
-      },
-      "desc": {
-        "en": "Turns off voice activation of assistant apps for your account, also on the lock screen.",
-        "es": "Desactiva en tu cuenta la activación por voz de asistentes, también en la pantalla de bloqueo."
-      },
-      "level": "balanced",
-      "risk": "medium",
-      "security": false,
-      "undo": "full",
-      "breaks": {
-        "en": "Saying a wake word such as \"Hey Copilot\" no longer opens the assistant.",
-        "es": "Decir una palabra de activación como «Hey Copilot» ya no abre el asistente."
-      },
-      "restart": "signout",
-      "actions": [
-        {
-          "type": "registry",
-          "path": "HKCU\\Software\\Microsoft\\Speech_OneCore\\Settings\\VoiceActivation\\UserPreferenceForAllApps",
-          "name": "AgentActivationEnabled",
-          "kind": "DWord",
-          "value": 0
-        },
-        {
-          "type": "registry",
-          "path": "HKCU\\Software\\Microsoft\\Speech_OneCore\\Settings\\VoiceActivation\\UserPreferenceForAllApps",
-          "name": "AgentActivationOnLockScreenEnabled",
-          "kind": "DWord",
-          "value": 0
-        }
-      ],
-      "evidence": {
-        "kind": "source",
-        "note": "Names are read by agentactivationruntimewindows.dll and the speech privacy settings handler of build 26300; same effect as the Settings switch.",
-        "refs": []
       }
     },
     {
@@ -570,7 +529,7 @@
         "en": "Forces out the protected AI packages (Copilot, Recall, Click to Do and their shared core).",
         "es": "Fuerza la eliminación de los paquetes de IA protegidos (Copilot, Recall, Click to Do y su núcleo común)."
       },
-      "level": "extreme",
+      "level": "optional",
       "risk": "high",
       "security": false,
       "undo": "none",
@@ -651,10 +610,13 @@
       ],
       "evidence": {
         "kind": "docs",
-        "note": "Paint policies (22H2 22621.4870, 24H2 26100.3360 and later); both names are read by PaintUI.dll of Paint 11.2609.",
+        "note": "Paint policies (22H2 22621.4870, 24H2 26100.3360 and later); both names are read by PaintUI.dll of Paint 11.2609. Not documented for Home.",
         "refs": [
           "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-windowsai"
         ]
+      },
+      "builds": {
+        "min": 22621
       }
     },
     {
@@ -699,19 +661,19 @@
     {
       "id": "ai.edge-page-context",
       "title": {
-        "en": "Stop Copilot in Edge from reading your pages",
-        "es": "Que Copilot en Edge no lea tus páginas"
+        "en": "Stop Copilot in Edge from reading your pages (work accounts)",
+        "es": "Que Copilot en Edge no lea tus páginas (cuentas de trabajo)"
       },
       "desc": {
         "en": "Blocks the side panel's Copilot from seeing page content, history and video transcripts (work or school accounts).",
         "es": "Impide que el panel de Copilot vea el contenido de las páginas, el historial y las transcripciones (cuentas del trabajo o estudios)."
       },
-      "level": "balanced",
+      "level": "optional",
       "risk": "medium",
       "security": false,
       "undo": "full",
       "breaks": {
-        "en": "Copilot in Edge cannot summarise the page you are reading (work accounts).",
+        "en": "Copilot in Edge cannot summarize the page you are reading (work accounts).",
         "es": "Copilot en Edge no puede resumir la página que estás leyendo (cuentas de trabajo)."
       },
       "restart": "none",
@@ -733,7 +695,7 @@
       ],
       "evidence": {
         "kind": "docs",
-        "note": "Edge 124+ and 130+, Entra ID profiles only; personal accounts are not affected.",
+        "note": "Edge 124+ and 130+, Entra ID profiles only; personal accounts are not affected. Microsoft's page says it does not apply to a profile signed in with a personal Microsoft account; not measured.",
         "refs": [
           "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-browser-policies/copilotpagecontext",
           "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-browser-policies/edgeentracopilotpagecontext"
@@ -747,15 +709,15 @@
         "es": "Ocultar la barra lateral de Edge"
       },
       "desc": {
-        "en": "Removes the right-hand bar of Edge, where Copilot and other web apps live.",
-        "es": "Quita la barra derecha de Edge, donde están Copilot y otras apps web."
+        "en": "Removes the bar of apps on the right side of Edge. It does not hide the Copilot button in the toolbar.",
+        "es": "Quita la barra de apps del lado derecho de Edge. No oculta el botón de Copilot de la barra de herramientas."
       },
       "level": "balanced",
       "risk": "medium",
       "security": false,
       "undo": "full",
       "breaks": {
-        "en": "Edge's sidebar and the apps you added to it disappear, and Edge shows as managed by your organisation.",
+        "en": "Edge's sidebar and the apps you added to it disappear, and Edge shows as managed by your organization.",
         "es": "Desaparecen la barra lateral de Edge y las apps que tuvieras en ella, y Edge dirá que lo administra tu organización."
       },
       "restart": "none",
@@ -777,7 +739,7 @@
       ],
       "evidence": {
         "kind": "docs",
-        "note": "HubsSidebarEnabled=0 (Edge 99+): the sidebar is never shown.",
+        "note": "HubsSidebarEnabled=0 (Edge 99+): the sidebar is never shown. Microsoft's page says it does not apply to a profile signed in with a personal Microsoft account; not measured. Since Edge 141 this policy no longer controls the Copilot button.",
         "refs": [
           "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-browser-policies/hubssidebarenabled"
         ]
@@ -793,7 +755,7 @@
         "en": "Hides the Microsoft 365 Copilot icon and new tab page, stops links from Outlook opening Copilot and stops sharing history with Copilot Search.",
         "es": "Oculta el icono y la página nueva de Microsoft 365 Copilot, evita que los enlaces de Outlook lo abran y deja de compartir tu historial con Copilot Search."
       },
-      "level": "balanced",
+      "level": "optional",
       "risk": "medium",
       "security": false,
       "undo": "full",
@@ -834,7 +796,7 @@
       ],
       "evidence": {
         "kind": "docs",
-        "note": "Edge for Business policies for Entra ID profiles (139+, 148+, 148+, 143+).",
+        "note": "Edge for Business policies for Entra ID profiles (139+, 148+, 148+, 143+). Microsoft's page says it does not apply to a profile signed in with a personal Microsoft account; not measured.",
         "refs": [
           "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-browser-policies/microsoft365copilotchaticonenabled",
           "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-browser-policies/copilotnewtabpageenabled",
@@ -869,7 +831,7 @@
       ],
       "evidence": {
         "kind": "docs",
-        "note": "Edge 149+.",
+        "note": "Edge 149+. Microsoft's page says it does not apply to a profile signed in with a personal Microsoft account; not measured.",
         "refs": [
           "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies/copilotaddressbarsuggestionsenabled"
         ]
@@ -905,7 +867,7 @@
       ],
       "evidence": {
         "kind": "docs",
-        "note": "Edge 152+.",
+        "note": "Edge 152+. Microsoft's page says it does not apply to a profile signed in with a personal Microsoft account; not measured.",
         "refs": [
           "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-policies/copilotcoworktoolactionsenabled"
         ]
@@ -957,7 +919,7 @@
         "en": "Removes the AI explanations and assistance from DevTools.",
         "es": "Quita las explicaciones y la ayuda con IA de DevTools."
       },
-      "level": "strong",
+      "level": "optional",
       "risk": "medium",
       "security": false,
       "undo": "full",
@@ -1027,7 +989,7 @@
         "en": "Unticks \"Enable Copilot\" in Word and Excel for your account.",
         "es": "Desmarca «Habilitar Copilot» en Word y Excel en tu cuenta."
       },
-      "level": "strong",
+      "level": "optional",
       "risk": "medium",
       "security": false,
       "undo": "full",

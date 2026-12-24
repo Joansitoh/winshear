@@ -12,8 +12,8 @@
         "es": "Quitar Grabación de acciones de usuario"
       },
       "desc": {
-        "en": "Removes the old tool that recorded your clicks step by step. Microsoft has retired it.",
-        "es": "Quita la vieja herramienta que grababa tus clics paso a paso. Microsoft ya la ha retirado."
+        "en": "Removes the old tool that recorded your clicks step by step. Microsoft no longer updates it and plans to remove it.",
+        "es": "Quita la vieja herramienta que grababa tus clics paso a paso. Microsoft ya no la actualiza y piensa retirarla."
       },
       "level": "balanced",
       "risk": "low",
@@ -87,7 +87,7 @@
     {
       "id": "components.math-recognizer",
       "title": {
-        "en": "Remove the maths handwriting panel",
+        "en": "Remove the math handwriting panel",
         "es": "Quitar el panel de entrada matemática"
       },
       "desc": {
@@ -288,8 +288,8 @@
         "es": "Quitar el antiguo Reproductor de Windows Media"
       },
       "desc": {
-        "en": "Removes the classic player. The new Media Player app and your files stay.",
-        "es": "Quita el reproductor clásico. La nueva app Reproductor multimedia y tus archivos siguen ahí."
+        "en": "Removes the classic player. Your files stay, and so does the new Media Player app unless you remove it too.",
+        "es": "Quita el reproductor clásico. Tus archivos siguen ahí, y la nueva app Reproductor multimedia también, salvo que la quites aparte."
       },
       "level": "strong",
       "risk": "medium",
@@ -567,8 +567,8 @@
         "en": "They send everything unencrypted. Windows has them off unless someone turned them on.",
         "es": "Envían todo sin cifrar. En Windows vienen apagadas, salvo que alguien las haya activado."
       },
-      "level": "balanced",
-      "risk": "low",
+      "level": "strong",
+      "risk": "medium",
       "security": false,
       "undo": "full",
       "breaks": {
@@ -623,12 +623,12 @@
       "actions": [
         {
           "type": "feature",
-          "name": "LPDPrintService",
+          "name": "Printing-Foundation-LPDPrintService",
           "state": "disabled"
         },
         {
           "type": "feature",
-          "name": "LPRPortMonitor",
+          "name": "Printing-Foundation-LPRPortMonitor",
           "state": "disabled"
         }
       ],
@@ -644,7 +644,7 @@
       "id": "components.internet-printing",
       "title": {
         "en": "Turn off the internet printing client",
-        "es": "Desactivar el cliente de impresión en Internet"
+        "es": "Desactivar el cliente de impresión en internet"
       },
       "desc": {
         "en": "Turns off printing to printers that are reached through a web address.",
@@ -1078,7 +1078,7 @@
         "en": "Removes the old Paint in Windows 10. The Paint app in Windows 11 has its own entry.",
         "es": "Quita el antiguo Paint de Windows 10. La app Paint de Windows 11 tiene su propia entrada."
       },
-      "level": "extreme",
+      "level": "strong",
       "risk": "medium",
       "security": false,
       "undo": "full",
@@ -1416,9 +1416,9 @@
         "en": "Removes the windows shown to children when a family limit applies.",
         "es": "Quita las ventanas que ven los menores cuando salta un límite familiar."
       },
-      "level": "extreme",
+      "level": "optional",
       "risk": "medium",
-      "security": false,
+      "security": true,
       "undo": "partial",
       "undoNote": {
         "en": "It comes back for your account. Other accounts on this PC must put it back from their own session.",
@@ -1821,7 +1821,7 @@
       },
       "desc": {
         "en": "Removes the Edge browser window inside the Game Bar.",
-        "es": "Quita la ventana del navegador Edge dentro de la Barra de juegos."
+        "es": "Quita la ventana del navegador Edge dentro de Game Bar."
       },
       "level": "strong",
       "risk": "low",
@@ -1833,7 +1833,7 @@
       },
       "breaks": {
         "en": "You cannot browse from the Game Bar while playing.",
-        "es": "No podrás navegar desde la Barra de juegos mientras juegas."
+        "es": "No podrás navegar desde Game Bar mientras juegas."
       },
       "restart": "none",
       "actions": [

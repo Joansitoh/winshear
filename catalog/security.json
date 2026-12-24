@@ -13,7 +13,7 @@
       },
       "desc": {
         "en": "Nobody can be invited to see or control this PC with the old Remote Assistance tool. Quick Assist is a separate app and is not touched.",
-        "es": "Ya no se puede invitar a nadie a ver o controlar este PC con la antigua Asistencia remota. Asistencia rápida es otra aplicación y no se toca."
+        "es": "Ya no se puede invitar a nadie a ver o controlar este PC con la antigua Asistencia remota. Asistencia rápida es otra app y no se toca."
       },
       "level": "balanced",
       "risk": "low",
@@ -87,7 +87,7 @@
       },
       "desc": {
         "en": "Nobody can sign in to this PC with Remote Desktop. You can still connect from here to other computers. Windows ships this way; it matters if you or a program turned it on.",
-        "es": "Nadie podrá iniciar sesión en este PC por Escritorio remoto. Tú podrás seguir conectándote desde aquí a otros equipos. Windows viene así de fábrica; importa si tú o un programa lo activasteis."
+        "es": "Nadie podrá iniciar sesión en este PC por Escritorio remoto. Tú podrás seguir conectándote desde aquí a otros equipos. Windows ya viene así; solo importa si lo activaste tú o algún programa."
       },
       "level": "strong",
       "risk": "medium",
@@ -122,11 +122,11 @@
         "es": "Quitar el antiguo protocolo de red SMBv1"
       },
       "desc": {
-        "en": "Removes the 1980s version of Windows file sharing, known for its security holes. Current file sharing keeps working.",
+        "en": "Removes the oldest version of Windows file sharing, known for its security holes. Current file sharing keeps working.",
         "es": "Quita la versión más antigua del uso compartido de archivos, conocida por sus fallos de seguridad. El uso compartido actual sigue funcionando."
       },
-      "level": "balanced",
-      "risk": "low",
+      "level": "strong",
+      "risk": "medium",
       "security": false,
       "undo": "full",
       "breaks": {
@@ -145,7 +145,8 @@
         "kind": "docs",
         "note": "Microsoft strongly advises against SMBv1 and documents this feature name. Windows 11 never installs it; Windows 10 Home and Pro may still have it.",
         "refs": [
-          "https://learn.microsoft.com/en-us/windows-server/storage/file-server/troubleshoot/detect-enable-and-disable-smbv1-v2-v3"
+          "https://learn.microsoft.com/en-us/windows-server/storage/file-server/troubleshoot/detect-enable-and-disable-smbv1-v2-v3",
+          "https://learn.microsoft.com/en-us/windows-server/storage/file-server/troubleshoot/smbv1-not-installed-by-default-in-windows"
         ]
       }
     },
@@ -389,7 +390,7 @@
         "en": "Turns off AutoPlay and AutoRun for USB sticks, cards and discs. You open them from File Explorer when you want.",
         "es": "Desactiva la Reproducción automática para memorias USB, tarjetas y discos. Los abres desde el Explorador cuando quieras."
       },
-      "level": "balanced",
+      "level": "optional",
       "risk": "low",
       "security": false,
       "undo": "full",
@@ -410,6 +411,13 @@
           "type": "registry",
           "path": "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer",
           "name": "NoAutorun",
+          "kind": "DWord",
+          "value": 1
+        },
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\AutoplayHandlers",
+          "name": "DisableAutoplay",
           "kind": "DWord",
           "value": 1
         }
@@ -500,8 +508,8 @@
     {
       "id": "security.block-pua",
       "title": {
-        "en": "Make Defender block adware and bundled junk",
-        "es": "Que Defender bloquee el adware y los programas de regalo"
+        "en": "Make Defender block adware and unwanted programs",
+        "es": "Que Defender bloquee el adware y los programas no deseados"
       },
       "desc": {
         "en": "Defender blocks potentially unwanted apps: ad programs and installers that slip in other software. By default it usually only writes them in a log.",
@@ -618,7 +626,7 @@
       },
       "desc": {
         "en": "Phishing protection can collect what is on screen, sounds and app memory when you type your password in a suspicious place. This stops that collection; the warnings stay.",
-        "es": "La protección contra la suplantación puede recoger lo que hay en pantalla, sonidos y memoria de la aplicación cuando escribes tu contraseña en un sitio sospechoso. Esto lo impide; los avisos se mantienen."
+        "es": "La protección contra la suplantación puede recoger lo que hay en pantalla, sonidos y memoria de la app cuando escribes tu contraseña en un sitio sospechoso. Esto lo impide; los avisos se mantienen."
       },
       "level": "safe",
       "risk": "low",
@@ -685,7 +693,7 @@
       },
       "desc": {
         "en": "The shield disappears from the notification area. Protection does not change, and the app is still in the Start menu.",
-        "es": "El escudo desaparece del área de notificación. La protección no cambia y la aplicación sigue en el menú Inicio."
+        "es": "El escudo desaparece del área de notificación. La protección no cambia y la app sigue en el menú Inicio."
       },
       "level": "optional",
       "risk": "low",
@@ -804,7 +812,7 @@
       "security": true,
       "undo": "full",
       "breaks": {
-        "en": "New threats are recognised hours later, once the next update arrives. In the meantime they can infect the PC.",
+        "en": "New threats are recognized hours later, once the next update arrives. In the meantime they can infect the PC.",
         "es": "Las amenazas nuevas se reconocen horas más tarde, cuando llega la siguiente actualización. Mientras tanto pueden infectar el PC."
       },
       "restart": "none",
@@ -1029,7 +1037,7 @@
       },
       "desc": {
         "en": "Programs that ask for administrator rights get them at once, with no prompt. User Account Control itself stays on, so Store apps keep working.",
-        "es": "Los programas que piden permisos de administrador los reciben al momento, sin preguntar. El Control de cuentas sigue activo, así que las aplicaciones de la Tienda funcionan."
+        "es": "Los programas que piden permisos de administrador los reciben al momento, sin preguntar. El Control de cuentas sigue activo, así que las apps de la Store siguen funcionando."
       },
       "level": "optional",
       "risk": "high",

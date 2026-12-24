@@ -15,8 +15,8 @@
         "en": "Removes the games Windows or your PC maker installs as advertising.",
         "es": "Quita los juegos que Windows o el fabricante instalan como publicidad."
       },
-      "level": "balanced",
-      "risk": "low",
+      "level": "strong",
+      "risk": "medium",
       "security": false,
       "undo": "partial",
       "undoNote": {
@@ -82,8 +82,8 @@
         "en": "Removes video and radio apps that come as advertising. The websites keep working.",
         "es": "Quita apps de vídeo y radio que vienen como publicidad. Las webs siguen funcionando."
       },
-      "level": "balanced",
-      "risk": "low",
+      "level": "optional",
+      "risk": "medium",
       "security": false,
       "undo": "partial",
       "undoNote": {
@@ -156,8 +156,8 @@
         "en": "Removes social network apps that come as advertising. The websites keep working.",
         "es": "Quita las apps de redes sociales que vienen como publicidad. Las webs siguen funcionando."
       },
-      "level": "balanced",
-      "risk": "low",
+      "level": "optional",
+      "risk": "medium",
       "security": false,
       "undo": "partial",
       "undoNote": {
@@ -235,8 +235,8 @@
         "en": "Removes third-party shops, editors, utilities and trials preinstalled as advertising.",
         "es": "Quita tiendas, editores, utilidades y versiones de prueba de terceros preinstalados como publicidad."
       },
-      "level": "balanced",
-      "risk": "low",
+      "level": "strong",
+      "risk": "medium",
       "security": false,
       "undo": "partial",
       "undoNote": {
@@ -244,8 +244,8 @@
         "es": "Windows no puede reinstalarlo todo por ti: busca en Microsoft Store lo que siga allí. Los datos locales se pierden."
       },
       "breaks": {
-        "en": "If you use one of them (for example Keeper for passwords), it is removed with its local data.",
-        "es": "Si usas alguna (por ejemplo Keeper para contraseñas), se quita con sus datos locales."
+        "en": "If you use one of them, it is removed with its local data.",
+        "es": "Si usas alguna, se quita con sus datos locales."
       },
       "restart": "none",
       "actions": [
@@ -292,10 +292,6 @@
         {
           "type": "appx",
           "name": "ThumbmunkeysLtd.PhototasticCollage"
-        },
-        {
-          "type": "appx",
-          "name": "KeeperSecurityInc.Keeper"
         },
         {
           "type": "appx",
@@ -447,8 +443,8 @@
         "es": "Windows no puede reinstalarlo todo por ti: busca en Microsoft Store lo que siga allí. Los datos locales se pierden."
       },
       "breaks": {
-        "en": "If you rely on McAfee, you lose this window into it.",
-        "es": "Si dependes de McAfee, pierdes esta ventana de control."
+        "en": "If you use McAfee, you lose the app you open to check and control it.",
+        "es": "Si usas McAfee, pierdes la app con la que lo consultas y lo controlas."
       },
       "restart": "none",
       "actions": [
@@ -548,8 +544,8 @@
         "en": "Removes the CyberLink players and editors that HP, Dell and others bundle.",
         "es": "Quita los reproductores y editores CyberLink que incluyen HP, Dell y otros."
       },
-      "level": "balanced",
-      "risk": "low",
+      "level": "strong",
+      "risk": "medium",
       "security": false,
       "undo": "partial",
       "undoNote": {
@@ -794,7 +790,7 @@
         "es": "Windows no puede reinstalarlo todo por ti: busca en Microsoft Store lo que siga allí. Los datos locales se pierden."
       },
       "breaks": {
-        "en": "You lose equaliser, noise reduction and headset detection options.",
+        "en": "You lose equalizer, noise reduction and headset detection options.",
         "es": "Pierdes el ecualizador, la reducción de ruido y la detección de auriculares."
       },
       "restart": "none",
@@ -1247,8 +1243,8 @@
         "en": "Removes Microsoft's card games, which show ads.",
         "es": "Quita los juegos de cartas de Microsoft, que muestran anuncios."
       },
-      "level": "balanced",
-      "risk": "low",
+      "level": "strong",
+      "risk": "medium",
       "security": false,
       "undo": "partial",
       "undoNote": {
@@ -1326,7 +1322,7 @@
       "level": "strong",
       "risk": "medium",
       "security": false,
-      "undo": "full",
+      "undo": "partial",
       "breaks": {
         "en": "No weather app; clicking a forecast may open the browser.",
         "es": "Te quedas sin app del tiempo; al pulsar una previsión puede abrirse el navegador."
@@ -1345,6 +1341,10 @@
         "refs": [
           "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9WZDNCRFJ3Q2&market=US&languages=en-US"
         ]
+      },
+      "undoNote": {
+        "en": "Reinstalled from the Store for your account only; it needs internet.",
+        "es": "Se reinstala desde la Store solo para tu cuenta; hace falta internet."
       }
     },
     {
@@ -1360,7 +1360,7 @@
       "level": "balanced",
       "risk": "low",
       "security": false,
-      "undo": "full",
+      "undo": "partial",
       "breaks": {
         "en": "Windows search may show no web results.",
         "es": "La búsqueda de Windows puede dejar de mostrar resultados web."
@@ -1379,6 +1379,10 @@
         "refs": [
           "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9NZBF4GT040C&market=US&languages=en-US"
         ]
+      },
+      "undoNote": {
+        "en": "Reinstalled from the Store for your account only; it needs internet.",
+        "es": "Se reinstala desde la Store solo para tu cuenta; hace falta internet."
       }
     },
     {
@@ -1394,7 +1398,7 @@
       "level": "balanced",
       "risk": "low",
       "security": false,
-      "undo": "full",
+      "undo": "partial",
       "restart": "none",
       "actions": [
         {
@@ -1409,6 +1413,14 @@
         "refs": [
           "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9WZDNCRD29V9&market=US&languages=en-US"
         ]
+      },
+      "undoNote": {
+        "en": "Reinstalled from the Store for your account only; it needs internet.",
+        "es": "Se reinstala desde la Store solo para tu cuenta; hace falta internet."
+      },
+      "breaks": {
+        "en": "You lose the app that opens Office on the web and your recent documents; office.com still works.",
+        "es": "Pierdes la app que abre Office en la web y tus documentos recientes; office.com sigue funcionando."
       }
     },
     {
@@ -1490,7 +1502,7 @@
       "level": "strong",
       "risk": "medium",
       "security": false,
-      "undo": "full",
+      "undo": "partial",
       "breaks": {
         "en": "No Teams calls, chats or meetings from the app, including work and school.",
         "es": "Sin llamadas, chats ni reuniones de Teams en la app, tampoco del trabajo o los estudios."
@@ -1507,6 +1519,10 @@
         "kind": "source",
         "note": "Plain app removal;",
         "refs": []
+      },
+      "undoNote": {
+        "en": "Reinstalled from the Store for your account only; it needs internet.",
+        "es": "Se reinstala desde la Store solo para tu cuenta; hace falta internet."
       }
     },
     {
@@ -1522,7 +1538,7 @@
       "level": "strong",
       "risk": "medium",
       "security": false,
-      "undo": "full",
+      "undo": "partial",
       "breaks": {
         "en": "No built-in mail or calendar app.",
         "es": "Te quedas sin app de correo y calendario integrada."
@@ -1541,6 +1557,10 @@
         "refs": [
           "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9NRX63209R7B&market=US&languages=en-US"
         ]
+      },
+      "undoNote": {
+        "en": "Reinstalled from the Store for your account only; it needs internet.",
+        "es": "Se reinstala desde la Store solo para tu cuenta; hace falta internet."
       }
     },
     {
@@ -1553,8 +1573,8 @@
         "en": "Removes Microsoft's video editor.",
         "es": "Quita el editor de vídeo de Microsoft."
       },
-      "level": "balanced",
-      "risk": "low",
+      "level": "strong",
+      "risk": "medium",
       "security": false,
       "undo": "partial",
       "undoNote": {
@@ -1575,6 +1595,10 @@
         "refs": [
           "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9P1J8S7CCWWT&market=US&languages=en-US"
         ]
+      },
+      "breaks": {
+        "en": "Video projects and media kept only on this PC may be lost, and there is no built-in video editor.",
+        "es": "Pueden perderse los proyectos y vídeos guardados solo en este PC, y te quedas sin editor de vídeo integrado."
       }
     },
     {
@@ -1628,7 +1652,7 @@
       "level": "strong",
       "risk": "medium",
       "security": false,
-      "undo": "full",
+      "undo": "partial",
       "breaks": {
         "en": "Developer options under Settings > System > Advanced may disappear.",
         "es": "Pueden desaparecer las opciones para desarrolladores de Configuración > Sistema > Avanzado."
@@ -1647,6 +1671,10 @@
         "refs": [
           "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9N8MHTPHNGVV&market=US&languages=en-US"
         ]
+      },
+      "undoNote": {
+        "en": "Reinstalled from the Store for your account only; it needs internet.",
+        "es": "Se reinstala desde la Store solo para tu cuenta; hace falta internet."
       }
     },
     {
@@ -1710,7 +1738,7 @@
       "level": "strong",
       "risk": "medium",
       "security": false,
-      "undo": "full",
+      "undo": "partial",
       "breaks": {
         "en": "Nobody can help you remotely with Ctrl+Win+Q until you reinstall it.",
         "es": "Nadie podrá ayudarte a distancia con Ctrl+Win+Q hasta que la reinstales."
@@ -1729,6 +1757,10 @@
         "refs": [
           "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9P7BP5VNWKX5&market=US&languages=en-US"
         ]
+      },
+      "undoNote": {
+        "en": "Reinstalled from the Store for your account only; it needs internet.",
+        "es": "Se reinstala desde la Store solo para tu cuenta; hace falta internet."
       }
     },
     {
@@ -1744,7 +1776,7 @@
       "level": "balanced",
       "risk": "low",
       "security": false,
-      "undo": "full",
+      "undo": "partial",
       "restart": "none",
       "actions": [
         {
@@ -1759,6 +1791,10 @@
         "refs": [
           "https://learn.microsoft.com/en-us/windows/whats-new/deprecated-features"
         ]
+      },
+      "undoNote": {
+        "en": "Reinstalled from the Store for your account only; it needs internet.",
+        "es": "Se reinstala desde la Store solo para tu cuenta; hace falta internet."
       }
     },
     {
@@ -1774,7 +1810,7 @@
       "level": "balanced",
       "risk": "low",
       "security": false,
-      "undo": "full",
+      "undo": "partial",
       "breaks": {
         "en": "Insiders cannot file feedback; Win+F does nothing.",
         "es": "Los Insiders no pueden enviar comentarios; Win+F no hace nada."
@@ -1793,6 +1829,10 @@
         "refs": [
           "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9NBLGGH4R32N&market=US&languages=en-US"
         ]
+      },
+      "undoNote": {
+        "en": "Reinstalled from the Store for your account only; it needs internet.",
+        "es": "Se reinstala desde la Store solo para tu cuenta; hace falta internet."
       }
     },
     {
@@ -1808,7 +1848,7 @@
       "level": "strong",
       "risk": "medium",
       "security": false,
-      "undo": "full",
+      "undo": "partial",
       "breaks": {
         "en": "Windows troubleshooters and help links that open it stop working.",
         "es": "Dejan de funcionar los solucionadores de problemas y los enlaces de ayuda que la abren."
@@ -1827,6 +1867,10 @@
         "refs": [
           "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9PKDZBMV1H3T&market=US&languages=en-US"
         ]
+      },
+      "undoNote": {
+        "en": "Reinstalled from the Store for your account only; it needs internet.",
+        "es": "Se reinstala desde la Store solo para tu cuenta; hace falta internet."
       }
     },
     {
@@ -1842,7 +1886,7 @@
       "level": "balanced",
       "risk": "low",
       "security": false,
-      "undo": "full",
+      "undo": "partial",
       "breaks": {
         "en": "Desktop flows stop running.",
         "es": "Los flujos de escritorio dejan de ejecutarse."
@@ -1861,6 +1905,10 @@
         "refs": [
           "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9NFTCH6J7FHV&market=US&languages=en-US"
         ]
+      },
+      "undoNote": {
+        "en": "Reinstalled from the Store for your account only; it needs internet.",
+        "es": "Se reinstala desde la Store solo para tu cuenta; hace falta internet."
       }
     },
     {
@@ -1876,7 +1924,7 @@
       "level": "balanced",
       "risk": "low",
       "security": false,
-      "undo": "full",
+      "undo": "partial",
       "restart": "none",
       "actions": [
         {
@@ -1891,6 +1939,10 @@
         "refs": [
           "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9NBLGGGZLXN1&market=US&languages=en-US"
         ]
+      },
+      "undoNote": {
+        "en": "Reinstalled from the Store for your account only; it needs internet.",
+        "es": "Se reinstala desde la Store solo para tu cuenta; hace falta internet."
       }
     },
     {
@@ -1937,8 +1989,8 @@
         "en": "Removes the pen note-taking app.",
         "es": "Quita la app de notas a mano con lápiz."
       },
-      "level": "balanced",
-      "risk": "low",
+      "level": "strong",
+      "risk": "high",
       "security": false,
       "undo": "partial",
       "undoNote": {
@@ -2012,7 +2064,7 @@
       "level": "balanced",
       "risk": "low",
       "security": false,
-      "undo": "full",
+      "undo": "partial",
       "restart": "none",
       "actions": [
         {
@@ -2027,6 +2079,10 @@
         "refs": [
           "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9WZDNCRFHX52&market=US&languages=en-US"
         ]
+      },
+      "undoNote": {
+        "en": "Reinstalled from the Store for your account only; it needs internet.",
+        "es": "Se reinstala desde la Store solo para tu cuenta; hace falta internet."
       }
     },
     {
@@ -2042,7 +2098,7 @@
       "level": "balanced",
       "risk": "low",
       "security": false,
-      "undo": "full",
+      "undo": "partial",
       "restart": "none",
       "actions": [
         {
@@ -2061,6 +2117,10 @@
         "refs": [
           "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9PM860492SZD&market=US&languages=en-US"
         ]
+      },
+      "undoNote": {
+        "en": "Reinstalled from the Store for your account only; it needs internet.",
+        "es": "Se reinstala desde la Store solo para tu cuenta; hace falta internet."
       }
     },
     {
@@ -2076,7 +2136,7 @@
       "level": "strong",
       "risk": "medium",
       "security": false,
-      "undo": "full",
+      "undo": "partial",
       "breaks": {
         "en": "You cannot connect to Windows 365 or Azure Virtual Desktop from the app.",
         "es": "No podrás conectarte a Windows 365 ni a Azure Virtual Desktop desde la app."
@@ -2095,6 +2155,10 @@
         "refs": [
           "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9N1F85V9T8BN&market=US&languages=en-US"
         ]
+      },
+      "undoNote": {
+        "en": "Reinstalled from the Store for your account only; it needs internet.",
+        "es": "Se reinstala desde la Store solo para tu cuenta; hace falta internet."
       }
     },
     {
@@ -2110,9 +2174,9 @@
       "level": "balanced",
       "risk": "low",
       "security": false,
-      "undo": "full",
+      "undo": "partial",
       "breaks": {
-        "en": "Films bought in the Microsoft Store need this app or another device.",
+        "en": "Movies bought in the Microsoft Store need this app or another device.",
         "es": "Las películas compradas en Microsoft Store necesitan esta app u otro dispositivo."
       },
       "restart": "none",
@@ -2129,6 +2193,13 @@
         "refs": [
           "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9WZDNCRFJ3P2&market=US&languages=en-US"
         ]
+      },
+      "undoNote": {
+        "en": "Reinstalled from the Store for your account only; it needs internet.",
+        "es": "Se reinstala desde la Store solo para tu cuenta; hace falta internet."
+      },
+      "builds": {
+        "min": 22000
       }
     },
     {
@@ -2141,10 +2212,10 @@
         "en": "Removes the default music and video player.",
         "es": "Quita el reproductor de música y vídeo predeterminado."
       },
-      "level": "strong",
+      "level": "extreme",
       "risk": "medium",
       "security": false,
-      "undo": "full",
+      "undo": "partial",
       "breaks": {
         "en": "Audio and video files have no modern player until you install one.",
         "es": "Te quedas sin reproductor moderno de audio y vídeo hasta que instales otro."
@@ -2163,6 +2234,10 @@
         "refs": [
           "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9WZDNCRFJ3PT&market=US&languages=en-US"
         ]
+      },
+      "undoNote": {
+        "en": "Reinstalled from the Store for your account only; it needs internet.",
+        "es": "Se reinstala desde la Store solo para tu cuenta; hace falta internet."
       }
     },
     {
@@ -2178,7 +2253,7 @@
       "level": "strong",
       "risk": "medium",
       "security": false,
-      "undo": "full",
+      "undo": "partial",
       "breaks": {
         "en": "No task app or its reminders.",
         "es": "Te quedas sin la app de tareas y sus recordatorios."
@@ -2197,6 +2272,10 @@
         "refs": [
           "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9NBLGGH5R558&market=US&languages=en-US"
         ]
+      },
+      "undoNote": {
+        "en": "Reinstalled from the Store for your account only; it needs internet.",
+        "es": "Se reinstala desde la Store solo para tu cuenta; hace falta internet."
       }
     },
     {
@@ -2219,7 +2298,7 @@
       },
       "breaks": {
         "en": "Notes not synced to a Microsoft account are deleted.",
-        "es": "Se borran las notas no sincronizadas con una cuenta Microsoft."
+        "es": "Se borran las notas no sincronizadas con una cuenta de Microsoft."
       },
       "restart": "none",
       "actions": [
@@ -2288,7 +2367,7 @@
       "level": "strong",
       "risk": "medium",
       "security": false,
-      "undo": "full",
+      "undo": "partial",
       "breaks": {
         "en": "You cannot take photos or videos with the built-in app.",
         "es": "No podrás hacer fotos ni vídeos con la app incluida."
@@ -2307,6 +2386,10 @@
         "refs": [
           "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9WZDNCRFJBBG&market=US&languages=en-US"
         ]
+      },
+      "undoNote": {
+        "en": "Reinstalled from the Store for your account only; it needs internet.",
+        "es": "Se reinstala desde la Store solo para tu cuenta; hace falta internet."
       }
     },
     {
@@ -2322,7 +2405,7 @@
       "level": "strong",
       "risk": "medium",
       "security": false,
-      "undo": "full",
+      "undo": "partial",
       "breaks": {
         "en": "No built-in way to record audio.",
         "es": "Te quedas sin grabadora de audio integrada."
@@ -2341,6 +2424,10 @@
         "refs": [
           "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9WZDNCRFHWKN&market=US&languages=en-US"
         ]
+      },
+      "undoNote": {
+        "en": "Reinstalled from the Store for your account only; it needs internet.",
+        "es": "Se reinstala desde la Store solo para tu cuenta; hace falta internet."
       }
     },
     {
@@ -2356,7 +2443,7 @@
       "level": "strong",
       "risk": "medium",
       "security": false,
-      "undo": "full",
+      "undo": "partial",
       "breaks": {
         "en": "No built-in drawing or quick image editing.",
         "es": "Te quedas sin dibujo ni retoque rápido integrado."
@@ -2375,6 +2462,10 @@
         "refs": [
           "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9PCFS5B6T72H&market=US&languages=en-US"
         ]
+      },
+      "undoNote": {
+        "en": "Reinstalled from the Store for your account only; it needs internet.",
+        "es": "Se reinstala desde la Store solo para tu cuenta; hace falta internet."
       }
     },
     {
@@ -2390,7 +2481,7 @@
       "level": "extreme",
       "risk": "high",
       "security": false,
-      "undo": "full",
+      "undo": "partial",
       "breaks": {
         "en": "Pictures no longer open until you install another viewer.",
         "es": "Las imágenes dejan de abrirse hasta que instales otro visor."
@@ -2409,6 +2500,10 @@
         "refs": [
           "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9WZDNCRFJBH4&market=US&languages=en-US"
         ]
+      },
+      "undoNote": {
+        "en": "Reinstalled from the Store for your account only; it needs internet.",
+        "es": "Se reinstala desde la Store solo para tu cuenta; hace falta internet."
       }
     },
     {
@@ -2424,7 +2519,7 @@
       "level": "extreme",
       "risk": "medium",
       "security": false,
-      "undo": "full",
+      "undo": "partial",
       "breaks": {
         "en": "No calculator, and the calculator key does nothing.",
         "es": "Te quedas sin calculadora y la tecla de calculadora no hace nada."
@@ -2443,6 +2538,10 @@
         "refs": [
           "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9WZDNCRFHVN5&market=US&languages=en-US"
         ]
+      },
+      "undoNote": {
+        "en": "Reinstalled from the Store for your account only; it needs internet.",
+        "es": "Se reinstala desde la Store solo para tu cuenta; hace falta internet."
       }
     },
     {
@@ -2487,7 +2586,7 @@
       "id": "apps.snipping-tool",
       "title": {
         "en": "Remove Snipping Tool",
-        "es": "Quitar Recortes"
+        "es": "Quitar Herramienta Recortes"
       },
       "desc": {
         "en": "Removes the screenshot and screen recording tool.",
@@ -2496,7 +2595,7 @@
       "level": "extreme",
       "risk": "high",
       "security": false,
-      "undo": "full",
+      "undo": "partial",
       "breaks": {
         "en": "Win+Shift+S and screen recording stop working.",
         "es": "Dejan de funcionar Win+Shift+S y la grabación de pantalla."
@@ -2515,6 +2614,10 @@
         "refs": [
           "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9MZ95KL8MR0L&market=US&languages=en-US"
         ]
+      },
+      "undoNote": {
+        "en": "Reinstalled from the Store for your account only; it needs internet.",
+        "es": "Se reinstala desde la Store solo para tu cuenta; hace falta internet."
       }
     },
     {
@@ -2601,7 +2704,7 @@
       "id": "apps.game-bar",
       "title": {
         "en": "Remove Xbox Game Bar",
-        "es": "Quitar la Barra de juegos Xbox"
+        "es": "Quitar Xbox Game Bar"
       },
       "desc": {
         "en": "Removes the Win+G overlay and its speech window.",
@@ -2613,7 +2716,7 @@
       "undo": "partial",
       "undoNote": {
         "en": "The Game Bar is reinstalled from the Store; the old plugin package is not.",
-        "es": "La Barra de juegos se reinstala desde la Store; el complemento antiguo no."
+        "es": "Game Bar se reinstala desde la Store; el complemento antiguo no."
       },
       "breaks": {
         "en": "No Win+G, game clips or FPS widget; some games ask for an app to open ms-gamingoverlay. Some AMD X3D processors rely on Game Bar to pick the right cores.",
@@ -2658,7 +2761,7 @@
       "level": "extreme",
       "risk": "high",
       "security": false,
-      "undo": "full",
+      "undo": "partial",
       "breaks": {
         "en": "Game Pass and many Xbox and Microsoft Store games, Minecraft included, stop starting or signing in.",
         "es": "Muchos juegos de Game Pass, Xbox y la Store, Minecraft incluido, dejan de arrancar o de iniciar sesión."
@@ -2689,6 +2792,10 @@
           "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9NKNC0LD5NN6&market=US&languages=en-US",
           "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9MWPM2CQNLHN&market=US&languages=en-US"
         ]
+      },
+      "undoNote": {
+        "en": "Reinstalled from the Store for your account only; it needs internet.",
+        "es": "Se reinstala desde la Store solo para tu cuenta; hace falta internet."
       }
     },
     {
@@ -2818,17 +2925,17 @@
         "en": "Removes winget and double-click installation of app packages.",
         "es": "Quita winget y la instalación de paquetes de apps con doble clic."
       },
-      "level": "extreme",
+      "level": "optional",
       "risk": "high",
       "security": false,
       "undo": "partial",
       "undoNote": {
-        "en": "It is reinstalled from the Store, if you still have the Store; winget rebuilds its source list.",
-        "es": "Se reinstala desde la Store, si aún la tienes; winget reconstruye su lista de orígenes."
+        "en": "winshear cannot reinstall it by itself: install \"App Installer\" from the Microsoft Store by hand, then run undo again for the other apps.",
+        "es": "winshear no puede reinstalarlo solo: instala «Instalador de aplicación» a mano desde Microsoft Store y después vuelve a deshacer las demás apps."
       },
       "breaks": {
-        "en": "winget and .msix installers stop working; many tools depend on winget.",
-        "es": "Dejan de funcionar winget y los instaladores .msix; muchas herramientas dependen de winget."
+        "en": "winget and .msix installers stop working; many tools depend on winget. winshear also needs winget to put back the Store apps it removed, so undoing other apps becomes a manual job.",
+        "es": "Dejan de funcionar winget y los instaladores .msix; muchas herramientas dependen de winget. winshear también lo necesita para devolver las apps de la Store que haya quitado, así que deshacer otras apps pasa a ser un trabajo manual."
       },
       "restart": "none",
       "actions": [
@@ -2907,7 +3014,7 @@
       "undo": "none",
       "undoNote": {
         "en": "Microsoft has retired it: there is no supported way to install it again. Its local data is lost.",
-        "es": "Microsoft lo ha retirado: no hay forma admitida de volver a instalarlo. Sus datos locales se pierden."
+        "es": "Microsoft la ha retirado y ya no hay forma oficial de volver a instalarla. Sus datos locales se pierden."
       },
       "breaks": {
         "en": "Connections saved in that app are lost.",
@@ -2942,7 +3049,7 @@
       "undo": "none",
       "undoNote": {
         "en": "Microsoft has retired it: there is no supported way to install it again. Its local data is lost.",
-        "es": "Microsoft lo ha retirado: no hay forma admitida de volver a instalarlo. Sus datos locales se pierden."
+        "es": "Microsoft la ha retirado y ya no hay forma oficial de volver a instalarla. Sus datos locales se pierden."
       },
       "breaks": {
         "en": "Nothing: it no longer works.",
@@ -2974,12 +3081,12 @@
         "es": "Quita las apps de correo y calendario de Windows 10, sustituidas por el nuevo Outlook."
       },
       "level": "strong",
-      "risk": "medium",
+      "risk": "high",
       "security": false,
       "undo": "none",
       "undoNote": {
-        "en": "Microsoft has retired it: there is no supported way to install it again. Its local data is lost.",
-        "es": "Microsoft lo ha retirado: no hay forma admitida de volver a instalarlo. Sus datos locales se pierden."
+        "en": "Microsoft has retired these apps: there is no supported way to install them again. Their local data is lost.",
+        "es": "Microsoft ha retirado estas apps y ya no hay forma oficial de volver a instalarlas. Sus datos locales se pierden."
       },
       "breaks": {
         "en": "Mail or calendar entries kept only locally are lost.",
@@ -3009,12 +3116,12 @@
         "es": "Quita la antigua app de contactos."
       },
       "level": "strong",
-      "risk": "medium",
+      "risk": "high",
       "security": false,
       "undo": "none",
       "undoNote": {
         "en": "Microsoft has retired it: there is no supported way to install it again. Its local data is lost.",
-        "es": "Microsoft lo ha retirado: no hay forma admitida de volver a instalarlo. Sus datos locales se pierden."
+        "es": "Microsoft la ha retirado y ya no hay forma oficial de volver a instalarla. Sus datos locales se pierden."
       },
       "breaks": {
         "en": "Contacts stored only in it are lost.",
@@ -3049,7 +3156,7 @@
       "undo": "none",
       "undoNote": {
         "en": "Microsoft has retired it: there is no supported way to install it again. Its local data is lost.",
-        "es": "Microsoft lo ha retirado: no hay forma admitida de volver a instalarlo. Sus datos locales se pierden."
+        "es": "Microsoft la ha retirado y ya no hay forma oficial de volver a instalarla. Sus datos locales se pierden."
       },
       "breaks": {
         "en": "Saved and offline maps are deleted.",
@@ -3085,12 +3192,12 @@
         "es": "Quita Skype. Microsoft cerró el servicio en 2025."
       },
       "level": "strong",
-      "risk": "medium",
+      "risk": "high",
       "security": false,
       "undo": "none",
       "undoNote": {
         "en": "Microsoft has retired it: there is no supported way to install it again. Its local data is lost.",
-        "es": "Microsoft lo ha retirado: no hay forma admitida de volver a instalarlo. Sus datos locales se pierden."
+        "es": "Microsoft la ha retirado y ya no hay forma oficial de volver a instalarla. Sus datos locales se pierden."
       },
       "breaks": {
         "en": "Chat history kept only on this PC is lost.",
@@ -3125,7 +3232,7 @@
       "undo": "none",
       "undoNote": {
         "en": "Microsoft has retired it: there is no supported way to install it again. Its local data is lost.",
-        "es": "Microsoft lo ha retirado: no hay forma admitida de volver a instalarlo. Sus datos locales se pierden."
+        "es": "Microsoft la ha retirado y ya no hay forma oficial de volver a instalarla. Sus datos locales se pierden."
       },
       "breaks": {
         "en": "The Windows tips app is gone.",
@@ -3165,8 +3272,8 @@
       "security": false,
       "undo": "none",
       "undoNote": {
-        "en": "Microsoft has retired it: there is no supported way to install it again. Its local data is lost.",
-        "es": "Microsoft lo ha retirado: no hay forma admitida de volver a instalarlo. Sus datos locales se pierden."
+        "en": "Microsoft has retired these apps: there is no supported way to install them again. Their local data is lost.",
+        "es": "Microsoft ha retirado estas apps y ya no hay forma oficial de volver a instalarlas. Sus datos locales se pierden."
       },
       "breaks": {
         "en": "3D files (.glb, .3mf, .fbx) may have no viewer.",
@@ -3216,7 +3323,7 @@
       "undo": "none",
       "undoNote": {
         "en": "Microsoft has retired it: there is no supported way to install it again. Its local data is lost.",
-        "es": "Microsoft lo ha retirado: no hay forma admitida de volver a instalarlo. Sus datos locales se pierden."
+        "es": "Microsoft la ha retirado y ya no hay forma oficial de volver a instalarla. Sus datos locales se pierden."
       },
       "breaks": {
         "en": "On Windows 10 or Windows 11 23H2 a Mixed Reality headset stops working.",
@@ -3253,12 +3360,12 @@
         "es": "Quita la antigua versión de OneNote de la Store. El OneNote de Office se queda."
       },
       "level": "strong",
-      "risk": "medium",
+      "risk": "high",
       "security": false,
       "undo": "none",
       "undoNote": {
         "en": "Microsoft has retired it: there is no supported way to install it again. Its local data is lost.",
-        "es": "Microsoft lo ha retirado: no hay forma admitida de volver a instalarlo. Sus datos locales se pierden."
+        "es": "Microsoft la ha retirado y ya no hay forma oficial de volver a instalarla. Sus datos locales se pierden."
       },
       "breaks": {
         "en": "Notes never synced to the cloud are lost.",
@@ -3292,11 +3399,11 @@
       "security": false,
       "undo": "none",
       "undoNote": {
-        "en": "Microsoft has retired it: there is no supported way to install it again. Its local data is lost.",
-        "es": "Microsoft lo ha retirado: no hay forma admitida de volver a instalarlo. Sus datos locales se pierden."
+        "en": "Microsoft has retired these apps: there is no supported way to install them again. Their local data is lost.",
+        "es": "Microsoft ha retirado estas apps y ya no hay forma oficial de volver a instalarlas. Sus datos locales se pierden."
       },
       "breaks": {
-        "en": "Saved lists or favourites in those apps are lost.",
+        "en": "Saved lists or favorites in those apps are lost.",
         "es": "Se pierden las listas o favoritos guardados en esas apps."
       },
       "restart": "none",
@@ -3347,8 +3454,8 @@
       "security": false,
       "undo": "none",
       "undoNote": {
-        "en": "Microsoft has retired it: there is no supported way to install it again. Its local data is lost.",
-        "es": "Microsoft lo ha retirado: no hay forma admitida de volver a instalarlo. Sus datos locales se pierden."
+        "en": "Microsoft has retired these apps: there is no supported way to install them again. Their local data is lost.",
+        "es": "Microsoft ha retirado estas apps y ya no hay forma oficial de volver a instalarlas. Sus datos locales se pierden."
       },
       "breaks": {
         "en": "On PCs with a SIM card you may lose SMS or data plan purchases.",
@@ -3363,10 +3470,6 @@
         {
           "type": "appx",
           "name": "Microsoft.Wallet"
-        },
-        {
-          "type": "appx",
-          "name": "Microsoft.OneConnect"
         },
         {
           "type": "appx",
@@ -3406,8 +3509,8 @@
       "security": false,
       "undo": "none",
       "undoNote": {
-        "en": "Microsoft has retired it: there is no supported way to install it again. Its local data is lost.",
-        "es": "Microsoft lo ha retirado: no hay forma admitida de volver a instalarlo. Sus datos locales se pierden."
+        "en": "Microsoft has retired these apps: there is no supported way to install them again. Their local data is lost.",
+        "es": "Microsoft ha retirado estas apps y ya no hay forma oficial de volver a instalarlas. Sus datos locales se pierden."
       },
       "breaks": {
         "en": "Items saved only in those apps are lost.",
@@ -3474,6 +3577,79 @@
       "evidence": {
         "kind": "source",
         "note": "Plain removal of a Store package;",
+        "refs": []
+      }
+    },
+    {
+      "id": "apps.mobile-plans",
+      "title": {
+        "en": "Remove Mobile Plans",
+        "es": "Quitar Planes de telefonía móvil"
+      },
+      "desc": {
+        "en": "Removes the app that sells data plans for PCs with a SIM.",
+        "es": "Quita la app que vende tarifas de datos para PC con tarjeta SIM."
+      },
+      "level": "strong",
+      "risk": "medium",
+      "security": false,
+      "undo": "partial",
+      "breaks": {
+        "en": "On a PC with a SIM or eSIM you can no longer buy a data plan from Windows.",
+        "es": "En un PC con SIM o eSIM ya no podrás contratar datos desde Windows."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "appx",
+          "name": "Microsoft.OneConnect",
+          "storeId": "9NBLGGH5PNB1"
+        }
+      ],
+      "evidence": {
+        "kind": "source",
+        "note": "Plain removal of a Store app; the Store still has a page for it.",
+        "refs": [
+          "https://apps.microsoft.com/detail/9NBLGGH5PNB1"
+        ]
+      },
+      "undoNote": {
+        "en": "Reinstalled from the Store for your account only; it needs internet.",
+        "es": "Se reinstala desde la Store solo para tu cuenta; hace falta internet."
+      }
+    },
+    {
+      "id": "apps.keeper",
+      "title": {
+        "en": "Remove Keeper (password manager)",
+        "es": "Quitar Keeper (gestor de contraseñas)"
+      },
+      "desc": {
+        "en": "Removes the Keeper app some PCs come with.",
+        "es": "Quita la app Keeper que traen algunos PC."
+      },
+      "level": "optional",
+      "risk": "high",
+      "security": false,
+      "undo": "partial",
+      "undoNote": {
+        "en": "Install it again from the Store and sign in to get your passwords back.",
+        "es": "Instálala de nuevo desde la Store e inicia sesión para recuperar tus contraseñas."
+      },
+      "breaks": {
+        "en": "If you keep your passwords in it, make sure you can sign in somewhere else first.",
+        "es": "Si guardas ahí tus contraseñas, asegúrate antes de poder entrar desde otro sitio."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "appx",
+          "name": "KeeperSecurityInc.Keeper"
+        }
+      ],
+      "evidence": {
+        "kind": "source",
+        "note": "Plain removal of a Store app that some makers preinstall.",
         "refs": []
       }
     }

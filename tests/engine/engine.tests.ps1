@@ -1,7 +1,8 @@
 ﻿# Exercises every action type of the engine against things this test creates, plus some of Windows' own. Sandbox only:
 #   pwsh tests/sandbox/Invoke-Sandbox.ps1 -As User -Script tests/engine/engine.tests.ps1
 $ErrorActionPreference = 'Stop'
-if (-not (Test-Path 'C:\repo') -or $env:WINSHEAR_NO_APPLY) { 'Refusing: this only runs inside the sandbox.'; exit 99 }
+if (-not (Test-Path 'C:\repo') -or $env:WINSHEAR_NO_APPLY -or [Security.Principal.WindowsIdentity]::GetCurrent().User.Value -notmatch '-504$') {   # 504: the sandbox's own account
+    'Refusing: this only runs inside the sandbox.'; exit 99 }
 Import-Module C:\repo\engine\winshear.psm1
 $ctx = Get-WinshearContext
 $script:fail = 0
@@ -50,6 +51,10 @@ foreach ($order in @('test.k1', 'test.k2'), @('test.k2', 'test.k1')) {
     $null = Invoke-WinshearUndo -Only $order[0]; $mid = Test-Path "$P\shared\sub"; $null = Invoke-WinshearUndo -Only $order[1]
     Check "shared key, undo $($order -join ' then ')" ($mid -and -not (Test-Path "$P\shared"))
 }
+# --- the key created by A gets a sub-key from B; A is undone first
+$null = Apply (Entry 'k1' @(Reg "$T\own" 'a' 'DWord' 1)); $null = Apply (Entry 'k2' @(Reg "$T\own\sub" 'b' 'DWord' 1))
+$null = Invoke-WinshearUndo -Only test.k1; $null = Invoke-WinshearUndo -Only test.k2; Check 'nothing left of a created key with a sub-key' (-not (Test-Path "$P\own"))
+$typo = $false; try { $null = Invoke-WinshearUndo -Only test.nope } catch { $typo = $true }; Check 'undo of an unknown id says so' $typo
 # --- Windows resets the value, we apply again, undo gives the original
 $d = Entry 'again' @(Reg $T 'dw' 'DWord' 1)
 $null = Apply $d; Set-ItemProperty $P dw 3; $null = Apply $d; $null = Invoke-WinshearUndo -Only test.again
@@ -104,6 +109,10 @@ $was = Tasks
 $r = Apply (Entry 'task' @($paths | ForEach-Object { @{ type = 'task'; path = $_; name = '*' } }) )
 Check "tasks disabled ($(@($was).Count))" ($r.Status -eq 'applied' -and -not @(Tasks | Where-Object { $_ -like '*=True' }).Count); $r.Errors; $r.Notes
 $u = Invoke-WinshearUndo; $u | ForEach-Object { $_.Error; $_.Notes }; Check 'tasks back' (((Tasks) -join "`n") -eq ($was -join "`n"))
+# a pattern applied twice, with a new task in between: undo brings both back
+cmd /c "schtasks /create /tn \wzt\one /tr cmd.exe /sc once /st 23:59 /f >nul 2>&1"; $pt = Entry 'pattern' @(@{ type = 'task'; path = '\wzt\'; name = '*' }); $null = Apply $pt
+cmd /c "schtasks /create /tn \wzt\two /tr cmd.exe /sc once /st 23:59 /f >nul 2>&1"; $null = Apply $pt; $u = Invoke-WinshearUndo
+Check 'pattern applied twice, undo brings back both' ($u.Status -eq 'restored' -and -not @(Get-ScheduledTask | Where-Object { $_.TaskPath -eq '\wzt\' -and [string]$_.State -eq 'Disabled' }).Count)
 Check 'no helper task left' (-not @(Get-ScheduledTask | Where-Object TaskName -like 'winshear-*').Count)
 
 # --- state folder planted by someone else is not trusted
