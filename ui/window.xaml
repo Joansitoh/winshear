@@ -211,6 +211,7 @@
         <TextBlock Text="{Binding Title}" TextWrapping="Wrap" LineHeight="20"/>
         <ItemsControl ItemsSource="{Binding Lines}" Focusable="False"><ItemsControl.ItemTemplate><DataTemplate><StackPanel Margin="0,4,0,0">
           <TextBlock Text="{Binding Title}" TextWrapping="Wrap" FontSize="13" LineHeight="19"/><TextBlock Text="{Binding Desc}" Style="{StaticResource Small}" FontFamily="Cascadia Mono, Consolas" FontSize="11.5"/>
+          <ItemsControl ItemsSource="{Binding Links}" Focusable="False"><ItemsControl.ItemTemplate><DataTemplate><Button Style="{StaticResource LinkBtn}" Tag="link" Content="{Binding}"/></DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
         </StackPanel></DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
       </StackPanel>
       <TextBlock Grid.Column="2" Text="{Binding StateText}" Style="{StaticResource SecText}" FontSize="13" Margin="16,0,0,0"/>
@@ -339,6 +340,9 @@
         <Border x:Name="Restart" Style="{StaticResource CardBox}" Margin="0,14,0,0" Padding="16,9,9,9" Visibility="Collapsed"><DockPanel>
           <TextBlock Style="{StaticResource Icon}" Text="&#xE777;" Margin="0,0,14,0"/><Button x:Name="RestartNow" DockPanel.Dock="Right" Style="{StaticResource Btn}" Margin="12,0,0,0" VerticalAlignment="Center"/>
           <TextBlock x:Name="RestartText" TextWrapping="Wrap" VerticalAlignment="Center"/></DockPanel></Border>
+        <Border x:Name="Manual" Style="{StaticResource CardBox}" Margin="0,14,0,0" Padding="16,9,9,9" Visibility="Collapsed"><DockPanel>
+          <TextBlock Style="{StaticResource Icon}" Text="&#xE77B;" Margin="0,0,14,0"/><Button x:Name="Forget" DockPanel.Dock="Right" Style="{StaticResource Btn}" Content="{DynamicResource s.forget}" Margin="12,0,0,0" VerticalAlignment="Center"/>
+          <TextBlock x:Name="ManualText" TextWrapping="Wrap" VerticalAlignment="Center"/></DockPanel></Border>
       </StackPanel>
       <ListBox x:Name="RunList" Style="{StaticResource Rows}" ItemTemplate="{StaticResource ResultRow}" AutomationProperties.Name="{DynamicResource s.results}"/>
     </DockPanel>

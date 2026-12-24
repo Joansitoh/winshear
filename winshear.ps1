@@ -41,8 +41,11 @@ if ($PSVersionTable.PSEdition -eq 'Core' -or ([Environment]::Is64BitOperatingSys
 }
 if (-not $Lang) { $Lang = if ((Get-UICulture).TwoLetterISOLanguageName -in 'es', 'ca', 'gl', 'eu') { 'es' } else { 'en' } }
 Import-Module "$PSScriptRoot\engine\winshear.psm1"
-$es = $Lang -eq 'es'
+. "$PSScriptRoot\ui\messages.ps1"   # Get-Reason
+$es = $Lang -eq 'es' -and -not $Json   # scripts always get English
 function T($en, $sp) { if ($es) { $sp } else { $en } }
+function Say([string]$text) { if ($Json) { $text } else { Get-Reason $text $Lang } }
+filter Show-Warning { if ($_ -is [Management.Automation.WarningRecord]) { [Console]::Error.WriteLine((Say $_.Message)) } else { $_ } }   # use after 3>&1
 function Out($o) { if ($Json) { ConvertTo-Json -InputObject $o -Depth 12 } else { $o } }
 
 if ($Command -eq 'gui') { & "$PSScriptRoot\ui\window.ps1" -Lang $Lang; exit }
@@ -58,6 +61,7 @@ function Show-Entry($e, $status) {
 }
 
 try {
+    [void](Get-WinshearContext 3>&1 | Show-Warning)
     switch ($Command) {
         'measure' { Out (Get-WinshearMeasure); exit 0 }
         'history' {
@@ -71,9 +75,12 @@ try {
                 if ($Json) { throw 'Add -Yes to undo with -Json.' }
                 if ((Read-Host (T 'Put back the previous settings? (y/n)' '¿Restaurar lo que había antes? (s/n)')) -notmatch '^[ysYS]') { exit 2 }
             }
-            $r = @(Invoke-WinshearUndo -Only $Only -Run $Run -Force:$Force)
+            $r = @(Invoke-WinshearUndo -Only $Only -Run $Run -Force:$Force 3>&1 | Show-Warning)
             if ($Json) { Out @($r | ForEach-Object { [ordered]@{ entry = $_.Entry; action = Get-ActionText $_.Action; status = $_.Status; error = $_.Error; notes = @($_.Notes) } }) }
-            else { $r | ForEach-Object { "$($words[$_.Status])  $($_.Entry)  $(Get-ActionText $_.Action)$(if ($_.Error) { "  -> $($_.Error)" })"; $_.Notes | ForEach-Object { "      $_" } } }
+            else { $r | ForEach-Object { "$($words[$_.Status])  $($_.Entry)  $(Get-ActionText $_.Action)$(if ($_.Error) { "  -> $(Say $_.Error)" })"; $_.Notes | ForEach-Object { "      $(Say $_)" } }
+                $mine = @($r | Where-Object { $_.Status -eq 'manual' } | ForEach-Object { $_.Entry } | Select-Object -Unique)
+                if ($mine -and -not $Force) { "`n$(T 'To stop listing what you have to do yourself' 'Para que no se te recuerde lo que tienes que hacer tú'): winshear.ps1 undo -Only $($mine -join ',') -Force" }
+            }
             exit [int][bool]@($r | Where-Object { $_.Status -eq 'failed' }).Count
         }
     }
@@ -97,7 +104,7 @@ try {
             "`n$($_.Group[0].Entry.areaTitle.$Lang)"
             foreach ($s in $_.Group) {
                 Show-Entry $s.Entry $s.Status
-                $s.Details | Where-Object { $_.Error } | ForEach-Object { "      ! $($_.Error)" }
+                $s.Details | Where-Object { $_.Error } | ForEach-Object { "      ! $(Say $_.Error)" }
                 if ($Command -ne 'status') {
                     if ($s.Entry.breaks) { "      $(T 'You lose' 'Pierdes'): $($s.Entry.breaks.$Lang)" }
                     if ($s.Entry.undoNote) { "      $(T 'Undo' 'Deshacer'): $($s.Entry.undoNote.$Lang)" }
@@ -115,12 +122,13 @@ try {
         if ((Read-Host "`n$(T 'Apply these changes? (y/n)' '¿Aplicar estos cambios? (s/n)')") -notmatch '^[ysYS]') { exit 2 }
     }
     if (-not $Json) { $picked | Where-Object { $_.security -or $_.undo -eq 'none' } | ForEach-Object { Show-Entry $_; if ($_.breaks) { "      $(T 'You lose' 'Pierdes'): $($_.breaks.$Lang)" } } }   # said even with -Yes
-    $r = @(Invoke-WinshearApply -Entries $picked -RestorePoint:(-not $NoRestorePoint) -OnProgress $(if (-not $Json) { { param($n, $of, $e, $res) if ($res) { Write-Host ("[{0}/{1}] {2}  {3}" -f $n, $of, $words[$res.Status], $e.title.$Lang); $res.Errors | ForEach-Object { Write-Host "      $_" }; $res.Notes | ForEach-Object { Write-Host "      $_" } } } }))
+    $r = @(Invoke-WinshearApply -Entries $picked -RestorePoint:(-not $NoRestorePoint) -OnProgress $(if (-not $Json) { { param($n, $of, $e, $res) if ($res) { Write-Host ("[{0}/{1}] {2}  {3}" -f $n, $of, $words[$res.Status], $e.title.$Lang); $res.Details | Where-Object { $_.Error } | ForEach-Object { Write-Host "      $(Get-ActionText $_.Action): $(Say $_.Error)" }; $res.Notes | ForEach-Object { Write-Host "      $(Say $_)" } } } }))
     if ($Json) { Out @($r | ForEach-Object { [ordered]@{ id = $_.Id; status = $_.Status; errors = $_.Errors; notes = $_.Notes; restart = $_.Restart } }) }
     else {
         "`n" + (($r | Group-Object Status | ForEach-Object { "$($_.Count) $($words[$_.Name])" }) -join ', ')
         if ('reboot' -in $r.Restart) { T 'Restart the PC to finish.' 'Reinicia el PC para terminar.' } elseif ('signout' -in $r.Restart) { T 'Sign out and in again to finish.' 'Cierra sesión y vuelve a entrar para terminar.' } elseif ('explorer' -in $r.Restart) { T 'Sign out, or restart Explorer, to see every change.' 'Cierra sesión, o reinicia el Explorador, para ver todos los cambios.' }
-        if ($r) { "$(T 'To go back' 'Para volver atrás'): winshear.ps1 undo -Run $($r[0].Run)" }
+        # clean-ups leave nothing to put back
+        if ($r -and @(Get-WinshearHistory | Where-Object { $_.Run -eq $r[0].Run })) { "$(T 'To go back' 'Para volver atrás'): winshear.ps1 undo -Run $($r[0].Run)" }
     }
     exit [int][bool]@($r | Where-Object { $_.Status -in 'failed', 'partial' }).Count
-} catch { [Console]::Error.WriteLine($_.Exception.Message); exit 2 }
+} catch { [Console]::Error.WriteLine((Say $_.Exception.Message)); exit 2 }

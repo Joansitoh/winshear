@@ -15,7 +15,7 @@ if ($Step -eq 'before') {
 } elseif ($Step -eq 'after') {
     $ids = @(Get-Content C:\out\applied.json -Raw | ConvertFrom-Json | ForEach-Object { $_ })
     $back = @($catalog | Where-Object { $_.id -in $ids } | Get-WinshearStatus | Where-Object { $_.Status -notin 'applied', 'absent' })
-    if ($back) { Say "changed back by Windows after the restart: $($back.Id -join ', ')" } else { Say "all $($ids.Count) applied entries survived the restart" }
+    if ($back) { Say "changed back by Windows after the restart: $($back.Id -join ', ')"; $back.Details | Where-Object { $_.State -eq 'off' } | ForEach-Object { "       $(Get-ActionText $_.Action)" } } else { Say "all $($ids.Count) applied entries survived the restart" }
     $lost = @($h.Keys | Where-Object { -not $h[$_] }); if ($lost) { $fail++; Say "FAIL: not working: $($lost -join ', ')" }
     $u = @(Invoke-WinshearUndo); Say "undone: $(($u | Group-Object Status | ForEach-Object { "$($_.Count) $($_.Name)" }) -join ', ')"
     $u | Where-Object { $_.Status -notin 'restored', 'already' } | ForEach-Object { "       $($_.Status) $($_.Entry) $(Get-ActionText $_.Action): $($_.Error)" }

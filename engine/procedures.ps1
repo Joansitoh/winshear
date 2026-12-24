@@ -244,8 +244,9 @@ $script:Procedures = @{
         }
         Test = {
             param($x, $s)
-            if ($s.mode -ne 'Normal' -and $s.live -ne $x.want) { return 'absent' }   # another antivirus is in charge
-            if ((& $RegistryType.Test (New-RegAction $x.path $x.name 'DWord' $x.value) $s) -eq 'on' -and $s.live -eq $x.want) { 'on' } else { 'off' }
+            $set = (& $RegistryType.Test (New-RegAction $x.path $x.name 'DWord' $x.value) $s) -eq 'on'
+            if (-not $set -and $s.mode -ne 'Normal') { return 'absent' }   # Defender is not the antivirus in charge
+            if ($set -and $s.live -eq $x.want) { 'on' } else { 'off' }
         }
         Set  = {
             param($x, $s, $sid)

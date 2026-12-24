@@ -105,14 +105,16 @@
           "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\WMI\\Autologger\\AutoLogger-Diagtrack-Listener",
           "name": "Start",
           "kind": "DWord",
-          "value": 0
+          "value": 0,
+          "needsKey": true
         },
         {
           "type": "registry",
           "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\WMI\\Autologger\\Diagtrack-Listener",
           "name": "Start",
           "kind": "DWord",
-          "value": 0
+          "value": 0,
+          "needsKey": true
         }
       ],
       "evidence": {
@@ -326,7 +328,8 @@
           "path": "HKLM\\SYSTEM\\CurrentControlSet\\Control\\WMI\\Autologger\\SQMLogger",
           "name": "Start",
           "kind": "DWord",
-          "value": 0
+          "value": 0,
+          "needsKey": true
         },
         {
           "type": "task",

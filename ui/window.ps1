@@ -13,7 +13,7 @@ $readOnly = [bool]$env:WINSHEAR_NO_APPLY
 $self = $PSCommandPath
 $engine = Join-Path (Split-Path $PSScriptRoot) 'engine\winshear.psm1'
 Import-Module $engine
-$pc = Get-WinshearContext
+$pc = Get-WinshearContext 3>&1 | ForEach-Object { if ($_ -is [Management.Automation.WarningRecord]) { $pcWarning = $_.Message } else { $_ } }
 
 if (-not ('WinshearUi.Row' -as [type])) {
     Add-Type -ReferencedAssemblies System, PresentationCore, WindowsBase -TypeDefinition @'
@@ -49,8 +49,7 @@ namespace WinshearUi {
 
 # ---------- texts ----------
 
-$texts = [IO.File]::ReadAllText("$PSScriptRoot\strings.json") | ConvertFrom-Json
-$appName = [string]$texts.app
+. "$PSScriptRoot\messages.ps1"   # $texts, $appName, Get-Reason
 $words = @{}
 
 function Get-Text([string]$key) {
@@ -58,11 +57,6 @@ function Get-Text([string]$key) {
     if ($args.Count) { $t -f $args } else { $t }
 }
 function Get-Count([string]$key, [int]$n) { Get-Text "$key.$(if ($n -eq 1) { 'one' } else { 'many' })" $n }
-function Get-Reason([string]$text) {
-    # What the engine says, in the person's words. Windows' own errors already come in its language.
-    foreach ($m in $texts.engine) { if ($text -match $m.match) { $link = [string]$Matches[1]; return $m.$Lang.Replace('{app}', $appName).Replace('$1', $link) } }
-    $text
-}
 function ConvertTo-Plain([string]$s) { ($s.Normalize([Text.NormalizationForm]::FormD) -replace '\p{Mn}').ToLowerInvariant() }
 # Rows go to WPF in typed arrays: inside PowerShell's own wrapper they would not report their changes.
 function New-Row([hashtable]$with) { $r = New-Object WinshearUi.Row; foreach ($k in $with.Keys) { $r.$k = $with[$k] }; $r }
@@ -170,7 +164,7 @@ function New-Dialog([string]$title, [string[]]$paragraphs, [string]$yes, [string
     $w
 }
 function Show-Dialog([string]$title, [string[]]$paragraphs, [string]$yes, [string]$no) {
-    if ($Capture) { return $true }
+    if ($Capture) { $script:asked += $title; return $true }
     $w = New-Dialog $title $paragraphs $yes $no
     if ($window.IsVisible) { $w.Owner = $window; $w.WindowStartupLocation = 'CenterOwner' } else { $w.WindowStartupLocation = 'CenterScreen' }
     $w.add_SourceInitialized({ param($s) Set-TitleBar $s })
@@ -207,9 +201,10 @@ $work = {
                 Send @{ t = 'finished'; verb = 'apply'; results = $r; warnings = @($w | ForEach-Object { "$_" }) }
             }
             'undo' {
-                $r = @(Invoke-WinshearUndo -Only $arg.only -Run $arg.run -Force:([bool]$arg.force) -OnProgress {
-                    param($n, $of, $res) $global:queue.Enqueue([pscustomobject]@{ t = 'step'; verb = 'undo'; n = $n; of = $of; id = $res.Entry; res = $res }) })
-                Send @{ t = 'finished'; verb = 'undo'; results = $r; warnings = @() }
+                $all = @(Invoke-WinshearUndo -Only $arg.only -Run $arg.run -Force:([bool]$arg.force) -OnProgress {
+                    param($n, $of, $res) $global:queue.Enqueue([pscustomobject]@{ t = 'step'; verb = 'undo'; n = $n; of = $of; id = $res.Entry; res = $res }) } 3>&1)
+                $w, $r = $all.Where({ $_ -is [Management.Automation.WarningRecord] }, 'Split')
+                Send @{ t = 'finished'; verb = 'undo'; results = @($r); warnings = @($w | ForEach-Object { $_.Message }) }
             }
         }
     } catch { Send @{ t = 'error'; verb = $verb; text = $_.Exception.Message } }
@@ -316,7 +311,8 @@ function Set-Tick($r, [bool]$on) {
 
 function Save-Selection([string]$file) { [IO.File]::WriteAllText($file, (ConvertTo-Json -InputObject @($rows | Where-Object { $_.Checked } | ForEach-Object { $_.Id }))) }
 function Open-Selection([string]$file) {
-    try { $ids = @([IO.File]::ReadAllText($file) | ConvertFrom-Json | ForEach-Object { $_ }); if (@($ids | Where-Object { $_ -isnot [string] }).Count) { throw 'not a list of ids' } }
+    # Exact ids only, like the engine: a * in a file ticks nothing.
+    try { $ids = @([IO.File]::ReadAllText($file) | ConvertFrom-Json | ForEach-Object { $_ } | Select-Object -Unique); if (@($ids | Where-Object { $_ -isnot [string] }).Count) { throw 'not a list of ids' } }
     catch { [void](Show-Dialog (Get-Text 'error') @((Get-Text 'load.bad')) (Get-Text 'ok')); return }
     foreach ($b in $ui.Presets.Children) { $b.IsChecked = $false }
     foreach ($r in $rows) { $r.Checked = $false }
@@ -439,6 +435,7 @@ function Set-Language([string]$to) {
     foreach ($p in $texts.$to.PSObject.Properties) { $t = ([string]$p.Value).Replace('{app}', $appName); $script:words[$p.Name] = $t; $window.Resources["s.$($p.Name)"] = $t }
     $window.Resources['s.app'] = $appName; $window.Language = [Windows.Markup.XmlLanguage]::GetLanguage($to)
     $ui.NoticeText.Text = Get-Text $(if ($readOnly) { 'notice.readonly' } else { 'notice.user' })
+    if ($pcWarning) { $ui.NoticeText.Text = "$(Get-Reason $pcWarning) $(if ($readOnly -or -not $pc.Elevated) { $ui.NoticeText.Text })".Trim() }
     $i = 0
     foreach ($b in $ui.Presets.Children) {
         $l = $levels[$i++]; $kept = 16 - $texts.presets.$l
@@ -492,14 +489,14 @@ function Restart-Elevated {
 
 # ---------- applying, undoing, results ----------
 
-$running = $null; $results = $null; $restart = 'none'; $force = @()
+$running = $null; $results = $null; $restart = 'none'; $force = @(); $forget = @(); $forced = $false
 
 function Start-Run([string]$verb) {
     # shows the page; the caller starts the work
-    $script:running = $verb; $script:restart = 'none'; $script:force = @()
+    $script:running = $verb; $script:restart = 'none'; $script:force = @(); $script:forget = @()
     $script:results = New-Object 'Collections.ObjectModel.ObservableCollection[WinshearUi.Row]'; $ui.RunList.ItemsSource = $results
     $ui.HeadRun.Text = Get-Text "run.$verb"; $ui.RunText.Text = Get-Text 'run.prepare'; $ui.RunBar.Value = 0; $ui.RunBar.Visibility = 'Visible'
-    foreach ($b in 'Restart', 'Done', 'GoUndo', 'Force') { $ui[$b].Visibility = 'Collapsed' }; $ui.WaitText.Visibility = 'Visible'
+    foreach ($b in 'Restart', 'Manual', 'Done', 'GoUndo', 'Force') { $ui[$b].Visibility = 'Collapsed' }; $ui.WaitText.Visibility = 'Visible'
     $ui.Nav.IsEnabled = $false; $ui.Language.IsEnabled = $false
     Show-Page 'Run' -Focus
 }
@@ -508,17 +505,23 @@ function Start-Run([string]$verb) {
 $looks = @{
     applied = 'res.done', 'good', 0xE73E; partial = 'res.failed', 'warn', 0xE7BA; failed = 'res.failed', 'bad', 0xE711; already = 'res.same', 'dim', 0xE73E; absent = 'res.same', 'dim', 0xE738; unsupported = 'res.same', 'dim', 0xE738
     restored = 'res.restored', 'good', 0xE73E; same = 'res.same', 'dim', 0xE73E; changed = 'res.changed', 'warn', 0xE72E
+    manual = 'res.manual', 'warn', 0xE77B; dropped = 'res.dropped', 'dim', 0xE77B
+}
+function New-Line([string]$text, [string]$what) {
+    # Links become buttons under the text; one that ends the text is not said twice.
+    $link = 'https://[^\s"]*[^\s".,;:)]'
+    New-Row @{ Title = $text -replace "\s*$link$"; Desc = $what; About = $text; Links = [string[]]@([regex]::Matches($text, $link) | ForEach-Object { $_.Value }) }
 }
 function ConvertTo-ResultRow($res, [string]$verb) {
     if ($verb -eq 'apply') { $id = $res.Id; $status = $res.Status; $problems = @($res.Details | Where-Object { $_.Error }) }
-    else { $id = $res.Entry; $status = switch ($res.Status) { 'already' { 'same' } 'changed-since' { 'changed' } default { $_ } }; $problems = @($res | Where-Object { $_.Error }) }
+    else { $id = $res.Entry; $status = switch ($res.Status) { 'already' { 'same' } 'changed-since' { 'changed' } 'manual' { if ($forced) { 'dropped' } else { 'manual' } } default { $_ } }; $problems = @($res | Where-Object { $_.Error }) }
     $l = $looks[$status]; $r = $rowById[$id]
     $row = New-Row @{ Id = $id; Title = $(if ($r) { $r.Title } else { $id }); State = $status; StateText = Get-Text "r.$status"; Level = $l[0]; Tone = $l[1]; Icon = [string][char]$l[2] }
     $row.Lines = @(
-        foreach ($p in $problems) { New-Row @{ Title = Get-Reason $p.Error; Desc = Get-ActionText $p.Action } }
-        foreach ($n in @($res.Notes | Where-Object { $_ } | ForEach-Object { Get-Reason $_ } | Select-Object -Unique)) { New-Row @{ Title = $n } }
+        foreach ($p in $problems) { New-Line (Get-Reason $p.Error) (Get-ActionText $p.Action) }
+        foreach ($n in @($res.Notes | Where-Object { $_ } | ForEach-Object { Get-Reason $_ } | Select-Object -Unique)) { New-Line $n }
     )
-    $row.About = (@($row.Title, $row.StateText) + @($row.Lines | ForEach-Object { $_.Title })) -join '. '
+    $row.About = (@($row.Title, $row.StateText) + @($row.Lines | ForEach-Object { $_.About })) -join '. '
     $row
 }
 
@@ -533,25 +536,28 @@ function Show-Finished($m) {
     $all = @($m.results | Where-Object { $_ } | ForEach-Object { ConvertTo-ResultRow $_ $m.verb })
     if ($m.verb -eq 'undo') {
         # The engine answers per setting; a person thinks per change. The worst thing that happened to it counts.
-        $rank = 'failed', 'changed', 'restored', 'same'
+        $rank = 'failed', 'manual', 'dropped', 'changed', 'restored', 'same'
         $all = @($all | Group-Object Id | ForEach-Object { $g = @($_.Group | Sort-Object { $rank.IndexOf($_.State) }); $g[0].Lines = @($g | ForEach-Object { $_.Lines }); $g[0] })
         $script:force = @($m.results | Where-Object { $_.Status -eq 'changed-since' } | ForEach-Object { $_.Entry } | Select-Object -Unique)
+        # The engine closes these with -Force, which would also overwrite what something else changed: such an entry only gets the other button.
+        if (-not $forced) { $script:forget = @($m.results | Where-Object { $_.Status -eq 'manual' -and $_.Entry -notin $force } | ForEach-Object { $_.Entry } | Select-Object -Unique) }
         $values = @($m.results | Where-Object { $_.Status -eq 'restored' -and $rowById[$_.Entry] } | ForEach-Object { $rowById[$_.Entry].Data.restart })
     } else { $values = @($m.results | ForEach-Object { $_.Restart }) }
     if ($m.verb -eq 'apply') { foreach ($b in $ui.Presets.Children) { $b.IsChecked = $false } }   # the next round starts clean
-    $order = 'res.failed', 'res.changed', 'res.done', 'res.restored', 'res.same'
+    $order = 'res.failed', 'res.manual', 'res.changed', 'res.done', 'res.restored', 'res.dropped', 'res.same'
     $all = @($all | Sort-Object { $order.IndexOf($_.Level) }, Title); $last = ''; $n = @{}
     foreach ($r in $all) {
         $n[$r.Level]++
-        if ($r.Level -ne $last) { $last = $r.Level; $r.Header = Get-Text $last; if ($last -in 'res.failed', 'res.changed') { $r.HeaderNote = Get-Text "$last.note" } }
+        if ($r.Level -ne $last) { $last = $r.Level; $r.Header = Get-Text $last; if ($last -in 'res.failed', 'res.manual', 'res.changed', 'res.dropped') { $r.HeaderNote = Get-Text "$last.note" } }
     }
-    Complete-Run $(if ($n['res.failed']) { 'end.bad' } elseif ($n['res.changed']) { 'end.left' } elseif ($n['res.done'] + $n['res.restored']) { 'end.ok' } else { 'end.none' })
+    Complete-Run $(if ($n['res.failed']) { 'end.bad' } elseif ($n['res.manual']) { 'end.manual' } elseif ($n['res.changed']) { 'end.left' } elseif ($n['res.done'] + $n['res.restored'] + $n['res.dropped']) { 'end.ok' } else { 'end.none' })
     $sum = @(foreach ($g in $order) { if ($n[$g]) { Get-Text $g.Replace('res.', 'sum.') $n[$g] } }) -join '. '
-    $ui.RunText.Text = "$sum$(if ($sum) { '.' })$(if ($m.warnings) { " $(Get-Text 'sum.point')" })"
+    $ui.RunText.Text = "$sum$(if ($sum) { '.' })$($m.warnings | ForEach-Object { " $(Get-Reason $_)" })"
     Set-Rows $ui.RunList $all
     $script:restart = Get-Restart $values
     if ($restart -ne 'none') { $ui.Restart.Visibility = 'Visible'; $ui.RestartText.Text = Get-Text "restart.$restart"; $ui.RestartNow.Content = Get-Text $(if ($restart -eq 'reboot') { 'restart.now' } else { 'signout.now' }) }
     if ($force) { $ui.Force.Visibility = 'Visible'; $ui.Force.Content = Get-Count 'force' $force.Count }
+    if ($forget) { $ui.Manual.Visibility = 'Visible'; $ui.ManualText.Text = Get-Count 'manual' $forget.Count }
     # What was done is no longer pending; look again at everything that was touched.
     $ids = @($all | Where-Object { $rowById[$_.Id] } | ForEach-Object { if ($_.Level -in 'res.done', 'res.restored') { $rowById[$_.Id].Checked = $false }; $_.Id })
     if ($ids -and -not $Capture) { $script:scanTotal = $ids.Count; $script:scanned = 0; Start-Work 'scan' $ids }
@@ -559,11 +565,12 @@ function Show-Finished($m) {
 function Complete-Run([string]$title) {
     $script:running = $null
     $ui.HeadRun.Text = Get-Text $title; $ui.RunBar.Visibility = 'Collapsed'; $ui.WaitText.Visibility = 'Collapsed'
-    $ui.Done.Visibility = 'Visible'; $ui.GoUndo.Visibility = 'Visible'
+    $ui.Done.Visibility = 'Visible'; Show-GoUndo
     $ui.Nav.IsEnabled = $true; $ui.Language.IsEnabled = $true
     [void]$ui.HeadRun.Focus()   # screen readers say the outcome
 }
 
+function Show-GoUndo { $ui.GoUndo.Visibility = if ($history -and -not $running) { 'Visible' } else { 'Collapsed' } }   # clean-ups leave nothing there
 function Show-History {
     $culture = [Globalization.CultureInfo]::GetCultureInfo($Lang); $i = 0
     $items = @(foreach ($h in $history) {
@@ -575,11 +582,12 @@ function Show-History {
     Set-Rows $ui.UndoList $items
     $ui.UndoAll.Visibility = if ($items) { 'Visible' } else { 'Collapsed' }
     $ui.UndoText.Text = Get-Text $(if ($items) { 'undo.text' } else { 'undo.empty' })
+    Show-GoUndo
 }
 function Start-Undo([string]$title, [string[]]$text, [hashtable]$what, [string]$yes) {
     if ($readOnly) { [void](Show-Dialog $title @((Get-Text 'notice.readonly')) (Get-Text 'ok')) }
     elseif (-not $pc.Elevated) { if (Show-Dialog $title @((Get-Text 'notice.user')) (Get-Text 'elevate') (Get-Text 'cancel')) { Restart-Elevated } }
-    elseif (Show-Dialog $title $text $yes (Get-Text 'cancel')) { Start-Run 'undo'; Start-Work 'undo' $what }
+    elseif (Show-Dialog $title $text $yes (Get-Text 'cancel')) { $script:forced = [bool]$what.force; Start-Run 'undo'; Start-Work 'undo' $what }
 }
 function Get-UndoText($row) {
     $later = @($history | Where-Object { $_.Run -gt $row.Id })
@@ -613,9 +621,9 @@ $onKey = {
     if ($e.OriginalSource -isnot [Windows.Controls.ListBoxItem]) { return }
     $d = $e.OriginalSource.DataContext
     if ($e.Key -eq 'Space' -and $list -ne $ui.UndoList) { Set-Tick $d (-not $d.Checked); $e.Handled = $true }
-    elseif ($e.Key -eq 'Return') { Switch-Row $d; $e.Handled = $true }
+    elseif ($e.Key -eq 'Return' -and $list -ne $ui.RunList) { Switch-Row $d; $e.Handled = $true }
 }
-foreach ($l in $ui.List, $ui.ReviewList, $ui.UndoList) {
+foreach ($l in $ui.List, $ui.ReviewList, $ui.UndoList, $ui.RunList) {
     $l.AddHandler([Windows.Controls.Primitives.ButtonBase]::ClickEvent, $onClick)
     $l.add_PreviewKeyDown($onKey)
     # The row being used is the current one, so Tab stays inside it.
@@ -636,7 +644,8 @@ $ui.Apply.add_Click({
 })
 $ui.Done.add_Click({ Select-Menu 'start'; Show-Page 'Start' -Focus })
 $ui.GoUndo.add_Click({ Select-Menu 'undo'; Show-Page 'Undo' -Focus })
-$ui.Force.add_Click({ Start-Undo (Get-Text 'force.title') @((Get-Text 'force.text')) @{ only = $force; force = $true } (Get-Count 'force' $force.Count) })
+$ui.Force.add_Click({ Start-Undo (Get-Text 'force.title') @((Get-Text 'force.text'), $(if ($results | Where-Object { $_.State -eq 'manual' -and $_.Id -in $force }) { Get-Text 'force.manual' })) @{ only = $force; force = $true } (Get-Count 'force' $force.Count) })
+$ui.Forget.add_Click({ Start-Undo (Get-Text 'forget.title') @((Get-Text 'forget.text')) @{ only = $forget; force = $true } (Get-Text 'forget') })
 $ui.UndoAll.add_Click({ Start-Undo (Get-Text 'undo.askAll') @((Get-Text 'undo.askAll.text')) @{} (Get-Text 'undo.yes') })
 $ui.RestartNow.add_Click({
     $what = if ($restart -eq 'reboot') { 'restart' } else { 'signout' }
