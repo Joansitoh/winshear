@@ -1,5 +1,5 @@
 {
- "extreme": {
+ "extreme 26100": {
   "build": "26100.10251",
   "edition": "Enterprise",
   "targets": 538,
@@ -1013,7 +1013,7 @@
    ]
   }
  },
- "optional": {
+ "optional 26100": {
   "build": "26100.10251",
   "edition": "Enterprise",
   "targets": 368,
