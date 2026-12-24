@@ -1,4 +1,4 @@
-# Procedures that can run in the sandbox: apply, verify, undo. Sandbox only, -As User.
+﻿# Procedures that can run in the sandbox: apply, verify, undo. Sandbox only, -As User.
 $ErrorActionPreference = 'Stop'
 if (-not (Test-Path 'C:\repo') -or $env:WINSHEAR_NO_APPLY) { 'Refusing: this only runs inside the sandbox.'; exit 99 }
 Import-Module C:\repo\engine\winshear.psm1
@@ -10,7 +10,9 @@ $cases = @(
     @('feature', @{ type = 'feature'; name = 'WorkFolders-Client'; state = 'disabled' }), @('feature-on', @{ type = 'feature'; name = 'TelnetClient'; state = 'enabled' }),
     @('capability', @{ type = 'capability'; name = 'App.StepsRecorder' }), @('program', @{ type = 'procedure'; name = 'uninstall-program'; args = [pscustomobject]@{ displayName = 'No Such Program' } })
 )
+$dism = $true; try { [void](Get-WindowsOptionalFeature -Online -FeatureName TelnetClient) } catch { $dism = $false; "skip  features and capabilities: Windows component servicing does not work in this sandbox (needs the full VM)" }
 foreach ($c in $cases) {
+    if (-not $dism -and $c[1].type -in 'feature', 'capability') { continue }
     $e = Act $c[0] $c[1]; $w = [Diagnostics.Stopwatch]::StartNew()
     $a = (Get-WinshearStatus $e); $r = Invoke-WinshearApply $e; $b = (Get-WinshearStatus $e); $u = @(Invoke-WinshearUndo); $z = (Get-WinshearStatus $e)
     $ok = $a.Status -in 'applied', 'absent' -or ($r.Status -eq 'applied' -and $b.Status -in 'applied', 'absent' -and $u[0].Status -eq 'restored' -and $z.Status -eq $a.Status)

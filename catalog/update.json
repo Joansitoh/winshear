@@ -860,7 +860,7 @@
         "en": "Windows sets aside several GB so updates always fit. This releases them.",
         "es": "Windows aparta varios GB para que las actualizaciones siempre quepan. Esto los libera."
       },
-      "level": "optional",
+      "level": "extreme",
       "risk": "medium",
       "security": false,
       "undo": "full",

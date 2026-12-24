@@ -356,7 +356,9 @@ function Set-TaskEnabled([string]$path, [string]$name, [bool]$enabled) {
     $t = (Get-TaskFolder $path).GetTask($name)
     try { $t.Enabled = $enabled } catch {
         if (-not (Test-Denied $_)) { throw }
-        Invoke-AsSystem "$env:SystemRoot\System32\schtasks.exe" "/Change /TN `"$path$name`" $(if ($enabled) { '/ENABLE' } else { '/DISABLE' })"
+        # schtasks reports an error for tasks with internal triggers although it does the change, so the task itself is asked.
+        $e = $null; try { Invoke-AsSystem "$env:SystemRoot\System32\schtasks.exe" "/Change /TN `"$path$name`" $(if ($enabled) { '/ENABLE' } else { '/DISABLE' })" } catch { $e = $_ }
+        if ((Get-TaskFolder $path).GetTask($name).Enabled -ne $enabled) { throw $(if ($e) { $e } else { 'Windows did not accept the change' }) }
     }
 }
 
@@ -378,7 +380,7 @@ $TaskType = @{
         $names = @(if ($f) { foreach ($t in $f.GetTasks(1)) { $t.Name } })
         foreach ($i in $s.core.items) {
             if (-not $i.enabled) { continue }
-            if ($i.name -in $names) { Set-TaskEnabled $a.path $i.name $true } else { Add-Note "$($i.name): the task no longer exists" }
+            if ($i.name -in $names) { try { Set-TaskEnabled $a.path $i.name $true } catch { Add-Note "$($i.name): $($_.Exception.Message)" } } else { Add-Note "$($i.name): the task no longer exists" }
         }
     }
     # Back when every task that was enabled and still exists is enabled again.
@@ -397,7 +399,7 @@ function Get-AppxCache {
     if (-not $script:Cache.Appx) {
         $all = (Get-WinshearContext).Elevated
         $script:Cache.Appx = @(Get-AppxPackage -AllUsers:$all | Where-Object { -not $_.IsFramework -and -not $_.IsResourcePackage } | ForEach-Object {
-            $users = if ($all) { @($_.PackageUserInformation | Where-Object { [string]$_.InstallState -eq 'Installed' } | ForEach-Object { $_.UserSecurityId.Sid }) } else { @((Get-WinshearContext).UserSid) }
+            $users = if ($all) { @($_.PackageUserInformation | Where-Object { [string]$_.InstallState -eq 'Installed' -and $_.UserSecurityId.Sid -ne 'S-1-5-18' } | ForEach-Object { $_.UserSecurityId.Sid }) } else { @((Get-WinshearContext).UserSid) }
             [pscustomobject]@{ Name = $_.Name; Full = $_.PackageFullName; Family = $_.PackageFamilyName; Location = $_.InstallLocation; Users = $users; Kept = [bool]$_.NonRemovable }
         })
         $script:Cache.Prov = @(if ($all) { Get-AppxProvisionedPackage -Online | ForEach-Object { [pscustomobject]@{ Name = $_.DisplayName; Full = $_.PackageName } } })

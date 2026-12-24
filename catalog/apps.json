@@ -362,7 +362,7 @@
         "en": "Removes the Spotify app. The web player keeps working.",
         "es": "Quita la app de Spotify. El reproductor web sigue funcionando."
       },
-      "level": "strong",
+      "level": "optional",
       "risk": "medium",
       "security": false,
       "undo": "partial",
@@ -400,7 +400,7 @@
         "en": "Removes the WhatsApp desktop app.",
         "es": "Quita la app de WhatsApp para escritorio."
       },
-      "level": "strong",
+      "level": "optional",
       "risk": "medium",
       "security": false,
       "undo": "partial",
@@ -747,7 +747,7 @@
         "en": "Removes HP's printer and scanner app.",
         "es": "Quita la app de HP para impresoras y escáneres."
       },
-      "level": "strong",
+      "level": "optional",
       "risk": "medium",
       "security": false,
       "undo": "partial",

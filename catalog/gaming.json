@@ -350,7 +350,7 @@
         "en": "Stops Windows preloading the programs you use most. No frame-rate gain has been shown; Microsoft only lists it for dedicated real-time devices.",
         "es": "Windows deja de precargar los programas que más usas. No está demostrado que mejore los FPS; Microsoft solo lo propone para equipos dedicados de tiempo real."
       },
-      "level": "optional",
+      "level": "extreme",
       "risk": "medium",
       "security": false,
       "undo": "full",

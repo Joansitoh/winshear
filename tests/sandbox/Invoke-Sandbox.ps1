@@ -17,7 +17,7 @@ $ErrorActionPreference = 'Stop'
 $repo = (Resolve-Path "$PSScriptRoot\..\..").Path
 if (-not $OutDir) { $OutDir = Join-Path $repo "out\$(Get-Date -f yyyyMMdd-HHmmss)-$PID" }
 $OutDir = (New-Item -ItemType Directory -Force $OutDir).FullName
-$jobs = @($Script | ForEach-Object {
+$jobs = @($Script -split ',' | ForEach-Object {   # "pwsh -File" hands over a,b as one text
     $rel = [IO.Path]::GetRelativePath($repo, (Resolve-Path $_).Path)
     if ($rel.StartsWith('..') -or [IO.Path]::IsPathRooted($rel)) { throw "$_ is outside the repo" }
     [pscustomobject]@{ Rel = $rel; Name = $rel -replace '[\\/ ]', '_'; Proc = $null }

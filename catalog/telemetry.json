@@ -48,7 +48,7 @@
         "en": "Blocks the OneSettings service, which changes diagnostic and component behaviour remotely. It uploads nothing by itself.",
         "es": "Bloquea el servicio OneSettings, que cambia a distancia el comportamiento del diagnóstico y de otros componentes. Por sí mismo no envía nada."
       },
-      "level": "optional",
+      "level": "extreme",
       "risk": "medium",
       "security": false,
       "undo": "full",

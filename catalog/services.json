@@ -550,7 +550,7 @@
         "en": "Disables the services that find other devices on your network and make this PC visible to them.",
         "es": "Desactiva los servicios que buscan otros equipos de tu red y hacen visible el tuyo."
       },
-      "level": "optional",
+      "level": "extreme",
       "risk": "medium",
       "security": false,
       "undo": "full",
@@ -1829,6 +1829,40 @@
         "note": "Listed in Microsoft's VDI guide as the mobile broadband account metadata parser.",
         "refs": [
           "https://learn.microsoft.com/en-us/windows-server/remote/remote-desktop-services/rds-vdi-recommendations-2004"
+        ]
+      }
+    },
+    {
+      "id": "services.search-index",
+      "title": {
+        "en": "Turn off search indexing",
+        "es": "Desactivar la indexación de búsqueda"
+      },
+      "desc": {
+        "en": "Disables the Windows Search service, so no process reads your files in the background to build an index.",
+        "es": "Desactiva el servicio Windows Search: ningún proceso lee tus archivos en segundo plano para crear un índice."
+      },
+      "level": "optional",
+      "risk": "high",
+      "security": false,
+      "undo": "full",
+      "breaks": {
+        "en": "Searching files and mail (classic Outlook) becomes slow or incomplete, and search in Start may find less. After undoing it, the index takes hours to rebuild.",
+        "es": "Buscar archivos y correos (Outlook clásico) va lento o incompleto, y la búsqueda de Inicio puede encontrar menos. Si lo deshaces, el índice tarda horas en rehacerse."
+      },
+      "restart": "reboot",
+      "actions": [
+        {
+          "type": "service",
+          "name": "WSearch",
+          "startup": "Disabled"
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "The Windows Server 2016 service guide describes WSearch as the service that indexes content for files, e-mail and other content. The effect on Start search on Windows 11 was not measured by us.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows-server/security/windows-services/security-guidelines-for-disabling-system-services-in-windows-server"
         ]
       }
     }

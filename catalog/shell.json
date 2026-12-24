@@ -3919,7 +3919,6 @@
     },
     {
       "targets": [
-        "service|WSearch",
         "reg|HKLM\\*\\Windows Search|DisableSearch",
         "reg|HKLM\\*\\Services\\WSearch|*"
       ],

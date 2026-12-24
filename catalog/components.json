@@ -1,0 +1,2234 @@
+{
+  "area": "components",
+  "title": {
+    "en": "Windows components and disk space",
+    "es": "Componentes de Windows y espacio en disco"
+  },
+  "entries": [
+    {
+      "id": "components.steps-recorder",
+      "title": {
+        "en": "Remove Steps Recorder",
+        "es": "Quitar Grabación de acciones de usuario"
+      },
+      "desc": {
+        "en": "Removes the old tool that recorded your clicks step by step. Microsoft has retired it.",
+        "es": "Quita la vieja herramienta que grababa tus clics paso a paso. Microsoft ya la ha retirado."
+      },
+      "level": "balanced",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "undoNote": {
+        "en": "Undo downloads it again from Windows Update, so it needs internet.",
+        "es": "Al deshacerlo se vuelve a descargar de Windows Update, así que hace falta internet."
+      },
+      "breaks": {
+        "en": "psr.exe no longer opens. The Snipping Tool can record the screen instead.",
+        "es": "psr.exe deja de abrirse. Puedes grabar la pantalla con Recortes."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "capability",
+          "name": "App.StepsRecorder"
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Deprecated since November 2023; 1.25 MB. A failure with 0x800F0831 means the component store needs repair, not that the name is wrong.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/whats-new/deprecated-features",
+          "https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/features-on-demand-non-language-fod?view=windows-11"
+        ]
+      }
+    },
+    {
+      "id": "components.wordpad",
+      "title": {
+        "en": "Remove WordPad",
+        "es": "Quitar WordPad"
+      },
+      "desc": {
+        "en": "Removes the old text editor. Windows 11 24H2 and later no longer have it.",
+        "es": "Quita el antiguo editor de texto. Windows 11 24H2 y posteriores ya no lo traen."
+      },
+      "level": "strong",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "undoNote": {
+        "en": "Undo downloads it again from Windows Update, so it needs internet.",
+        "es": "Al deshacerlo se vuelve a descargar de Windows Update, así que hace falta internet."
+      },
+      "breaks": {
+        "en": ".rtf files need another program, such as Word or LibreOffice.",
+        "es": "Los archivos .rtf necesitarán otro programa, como Word o LibreOffice."
+      },
+      "builds": {
+        "max": 22631
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "capability",
+          "name": "Microsoft.Windows.WordPad"
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Removed from Windows in 24H2, so this only does something on older versions.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/whats-new/removed-features",
+          "https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/features-on-demand-non-language-fod?view=windows-11"
+        ]
+      }
+    },
+    {
+      "id": "components.math-recognizer",
+      "title": {
+        "en": "Remove the maths handwriting panel",
+        "es": "Quitar el panel de entrada matemática"
+      },
+      "desc": {
+        "en": "Removes the panel that turns handwritten formulas into text (about 32 MB).",
+        "es": "Quita el panel que convierte fórmulas escritas a mano en texto (unos 32 MB)."
+      },
+      "level": "strong",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "undoNote": {
+        "en": "Undo downloads it again from Windows Update, so it needs internet.",
+        "es": "Al deshacerlo se vuelve a descargar de Windows Update, así que hace falta internet."
+      },
+      "breaks": {
+        "en": "The Math Input Panel no longer opens.",
+        "es": "El Panel de entrada matemática deja de abrirse."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "capability",
+          "name": "MathRecognizer"
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Preinstalled optional component, 32 MB.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/features-on-demand-non-language-fod?view=windows-11"
+        ]
+      }
+    },
+    {
+      "id": "components.fax-scan",
+      "title": {
+        "en": "Remove Windows Fax and Scan",
+        "es": "Quitar Fax y Escáner de Windows"
+      },
+      "desc": {
+        "en": "Removes the old fax and scanning program. New installs no longer include it.",
+        "es": "Quita el antiguo programa de fax y escáner. Las instalaciones nuevas ya no lo incluyen."
+      },
+      "level": "strong",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "undoNote": {
+        "en": "Undo downloads it again from Windows Update, so it needs internet.",
+        "es": "Al deshacerlo se vuelve a descargar de Windows Update, así que hace falta internet."
+      },
+      "breaks": {
+        "en": "No faxing, and no scanning from this program. Other scanning apps still work.",
+        "es": "Sin fax ni escaneo desde este programa. Las demás apps para escanear siguen funcionando."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "capability",
+          "name": "Print.Fax.Scan"
+        },
+        {
+          "type": "feature",
+          "name": "FaxServicesClientPackage",
+          "state": "disabled"
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Not preinstalled after 22H2. FaxServicesClientPackage is the older name of the same component.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/features-on-demand-non-language-fod?view=windows-11"
+        ]
+      }
+    },
+    {
+      "id": "components.powershell-ise",
+      "title": {
+        "en": "Remove PowerShell ISE",
+        "es": "Quitar PowerShell ISE"
+      },
+      "desc": {
+        "en": "Removes the old PowerShell script editor. PowerShell itself stays.",
+        "es": "Quita el antiguo editor de scripts de PowerShell. PowerShell no se toca."
+      },
+      "level": "strong",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "undoNote": {
+        "en": "Undo downloads it again from Windows Update, so it needs internet.",
+        "es": "Al deshacerlo se vuelve a descargar de Windows Update, así que hace falta internet."
+      },
+      "breaks": {
+        "en": "powershell_ise.exe no longer opens. Use VS Code instead.",
+        "es": "powershell_ise.exe deja de abrirse. Puedes usar VS Code."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "capability",
+          "name": "Microsoft.Windows.PowerShell.ISE"
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Separate 3.58 MB component; PowerShell does not depend on it.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/features-on-demand-non-language-fod?view=windows-11"
+        ]
+      }
+    },
+    {
+      "id": "components.onesync",
+      "title": {
+        "en": "Remove the old Mail, Calendar and People sync",
+        "es": "Quitar la sincronización antigua de Correo, Calendario y Contactos"
+      },
+      "desc": {
+        "en": "Removes the background part that kept the retired Mail, Calendar and People apps up to date.",
+        "es": "Quita la parte en segundo plano que mantenía al día las apps retiradas de Correo, Calendario y Contactos."
+      },
+      "level": "strong",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "undoNote": {
+        "en": "Undo downloads it again from Windows Update, so it needs internet.",
+        "es": "Al deshacerlo se vuelve a descargar de Windows Update, así que hace falta internet."
+      },
+      "breaks": {
+        "en": "The old Mail, Calendar and People apps stop syncing.",
+        "es": "Las antiguas apps Correo, Calendario y Contactos dejan de sincronizar."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "capability",
+          "name": "OneCoreUAP.OneSync"
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Exchange ActiveSync engine for Mail, People and Calendar, 12.83 MB, no longer developed since 1809.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/features-on-demand-non-language-fod?view=windows-11",
+          "https://learn.microsoft.com/en-us/windows/whats-new/deprecated-features"
+        ]
+      }
+    },
+    {
+      "id": "components.internet-explorer",
+      "title": {
+        "en": "Remove Internet Explorer leftovers",
+        "es": "Quitar los restos de Internet Explorer"
+      },
+      "desc": {
+        "en": "Removes the part of Internet Explorer that Edge still uses to open very old websites.",
+        "es": "Quita la parte de Internet Explorer que Edge aún usa para abrir webs muy antiguas."
+      },
+      "level": "strong",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "undoNote": {
+        "en": "Undo downloads it again from Windows Update, so it needs internet.",
+        "es": "Al deshacerlo se vuelve a descargar de Windows Update, así que hace falta internet."
+      },
+      "breaks": {
+        "en": "Edge can no longer open sites in Internet Explorer mode. Some company or government sites need it.",
+        "es": "Edge ya no podrá abrir webs en modo Internet Explorer. Algunas webs de empresas o de la administración lo necesitan."
+      },
+      "restart": "reboot",
+      "actions": [
+        {
+          "type": "capability",
+          "name": "Browser.InternetExplorer"
+        },
+        {
+          "type": "feature",
+          "name": "Internet-Explorer-Optional-amd64",
+          "state": "disabled"
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Microsoft lists \"Internet Explorer 11 enabled in Windows Features\" as a requirement of IE mode in Edge.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/deployedge/edge-ie-mode",
+          "https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/features-on-demand-non-language-fod?view=windows-11"
+        ]
+      }
+    },
+    {
+      "id": "components.legacy-media-player",
+      "title": {
+        "en": "Remove the old Windows Media Player",
+        "es": "Quitar el antiguo Reproductor de Windows Media"
+      },
+      "desc": {
+        "en": "Removes the classic player. The new Media Player app and your files stay.",
+        "es": "Quita el reproductor clásico. La nueva app Reproductor multimedia y tus archivos siguen ahí."
+      },
+      "level": "strong",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "undoNote": {
+        "en": "Undo downloads it again from Windows Update, so it needs internet.",
+        "es": "Al deshacerlo se vuelve a descargar de Windows Update, así que hace falta internet."
+      },
+      "breaks": {
+        "en": "Old programs with the classic player built in may not play video or audio.",
+        "es": "Puede que los programas viejos que llevan dentro el reproductor clásico no reproduzcan vídeo ni audio."
+      },
+      "restart": "reboot",
+      "actions": [
+        {
+          "type": "capability",
+          "name": "Media.WindowsMediaPlayer"
+        },
+        {
+          "type": "feature",
+          "name": "WindowsMediaPlayer",
+          "state": "disabled"
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Only the player: the media engine (MediaPlayback) is left alone because calls, camera and Windows Hello need it.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/features-on-demand-non-language-fod?view=windows-11",
+          "https://support.microsoft.com/en-us/windows/media-feature-pack-for-windows-n-8622b390-4ce6-43c9-9b42-549e5328e407"
+        ]
+      }
+    },
+    {
+      "id": "components.work-folders",
+      "title": {
+        "en": "Remove Work Folders",
+        "es": "Quitar Carpetas de trabajo"
+      },
+      "desc": {
+        "en": "Removes a file sync feature that only works with a company server.",
+        "es": "Quita una función para sincronizar archivos que solo sirve con un servidor de empresa."
+      },
+      "level": "balanced",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "undoNote": {
+        "en": "Undo downloads it again from Windows Update, so it needs internet.",
+        "es": "Al deshacerlo se vuelve a descargar de Windows Update, así que hace falta internet."
+      },
+      "breaks": {
+        "en": "Work Folders set up by your company stop syncing.",
+        "es": "Las Carpetas de trabajo que haya configurado tu empresa dejan de sincronizarse."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "feature",
+          "name": "WorkFolders-Client",
+          "state": "disabled"
+        },
+        {
+          "type": "capability",
+          "name": "WorkFolders.Client"
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Client of a Windows Server role; it does nothing without that server.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows-server/storage/work-folders/work-folders-overview"
+        ]
+      }
+    },
+    {
+      "id": "components.quick-assist-old",
+      "title": {
+        "en": "Remove the old Quick Assist",
+        "es": "Quitar la antigua Asistencia rápida"
+      },
+      "desc": {
+        "en": "Removes the old built-in version. The current one is a Store app and has its own entry.",
+        "es": "Quita la versión antigua integrada. La actual es una app de la Store y tiene su propia entrada."
+      },
+      "level": "strong",
+      "risk": "low",
+      "security": false,
+      "undo": "partial",
+      "undoNote": {
+        "en": "Windows Update may no longer offer it. The Store app replaces it.",
+        "es": "Puede que Windows Update ya no lo ofrezca. Lo sustituye la app de la Store."
+      },
+      "breaks": {
+        "en": "On older Windows you need the Store app to get remote help.",
+        "es": "En Windows antiguos necesitarás la app de la Store para recibir ayuda remota."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "capability",
+          "name": "App.Support.QuickAssist"
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Replaced by the Store app; not offered since build 22572.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/features-on-demand-non-language-fod?view=windows-11"
+        ]
+      }
+    },
+    {
+      "id": "components.wireless-display",
+      "title": {
+        "en": "Remove the Wireless Display app",
+        "es": "Quitar la app Pantalla inalámbrica"
+      },
+      "desc": {
+        "en": "Removes the app that lets this PC act as a screen for other devices.",
+        "es": "Quita la app que permite usar este PC como pantalla de otros dispositivos."
+      },
+      "level": "strong",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "undoNote": {
+        "en": "Undo downloads it again from Windows Update, so it needs internet.",
+        "es": "Al deshacerlo se vuelve a descargar de Windows Update, así que hace falta internet."
+      },
+      "breaks": {
+        "en": "Phones and other PCs can no longer project to this one.",
+        "es": "Los móviles y otros PC ya no podrán proyectar en este."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "capability",
+          "name": "App.WirelessDisplay.Connect"
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Optional since Windows 10 2004, not preinstalled: only present if someone added it.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/features-on-demand-non-language-fod?view=windows-11",
+          "https://learn.microsoft.com/en-us/windows/whats-new/removed-features"
+        ]
+      }
+    },
+    {
+      "id": "components.wmic",
+      "title": {
+        "en": "Remove the old wmic command",
+        "es": "Quitar el antiguo comando wmic"
+      },
+      "desc": {
+        "en": "Removes a retired command-line tool. Newer Windows versions no longer have it.",
+        "es": "Quita una herramienta de línea de comandos ya retirada. Los Windows más nuevos no la traen."
+      },
+      "level": "strong",
+      "risk": "medium",
+      "security": false,
+      "undo": "partial",
+      "undoNote": {
+        "en": "Recent Windows versions no longer offer it, so it may not come back.",
+        "es": "Los Windows recientes ya no lo ofrecen, así que puede que no vuelva."
+      },
+      "breaks": {
+        "en": "Old scripts and installers that call wmic fail.",
+        "es": "Los scripts e instaladores antiguos que usan wmic fallan."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "capability",
+          "name": "WMIC"
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Microsoft removed it from 24H2 and later during 2026. WMI itself is not affected.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/whats-new/removed-features",
+          "https://support.microsoft.com/servicing/os/windows/docs/2025/09/windows-management-instrumentation-command-line-wmic-removal-from-windows"
+        ]
+      }
+    },
+    {
+      "id": "components.vbscript",
+      "title": {
+        "en": "Remove VBScript",
+        "es": "Quitar VBScript"
+      },
+      "desc": {
+        "en": "Removes an old script language that Microsoft is retiring.",
+        "es": "Quita un lenguaje de scripts antiguo que Microsoft está retirando."
+      },
+      "level": "extreme",
+      "risk": "high",
+      "security": false,
+      "undo": "partial",
+      "undoNote": {
+        "en": "It needs internet, and only works while Microsoft still offers it.",
+        "es": "Necesita internet y solo funciona mientras Microsoft lo siga ofreciendo."
+      },
+      "breaks": {
+        "en": "Some installers, printer tools, Office macros and Windows commands such as slmgr stop working.",
+        "es": "Dejan de funcionar algunos instaladores, utilidades de impresoras, macros de Office y comandos de Windows como slmgr."
+      },
+      "restart": "reboot",
+      "actions": [
+        {
+          "type": "capability",
+          "name": "VBSCRIPT"
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Deprecated October 2023; still a preinstalled component until its retirement.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/whats-new/deprecated-features",
+          "https://learn.microsoft.com/en-us/windows/whats-new/deprecated-features-resources"
+        ]
+      }
+    },
+    {
+      "id": "components.powershell-2",
+      "title": {
+        "en": "Turn off PowerShell 2.0",
+        "es": "Desactivar PowerShell 2.0"
+      },
+      "desc": {
+        "en": "Turns off a very old engine without modern protections. Normal PowerShell stays.",
+        "es": "Desactiva un motor muy antiguo sin las protecciones actuales. El PowerShell normal no se toca."
+      },
+      "level": "safe",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "breaks": {
+        "en": "Only very old programs that ask for version 2 fail.",
+        "es": "Solo fallan programas muy antiguos que piden la versión 2."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "feature",
+          "name": "MicrosoftWindowsPowerShellV2",
+          "state": "disabled"
+        },
+        {
+          "type": "feature",
+          "name": "MicrosoftWindowsPowerShellV2Root",
+          "state": "disabled"
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Microsoft removed it from 24H2 in August 2025; the feature does not exist on 26H2. Older versions still have it on.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/whats-new/removed-features",
+          "https://learn.microsoft.com/en-us/windows/whats-new/deprecated-features"
+        ]
+      }
+    },
+    {
+      "id": "components.legacy-network-clients",
+      "title": {
+        "en": "Turn off Telnet, TFTP and other old network tools",
+        "es": "Desactivar Telnet, TFTP y otras herramientas de red antiguas"
+      },
+      "desc": {
+        "en": "They send everything unencrypted. Windows has them off unless someone turned them on.",
+        "es": "Envían todo sin cifrar. En Windows vienen apagadas, salvo que alguien las haya activado."
+      },
+      "level": "balanced",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "breaks": {
+        "en": "The telnet and tftp commands stop working. Some people use them to set up routers.",
+        "es": "Dejan de funcionar los comandos telnet y tftp. Hay quien los usa para configurar routers."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "feature",
+          "name": "TelnetClient",
+          "state": "disabled"
+        },
+        {
+          "type": "feature",
+          "name": "TFTP",
+          "state": "disabled"
+        },
+        {
+          "type": "feature",
+          "name": "SimpleTCP",
+          "state": "disabled"
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Off by default (checked on 26H2). The Telnet client is deprecated since November 2026.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/whats-new/deprecated-features"
+        ]
+      }
+    },
+    {
+      "id": "components.lpd-printing",
+      "title": {
+        "en": "Turn off old Unix printing (LPD/LPR)",
+        "es": "Desactivar la impresión Unix antigua (LPD/LPR)"
+      },
+      "desc": {
+        "en": "Turns off a retired way of printing over the network. Normal printing is not affected.",
+        "es": "Desactiva una forma ya retirada de imprimir en red. La impresión normal no cambia."
+      },
+      "level": "strong",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "breaks": {
+        "en": "Printers added through an LPR port stop printing.",
+        "es": "Las impresoras añadidas con un puerto LPR dejan de imprimir."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "feature",
+          "name": "LPDPrintService",
+          "state": "disabled"
+        },
+        {
+          "type": "feature",
+          "name": "LPRPortMonitor",
+          "state": "disabled"
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Deprecated by Microsoft; off by default.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/whats-new/deprecated-features"
+        ]
+      }
+    },
+    {
+      "id": "components.internet-printing",
+      "title": {
+        "en": "Turn off the internet printing client",
+        "es": "Desactivar el cliente de impresión en Internet"
+      },
+      "desc": {
+        "en": "Turns off printing to printers that are reached through a web address.",
+        "es": "Desactiva la impresión en impresoras a las que se llega con una dirección web."
+      },
+      "level": "extreme",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "breaks": {
+        "en": "Printers added with an http or ipp address stop working. If in doubt, leave it on.",
+        "es": "Las impresoras añadidas con una dirección http o ipp dejan de funcionar. Si dudas, déjalo activado."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "feature",
+          "name": "Printing-Foundation-InternetPrinting-Client",
+          "state": "disabled"
+        }
+      ],
+      "evidence": {
+        "kind": "source",
+        "note": "Optional feature, on by default (checked on 26H2). no measured gain, only fewer parts.",
+        "refs": []
+      }
+    },
+    {
+      "id": "components.xps",
+      "title": {
+        "en": "Remove XPS support",
+        "es": "Quitar la compatibilidad con XPS"
+      },
+      "desc": {
+        "en": "Removes the viewer and the virtual printer for XPS, an old Microsoft rival to PDF.",
+        "es": "Quita el visor y la impresora virtual de XPS, un antiguo rival de Microsoft para el PDF."
+      },
+      "level": "balanced",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "undoNote": {
+        "en": "Undo downloads it again from Windows Update, so it needs internet.",
+        "es": "Al deshacerlo se vuelve a descargar de Windows Update, así que hace falta internet."
+      },
+      "breaks": {
+        "en": "You cannot open .xps files or print to that format.",
+        "es": "No podrás abrir archivos .xps ni imprimir en ese formato."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "feature",
+          "name": "Printing-XPSServices-Features",
+          "state": "disabled"
+        },
+        {
+          "type": "capability",
+          "name": "XPS.Viewer"
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Viewer optional since 1803. The XPS writer is already off on 26H2.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/whats-new/removed-features",
+          "https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/features-on-demand-non-language-fod?view=windows-11"
+        ]
+      }
+    },
+    {
+      "id": "components.print-to-pdf",
+      "title": {
+        "en": "Remove the \"Microsoft Print to PDF\" printer",
+        "es": "Quitar la impresora «Microsoft Print to PDF»"
+      },
+      "desc": {
+        "en": "Removes the virtual printer that saves any document as a PDF.",
+        "es": "Quita la impresora virtual que guarda cualquier documento como PDF."
+      },
+      "level": "optional",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "breaks": {
+        "en": "You can no longer save as PDF by printing. Browsers and Office keep their own option.",
+        "es": "Ya no podrás guardar como PDF al imprimir. Los navegadores y Office conservan su propia opción."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "feature",
+          "name": "Printing-PrintToPDFServices-Features",
+          "state": "disabled"
+        }
+      ],
+      "evidence": {
+        "kind": "source",
+        "note": "Optional feature, on by default. Useful to most people, so it is never in a preset.",
+        "refs": []
+      }
+    },
+    {
+      "id": "components.print-management",
+      "title": {
+        "en": "Remove the Print Management console",
+        "es": "Quitar la consola Administración de impresión"
+      },
+      "desc": {
+        "en": "Removes an administrator tool for print servers. You can still print.",
+        "es": "Quita una herramienta de administración para servidores de impresión. Puedes seguir imprimiendo."
+      },
+      "level": "strong",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "undoNote": {
+        "en": "Undo downloads it again from Windows Update, so it needs internet.",
+        "es": "Al deshacerlo se vuelve a descargar de Windows Update, así que hace falta internet."
+      },
+      "breaks": {
+        "en": "printmanagement.msc no longer opens. Printers are still managed in Settings.",
+        "es": "printmanagement.msc deja de abrirse. Las impresoras se siguen gestionando en Configuración."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "capability",
+          "name": "Print.Management.Console"
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "2.5 MB administration console.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/features-on-demand-non-language-fod?view=windows-11"
+        ]
+      }
+    },
+    {
+      "id": "components.openssh-client",
+      "title": {
+        "en": "Remove the SSH client",
+        "es": "Quitar el cliente SSH"
+      },
+      "desc": {
+        "en": "Removes the ssh, scp and sftp commands.",
+        "es": "Quita los comandos ssh, scp y sftp."
+      },
+      "level": "optional",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "undoNote": {
+        "en": "Undo downloads it again from Windows Update, so it needs internet.",
+        "es": "Al deshacerlo se vuelve a descargar de Windows Update, así que hace falta internet."
+      },
+      "breaks": {
+        "en": "You cannot connect to servers with ssh from the terminal, and some developer tools fail.",
+        "es": "No podrás conectarte a servidores con ssh desde el terminal y fallarán algunas herramientas de desarrollo."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "capability",
+          "name": "OpenSSH.Client"
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Preinstalled, 5.28 MB. Kept out of presets: developers and Git over SSH need it.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/features-on-demand-non-language-fod?view=windows-11"
+        ]
+      }
+    },
+    {
+      "id": "components.openssh-server",
+      "title": {
+        "en": "Remove the SSH server",
+        "es": "Quitar el servidor SSH"
+      },
+      "desc": {
+        "en": "Removes the part that lets others log in to this PC over SSH. It is only there if someone added it.",
+        "es": "Quita la parte que permite entrar en este PC por SSH. Solo está si alguien la añadió."
+      },
+      "level": "optional",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "undoNote": {
+        "en": "Undo downloads it again from Windows Update, so it needs internet.",
+        "es": "Al deshacerlo se vuelve a descargar de Windows Update, así que hace falta internet."
+      },
+      "breaks": {
+        "en": "You can no longer log in to this PC over SSH.",
+        "es": "Ya no podrás entrar en este PC por SSH."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "capability",
+          "name": "OpenSSH.Server"
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Not preinstalled on Windows clients.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/features-on-demand-non-language-fod?view=windows-11"
+        ]
+      }
+    },
+    {
+      "id": "components.hello-face",
+      "title": {
+        "en": "Remove Windows Hello face sign-in",
+        "es": "Quitar el inicio de sesión facial de Windows Hello"
+      },
+      "desc": {
+        "en": "Removes face recognition. It only works with an infrared camera.",
+        "es": "Quita el reconocimiento facial. Solo funciona con una cámara de infrarrojos."
+      },
+      "level": "optional",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "undoNote": {
+        "en": "Undo downloads it again from Windows Update, so it needs internet.",
+        "es": "Al deshacerlo se vuelve a descargar de Windows Update, así que hace falta internet."
+      },
+      "breaks": {
+        "en": "You cannot sign in with your face. PIN, password and fingerprint still work.",
+        "es": "No podrás iniciar sesión con la cara. El PIN, la contraseña y la huella siguen funcionando."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "capability",
+          "name": "Hello.Face.17658"
+        },
+        {
+          "type": "capability",
+          "name": "Hello.Face.18330"
+        },
+        {
+          "type": "capability",
+          "name": "Hello.Face.18967"
+        },
+        {
+          "type": "capability",
+          "name": "Hello.Face.20134"
+        },
+        {
+          "type": "capability",
+          "name": "Hello.Face.Migration.17658"
+        },
+        {
+          "type": "capability",
+          "name": "Hello.Face.Migration.18330"
+        },
+        {
+          "type": "capability",
+          "name": "Hello.Face.Migration.18967"
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Needs a near-infrared camera. The number in the name changes with the Windows version.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows-hardware/design/device-experiences/windows-hello-face-authentication",
+          "https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/features-on-demand-non-language-fod?view=windows-11"
+        ]
+      }
+    },
+    {
+      "id": "components.handwriting",
+      "title": {
+        "en": "Remove handwriting recognition",
+        "es": "Quitar el reconocimiento de escritura a mano"
+      },
+      "desc": {
+        "en": "Removes the data that turns pen writing into text, in every installed language.",
+        "es": "Quita los datos que convierten la escritura con lápiz en texto, en todos los idiomas instalados."
+      },
+      "level": "extreme",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "undoNote": {
+        "en": "Undo downloads it again from Windows Update, so it needs internet.",
+        "es": "Al deshacerlo se vuelve a descargar de Windows Update, así que hace falta internet."
+      },
+      "breaks": {
+        "en": "Writing with a pen or finger is no longer turned into text.",
+        "es": "Escribir con el lápiz o el dedo ya no se convierte en texto."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "capability",
+          "name": "Language.Handwriting"
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Language component for pen input.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/features-on-demand-language-fod?view=windows-11"
+        ]
+      }
+    },
+    {
+      "id": "components.ocr",
+      "title": {
+        "en": "Remove text recognition in images",
+        "es": "Quitar el reconocimiento de texto en imágenes"
+      },
+      "desc": {
+        "en": "Removes the data Windows uses to read text inside pictures, in every installed language.",
+        "es": "Quita los datos que usa Windows para leer texto dentro de imágenes, en todos los idiomas instalados."
+      },
+      "level": "extreme",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "undoNote": {
+        "en": "Undo downloads it again from Windows Update, so it needs internet.",
+        "es": "Al deshacerlo se vuelve a descargar de Windows Update, así que hace falta internet."
+      },
+      "breaks": {
+        "en": "Copying text from pictures may fail in Snipping Tool, PowerToys and other apps.",
+        "es": "Copiar texto de imágenes puede fallar en Recortes, PowerToys y otras apps."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "capability",
+          "name": "Language.OCR"
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Language component used by apps that call the Windows OCR API.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/features-on-demand-language-fod?view=windows-11"
+        ]
+      }
+    },
+    {
+      "id": "components.speech",
+      "title": {
+        "en": "Remove speech recognition data",
+        "es": "Quitar los datos de reconocimiento de voz"
+      },
+      "desc": {
+        "en": "Removes the data for talking to the PC, in every installed language.",
+        "es": "Quita los datos para hablarle al PC, en todos los idiomas instalados."
+      },
+      "level": "extreme",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "undoNote": {
+        "en": "Undo downloads it again from Windows Update, so it needs internet.",
+        "es": "Al deshacerlo se vuelve a descargar de Windows Update, así que hace falta internet."
+      },
+      "breaks": {
+        "en": "Voice commands and offline dictation may stop working.",
+        "es": "Los comandos de voz y el dictado sin conexión pueden dejar de funcionar."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "capability",
+          "name": "Language.Speech"
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Language component; depends on Basic and TextToSpeech.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/features-on-demand-language-fod?view=windows-11"
+        ]
+      }
+    },
+    {
+      "id": "components.text-to-speech",
+      "title": {
+        "en": "Remove the voices that read text aloud",
+        "es": "Quitar las voces que leen texto en voz alta"
+      },
+      "desc": {
+        "en": "Removes the Windows voices, in every installed language.",
+        "es": "Quita las voces de Windows, en todos los idiomas instalados."
+      },
+      "level": "optional",
+      "risk": "high",
+      "security": false,
+      "undo": "full",
+      "undoNote": {
+        "en": "Undo downloads it again from Windows Update, so it needs internet.",
+        "es": "Al deshacerlo se vuelve a descargar de Windows Update, así que hace falta internet."
+      },
+      "breaks": {
+        "en": "Narrator and apps that read aloud may go silent. Do not use it if anyone here needs a screen reader.",
+        "es": "El Narrador y las apps que leen en voz alta pueden quedarse mudos. No lo uses si alguien necesita un lector de pantalla."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "capability",
+          "name": "Language.TextToSpeech"
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Narrator uses it, and Language.Speech depends on it: remove that first.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/features-on-demand-language-fod?view=windows-11"
+        ]
+      }
+    },
+    {
+      "id": "components.classic-paint",
+      "title": {
+        "en": "Remove classic Paint",
+        "es": "Quitar el Paint clásico"
+      },
+      "desc": {
+        "en": "Removes the old Paint in Windows 10. The Paint app in Windows 11 has its own entry.",
+        "es": "Quita el antiguo Paint de Windows 10. La app Paint de Windows 11 tiene su propia entrada."
+      },
+      "level": "extreme",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "undoNote": {
+        "en": "Undo downloads it again from Windows Update, so it needs internet.",
+        "es": "Al deshacerlo se vuelve a descargar de Windows Update, así que hace falta internet."
+      },
+      "breaks": {
+        "en": "You need another program to edit pictures.",
+        "es": "Necesitarás otro programa para editar imágenes."
+      },
+      "builds": {
+        "max": 19045
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "capability",
+          "name": "Microsoft.Windows.MSPaint"
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Optional component of Windows 10; Windows 11 uses the Store app.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/features-on-demand-non-language-fod?view=windows-11"
+        ]
+      }
+    },
+    {
+      "id": "components.directplay",
+      "title": {
+        "en": "Turn on support for very old games",
+        "es": "Activar la compatibilidad con juegos muy antiguos"
+      },
+      "desc": {
+        "en": "Turns on DirectPlay, which many games from around 2000 ask for.",
+        "es": "Activa DirectPlay, que piden muchos juegos de alrededor del año 2000."
+      },
+      "level": "optional",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "feature",
+          "name": "LegacyComponents",
+          "state": "enabled"
+        },
+        {
+          "type": "feature",
+          "name": "DirectPlay",
+          "state": "enabled"
+        }
+      ],
+      "evidence": {
+        "kind": "source",
+        "note": "Off by default (checked on 26H2). Only useful if a game asks for it.",
+        "refs": []
+      }
+    },
+    {
+      "id": "components.component-cleanup",
+      "title": {
+        "en": "Clean up old Windows Update files",
+        "es": "Limpiar archivos antiguos de Windows Update"
+      },
+      "desc": {
+        "en": "Deletes old copies of Windows parts that updates have replaced. Windows does this by itself after 30 days; this does it now.",
+        "es": "Borra copias antiguas de partes de Windows ya sustituidas por actualizaciones. Windows lo hace solo a los 30 días; esto lo hace ya."
+      },
+      "level": "optional",
+      "risk": "low",
+      "security": false,
+      "undo": "none",
+      "undoNote": {
+        "en": "The old copies are gone for good, but Windows does not need them.",
+        "es": "Las copias antiguas se pierden para siempre, pero Windows no las necesita."
+      },
+      "breaks": {
+        "en": "You can no longer uninstall the updates it has cleaned up.",
+        "es": "Ya no podrás desinstalar las actualizaciones que haya limpiado."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "procedure",
+          "name": "component-cleanup",
+          "args": {
+            "resetBase": false
+          }
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "DISM /StartComponentCleanup, the documented way. It can take many minutes.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/clean-up-the-winsxs-folder?view=windows-11"
+        ]
+      }
+    },
+    {
+      "id": "components.component-cleanup-deep",
+      "title": {
+        "en": "Clean up update files completely",
+        "es": "Limpiar a fondo los archivos de actualizaciones"
+      },
+      "desc": {
+        "en": "Like the normal clean-up, and also drops what is needed to uninstall the updates you already have.",
+        "es": "Como la limpieza normal, pero además elimina lo necesario para desinstalar las actualizaciones que ya tienes."
+      },
+      "level": "optional",
+      "risk": "medium",
+      "security": false,
+      "undo": "none",
+      "undoNote": {
+        "en": "Installed updates become permanent.",
+        "es": "Las actualizaciones instaladas pasan a ser permanentes."
+      },
+      "breaks": {
+        "en": "If an update gives you trouble, you cannot uninstall it any more.",
+        "es": "Si una actualización te da problemas, ya no podrás desinstalarla."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "procedure",
+          "name": "component-cleanup",
+          "args": {
+            "resetBase": true
+          }
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "DISM /StartComponentCleanup /ResetBase. Microsoft: existing updates cannot be uninstalled afterwards.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/clean-up-the-winsxs-folder?view=windows-11"
+        ]
+      }
+    },
+    {
+      "id": "components.previous-windows",
+      "title": {
+        "en": "Delete the previous version of Windows",
+        "es": "Borrar la versión anterior de Windows"
+      },
+      "desc": {
+        "en": "Deletes Windows.old and other files left over from an upgrade. Windows does it by itself after 10 days.",
+        "es": "Borra Windows.old y otros restos de una actualización de versión. Windows lo hace solo a los 10 días."
+      },
+      "level": "optional",
+      "risk": "medium",
+      "security": false,
+      "undo": "none",
+      "undoNote": {
+        "en": "It cannot be recovered. Check Windows.old for files of yours first.",
+        "es": "No se puede recuperar. Mira antes si hay archivos tuyos en Windows.old."
+      },
+      "breaks": {
+        "en": "You cannot go back to the previous version, and any file still inside Windows.old is lost.",
+        "es": "No podrás volver a la versión anterior y se pierde cualquier archivo que quede en Windows.old."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "procedure",
+          "name": "previous-windows",
+          "args": {}
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "cleanmgr /autoclean is documented to delete the files left behind after an upgrade.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/cleanmgr",
+          "https://support.microsoft.com/en-us/windows/deployment/install-upgrade/delete-your-previous-version-of-windows"
+        ]
+      }
+    },
+    {
+      "id": "components.disk-cleanup",
+      "title": {
+        "en": "Clear temporary files and old logs",
+        "es": "Borrar archivos temporales y registros antiguos"
+      },
+      "desc": {
+        "en": "Runs the Windows Disk Cleanup with a safe list. It never touches your downloads or the Recycle Bin.",
+        "es": "Ejecuta el Liberador de espacio de Windows con una lista segura. Nunca toca tus descargas ni la papelera."
+      },
+      "level": "optional",
+      "risk": "low",
+      "security": false,
+      "undo": "none",
+      "undoNote": {
+        "en": "Deleted temporary files do not come back. Windows recreates what it needs.",
+        "es": "Los archivos temporales borrados no vuelven. Windows recrea los que necesita."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "procedure",
+          "name": "disk-cleanup",
+          "args": {}
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "cleanmgr /sagerun with chosen handlers. A one-off gain: the caches fill up again.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/cleanmgr"
+        ]
+      }
+    },
+    {
+      "id": "components.compact-os",
+      "title": {
+        "en": "Compress Windows files",
+        "es": "Comprimir los archivos de Windows"
+      },
+      "desc": {
+        "en": "Stores Windows files compressed to free a few GB. Meant for PCs with small disks.",
+        "es": "Guarda comprimidos los archivos de Windows para liberar unos GB. Pensado para PC con poco disco."
+      },
+      "level": "optional",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "breaks": {
+        "en": "Windows works a little more to read its files. On a slow PC you may notice it.",
+        "es": "Windows trabaja un poco más al leer sus archivos. En un PC lento puede notarse."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "procedure",
+          "name": "compact-os",
+          "args": {
+            "state": "always"
+          }
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Compact.exe /CompactOS:always. Microsoft gives about 3.7 GB on x64 in 1607; updates keep working.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/compact-os?view=windows-11"
+        ]
+      }
+    },
+    {
+      "id": "components.unused-network-drivers",
+      "title": {
+        "en": "Remove network drivers this PC does not use",
+        "es": "Quitar controladores de red que este PC no usa"
+      },
+      "desc": {
+        "en": "Removes built-in Wi-Fi and Ethernet drivers for other hardware (about 150 MB). It keeps the ones in use.",
+        "es": "Quita controladores de Wi-Fi y Ethernet de otros equipos (unos 150 MB). Conserva los que usas."
+      },
+      "level": "extreme",
+      "risk": "high",
+      "security": false,
+      "undo": "partial",
+      "undoNote": {
+        "en": "Undo needs internet through an adapter that still works.",
+        "es": "Deshacerlo necesita internet con un adaptador que aún funcione."
+      },
+      "breaks": {
+        "en": "If you change the network card or motherboard, you may have no internet until you install its driver by hand.",
+        "es": "Si cambias la tarjeta de red o la placa base, puede que no tengas internet hasta instalar su controlador a mano."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "procedure",
+          "name": "unused-network-drivers",
+          "args": {}
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Microsoft documents removing those that match no installed adapter.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/inbox-network-drivers?view=windows-11",
+          "https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/features-on-demand-non-language-fod?view=windows-11"
+        ]
+      }
+    },
+    {
+      "id": "components.system-take-a-test",
+      "title": {
+        "en": "Remove Take a Test",
+        "es": "Quitar Realizar un examen"
+      },
+      "desc": {
+        "en": "Removes the locked browser schools use for exams.",
+        "es": "Quita el navegador bloqueado que usan los colegios para los exámenes."
+      },
+      "level": "extreme",
+      "risk": "medium",
+      "security": false,
+      "undo": "partial",
+      "undoNote": {
+        "en": "It comes back for your account. Other accounts on this PC must put it back from their own session.",
+        "es": "Vuelve para tu cuenta. Las demás cuentas de este PC tienen que recuperarlo desde su propia sesión."
+      },
+      "breaks": {
+        "en": "Online exams that need Take a Test do not open.",
+        "es": "No se abren los exámenes en línea que necesitan esta app."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "appx",
+          "name": "Microsoft.Windows.SecureAssessmentBrowser",
+          "system": true
+        }
+      ],
+      "evidence": {
+        "kind": "observed",
+        "note": "Sandbox 26100.10251: removed with the end-of-life mark; Start, Search and Settings kept opening. Registering it again brought it back.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/education/windows/take-tests-in-windows"
+        ]
+      }
+    },
+    {
+      "id": "components.system-people",
+      "title": {
+        "en": "Remove the hidden People component",
+        "es": "Quitar el componente oculto de Contactos"
+      },
+      "desc": {
+        "en": "Removes what is left of the People button that the taskbar used to have.",
+        "es": "Quita lo que queda del botón Contactos que tenía la barra de tareas."
+      },
+      "level": "extreme",
+      "risk": "medium",
+      "security": false,
+      "undo": "partial",
+      "undoNote": {
+        "en": "It comes back for your account. Other accounts on this PC must put it back from their own session.",
+        "es": "Vuelve para tu cuenta. Las demás cuentas de este PC tienen que recuperarlo desde su propia sesión."
+      },
+      "breaks": {
+        "en": "The People button in the Windows 10 taskbar stops working.",
+        "es": "El botón Contactos de la barra de tareas de Windows 10 deja de funcionar."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "appx",
+          "name": "Microsoft.Windows.PeopleExperienceHost",
+          "system": true
+        }
+      ],
+      "evidence": {
+        "kind": "observed",
+        "note": "Sandbox 26100.10251: removed with the end-of-life mark; Start, Search and Settings kept opening. Registering it again brought it back. My People is no longer developed since 1909.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/whats-new/deprecated-features"
+        ]
+      }
+    },
+    {
+      "id": "components.system-parental-controls",
+      "title": {
+        "en": "Remove the parental controls screens",
+        "es": "Quitar las pantallas de control parental"
+      },
+      "desc": {
+        "en": "Removes the windows shown to children when a family limit applies.",
+        "es": "Quita las ventanas que ven los menores cuando salta un límite familiar."
+      },
+      "level": "extreme",
+      "risk": "medium",
+      "security": false,
+      "undo": "partial",
+      "undoNote": {
+        "en": "It comes back for your account. Other accounts on this PC must put it back from their own session.",
+        "es": "Vuelve para tu cuenta. Las demás cuentas de este PC tienen que recuperarlo desde su propia sesión."
+      },
+      "breaks": {
+        "en": "Family Safety notices and requests for more time may not appear. Do not use it on a child's PC.",
+        "es": "Puede que no aparezcan los avisos de Protección infantil ni las peticiones de más tiempo. No lo uses en el PC de un menor."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "appx",
+          "name": "Microsoft.Windows.ParentalControls",
+          "system": true
+        }
+      ],
+      "evidence": {
+        "kind": "observed",
+        "note": "Sandbox 26100.10251: removed with the end-of-life mark; Start, Search and Settings kept opening. Registering it again brought it back. It handles the ms-wpc link.",
+        "refs": []
+      }
+    },
+    {
+      "id": "components.system-narrator-quickstart",
+      "title": {
+        "en": "Remove the Narrator welcome guide",
+        "es": "Quitar la guía de inicio del Narrador"
+      },
+      "desc": {
+        "en": "Removes the tutorial shown when Narrator starts. Narrator itself stays.",
+        "es": "Quita el tutorial que sale al abrir el Narrador. El Narrador no se toca."
+      },
+      "level": "extreme",
+      "risk": "medium",
+      "security": false,
+      "undo": "partial",
+      "undoNote": {
+        "en": "It comes back for your account. Other accounts on this PC must put it back from their own session.",
+        "es": "Vuelve para tu cuenta. Las demás cuentas de este PC tienen que recuperarlo desde su propia sesión."
+      },
+      "breaks": {
+        "en": "The Narrator tutorial does not open.",
+        "es": "El tutorial del Narrador no se abre."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "appx",
+          "name": "Microsoft.Windows.NarratorQuickStart",
+          "system": true
+        }
+      ],
+      "evidence": {
+        "kind": "observed",
+        "note": "Sandbox 26100.10251: removed with the end-of-life mark; Start, Search and Settings kept opening. Registering it again brought it back.",
+        "refs": []
+      }
+    },
+    {
+      "id": "components.system-eye-control",
+      "title": {
+        "en": "Remove eye control speech",
+        "es": "Quitar la voz del control ocular"
+      },
+      "desc": {
+        "en": "Removes the app that speaks for people who use the PC with their eyes. It needs a special camera.",
+        "es": "Quita la app que habla por quien maneja el PC con la vista. Necesita una cámara especial."
+      },
+      "level": "extreme",
+      "risk": "medium",
+      "security": false,
+      "undo": "partial",
+      "undoNote": {
+        "en": "It comes back for your account. Other accounts on this PC must put it back from their own session.",
+        "es": "Vuelve para tu cuenta. Las demás cuentas de este PC tienen que recuperarlo desde su propia sesión."
+      },
+      "breaks": {
+        "en": "Eye control may stop working. Do not use it if someone here depends on it.",
+        "es": "El control ocular puede dejar de funcionar. No lo uses si alguien depende de él."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "appx",
+          "name": "Microsoft.ECApp",
+          "system": true
+        }
+      ],
+      "evidence": {
+        "kind": "observed",
+        "note": "Sandbox 26100.10251: removed with the end-of-life mark; Start, Search and Settings kept opening. Registering it again brought it back. It had not returned after seven Explorer restarts.",
+        "refs": []
+      }
+    },
+    {
+      "id": "components.system-external-gpu",
+      "title": {
+        "en": "Remove the external graphics card notice",
+        "es": "Quitar el aviso de tarjeta gráfica externa"
+      },
+      "desc": {
+        "en": "Removes the window that helps you unplug an external graphics card.",
+        "es": "Quita la ventana que ayuda a desconectar una tarjeta gráfica externa."
+      },
+      "level": "extreme",
+      "risk": "medium",
+      "security": false,
+      "undo": "partial",
+      "undoNote": {
+        "en": "It comes back for your account. Other accounts on this PC must put it back from their own session.",
+        "es": "Vuelve para tu cuenta. Las demás cuentas de este PC tienen que recuperarlo desde su propia sesión."
+      },
+      "breaks": {
+        "en": "With an external graphics card, there is no safe-removal window.",
+        "es": "Si usas una gráfica externa, no habrá ventana para quitarla con seguridad."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "appx",
+          "name": "Microsoft.Windows.XGpuEjectDialog",
+          "system": true
+        }
+      ],
+      "evidence": {
+        "kind": "observed",
+        "note": "Sandbox 26100.10251: removed with the end-of-life mark; Start, Search and Settings kept opening. It handles the ms-xgpueject link.",
+        "refs": []
+      }
+    },
+    {
+      "id": "components.system-barcode-scanner",
+      "title": {
+        "en": "Remove the camera barcode scanner",
+        "es": "Quitar el lector de códigos con la cámara"
+      },
+      "desc": {
+        "en": "Removes the preview used by shop apps that scan barcodes with the camera.",
+        "es": "Quita la vista previa que usan las apps de tienda que leen códigos de barras con la cámara."
+      },
+      "level": "extreme",
+      "risk": "medium",
+      "security": false,
+      "undo": "partial",
+      "undoNote": {
+        "en": "It comes back for your account. Other accounts on this PC must put it back from their own session.",
+        "es": "Vuelve para tu cuenta. Las demás cuentas de este PC tienen que recuperarlo desde su propia sesión."
+      },
+      "breaks": {
+        "en": "Apps that scan barcodes with the camera may show no preview.",
+        "es": "Puede que las apps que leen códigos con la cámara no muestren la vista previa."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "appx",
+          "name": "Windows.CBSPreview",
+          "system": true
+        }
+      ],
+      "evidence": {
+        "kind": "observed",
+        "note": "Sandbox 26100.10251: removed with the end-of-life mark; Start, Search and Settings kept opening. Microsoft lets IoT Enterprise LTSC 2024 remove it.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/iot/iot-enterprise/optimize/removable-packages"
+        ]
+      }
+    },
+    {
+      "id": "components.system-pinning-dialog",
+      "title": {
+        "en": "Remove the \"pin this app\" dialog",
+        "es": "Quitar el aviso para anclar apps"
+      },
+      "desc": {
+        "en": "Removes the question Windows shows when an app asks to be pinned.",
+        "es": "Quita la pregunta que sale cuando una app pide que la ancles."
+      },
+      "level": "extreme",
+      "risk": "medium",
+      "security": false,
+      "undo": "partial",
+      "undoNote": {
+        "en": "It comes back for your account. Other accounts on this PC must put it back from their own session.",
+        "es": "Vuelve para tu cuenta. Las demás cuentas de este PC tienen que recuperarlo desde su propia sesión."
+      },
+      "breaks": {
+        "en": "Apps cannot ask to be pinned. You can still pin them yourself.",
+        "es": "Las apps no pueden pedir que las ancles. Tú puedes seguir anclándolas."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "appx",
+          "name": "Microsoft.Windows.PinningConfirmationDialog",
+          "system": true
+        }
+      ],
+      "evidence": {
+        "kind": "observed",
+        "note": "Sandbox 26100.10251: removed with the end-of-life mark; Start, Search and Settings kept opening.",
+        "refs": []
+      }
+    },
+    {
+      "id": "components.system-kiosk-lock",
+      "title": {
+        "en": "Remove the kiosk lock screen",
+        "es": "Quitar la pantalla de bloqueo de quiosco"
+      },
+      "desc": {
+        "en": "Removes a screen used only when Windows is locked to a single app, as in shops.",
+        "es": "Quita una pantalla que solo se usa cuando Windows está limitado a una app, como en las tiendas."
+      },
+      "level": "extreme",
+      "risk": "medium",
+      "security": false,
+      "undo": "partial",
+      "undoNote": {
+        "en": "It comes back for your account. Other accounts on this PC must put it back from their own session.",
+        "es": "Vuelve para tu cuenta. Las demás cuentas de este PC tienen que recuperarlo desde su propia sesión."
+      },
+      "breaks": {
+        "en": "Kiosk mode may fail.",
+        "es": "El modo quiosco puede fallar."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "appx",
+          "name": "Microsoft.Windows.AssignedAccessLockApp",
+          "system": true
+        }
+      ],
+      "evidence": {
+        "kind": "observed",
+        "note": "Sandbox 26100.10251: removed with the end-of-life mark; Start, Search and Settings kept opening. Its only declared role is a lock screen.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/configuration/assigned-access/overview"
+        ]
+      }
+    },
+    {
+      "id": "components.system-content-delivery",
+      "title": {
+        "en": "Remove the app that downloads suggestions",
+        "es": "Quitar la app que descarga sugerencias"
+      },
+      "desc": {
+        "en": "Removes the component that fetches suggestions, promoted apps and Spotlight pictures.",
+        "es": "Quita el componente que trae sugerencias, apps promocionadas y las fotos de Contenido destacado."
+      },
+      "level": "extreme",
+      "risk": "medium",
+      "security": false,
+      "undo": "partial",
+      "undoNote": {
+        "en": "It comes back for your account. Other accounts on this PC must put it back from their own session.",
+        "es": "Vuelve para tu cuenta. Las demás cuentas de este PC tienen que recuperarlo desde su propia sesión."
+      },
+      "breaks": {
+        "en": "Spotlight pictures on the lock screen may stop changing.",
+        "es": "Las fotos de Contenido destacado en la pantalla de bloqueo pueden dejar de cambiar."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "appx",
+          "name": "Microsoft.Windows.ContentDeliveryManager",
+          "system": true
+        }
+      ],
+      "evidence": {
+        "kind": "observed",
+        "note": "Sandbox 26100.10251: removed with the end-of-life mark; Start, Search and Settings kept opening. The per-user switches in the shell area do most of this without removing anything.",
+        "refs": []
+      }
+    },
+    {
+      "id": "components.system-hello-setup",
+      "title": {
+        "en": "Remove Windows Hello setup",
+        "es": "Quitar la configuración de Windows Hello"
+      },
+      "desc": {
+        "en": "Removes the wizard that registers your fingerprint or face.",
+        "es": "Quita el asistente que registra tu huella o tu cara."
+      },
+      "level": "optional",
+      "risk": "high",
+      "security": false,
+      "undo": "partial",
+      "undoNote": {
+        "en": "It comes back for your account. Other accounts on this PC must put it back from their own session.",
+        "es": "Vuelve para tu cuenta. Las demás cuentas de este PC tienen que recuperarlo desde su propia sesión."
+      },
+      "breaks": {
+        "en": "You cannot add a fingerprint or face for signing in.",
+        "es": "No podrás añadir una huella o tu cara para iniciar sesión."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "appx",
+          "name": "Microsoft.BioEnrollment",
+          "system": true
+        }
+      ],
+      "evidence": {
+        "kind": "observed",
+        "note": "Sandbox 26100.10251: removed with the end-of-life mark; Start, Search and Settings kept opening. Microsoft lets IoT Enterprise LTSC 2024 remove it (BioEnrollment-UX).",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/iot/iot-enterprise/optimize/removable-packages"
+        ]
+      }
+    },
+    {
+      "id": "components.system-edge-devtools",
+      "title": {
+        "en": "Remove the old Edge developer tools",
+        "es": "Quitar las herramientas de desarrollo del Edge antiguo"
+      },
+      "desc": {
+        "en": "Removes a leftover of the old Edge. The current Edge has its own tools.",
+        "es": "Quita un resto del Edge antiguo. El Edge actual tiene sus propias herramientas."
+      },
+      "level": "extreme",
+      "risk": "low",
+      "security": false,
+      "undo": "partial",
+      "undoNote": {
+        "en": "It comes back for your account. Other accounts on this PC must put it back from their own session.",
+        "es": "Vuelve para tu cuenta. Las demás cuentas de este PC tienen que recuperarlo desde su propia sesión."
+      },
+      "breaks": {
+        "en": "Developers cannot debug apps that use the old Edge engine.",
+        "es": "Los desarrolladores no podrán depurar apps que usan el motor del Edge antiguo."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "appx",
+          "name": "Microsoft.MicrosoftEdgeDevToolsClient",
+          "system": true
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Deprecated September 2025; removable on IoT Enterprise LTSC 2024. Already absent on the 26100 and 26300 PCs checked.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/whats-new/deprecated-features",
+          "https://learn.microsoft.com/en-us/windows/iot/iot-enterprise/optimize/removable-packages"
+        ]
+      }
+    },
+    {
+      "id": "components.cross-device",
+      "title": {
+        "en": "Remove Cross Device Experience Host",
+        "es": "Quitar Cross Device Experience Host"
+      },
+      "desc": {
+        "en": "Removes the helper that shares your phone's files and camera with Windows.",
+        "es": "Quita el ayudante que comparte con Windows los archivos y la cámara de tu móvil."
+      },
+      "level": "strong",
+      "risk": "medium",
+      "security": false,
+      "undo": "partial",
+      "undoNote": {
+        "en": "Reinstalling brings it back, but you may have to link the phone again.",
+        "es": "Al reinstalar vuelve, pero puede que tengas que vincular el móvil otra vez."
+      },
+      "breaks": {
+        "en": "Your phone no longer appears in File Explorer or works as a webcam.",
+        "es": "Tu móvil deja de aparecer en el Explorador de archivos y de servir como cámara web."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "appx",
+          "name": "MicrosoftWindows.CrossDevice",
+          "storeId": "9NTXGKQ8P7N0"
+        }
+      ],
+      "evidence": {
+        "kind": "source",
+        "note": "Plain removal of a Store package; Store id checked in the Microsoft Store catalogue.",
+        "refs": [
+          "https://apps.microsoft.com/detail/9NTXGKQ8P7N0"
+        ]
+      }
+    },
+    {
+      "id": "components.edge-game-assist",
+      "title": {
+        "en": "Remove Edge Game Assist",
+        "es": "Quitar Edge Game Assist"
+      },
+      "desc": {
+        "en": "Removes the Edge browser window inside the Game Bar.",
+        "es": "Quita la ventana del navegador Edge dentro de la Barra de juegos."
+      },
+      "level": "strong",
+      "risk": "low",
+      "security": false,
+      "undo": "partial",
+      "undoNote": {
+        "en": "Install it again from Edge: open the menu and search for Game Assist.",
+        "es": "Vuelve a instalarlo desde Edge: abre el menú y busca Game Assist."
+      },
+      "breaks": {
+        "en": "You cannot browse from the Game Bar while playing.",
+        "es": "No podrás navegar desde la Barra de juegos mientras juegas."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "appx",
+          "name": "Microsoft.Edge.GameAssist"
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Comes with Edge 137 and later; Microsoft says to uninstall it from Settings > Apps.",
+        "refs": [
+          "https://support.microsoft.com/en-gb/topic/microsoft-edge-game-assist-faq-22516b07-16af-412e-a8e2-c0276ac5de1a"
+        ]
+      }
+    }
+  ],
+  "rejected": [
+    {
+      "targets": [
+        "appx|MicrosoftWindows.Client.Core",
+        "appx|Microsoft.UI.Xaml.CBS"
+      ],
+      "why": "harmful",
+      "reason": "Without it Explorer does not start at all: black screen, no taskbar, no Settings (Client.Core seen in the sandbox on 26100.10251; Microsoft describes the same for both in KB5072911).",
+      "refs": [
+        "https://support.microsoft.com/help/5072911"
+      ]
+    },
+    {
+      "targets": [
+        "appx|MicrosoftWindows.Client.CBS"
+      ],
+      "why": "harmful",
+      "reason": "Search disappears from the taskbar and SearchHost does not start (seen in the sandbox on 26100.10251). It also holds other shell parts; Microsoft lists it among the packages the shell needs.",
+      "refs": [
+        "https://support.microsoft.com/help/5072911"
+      ]
+    },
+    {
+      "targets": [
+        "appx|Microsoft.Windows.StartMenuExperienceHost"
+      ],
+      "why": "harmful",
+      "reason": "This is Start itself. On 26100 Windows registered it again when Explorer restarted, so removing it does not even last; if it does not return, Microsoft has no supported way to reinstall it.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/troubleshoot/windows-client/shell-experience/troubleshoot-start-menu-errors"
+      ]
+    },
+    {
+      "targets": [
+        "appx|windows.immersivecontrolpanel"
+      ],
+      "why": "harmful",
+      "reason": "This is the Settings app. On 26100 it was registered again by the time Settings was opened, so removal does not last, and there is nothing to gain.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/windows/application-management/overview-windows-apps"
+      ]
+    },
+    {
+      "targets": [
+        "appx|Microsoft.Windows.ShellExperienceHost"
+      ],
+      "why": "harmful",
+      "reason": "Hosts shell flyouts, the pen menu and a share target. The desktop starts without it, but those parts have no replacement.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/windows/application-management/overview-windows-apps"
+      ]
+    },
+    {
+      "targets": [
+        "appx|Microsoft.Windows.Search",
+        "appx|Windows.Search"
+      ],
+      "why": "harmful",
+      "reason": "Search window of Windows 10 and early Windows 11: without it search does not open. Turning off web results is in the shell area."
+    },
+    {
+      "targets": [
+        "appx|MicrosoftWindows.Client.FileExp",
+        "appx|MicrosoftWindows.Client.Photon",
+        "appx|MicrosoftWindows.Client.OOBE",
+        "appx|MicrosoftWindows.Client.LKG",
+        "appx|MicrosoftWindows.LKG.*",
+        "appx|MicrosoftWindows.*.Filons",
+        "appx|MicrosoftWindows.*.Taskbar",
+        "appx|MicrosoftWindows.*.Voiess",
+        "appx|MicrosoftWindows.*.Speion",
+        "appx|MicrosoftWindows.*.InpApp",
+        "appx|MicrosoftWindows.*.Livtop",
+        "appx|Microsoft.Windows.AugLoop.CBS",
+        "appx|Microsoft.Windows.FilePicker",
+        "appx|Microsoft.Windows.FileExplorer",
+        "appx|Microsoft.Windows.AppResolverUX",
+        "appx|Microsoft.Windows.AppSuggestedFoldersToLibraryDialog",
+        "appx|1527c705-839a-4832-9118-54d4Bd6a0c89",
+        "appx|c5e2524a-ea46-4f67-841f-6a9465d9d515",
+        "appx|E2A4F912-2574-4A75-9BB0-0D023378592B",
+        "appx|F46D4000-FD22-4DB4-AC8E-4E1DDDE828FE"
+      ],
+      "why": "harmful",
+      "reason": "Undocumented parts of the Windows shell: File Explorer extensions, file picker, \"open with\", first-run setup, voice and text input, and spare copies. Explorer started without FileExp and Photon in the sandbox, but the functions inside them are lost and nothing is gained."
+    },
+    {
+      "targets": [
+        "appx|MicrosoftWindows.Voiess",
+        "appx|MicrosoftWindows.Speion",
+        "appx|MicrosoftWindows.InpApp",
+        "appx|MicrosoftWindows.Livtop",
+        "appx|MicrosoftWindows.Filons",
+        "appx|MicrosoftWindows.Speech",
+        "appx|MicrosoftWindows.Voice"
+      ],
+      "why": "harmful",
+      "reason": "AI switches belong to the ai area."
+    },
+    {
+      "targets": [
+        "appx|Microsoft.AAD.BrokerPlugin"
+      ],
+      "why": "harmful",
+      "reason": "Work and school account sign-in. Removing it also broke the keyboard switcher in the taskbar on Windows 11 21H2.",
+      "refs": []
+    },
+    {
+      "targets": [
+        "appx|Microsoft.AccountsControl",
+        "appx|Microsoft.CredDialogHost",
+        "appx|Microsoft.Windows.CloudExperienceHost",
+        "appx|Microsoft.Win32WebViewHost"
+      ],
+      "why": "harmful",
+      "reason": "Windows sign-in and account windows: password prompts, adding accounts, first run, PIN and Windows Hello setup, and web pages inside those windows. Not tested one by one: the cost of being wrong is not being able to sign in.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/windows/application-management/overview-windows-apps"
+      ]
+    },
+    {
+      "targets": [
+        "appx|Microsoft.LockApp"
+      ],
+      "why": "harmful",
+      "reason": "The lock screen. To skip it, use shell.lockscreen, which can be undone."
+    },
+    {
+      "targets": [
+        "appx|Microsoft.Windows.Apprep.ChxApp"
+      ],
+      "why": "harmful",
+      "reason": "The SmartScreen warning window: a security part."
+    },
+    {
+      "targets": [
+        "appx|Microsoft.Windows.SecHealthUI"
+      ],
+      "why": "harmful",
+      "reason": "The Windows Security app on Windows 10. Removing it does not turn anything off, it only hides the state and the warnings."
+    },
+    {
+      "targets": [
+        "appx|Microsoft.Windows.PrintQueueActionCenter",
+        "appx|Windows.PrintDialog"
+      ],
+      "why": "harmful",
+      "reason": ""
+    },
+    {
+      "targets": [
+        "appx|Microsoft.AsyncTextService"
+      ],
+      "why": "harmful",
+      "reason": "Text input service. Its removal went through in the sandbox, but failures would show up as typing problems that are hard to trace, with nothing to gain."
+    },
+    {
+      "targets": [
+        "appx|Microsoft.Windows.CapturePicker"
+      ],
+      "why": "harmful",
+      "reason": "The picker apps use to let you choose which window to share or record.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/uwp/api/windows.graphics.capture.graphicscapturepicker"
+      ]
+    },
+    {
+      "targets": [
+        "appx|Microsoft.Windows.OOBENetworkCaptivePortal",
+        "appx|Microsoft.Windows.OOBENetworkConnectionFlow"
+      ],
+      "why": "harmful",
+      "reason": "Network screens of first-run setup and of Wi-Fi networks with a login page: a new account or a hotel network could be left offline."
+    },
+    {
+      "targets": [
+        "appx|MicrosoftWindows.UndockedDevKit"
+      ],
+      "why": "harmful",
+      "reason": "Interfaces for shell parts updated apart from Windows. The desktop started without it in the sandbox, but what depends on it is not documented and it runs nothing by itself."
+    },
+    {
+      "targets": [
+        "appx|Microsoft.VCLibs*",
+        "appx|Microsoft.UI.Xaml*",
+        "appx|Microsoft.NET.Native*",
+        "appx|Microsoft.WindowsAppRuntime.CBS*",
+        "appx|Microsoft.Services.Store.Engagement",
+        "appx|Microsoft.Advertising"
+      ],
+      "why": "harmful",
+      "reason": "Shared libraries that other apps need. They do not run by themselves; removing them only breaks apps."
+    },
+    {
+      "targets": [
+        "appx|Microsoft.Edge",
+        "appx|Microsoft.MicrosoftEdge.Stable",
+        "appx|Microsoft.EdgeWebView2Runtime"
+      ],
+      "why": "out-of-scope",
+      "reason": "Edge and WebView2 are not removed as Store packages: their uninstallers are browsers.edge-uninstall and browsers.webview2-uninstall."
+    },
+    {
+      "targets": [
+        "appx|Microsoft.MicrosoftEdge",
+        "appx|Microsoft.Windows.Cortana",
+        "appx|Microsoft.Windows.CallingShellApp",
+        "appx|Microsoft.Windows.SecondaryTileExperience",
+        "appx|Microsoft.Windows.FeatureOnDemand.InsiderHub",
+        "appx|Windows.ContactSupport",
+        "appx|Windows.Print3D",
+        "appx|Microsoft.Windows.Holographic.FirstRun",
+        "appx|Microsoft.Windows.HolographicFirstRun"
+      ],
+      "why": "obsolete",
+      "reason": "Old system packages, absent from the Windows 11 24H2 and 26H2 PCs checked."
+    },
+    {
+      "targets": [
+        "appx|Microsoft.Windows.MSPaint",
+        "appx|Microsoft.Windows.Notepad",
+        "appx|Microsoft.Windows.Notepad.System",
+        "appx|Microsoft.Windows.PowerShell.ISE",
+        "appx|Microsoft.Windows.WordPad",
+        "appx|Microsoft.Windows.SnippingTool",
+        "appx|Microsoft.Windows.Wallpaper.Extended",
+        "appx|Microsoft.Windows.Wifi.Client.*"
+      ],
+      "why": "not-a-change",
+      "reason": "Capabilities, not Store packages: handled with capability actions in this area, or left alone (see the notes)."
+    },
+    {
+      "targets": [
+        "appx|Microsoft.Windows.ControlPanel",
+        "appx|Microsoft.Windows.Explorer",
+        "appx|Microsoft.Windows.Common-Controls",
+        "appx|Windows.Desktop",
+        "appx|Windows.Universal",
+        "appx|windows.protocol",
+        "appx|Windows.old"
+      ],
+      "why": "not-a-change",
+      "reason": "Not packages: a shortcut id, a manifest name, a device family, a link type or a folder that tools only mention. Windows.old is handled by components.previous-windows."
+    },
+    {
+      "targets": [
+        "appx|Microsoft.Windows.Teams",
+        "appx|Windows.Client.WebExperience",
+        "appx|Microsoft.Windows.CrossDevice",
+        "appx|Microsoft.Windows.AIHub"
+      ],
+      "why": "not-a-change",
+      "reason": "Not the names of real packages as far as we could check: Teams, Widgets and Cross Device Experience Host have their own entries under their real names."
+    },
+    {
+      "targets": [
+        "feature|MediaPlayback"
+      ],
+      "why": "harmful",
+      "reason": "The media engine. Editions without it lose Teams calls, the webcam, Windows Hello, video in Photos and voice typing.",
+      "refs": [
+        "https://support.microsoft.com/en-us/windows/media-feature-pack-for-windows-n-8622b390-4ce6-43c9-9b42-549e5328e407"
+      ]
+    },
+    {
+      "targets": [
+        "feature|SearchEngine-Client-Package"
+      ],
+      "why": "harmful",
+      "reason": "Windows Search. Start and File Explorer search depend on it; the indexing options are in other areas."
+    },
+    {
+      "targets": [
+        "capability|Language.Basic",
+        "capability|DirectX.Configuration.Database",
+        "capability|Microsoft.Windows.Notepad.System",
+        "capability|Microsoft.Windows.Sense.Client",
+        "capability|Edge.Webview2.Platform",
+        "capability|NetFX3",
+        "feature|NetFx3",
+        "feature|NetFx4-AdvSrvs"
+      ],
+      "why": "harmful",
+      "reason": "Needed by Windows or by apps: spell check and base language data, .NET, DirectX data, the fallback Notepad, the Defender for Endpoint sensor and WebView2.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/features-on-demand-non-language-fod?view=windows-11",
+        "https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/features-on-demand-language-fod?view=windows-11"
+      ]
+    },
+    {
+      "targets": [
+        "feature|MSRDC-Infrastructure",
+        "feature|SmbDirect",
+        "feature|WCF-TCP-PortSharing45",
+        "capability|Microsoft.Wallpapers.Extended"
+      ],
+      "why": "placebo",
+      "reason": "Libraries or drivers that stay idle until something uses them, or wallpapers. No tool shows a gain and we found none.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/features-on-demand-non-language-fod?view=windows-11"
+      ]
+    },
+    {
+      "targets": [
+        "other|delete-inetpub"
+      ],
+      "why": "harmful",
+      "reason": "Deleting inetpub removes a security fix (CVE-2025-21204). Microsoft says not to delete it even if IIS is off.",
+      "refs": [
+        "https://www.malwarebytes.com/blog/news/2025/04/no-its-not-ok-to-delete-that-new-inetpub-folder"
+      ]
+    },
+    {
+      "targets": [
+        "other|delete-winsxs-files"
+      ],
+      "why": "harmful",
+      "reason": "Deleting files in WinSxS by hand can stop Windows from starting or updating. Use components.component-cleanup.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/clean-up-the-winsxs-folder?view=windows-11"
+      ]
+    },
+    {
+      "targets": [
+        "other|delete-event-logs",
+        "other|delete-sru-database"
+      ],
+      "why": "harmful",
+      "reason": "Deleting event logs or the usage database frees almost nothing and destroys what you need to find a fault."
+    },
+    {
+      "targets": [
+        "other|delete-systemapps-folders"
+      ],
+      "why": "harmful",
+      "reason": "Taking ownership of folders in SystemApps to delete or rename them damages files that Windows servicing owns, and leaves nothing to undo from.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/windows/application-management/overview-windows-apps"
+      ]
+    }
+  ]
+}

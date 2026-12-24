@@ -961,7 +961,7 @@
         "en": "OneDrive cannot sync or be used as storage, but stays installed.",
         "es": "OneDrive no puede sincronizar ni usarse como almacenamiento, aunque sigue instalado."
       },
-      "level": "strong",
+      "level": "optional",
       "risk": "medium",
       "security": false,
       "undo": "full",
