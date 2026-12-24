@@ -1,0 +1,5 @@
+{
+  "env": {
+    "WINSHEAR_NO_APPLY": "1"
+  }
+}
