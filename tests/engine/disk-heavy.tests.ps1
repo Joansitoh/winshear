@@ -4,9 +4,12 @@ param([string[]]$Only = @('disk-cleanup', 'old-drivers', 'compact-os', 'componen
 Import-Module C:\repo\engine\winshear.psm1
 $fail = 0; $clock = [Diagnostics.Stopwatch]::StartNew(); $cat = @(Get-WinshearCatalog)
 function Check($name, $ok, $more) { '{0,5:n0}s  {1}  {2}  {3}' -f $clock.Elapsed.TotalSeconds, $(if ($ok) { 'ok   ' } else { $script:fail++; 'FAIL ' }), $name, $more }
+function Health { $t = dism.exe /Online /English /Cleanup-Image /CheckHealth | Out-String; if ($t -match 'No component store corruption') { 'healthy' } elseif ($t -match 'repairable') { 'repairable' } else { $t.Trim() } }
 function Free { (New-Object IO.DriveInfo C).AvailableFreeSpace }
+$h0 = Health; Check 'Windows files at the start' $true $h0
 foreach ($n in $Only -split ',') {
     $e = $cat | Where-Object id -eq "disk.$n"; if (-not $e) { Check "$n exists" $false; continue }
+    if ($n -eq 'compact-os' -and (Get-WinshearStatus $e).Status -eq 'applied') { 'note  Windows came compressed: expanded first'; compact.exe /CompactOS:never | Out-Null }   # setup does it on small disks
     $before = Free; $r = Invoke-WinshearApply $e; $freed = (Free) - $before
     Check "$n runs" ($r.Status -in 'applied', 'already') ('{0} {1:n0} MB freed {2}' -f $r.Status, ($freed / 1MB), ($r.Errors -join ' | '))
     Check "$n is detected afterwards" ((Get-WinshearStatus $e).Status -eq 'applied') (Get-WinshearStatus $e).Status
@@ -17,6 +20,6 @@ foreach ($n in $Only -split ',') {
     if ($n -eq 'compact-os') {
         $u = Invoke-WinshearUndo; Check 'compact-os undone' ($u.Status -eq 'restored' -and (Get-WinshearStatus $e).Status -eq 'available') "$($u.Status) $($u.Error)"
     }
+    $h = Health; Check "Windows files no worse after $n" ($h -eq $h0 -or $h -eq 'healthy') $h
 }
-$h = Invoke-Expression 'dism.exe /Online /English /Cleanup-Image /CheckHealth' | Out-String; Check 'Windows files healthy' ($h -match 'No component store corruption')
 "$fail failures"; exit $fail

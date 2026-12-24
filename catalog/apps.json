@@ -2707,8 +2707,8 @@
         "es": "Quitar Xbox Game Bar"
       },
       "desc": {
-        "en": "Removes the Win+G overlay and its speech window.",
-        "es": "Quita la superposición de Win+G y su ventana de voz."
+        "en": "Removes the Win+G overlay and its speech window, and keeps games and controllers from asking for an app to open it.",
+        "es": "Quita la superposición de Win+G y su ventana de voz, y evita que juegos y mandos pidan una app para abrirla."
       },
       "level": "strong",
       "risk": "high",
@@ -2719,8 +2719,8 @@
         "es": "Game Bar se reinstala desde la Store; el complemento antiguo no."
       },
       "breaks": {
-        "en": "No Win+G, game clips or FPS widget; some games ask for an app to open ms-gamingoverlay. Some AMD X3D processors rely on Game Bar to pick the right cores.",
-        "es": "Sin Win+G, clips ni contador de FPS; algunos juegos piden una app para abrir ms-gamingoverlay. Algunos procesadores AMD X3D la necesitan para elegir los núcleos adecuados."
+        "en": "No Win+G, game clips or FPS widget. Some AMD X3D processors rely on Game Bar to pick the right cores.",
+        "es": "Sin Win+G, clips ni contador de FPS. Algunos procesadores AMD X3D la necesitan para elegir los núcleos adecuados."
       },
       "restart": "signout",
       "actions": [
@@ -2737,6 +2737,90 @@
           "type": "appx",
           "name": "Microsoft.XboxSpeechToTextOverlay",
           "storeId": "9P086NHDNB9W"
+        },
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Classes\\ms-gamingoverlay",
+          "name": "",
+          "kind": "String",
+          "value": "URL:ms-gamingoverlay"
+        },
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Classes\\ms-gamingoverlay",
+          "name": "URL Protocol",
+          "kind": "String",
+          "value": ""
+        },
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Classes\\ms-gamingoverlay",
+          "name": "NoOpenWith",
+          "kind": "String",
+          "value": ""
+        },
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Classes\\ms-gamingoverlay\\shell\\open\\command",
+          "name": "",
+          "kind": "ExpandString",
+          "value": "%SystemRoot%\\System32\\systray.exe"
+        },
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Classes\\ms-gamebar",
+          "name": "",
+          "kind": "String",
+          "value": "URL:ms-gamebar"
+        },
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Classes\\ms-gamebar",
+          "name": "URL Protocol",
+          "kind": "String",
+          "value": ""
+        },
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Classes\\ms-gamebar",
+          "name": "NoOpenWith",
+          "kind": "String",
+          "value": ""
+        },
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Classes\\ms-gamebar\\shell\\open\\command",
+          "name": "",
+          "kind": "ExpandString",
+          "value": "%SystemRoot%\\System32\\systray.exe"
+        },
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Classes\\ms-gamebarservices",
+          "name": "",
+          "kind": "String",
+          "value": "URL:ms-gamebarservices"
+        },
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Classes\\ms-gamebarservices",
+          "name": "URL Protocol",
+          "kind": "String",
+          "value": ""
+        },
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Classes\\ms-gamebarservices",
+          "name": "NoOpenWith",
+          "kind": "String",
+          "value": ""
+        },
+        {
+          "type": "registry",
+          "path": "HKCU\\Software\\Classes\\ms-gamebarservices\\shell\\open\\command",
+          "name": "",
+          "kind": "ExpandString",
+          "value": "%SystemRoot%\\System32\\systray.exe"
         }
       ],
       "evidence": {

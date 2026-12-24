@@ -222,7 +222,7 @@ $work = {
             }
             'undo' {
                 $all = @(Invoke-WinshearUndo -Only $arg.only -Run $arg.run -Force:([bool]$arg.force) -OnProgress {
-                    param($n, $of, $res) $global:queue.Enqueue([pscustomobject]@{ t = 'step'; verb = 'undo'; n = $n; of = $of; id = $res.Entry; res = $res }) } 3>&1)
+                    param($n, $of, $res, $id) $global:queue.Enqueue([pscustomobject]@{ t = 'step'; verb = 'undo'; n = $n; of = $of; id = $id; res = $res }) } 3>&1)
                 $w, $r = $all.Where({ $_ -is [Management.Automation.WarningRecord] }, 'Split')
                 Send @{ t = 'finished'; verb = 'undo'; results = @($r); warnings = @($w | ForEach-Object { $_.Message }) }
             }
@@ -527,7 +527,7 @@ function Start-Run([string]$verb) {
     $script:running = $verb; $script:restart = 'none'; $script:force = @(); $script:forget = @()
     $script:results = New-Object 'Collections.ObjectModel.ObservableCollection[WinshearUi.Row]'; $ui.RunList.ItemsSource = $results
     $ui.HeadRun.Text = Get-Text "run.$verb"; $ui.RunText.Text = Get-Text 'run.prepare'; $ui.RunBar.Value = 0; $ui.RunBar.Visibility = 'Visible'
-    foreach ($b in 'Restart', 'Manual', 'Done', 'GoUndo', 'Force') { $ui[$b].Visibility = 'Collapsed' }; $ui.WaitText.Visibility = 'Visible'
+    foreach ($b in 'Restart', 'Manual', 'Done', 'GoUndo', 'Force') { $ui[$b].Visibility = 'Collapsed' }; $ui.WaitText.Text = Get-Text $(if ($verb -eq 'undo') { 'wait.undo' } else { 'wait' }); $ui.WaitText.Visibility = 'Visible'
     $ui.Nav.IsEnabled = $false; $ui.Language.IsEnabled = $false
     Show-Page 'Run' -Focus
 }
@@ -768,7 +768,7 @@ function Save-Tour([string]$tag) {
 
     Show-History; $ui.UndoList.Items[0].Open = $true; Select-Menu 'undo'; Show-Selected; Save-Picture "$tag-9-undo"
     Save-Dialog "$tag-10-undo-confirm" (New-Dialog (Get-Text 'undo.ask') @(Get-UndoText $ui.UndoList.Items[2]) (Get-Text 'undo.yes') (Get-Text 'cancel'))
-    $script:forced = $false; Start-Run 'undo'
+    $script:forced = $false; Start-Run 'undo'; Add-Step ([pscustomobject]@{ verb = 'undo'; n = 3; of = 12; id = $t[3].Id; res = $null }); Save-Picture "$tag-10b-undoing"
     $i = 0
     Show-Finished ([pscustomobject]@{ verb = 'undo'; warnings = @(); results = @(foreach ($r in $t[0..9]) { $i++
         $s = if ($i -in 2, 5) { 'changed-since' } elseif ($i -eq 8) { 'already' } elseif ($i -in 3, 7) { 'manual' } else { 'restored' }

@@ -472,7 +472,7 @@
         <Button x:Name="Done" DockPanel.Dock="Right" Style="{StaticResource Main}" Content="{DynamicResource s.done}" VerticalAlignment="Center"/>
         <Button x:Name="GoUndo" DockPanel.Dock="Right" Style="{StaticResource Btn}" Content="{DynamicResource s.goUndo}" Margin="0,0,8,0" VerticalAlignment="Center"/>
         <Button x:Name="Force" DockPanel.Dock="Right" Style="{StaticResource Btn}" Margin="0,0,8,0" VerticalAlignment="Center"/>
-        <TextBlock x:Name="WaitText" Style="{StaticResource SecText}" Text="{DynamicResource s.wait}" VerticalAlignment="Center"/>
+        <TextBlock x:Name="WaitText" Style="{StaticResource SecText}" TextWrapping="Wrap" MaxWidth="820" Text="{DynamicResource s.wait}" VerticalAlignment="Center"/>
       </DockPanel>
     </Grid></Border>
   </Grid>

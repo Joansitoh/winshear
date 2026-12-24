@@ -916,6 +916,7 @@ function Invoke-WinshearUndo {
         $results = foreach ($g in $groups) {
             $n++
             $list = @($g.Group | Sort-Object { [int]$_.seq } -Descending); $last = $list[0]; $a = $last.action; $sid = $last.sid   # newest first
+            if ($OnProgress) { & $OnProgress $n $groups.Count $null $last.entry | Out-Null }   # starting; the call with a result follows
             $script:Notes = New-Object Collections.Generic.List[string]
             $r = [pscustomobject]@{ Entry = $last.entry; Action = $a; Status = 'failed'; Error = $null; Notes = $script:Notes }
             try {
