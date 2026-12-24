@@ -214,6 +214,8 @@ $BrowserCaches = @{
     firefox = @('%LOCALAPPDATA%\Mozilla\Firefox\Profiles\*\cache2')
 }
 
+function Get-InnerVolumes { Get-Volume -ErrorAction SilentlyContinue | Where-Object { $_.DriveLetter -and [string]$_.DriveType -eq 'Fixed' -and [string]$_.FileSystemType -in 'NTFS', 'ReFS' } }
+
 function Get-SystemLeftovers([int]$days) {
     # Old files of Windows' own temporary and crash folders. Anyone may create folders in Windows\Temp, so only those made by Windows or an administrator are entered.
     $limit = [DateTime]::UtcNow.AddDays(-$days); $todo = New-Object Collections.Generic.Stack[string]
@@ -538,19 +540,19 @@ $script:Procedures = @{
 
     'delivery-cache' = @{   # updates kept to share with other PCs
         OneWay = $true
-        Read  = { param($x) [pscustomobject]@{ core = $(if ((Get-WinshearContext).Elevated) { [pscustomobject]@{ bytes = [long]((Get-DeliveryOptimizationStatus -ErrorAction SilentlyContinue | Measure-Object FileSizeInCache -Sum).Sum) } }) } }
+        Read  = { param($x) [pscustomobject]@{ core = $(if ((Get-WinshearContext).Elevated) { [pscustomobject]@{ bytes = [long]((Get-DeliveryOptimizationStatus -ErrorAction SilentlyContinue -WarningAction SilentlyContinue | Measure-Object FileSizeInCache -Sum).Sum) } }) } }
         Test  = { param($x, $s) if (-not $s.core) { 'unknown' } elseif ($script:Ran['delivery'] -or $s.core.bytes -lt 1MB) { 'on' } else { 'off' } }
-        Space = { if ((Get-WinshearContext).Elevated) { [long]((Get-DeliveryOptimizationStatus -ErrorAction SilentlyContinue | Measure-Object FileSizeInCache -Sum).Sum) } }
+        Space = { if ((Get-WinshearContext).Elevated) { [long]((Get-DeliveryOptimizationStatus -ErrorAction SilentlyContinue -WarningAction SilentlyContinue | Measure-Object FileSizeInCache -Sum).Sum) } }
         Set   = { Delete-DeliveryOptimizationCache -Force; $script:Ran['delivery'] = $true }
     }
 
     'optimize-drives' = @{   # Windows picks what suits each disk: TRIM on an SSD, defragmenting on a hard disk
         OneWay = $true
-        Read  = { [pscustomobject]@{ core = [pscustomobject]@{ done = [bool]$script:Ran['optimize'] } } }
-        Test  = { param($x, $s) if ($s.core.done) { 'on' } else { 'off' } }
+        Read  = { [pscustomobject]@{ core = [pscustomobject]@{ done = [bool]$script:Ran['optimize'] }; drives = @(Get-InnerVolumes) } }
+        Test  = { param($x, $s) if (-not $s.drives) { 'absent' } elseif ($s.core.done) { 'on' } else { 'off' } }
         Set   = {
             $bad = @()
-            foreach ($v in Get-Volume | Where-Object { $_.DriveLetter -and [string]$_.DriveType -eq 'Fixed' -and [string]$_.FileSystemType -in 'NTFS', 'ReFS' }) {
+            foreach ($v in Get-InnerVolumes) {
                 try { Optimize-Volume -DriveLetter $v.DriveLetter -ErrorAction Stop } catch { $bad += "$($v.DriveLetter): $($_.Exception.Message)" }
             }
             if ($bad) { throw "Windows could not optimize every drive. $($bad -join ' ')" }

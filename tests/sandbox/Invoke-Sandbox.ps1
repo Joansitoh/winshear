@@ -33,7 +33,7 @@ try {
     while (-not $id) {
         $raw = wsb start --raw 2>&1 | Out-String
         try { $id = ($raw | ConvertFrom-Json).Id } catch {
-            if ($raw -notmatch 'APPSINGLEUSE' -or (Get-Date) -gt $giveUp) { throw "Sandbox did not start (is one already open?): $raw" }
+            if ($raw -notmatch 'APPSINGLEUSE|Cancelled' -or (Get-Date) -gt $giveUp) { throw "Sandbox did not start (is one already open?): $raw" }
             Start-Sleep 10
         }
     }
