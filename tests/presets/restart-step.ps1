@@ -1,5 +1,5 @@
 ﻿# One step of tests/sandbox/Test-Restart.ps1, inside the sandbox. Results go to C:\out.
-param([ValidateSet('before', 'after', 'restored')][string]$Step, [string]$Set = 'extreme', [string[]]$Skip = @('browsers.edge-uninstall'), [int]$IdleSec = 75)
+param([ValidateSet('before', 'after', 'restored')][string]$Step, [string]$Set = 'extreme', [string[]]$Skip = @(), [int]$IdleSec = 75)
 . "$PSScriptRoot\common.ps1"
 # Same conditions every time: signed in, nothing of ours running, the same number of seconds after the start of Windows.
 do { Start-Sleep 2; $up = ((Get-Date) - (Get-CimInstance Win32_OperatingSystem).LastBootUpTime).TotalSeconds } while ($up -lt $IdleSec)

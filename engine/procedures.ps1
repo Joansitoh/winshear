@@ -59,7 +59,7 @@ function Find-Program([string]$name) {
     }
 }
 
-# ---- Edge, WebView2 and OneDrive ----
+# ---- Edge and OneDrive ----
 $X86 = ${env:ProgramFiles(x86)}; if (-not $X86) { $X86 = $env:ProgramFiles }
 
 function Get-SignedDownload([string]$url, [string]$name) {
@@ -77,17 +77,6 @@ function Assert-MicrosoftSigned([string]$file) {
     if ($sig.Status -ne 'Valid' -or $sig.SignerCertificate.Subject -notmatch '(^|, )O=Microsoft Corporation(,|$)') { throw "$file is not signed by Microsoft, so it was not run." }
 }
 
-function Use-EdgeUninstallPermit([scriptblock]$do) {
-    # Edge's own uninstaller asks for this mark. It is taken away again whatever happens.
-    $lm = [Microsoft.Win32.Registry]::LocalMachine; $path = 'SOFTWARE\WOW6432Node\Microsoft\EdgeUpdateDev'
-    $k = $lm.OpenSubKey($path); $had = [bool]$k; $old = if ($k) { $k.GetValue('AllowUninstall'); $k.Close() }
-    $k = $lm.CreateSubKey($path); $k.SetValue('AllowUninstall', '', 'String'); $k.Close()
-    try { & $do } finally {
-        if (-not $had) { $lm.DeleteSubKeyTree($path, $false) }
-        else { $k = $lm.OpenSubKey($path, $true); if ($null -eq $old) { $k.DeleteValue('AllowUninstall', $false) } else { $k.SetValue('AllowUninstall', $old) }; $k.Close() }
-    }
-}
-
 function Test-OtherBrowser([string]$sid) {
     foreach ($r in @([Microsoft.Win32.Registry]::LocalMachine, 'SOFTWARE\Clients\StartMenuInternet'), @([Microsoft.Win32.Registry]::Users, "$sid\SOFTWARE\Clients\StartMenuInternet")) {
         $k = $r[0].OpenSubKey($r[1]); if (-not $k) { continue }
@@ -96,24 +85,22 @@ function Test-OtherBrowser([string]$sid) {
     $false
 }
 
-function Find-EdgeSetup([string]$product) {
+function Find-EdgeSetup {
     # The registered version can lag behind the one on disk while an update is under way, so take the newest that is really there.
-    @(Get-ChildItem -Path "$X86\Microsoft\$product\Application\*\Installer\setup.exe" -ErrorAction SilentlyContinue | Sort-Object { [version]$_.Directory.Parent.Name } -Descending)[0].FullName
+    @(Get-ChildItem -Path "$X86\Microsoft\Edge\Application\*\Installer\setup.exe" -ErrorAction SilentlyContinue | Sort-Object { [version]$_.Directory.Parent.Name } -Descending)[0].FullName
 }
 
 function Invoke-EdgeSetup([scriptblock]$find, [string[]]$arguments) {
     # Code 60: Edge is updating itself, usual on a PC just turned on, and its setup runs one at a time. The update moves setup.exe, so it is looked for each time.
     $end = [DateTime]::UtcNow.AddMinutes(8)
-    while ((Invoke-Program (& $find) $arguments 300 0, 19, 29, 60) -eq 60) {
+    while (($code = Invoke-Program (& $find) $arguments 300 0, 19, 29, 60, 93, 532) -eq 60) {
         if ([DateTime]::UtcNow -gt $end) { throw 'Edge is updating itself. Wait a few minutes and try again.' }
         Start-Sleep 10
     }
-}
-
-function Get-WebViewVersion {
-    foreach ($p in 'SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate', 'SOFTWARE\Microsoft\EdgeUpdate') {
-        $k = [Microsoft.Win32.Registry]::LocalMachine.OpenSubKey("$p\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}")
-        if ($k) { $v = [string]$k.GetValue('pv'); $k.Close(); if ($v -and $v -ne '0.0.0.0') { return $v } }
+    # 93 and 532: it only obeys Windows Settings, and only in Europe (docs/research/edge-removal.md)
+    if ($code -in 93, 532) {
+        Start-Process 'ms-settings:appsfeatures'
+        throw 'Edge only lets Windows Settings remove it. The list of apps is open now: Microsoft Edge > ... > Uninstall. If Uninstall is grey, Microsoft does not allow it in the region of this PC.'
     }
 }
 
@@ -362,16 +349,13 @@ $script:Procedures = @{
             if ($u -notmatch '(?i)^"?([a-z]:\\[^"]+\\setup\.exe)"?\s*(.*)$') { throw "Edge has an uninstaller of a kind not known here: $u" }
             $exe = $Matches[1]; $arguments = $Matches[2]
             $stub = "$env:SystemRoot\SystemApps\Microsoft.MicrosoftEdge_8wekyb3d8bbwe"; $madeDir = $false; $madeFile = $false
-            Use-EdgeUninstallPermit {
-                try {
-                    # The uninstaller only goes on when the old Edge seems to be there; an empty file is enough.
-                    if (-not (Test-Path -LiteralPath $stub)) { [void](New-Item -ItemType Directory $stub); $madeDir = $true }
-                    if (-not (Test-Path -LiteralPath "$stub\MicrosoftEdge.exe")) { [void](New-Item -ItemType File "$stub\MicrosoftEdge.exe"); $madeFile = $true }
-                    Get-Process msedge -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
-                    Invoke-EdgeSetup { if (Test-Path -LiteralPath $exe) { $exe } else { Find-EdgeSetup 'Edge' } } $arguments, '--force-uninstall', '--silent'   # no window, no questions
-                } finally {
-                    if ($madeDir) { Remove-Item -LiteralPath $stub -Recurse -Force } elseif ($madeFile) { Remove-Item -LiteralPath "$stub\MicrosoftEdge.exe" -Force }
-                }
+            try {
+                # Outside Europe the uninstaller only goes on when the old Edge seems to be there; an empty file is enough.
+                if (-not (Test-Path -LiteralPath $stub)) { [void](New-Item -ItemType Directory $stub); $madeDir = $true }
+                if (-not (Test-Path -LiteralPath "$stub\MicrosoftEdge.exe")) { [void](New-Item -ItemType File "$stub\MicrosoftEdge.exe"); $madeFile = $true }
+                Invoke-EdgeSetup { if (Test-Path -LiteralPath $exe) { $exe } else { Find-EdgeSetup } } $arguments, '--force-uninstall', '--silent'   # no window, no questions
+            } finally {
+                if ($madeDir) { Remove-Item -LiteralPath $stub -Recurse -Force } elseif ($madeFile) { Remove-Item -LiteralPath "$stub\MicrosoftEdge.exe" -Force }
             }
             $end = [DateTime]::UtcNow.AddSeconds(60)
             while ((Test-Path -LiteralPath "$X86\Microsoft\Edge\Application\msedge.exe") -and [DateTime]::UtcNow -lt $end) { Start-Sleep 1 }
@@ -392,25 +376,6 @@ $script:Procedures = @{
             if ("$url" -notmatch '^https://[\w.-]+\.microsoft\.com/') { Stop-Manual 'Microsoft gave no Edge installer. Get it from https://www.microsoft.com/edge/download' }
             $msi = Get-SignedDownload $url 'edge.msi'
             try { [void](Invoke-Program "$env:SystemRoot\System32\msiexec.exe" '/i', "`"$msi`"", '/qn', '/norestart' 600 0, 3010) } finally { Remove-Item -LiteralPath $msi -Force }
-        }
-    }
-
-    'webview2-uninstall' = @{
-        Space = { Get-FolderSize "$X86\Microsoft\EdgeWebView" }
-        Read = { param($x) [pscustomobject]@{ core = [pscustomobject]@{ installed = [bool](Get-WebViewVersion) } } }
-        Test = { param($x, $s) if ($s.core.installed) { 'off' } else { 'on' } }
-        Set  = {
-            param($x)
-            if (-not (Find-EdgeSetup 'EdgeWebView')) { throw 'Its uninstaller is not on this PC.' }
-            Use-EdgeUninstallPermit {
-                Get-Process msedgewebview2 -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
-                Invoke-EdgeSetup { Find-EdgeSetup 'EdgeWebView' } '--uninstall', '--msedgewebview', '--system-level', '--force-uninstall'   # it refuses --silent (code 53) and asks nothing
-            }
-        }
-        Undo = {
-            param($x)
-            $exe = Get-SignedDownload 'https://go.microsoft.com/fwlink/p/?LinkId=2124703' 'webview2.exe'
-            try { [void](Invoke-Program $exe '/silent', '/install' 600) } finally { Remove-Item -LiteralPath $exe -Force }
         }
     }
 

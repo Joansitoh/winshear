@@ -829,16 +829,16 @@
         "es": "Desinstalar Microsoft Edge"
       },
       "desc": {
-        "en": "Removes the Edge browser and keeps your profile. WebView2 stays. Microsoft supports this only in the European Economic Area; elsewhere it is forced.",
-        "es": "Quita el navegador Edge y conserva tu perfil. WebView2 se queda. Microsoft solo lo permite en el Espacio Económico Europeo; fuera de él es forzado."
+        "en": "Removes the Edge browser and keeps your profile. WebView2 stays. In Europe, Microsoft only lets you do it from Settings: the tool opens it and tells you what to press.",
+        "es": "Quita el navegador Edge y conserva tu perfil. WebView2 se queda. En Europa, Microsoft solo deja hacerlo desde Configuración: la herramienta la abre y te dice qué pulsar."
       },
-      "level": "extreme",
+      "level": "optional",
       "risk": "high",
       "security": false,
       "undo": "partial",
       "undoNote": {
-        "en": "Edge is downloaded and installed again from Microsoft; taskbar pins and default-app choices are not restored.",
-        "es": "Edge se descarga e instala de nuevo desde Microsoft; no se recuperan los anclajes ni las apps predeterminadas."
+        "en": "Edge is downloaded and installed again from Microsoft; taskbar pins and default apps do not come back. If you removed it from Settings, install it again from microsoft.com/edge.",
+        "es": "Edge se descarga e instala de nuevo desde Microsoft; no vuelven los anclajes ni las apps predeterminadas. Si lo quitaste desde Configuración, instálalo otra vez desde microsoft.com/edge."
       },
       "breaks": {
         "en": "Links that only open in Edge (Start search, widgets, help) stop working, as do web apps installed with Edge. Install another browser first. Windows updates may bring Edge back.",
@@ -853,49 +853,11 @@
         }
       ],
       "evidence": {
-        "kind": "docs",
-        "note": "Microsoft lets EEA PCs uninstall Edge; The uninstaller could not be tried in Windows Sandbox (it refuses to delete files of its base image): not tested on a full Windows yet.",
+        "kind": "observed",
+        "note": "Tried on Windows 11 26H2 with Edge 159 (docs/research/edge-removal.md): with a European region the uninstaller obeys only Settings, and Edge goes in a second; with a US region it goes silently.",
         "refs": [
-          "https://blogs.windows.com/windows-insider/2023/11/16/previewing-changes-in-windows-to-comply-with-the-digital-markets-act-in-the-european-economic-area/",
-          "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-update-policies"
-        ]
-      }
-    },
-    {
-      "id": "browsers.webview2-uninstall",
-      "title": {
-        "en": "Uninstall the WebView2 runtime",
-        "es": "Desinstalar el motor WebView2"
-      },
-      "desc": {
-        "en": "Removes the web engine that many apps use to draw their windows. Part of Windows 11; not recommended.",
-        "es": "Quita el motor web que muchas apps usan para dibujar sus ventanas. Forma parte de Windows 11; no se recomienda."
-      },
-      "level": "optional",
-      "risk": "high",
-      "security": false,
-      "undo": "partial",
-      "undoNote": {
-        "en": "The runtime is reinstalled with Microsoft's installer; some apps may need reinstalling too.",
-        "es": "El motor se reinstala con el instalador de Microsoft; alguna app puede necesitar reinstalarse también."
-      },
-      "breaks": {
-        "en": "The new Outlook, Teams, Widgets, Windows web search, Office add-ins and many third-party apps stop opening or show blank windows.",
-        "es": "El nuevo Outlook, Teams, Widgets, la búsqueda web de Windows, los complementos de Office y muchas apps de terceros dejan de abrirse o se ven en blanco."
-      },
-      "restart": "reboot",
-      "actions": [
-        {
-          "type": "procedure",
-          "name": "webview2-uninstall",
-          "args": {}
-        }
-      ],
-      "evidence": {
-        "kind": "docs",
-        "note": "Microsoft documents that WebView2 is included in Windows 11 and that apps built on it need it.",
-        "refs": [
-          "https://learn.microsoft.com/en-us/microsoft-edge/webview2/concepts/distribution"
+          "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-update-policies#uninstall",
+          "https://learn.microsoft.com/en-us/answers/questions/2136213/edge-uninstallation-fails-through-command-line-but"
         ]
       }
     },

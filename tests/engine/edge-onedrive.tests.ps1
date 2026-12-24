@@ -1,4 +1,4 @@
-﻿# Edge, WebView2 and OneDrive: uninstall, verify, reinstall with undo. Needs network. Sandbox only, -As User.
+﻿# Edge and OneDrive: uninstall, verify, reinstall with undo. Needs network and the test machine; the sandbox can only do the OneDrive part.
 . "$PSScriptRoot\..\guard.ps1"
 Import-Module C:\repo\engine\winshear.psm1
 $ctx = Get-WinshearContext; $fail = 0
@@ -22,10 +22,16 @@ if ((Get-WinshearStatus $e).Status -eq 'available') {
 $e = Act 'edge-uninstall'; "Edge: $((Get-Item $edge).VersionInfo.ProductVersion)"
 $r = Invoke-WinshearApply $e; Check 'Edge refuses when it is the only browser' ($r.Status -eq 'failed' -and (Test-Path $edge)) $r.Errors
 New-Item 'HKLM:\SOFTWARE\Clients\StartMenuInternet\TestBrowser' -Force | Out-Null
-$r = Invoke-WinshearApply $e; Check 'Edge removed' ($r.Status -eq 'applied' -and -not (Test-Path $edge)) "$($r.Errors)"
-Check 'nothing of ours left behind' (-not (Test-Path 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdateDev') -and -not (Test-Path "$env:SystemRoot\SystemApps\Microsoft.MicrosoftEdge_8wekyb3d8bbwe\MicrosoftEdge.exe"))
-Check 'WebView2 still there' ((Get-WinshearStatus (Act 'webview2-uninstall')).Status -eq 'available')
-$u = Invoke-WinshearUndo; Check 'Edge back' ($u.Status -eq 'restored' -and (Test-Path $edge)) "$($u.Error)"
-$e = Act 'webview2-uninstall'; $r = Invoke-WinshearApply $e; Check 'WebView2 removed' ($r.Status -eq 'applied') "$($r.Errors)"
-$u = Invoke-WinshearUndo; Check 'WebView2 back' ($u.Status -eq 'restored') "$($u.Error)"
+Start-Process $edge 'about:blank'; Start-Sleep 5
+# What Edge allows depends on the region the PC was set up in: docs/research/edge-removal.md. Both have to be tried.
+$region = (Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Control Panel\DeviceRegion' -ErrorAction SilentlyContinue).DeviceRegion; $us = $region -eq 244; "region $region"
+$r = Invoke-WinshearApply $e
+if ($us) {
+    Check 'Edge removed, also while open' ($r.Status -eq 'applied' -and -not (Test-Path $edge)) "$($r.Errors)"
+    $u = Invoke-WinshearUndo; Check 'Edge back' ($u.Status -eq 'restored' -and (Test-Path $edge)) "$($u.Status) $($u.Error)"
+} else {
+    Check 'in Europe it sends the person to Settings' ($r.Status -eq 'failed' -and "$($r.Errors)" -match 'Windows Settings' -and (Get-Process SystemSettings -ErrorAction SilentlyContinue)) "$($r.Errors)"
+    Check 'and leaves Edge open and working' ((Test-Path $edge) -and (Get-Process msedge -ErrorAction SilentlyContinue))
+}
+Check 'nothing of ours left behind' (-not (Test-Path "$env:SystemRoot\SystemApps\Microsoft.MicrosoftEdge_8wekyb3d8bbwe\MicrosoftEdge.exe"))
 "$fail failures"; exit $fail
