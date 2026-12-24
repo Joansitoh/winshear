@@ -78,7 +78,8 @@ try {
             $r = @(Invoke-WinshearUndo -Only $Only -Run $Run -Force:$Force 3>&1 | Show-Warning)
             if ($Json) { Out @($r | ForEach-Object { [ordered]@{ entry = $_.Entry; action = Get-ActionText $_.Action; status = $_.Status; error = $_.Error; notes = @($_.Notes) } }) }
             else { $r | ForEach-Object { "$($words[$_.Status])  $($_.Entry)  $(Get-ActionText $_.Action)$(if ($_.Error) { "  -> $(Say $_.Error)" })"; $_.Notes | ForEach-Object { "      $(Say $_)" } }
-                $mine = @($r | Where-Object { $_.Status -eq 'manual' } | ForEach-Object { $_.Entry } | Select-Object -Unique)
+                $later = @($r | Where-Object { $_.Status -eq 'changed-since' } | ForEach-Object { $_.Entry })   # -Force would overwrite these too
+                $mine = @($r | Where-Object { $_.Status -eq 'manual' -and $_.Entry -notin $later } | ForEach-Object { $_.Entry } | Select-Object -Unique)
                 if ($mine -and -not $Force) { "`n$(T 'To stop listing what you have to do yourself' 'Para que no se te recuerde lo que tienes que hacer tú'): winshear.ps1 undo -Only $($mine -join ',') -Force" }
             }
             exit [int][bool]@($r | Where-Object { $_.Status -eq 'failed' }).Count

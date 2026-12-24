@@ -450,21 +450,23 @@ $AppxType = @{
         $link = if ($a.storeId) { "https://apps.microsoft.com/detail/$($a.storeId)" } else { 'the Store' }
         try {
             $here = @((Get-AppxCache).Appx | Where-Object { @($_.Users).Count } | ForEach-Object { $_.Family })
+            $left = @()   # what only the person can do; said at the end, so one app does not keep the others from coming back
             foreach ($p in $s.packages) {
                 try { [Microsoft.Win32.Registry]::LocalMachine.DeleteSubKeyTree("$AppxStore\Deprovisioned\$($p.Family)", $false) } catch { Add-Note "$($p.Name): Windows still remembers it as removed" }
                 foreach ($u in @($p.Users) + 'S-1-5-18') { try { [Microsoft.Win32.Registry]::LocalMachine.DeleteSubKeyTree("$AppxStore\EndOfLife\$u\$($p.Full)", $false) } catch { } }
                 if ($p.Family -in $here) { continue }
                 $manifest = if ($p.Location) { Join-Path $p.Location 'AppxManifest.xml' }
                 if ($manifest -and (Test-Path -LiteralPath $manifest)) { Add-AppxPackage -Register $manifest -DisableDevelopmentMode; continue }
-                if (-not $a.storeId) { Stop-Manual "$($p.Name): its files are gone and it is not in the Store. It comes back with a Windows repair install." }
+                if (-not $a.storeId) { $left += "$($p.Name): its files are gone and it is not in the Store. It comes back with a Windows repair install."; continue }
                 $w = Get-Winget
-                if (-not $w) { Stop-Manual "$($p.Name): install it by hand from $link" }
+                if (-not $w) { $left += "$($p.Name): install it by hand from $link"; continue }
                 & $w install --id $a.storeId --source msstore --accept-package-agreements --accept-source-agreements --silent | Out-Null
-                if ($LASTEXITCODE) { Stop-Manual "$($p.Name): the Store could not install it (code $LASTEXITCODE). Link: $link" }
+                if ($LASTEXITCODE) { $left += "$($p.Name): the Store could not install it (code $LASTEXITCODE). Link: $link" }
             }
             if (@($s.prov).Count) { Add-Note 'Installed again for this user only; new users will not get it' }
             $me = (Get-WinshearContext).UserSid
-            if (@($s.packages | Where-Object { @($_.Users | Where-Object { $_ -ne $me }).Count }).Count) { Stop-Manual "$($a.name): other accounts on this PC had it too. Each has to install it from $link" }
+            if (@($s.packages | Where-Object { @($_.Users | Where-Object { $_ -ne $me }).Count }).Count) { $left += "$($a.name): other accounts on this PC had it too. Each has to install it from $link" }
+            if ($left) { Stop-Manual ($left -join "`n") }
         } finally { Clear-AppxCache }
     }
     Back = { param($a, $s, $now) -not @($s.core.apps | Where-Object { $_ -notin $now.core.apps }).Count }

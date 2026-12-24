@@ -14,5 +14,6 @@ function Find-Reason([string]$text, [string]$to) {
 }
 function Get-Reason([string]$text, [string]$to = $Lang) {
     # Windows' own errors are not in the list: they already come in its language.
-    $r = Find-Reason $text $to; if ($r) { $r } else { $text }
+    # Several messages may come together, one per line.
+    @($text -split "`n" | ForEach-Object { $r = Find-Reason $_ $to; if ($r) { $r } else { $_ } }) -join "`n"
 }

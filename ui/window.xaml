@@ -210,8 +210,9 @@
       <StackPanel Grid.Column="1">
         <TextBlock Text="{Binding Title}" TextWrapping="Wrap" LineHeight="20"/>
         <ItemsControl ItemsSource="{Binding Lines}" Focusable="False"><ItemsControl.ItemTemplate><DataTemplate><StackPanel Margin="0,4,0,0">
-          <TextBlock Text="{Binding Title}" TextWrapping="Wrap" FontSize="13" LineHeight="19"/><TextBlock Text="{Binding Desc}" Style="{StaticResource Small}" FontFamily="Cascadia Mono, Consolas" FontSize="11.5"/>
+          <TextBlock Text="{Binding Title}" TextWrapping="Wrap" FontSize="13" LineHeight="19"/>
           <ItemsControl ItemsSource="{Binding Links}" Focusable="False"><ItemsControl.ItemTemplate><DataTemplate><Button Style="{StaticResource LinkBtn}" Tag="link" Content="{Binding}"/></DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+          <TextBlock Text="{Binding Desc}" Style="{StaticResource Small}" FontFamily="Cascadia Mono, Consolas" FontSize="11.5"/>
         </StackPanel></DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
       </StackPanel>
       <TextBlock Grid.Column="2" Text="{Binding StateText}" Style="{StaticResource SecText}" FontSize="13" Margin="16,0,0,0"/>

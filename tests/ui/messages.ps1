@@ -25,7 +25,7 @@ foreach ($f in 'winshear.psm1', 'procedures.ps1') {
         param($a)
         $a -is [Management.Automation.Language.ThrowStatementAst] -or
         ($a -is [Management.Automation.Language.CommandAst] -and $a.GetCommandName() -in 'Stop-Manual', 'Add-Note', 'Write-Warning') -or
-        ($a -is [Management.Automation.Language.AssignmentStatementAst] -and $a.Left.Extent.Text -like '*.Error')
+        ($a -is [Management.Automation.Language.AssignmentStatementAst] -and ($a.Left.Extent.Text -like '*.Error' -or ($a.Left.Extent.Text -eq '$left' -and $a.Operator -eq 'PlusEquals')))
     }, $true)
     foreach ($s in $says) {
         $where = "${f}:$($s.Extent.StartLineNumber)"
@@ -34,6 +34,7 @@ foreach ($f in 'winshear.psm1', 'procedures.ps1') {
             if ($x -is [Management.Automation.Language.StringConstantExpressionAst] -and $x.StringConstantType -eq 'BareWord') { continue }   # command and property names
             $p = $x.Parent; while ($p -ne $s -and $p -isnot [Management.Automation.Language.ExpandableStringExpressionAst]) { $p = $p.Parent }
             if ($p -ne $s) { continue }   # a piece of a longer text
+            if (-not $x.Value.Trim()) { continue }   # a line break
             $text = $x.Value; $keep = @(); $i = 0
             foreach ($h in $x.NestedExpressions) {
                 $i++; $v = if ($h.Extent.Text -eq '$link') { 'https://apps.microsoft.com/detail/9ABCDEFGHIJK' } else { "Gap$i" }
