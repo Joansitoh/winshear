@@ -2,9 +2,10 @@
 The window. Started by winshear.ps1, or by itself when it restarts elevated with the list ticked so far in -Selection.
 Everything that reads or changes Windows runs in one background runspace; it answers through a queue that a dispatcher timer empties.
 -Capture <folder> loads the window off-screen, renders every page to PNG and exits. It never changes anything: the runs it shows are made up.
+-ForDocs leaves out the read-only notice in those pictures.
 This file is ASCII on purpose: Windows PowerShell reads files without BOM as ANSI. Texts live in strings.json.
 #>
-param([ValidateSet('en', 'es')][string]$Lang = 'en', [string]$Selection, [string]$Capture)
+param([ValidateSet('en', 'es')][string]$Lang = 'en', [string]$Selection, [string]$Capture, [switch]$ForDocs)
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, System.Xaml
 
@@ -762,6 +763,7 @@ function Invoke-Capture {
     Wait-Ui { $rows -and $scanned -gt 60 }; Save-Picture 'looking'
     Wait-Ui { -not $job -and $scanTotal -eq 0 -and $queue.IsEmpty }
     Test-SavedList
+    if ($ForDocs) { $ui.Notice.Visibility = 'Collapsed' }
     foreach ($l in 'es', 'en') { foreach ($m in 'light', 'dark') { Set-Language $l; Set-Appearance $m; Save-Tour "$l-$m" } }
     # 200 % on a small screen, and the high contrast colours
     Set-Language 'es'; Set-Appearance 'light'; $window.Width = 960; $window.Height = 540; Save-Picture 'small-start' $ui.Root 2

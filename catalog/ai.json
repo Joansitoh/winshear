@@ -425,13 +425,6 @@
           "name": "CopilotPWAPin",
           "kind": "DWord",
           "value": 0
-        },
-        {
-          "type": "registry",
-          "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Taskband\\AuxilliaryPins",
-          "name": "CopilotPWAPin",
-          "kind": "DWord",
-          "value": 0
         }
       ],
       "evidence": {
@@ -1291,6 +1284,14 @@
       ],
       "why": "placebo",
       "reason": "Undocumented per-app background flags for an app this catalogue removes."
+    },
+    {
+      "targets": [
+        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Taskband\\AuxilliaryPins|CopilotPWAPin"
+      ],
+      "why": "placebo",
+      "reason": "Windows puts its own value back at the next start (measured twice in the sandbox, build 26100).",
+      "refs": []
     }
   ]
 }

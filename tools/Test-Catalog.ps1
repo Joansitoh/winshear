@@ -1,4 +1,4 @@
-<# Checks catalog/*.json against docs/SCHEMA.md. Exit code 1 if anything is wrong. Changes nothing. #>
+﻿<# Checks catalog/*.json against docs/SCHEMA.md. Exit code 1 if anything is wrong. Changes nothing. #>
 param([string[]]$Area, [string]$Dir = "$PSScriptRoot\..\catalog")
 $ErrorActionPreference = 'Stop'
 $errors = [Collections.Generic.List[string]]::new()
