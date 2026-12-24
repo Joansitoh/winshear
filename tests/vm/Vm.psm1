@@ -78,12 +78,12 @@ function Reset-TestVm([string]$Checkpoint = 'clean') {
 
 function Restart-TestVm { Invoke-Command -VMName $Name -Credential (Get-VmCredential) { shutdown.exe /r /t 0 }; Start-Sleep 15; Wait-TestVm }
 
-function Invoke-TestVm([Parameter(Mandatory)][string]$Script, [string[]]$Arguments, [string]$OutDir = "$Repo\out\vm", [int]$Minutes = 30) {
+function Invoke-TestVm([Parameter(Mandatory)][string]$Script, [string[]]$Arguments, [string]$OutDir = "$Repo\out\vm", [int]$Minutes = 30, [switch]$Keep) {   # -Keep: leave what earlier steps wrote in C:\out
     $s = New-PSSession -VMName $Name -Credential (Get-VmCredential)
     try {
         $zip = "$env:TEMP\winshear-repo.zip"; git -C $Repo archive --format=zip -o $zip "$(git -C $Repo stash create)$(if (-not (git -C $Repo status --porcelain -uno)) { 'HEAD' })"
         Copy-Item $zip -Destination C:\repo.zip -ToSession $s -Force
-        Invoke-Command -Session $s { Remove-Item C:\repo -Recurse -Force -ErrorAction SilentlyContinue; Expand-Archive C:\repo.zip C:\repo -Force; New-Item -ItemType Directory -Force C:\out | Out-Null; Remove-Item C:\out\* -Recurse -Force; New-Item C:\winshear-test-machine -ItemType File -Force | Out-Null }
+        Invoke-Command -Session $s { Remove-Item C:\repo -Recurse -Force -ErrorAction SilentlyContinue; Expand-Archive C:\repo.zip C:\repo -Force; New-Item -ItemType Directory -Force C:\out | Out-Null; if (-not $using:Keep) { Remove-Item C:\out\* -Recurse -Force }; New-Item C:\winshear-test-machine -ItemType File -Force | Out-Null }
         $rel = [IO.Path]::GetRelativePath($Repo, (Resolve-Path $Script).Path); $log = "C:\out\$($rel -replace '[\\/ ]', '_').log"
         # As a task of the signed-in person, elevated: PowerShell Direct alone has no desktop, and cleanmgr, the shell or a window need one
         Invoke-Command -Session $s {
