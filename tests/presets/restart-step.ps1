@@ -1,5 +1,5 @@
-﻿# One step of tests/sandbox/Test-Restart.ps1, inside the sandbox. Results go to C:\out.
-param([ValidateSet('before', 'after', 'restored')][string]$Step, [string]$Set = 'extreme', [string[]]$Skip = @(), [int]$IdleSec = 75)
+﻿# One step of tests/sandbox/Test-Restart.ps1 or tests/vm/Measure-Gains.ps1, inside the machine. Results go to C:\out.
+param([ValidateSet('before', 'after', 'restored')][string]$Step, [string]$Set = 'extreme', [string[]]$Skip = @(), [int]$IdleSec = 75, [switch]$NoUndo)
 . "$PSScriptRoot\common.ps1"
 # Same conditions every time: signed in, nothing of ours running, the same number of seconds after the start of Windows.
 do { Start-Sleep 2; $up = ((Get-Date) - (Get-CimInstance Win32_OperatingSystem).LastBootUpTime).TotalSeconds } while ($up -lt $IdleSec)
@@ -17,6 +17,7 @@ if ($Step -eq 'before') {
     $back = @($catalog | Where-Object { $_.id -in $ids } | Get-WinshearStatus | Where-Object { $_.Status -notin 'applied', 'absent' })
     if ($back) { Say "changed back by Windows after the restart: $($back.Id -join ', ')"; $back.Details | Where-Object { $_.State -eq 'off' } | ForEach-Object { "       $(Get-ActionText $_.Action)" } } else { Say "all $($ids.Count) applied entries survived the restart" }
     $lost = @($h.Keys | Where-Object { -not $h[$_] }); if ($lost) { $fail++; Say "FAIL: not working: $($lost -join ', ')" }
+    if ($NoUndo) { exit $fail }
     $u = @(Invoke-WinshearUndo); Say "undone: $(($u | Group-Object Status | ForEach-Object { "$($_.Count) $($_.Name)" }) -join ', ')"
     $u | Where-Object { $_.Status -notin 'restored', 'already' } | ForEach-Object { "       $($_.Status) $($_.Entry) $(Get-ActionText $_.Action): $($_.Error)" }
 } else {
