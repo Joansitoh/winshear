@@ -20,11 +20,11 @@
     <Setter Property="FontSize" Value="16"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="TextWrapping" Value="Wrap"/>
     <Setter Property="AutomationProperties.HeadingLevel" Value="Level2"/>
   </Style>
-  <Style x:Key="Sec" TargetType="TextBlock">
+  <Style x:Key="SecText" TargetType="TextBlock">
     <Setter Property="Foreground" Value="{DynamicResource Sec}"/><Setter Property="TextWrapping" Value="Wrap"/><Setter Property="LineHeight" Value="20"/>
     <Style.Triggers><Trigger Property="Text" Value=""><Setter Property="Visibility" Value="Collapsed"/></Trigger></Style.Triggers>
   </Style>
-  <Style x:Key="Small" TargetType="TextBlock" BasedOn="{StaticResource Sec}"><Setter Property="FontSize" Value="12"/><Setter Property="LineHeight" Value="17"/></Style>
+  <Style x:Key="Small" TargetType="TextBlock" BasedOn="{StaticResource SecText}"><Setter Property="FontSize" Value="12"/><Setter Property="LineHeight" Value="17"/></Style>
   <Style x:Key="Icon" TargetType="TextBlock">
     <Setter Property="FontFamily" Value="{StaticResource Icons}"/><Setter Property="FontSize" Value="16"/><Setter Property="VerticalAlignment" Value="Center"/>
   </Style>
@@ -38,7 +38,7 @@
     </Style.Triggers>
   </Style>
 
-  <Style x:Key="Card" TargetType="Border">
+  <Style x:Key="CardBox" TargetType="Border">
     <Setter Property="Background" Value="{DynamicResource Card}"/><Setter Property="BorderBrush" Value="{DynamicResource Line}"/>
     <Setter Property="BorderThickness" Value="1"/><Setter Property="CornerRadius" Value="6"/>
   </Style>
@@ -138,7 +138,7 @@
     </ControlTemplate></Setter.Value></Setter>
   </Style>
 
-  <Style x:Key="RowCard" TargetType="Border" BasedOn="{StaticResource Card}">
+  <Style x:Key="RowCard" TargetType="Border" BasedOn="{StaticResource CardBox}">
     <Setter Property="Margin" Value="0,0,0,6"/>
     <Style.Triggers>
       <Trigger Property="IsMouseOver" Value="True"><Setter Property="BorderBrush" Value="{DynamicResource HoverLine}"/></Trigger>
@@ -162,7 +162,7 @@
 
   <!-- one entry of the catalogue -->
   <DataTemplate x:Key="EntryRow"><StackPanel>
-    <StackPanel Style="{StaticResource RowHead}"><TextBlock Text="{Binding Header}" Style="{StaticResource H2}"/><TextBlock Text="{Binding HeaderNote}" Style="{StaticResource Sec}" FontSize="13" Margin="0,2,0,0"/></StackPanel>
+    <StackPanel Style="{StaticResource RowHead}"><TextBlock Text="{Binding Header}" Style="{StaticResource H2}"/><TextBlock Text="{Binding HeaderNote}" Style="{StaticResource SecText}" FontSize="13" Margin="0,2,0,0"/></StackPanel>
     <Border Style="{StaticResource RowCard}"><Grid>
       <Grid.ColumnDefinitions><ColumnDefinition Width="48"/><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="44"/></Grid.ColumnDefinitions><Grid.RowDefinitions><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
       <CheckBox x:Name="box" Margin="14,13,0,0" VerticalAlignment="Top" IsChecked="{Binding Checked, Mode=TwoWay}" AutomationProperties.Name="{Binding Title}" AutomationProperties.HelpText="{Binding Desc}"
@@ -170,7 +170,7 @@
       <TextBlock x:Name="mark" Style="{StaticResource StateIcon}" VerticalAlignment="Top" Margin="16,15,0,0" Visibility="Collapsed"/>
       <StackPanel Grid.Column="1" Margin="0,13,12,14">
         <TextBlock Text="{Binding Title}" TextWrapping="Wrap" FontWeight="SemiBold" LineHeight="20"/>
-        <TextBlock Text="{Binding Desc}" Style="{StaticResource Sec}" FontSize="13" LineHeight="19" Margin="0,2,0,0"/>
+        <TextBlock Text="{Binding Desc}" Style="{StaticResource SecText}" FontSize="13" LineHeight="19" Margin="0,2,0,0"/>
         <TextBlock x:Name="lose" FontSize="13" TextWrapping="Wrap" LineHeight="19" Margin="0,6,0,0"><Run Text="{DynamicResource s.lose}" FontWeight="SemiBold" Foreground="{DynamicResource Warn}"/> <Run Text="{Binding Breaks, Mode=OneWay}"/></TextBlock>
         <TextBlock x:Name="undo" FontSize="13" TextWrapping="Wrap" LineHeight="19" Margin="0,6,0,0"><Run Text="{Binding UndoTitle, Mode=OneWay}" FontWeight="SemiBold" Foreground="{DynamicResource Warn}"/> <Run Text="{Binding Undo, Mode=OneWay}"/></TextBlock>
       </StackPanel>
@@ -185,7 +185,7 @@
           <TextBox Text="{Binding Title, Mode=OneWay}" IsReadOnly="True" BorderThickness="0" Background="Transparent" Foreground="{DynamicResource Sec}" FontFamily="Cascadia Mono, Consolas" FontSize="12" TextWrapping="Wrap" Padding="0" Margin="-2,2,0,2" IsTabStop="False"/>
         </DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
         <TextBlock Text="{DynamicResource s.proof}" FontSize="13" FontWeight="SemiBold" Margin="0,12,0,2"/>
-        <TextBlock Text="{Binding Proof}" Style="{StaticResource Sec}" FontSize="13" LineHeight="19"/>
+        <TextBlock Text="{Binding Proof}" Style="{StaticResource SecText}" FontSize="13" LineHeight="19"/>
         <ItemsControl ItemsSource="{Binding Links}" Focusable="False" Margin="0,4,0,0"><ItemsControl.ItemTemplate><DataTemplate>
           <Button Style="{StaticResource LinkBtn}" Tag="link" Content="{Binding}"/>
         </DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
@@ -203,7 +203,7 @@
 
   <!-- one result of a run -->
   <DataTemplate x:Key="ResultRow"><StackPanel>
-    <StackPanel Style="{StaticResource RowHead}"><TextBlock Text="{Binding Header}" Style="{StaticResource H2}"/><TextBlock Text="{Binding HeaderNote}" Style="{StaticResource Sec}" FontSize="13" Margin="0,2,0,0"/></StackPanel>
+    <StackPanel Style="{StaticResource RowHead}"><TextBlock Text="{Binding Header}" Style="{StaticResource H2}"/><TextBlock Text="{Binding HeaderNote}" Style="{StaticResource SecText}" FontSize="13" Margin="0,2,0,0"/></StackPanel>
     <Border Style="{StaticResource RowCard}" Padding="16,10,16,11"><Grid>
       <Grid.ColumnDefinitions><ColumnDefinition Width="32"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
       <TextBlock Style="{StaticResource StateIcon}" VerticalAlignment="Top" Margin="0,2,0,0"/>
@@ -213,14 +213,14 @@
           <TextBlock Text="{Binding Title}" TextWrapping="Wrap" FontSize="13" LineHeight="19"/><TextBlock Text="{Binding Desc}" Style="{StaticResource Small}" FontFamily="Cascadia Mono, Consolas" FontSize="11.5"/>
         </StackPanel></DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
       </StackPanel>
-      <TextBlock Grid.Column="2" Text="{Binding StateText}" Style="{StaticResource Sec}" FontSize="13" Margin="16,0,0,0"/>
+      <TextBlock Grid.Column="2" Text="{Binding StateText}" Style="{StaticResource SecText}" FontSize="13" Margin="16,0,0,0"/>
     </Grid></Border></StackPanel>
   </DataTemplate>
 
   <!-- one past run -->
   <DataTemplate x:Key="RunRow"><Border Style="{StaticResource RowCard}"><Grid>
     <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="44"/></Grid.ColumnDefinitions><Grid.RowDefinitions><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-    <StackPanel Margin="18,13,12,14"><TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap"/><TextBlock Text="{Binding Desc}" Style="{StaticResource Sec}" FontSize="13" Margin="0,2,0,0"/></StackPanel>
+    <StackPanel Margin="18,13,12,14"><TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap"/><TextBlock Text="{Binding Desc}" Style="{StaticResource SecText}" FontSize="13" Margin="0,2,0,0"/></StackPanel>
     <Button Grid.Column="1" Style="{StaticResource Btn}" Tag="undo-run" Content="{Binding StateText}" VerticalAlignment="Center" Margin="0,0,6,0" IsTabStop="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}"/>
     <Button Grid.Column="2" Style="{StaticResource Fold}" VerticalAlignment="Center" Margin="0,0,6,0" AutomationProperties.Name="{DynamicResource s.undo.open}" ToolTip="{DynamicResource s.undo.open}"/>
     <Border x:Name="more" Grid.Row="1" Grid.ColumnSpan="3" BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Padding="18,6,18,10" Visibility="Collapsed">
@@ -266,8 +266,8 @@
           <TextBlock Text="{Binding StateText}" Style="{StaticResource Small}" Margin="0,2,0,0"/>
           <TextBlock Text="{Binding Header}" Style="{StaticResource Small}" Foreground="{DynamicResource Link}" FontWeight="SemiBold"/>
         </StackPanel>
-        <StackPanel Grid.Column="2" Margin="0,0,20,0"><TextBlock Text="{DynamicResource s.gain}" FontSize="13" FontWeight="SemiBold"/><TextBlock Text="{Binding Desc}" Style="{StaticResource Sec}" FontSize="13" LineHeight="19" Margin="0,2,0,0"/></StackPanel>
-        <StackPanel Grid.Column="3"><TextBlock Text="{DynamicResource s.lose.short}" FontSize="13" FontWeight="SemiBold"/><TextBlock Text="{Binding Breaks}" Style="{StaticResource Sec}" FontSize="13" LineHeight="19" Margin="0,2,0,0"/></StackPanel>
+        <StackPanel Grid.Column="2" Margin="0,0,20,0"><TextBlock Text="{DynamicResource s.gain}" FontSize="13" FontWeight="SemiBold"/><TextBlock Text="{Binding Desc}" Style="{StaticResource SecText}" FontSize="13" LineHeight="19" Margin="0,2,0,0"/></StackPanel>
+        <StackPanel Grid.Column="3"><TextBlock Text="{DynamicResource s.lose.short}" FontSize="13" FontWeight="SemiBold"/><TextBlock Text="{Binding Breaks}" Style="{StaticResource SecText}" FontSize="13" LineHeight="19" Margin="0,2,0,0"/></StackPanel>
       </Grid></Border>
       <ControlTemplate.Triggers>
         <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="b" Property="BorderBrush" Value="{DynamicResource HoverLine}"/></Trigger>
@@ -290,31 +290,31 @@
   </DockPanel>
 
   <Grid Grid.Column="1"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-    <Border x:Name="Notice" Style="{StaticResource Card}" Margin="28,16,28,0" Padding="14,7,7,7" MinHeight="48"><DockPanel>
+    <Border x:Name="Notice" Style="{StaticResource CardBox}" Margin="28,16,28,0" Padding="14,7,7,7" MinHeight="48"><DockPanel>
       <TextBlock Style="{StaticResource Icon}" Text="&#xE946;" Margin="0,0,12,0"/>
       <Button x:Name="Elevate" DockPanel.Dock="Right" Style="{StaticResource Btn}" Content="{DynamicResource s.elevate}" Margin="12,0,0,0" VerticalAlignment="Center"/>
-      <TextBlock x:Name="NoticeText" Style="{StaticResource Sec}" FontSize="13" LineHeight="18" VerticalAlignment="Center"/>
+      <TextBlock x:Name="NoticeText" Style="{StaticResource SecText}" FontSize="13" LineHeight="18" VerticalAlignment="Center"/>
     </DockPanel></Border>
 
     <!-- start -->
     <ScrollViewer x:Name="PageStart" Grid.Row="1" VerticalScrollBarVisibility="Auto" Focusable="False"><StackPanel Margin="28,20,28,20">
       <TextBlock x:Name="HeadStart" Style="{StaticResource H1}" Focusable="True" Text="{DynamicResource s.start.title}"/>
-      <TextBlock Style="{StaticResource Sec}" Text="{DynamicResource s.start.sub}" Margin="0,4,0,18"/>
+      <TextBlock Style="{StaticResource SecText}" Text="{DynamicResource s.start.sub}" Margin="0,4,0,18"/>
       <StackPanel x:Name="Presets"><RadioButton Style="{StaticResource Preset}"/><RadioButton Style="{StaticResource Preset}"/><RadioButton Style="{StaticResource Preset}"/><RadioButton Style="{StaticResource Preset}"/></StackPanel>
-      <TextBlock x:Name="PcText" Style="{StaticResource Sec}" FontSize="13" Margin="2,10,0,0" AutomationProperties.LiveSetting="Polite"/>
+      <TextBlock x:Name="PcText" Style="{StaticResource SecText}" FontSize="13" Margin="2,10,0,0" AutomationProperties.LiveSetting="Polite"/>
     </StackPanel></ScrollViewer>
 
     <!-- the entries of an area -->
     <DockPanel x:Name="PageList" Grid.Row="1" Visibility="Collapsed">
       <Grid DockPanel.Dock="Top" Margin="28,20,28,2"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="230"/></Grid.ColumnDefinitions>
-        <StackPanel Margin="0,0,20,0"><TextBlock x:Name="HeadList" Style="{StaticResource H1}" Focusable="True"/><TextBlock x:Name="ListText" Style="{StaticResource Sec}" FontSize="13" Margin="0,4,0,0"/></StackPanel>
+        <StackPanel Margin="0,0,20,0"><TextBlock x:Name="HeadList" Style="{StaticResource H1}" Focusable="True"/><TextBlock x:Name="ListText" Style="{StaticResource SecText}" FontSize="13" Margin="0,4,0,0"/></StackPanel>
         <Border Grid.Column="1" Height="36" VerticalAlignment="Top" Margin="0,3,0,0" Background="{DynamicResource Card}" BorderThickness="1" CornerRadius="4">
           <Border.Style><Style TargetType="Border"><Setter Property="BorderBrush" Value="{DynamicResource CtlLine}"/><Style.Triggers><Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter Property="BorderBrush" Value="{DynamicResource Accent}"/></Trigger></Style.Triggers></Style></Border.Style>
           <Grid><TextBox x:Name="Search" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource Text}" CaretBrush="{DynamicResource Text}" SelectionBrush="{DynamicResource Accent}" VerticalContentAlignment="Center" Padding="8,0,34,0" AutomationProperties.Name="{DynamicResource s.search}"/>
-            <TextBlock x:Name="SearchHint" Style="{StaticResource Sec}" Text="{DynamicResource s.search}" Margin="11,0,34,0" VerticalAlignment="Center" TextWrapping="NoWrap" IsHitTestVisible="False"/>
+            <TextBlock x:Name="SearchHint" Style="{StaticResource SecText}" Text="{DynamicResource s.search}" Margin="11,0,34,0" VerticalAlignment="Center" TextWrapping="NoWrap" IsHitTestVisible="False"/>
             <TextBlock Style="{StaticResource Icon}" Text="&#xE721;" FontSize="14" Foreground="{DynamicResource Sec}" HorizontalAlignment="Right" Margin="0,0,11,0" IsHitTestVisible="False"/></Grid></Border>
       </Grid>
-      <StackPanel x:Name="Empty" DockPanel.Dock="Top" Margin="28,40,28,0" Visibility="Collapsed"><TextBlock x:Name="EmptyText" Style="{StaticResource Sec}" HorizontalAlignment="Center"/><Button x:Name="SearchAll" Style="{StaticResource Btn}" Content="{DynamicResource s.searchAll}" HorizontalAlignment="Center" Margin="0,14,0,0"/></StackPanel>
+      <StackPanel x:Name="Empty" DockPanel.Dock="Top" Margin="28,40,28,0" Visibility="Collapsed"><TextBlock x:Name="EmptyText" Style="{StaticResource SecText}" HorizontalAlignment="Center"/><Button x:Name="SearchAll" Style="{StaticResource Btn}" Content="{DynamicResource s.searchAll}" HorizontalAlignment="Center" Margin="0,14,0,0"/></StackPanel>
       <ListBox x:Name="List" Style="{StaticResource Rows}" ItemTemplate="{StaticResource EntryRow}" Margin="0,8,0,0"/>
     </DockPanel>
 
@@ -322,7 +322,7 @@
     <DockPanel x:Name="PageReview" Grid.Row="1" Visibility="Collapsed">
       <StackPanel DockPanel.Dock="Top" Margin="28,20,28,0">
         <TextBlock x:Name="HeadReview" Style="{StaticResource H1}" Focusable="True" Text="{DynamicResource s.review.title}"/>
-        <Border Style="{StaticResource Card}" Margin="0,12,0,0" Padding="18,9"><ItemsControl x:Name="Facts" Focusable="False">
+        <Border Style="{StaticResource CardBox}" Margin="0,12,0,0" Padding="18,9"><ItemsControl x:Name="Facts" Focusable="False">
           <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="2"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
           <ItemsControl.ItemTemplate><DataTemplate><DockPanel Margin="0,5,16,5"><TextBlock Style="{StaticResource StateIcon}" Margin="0,1,12,0" VerticalAlignment="Top"/><TextBlock Text="{Binding Title}" TextWrapping="Wrap"/></DockPanel></DataTemplate></ItemsControl.ItemTemplate>
         </ItemsControl></Border>
@@ -334,9 +334,9 @@
     <DockPanel x:Name="PageRun" Grid.Row="1" Visibility="Collapsed">
       <StackPanel DockPanel.Dock="Top" Margin="28,20,28,8">
         <TextBlock x:Name="HeadRun" Style="{StaticResource H1}" Focusable="True"/>
-        <TextBlock x:Name="RunText" Style="{StaticResource Sec}" Margin="0,4,0,0" AutomationProperties.LiveSetting="Polite"/>
+        <TextBlock x:Name="RunText" Style="{StaticResource SecText}" Margin="0,4,0,0" AutomationProperties.LiveSetting="Polite"/>
         <ProgressBar x:Name="RunBar" Margin="0,14,0,8" AutomationProperties.Name="{DynamicResource s.progress}"/>
-        <Border x:Name="Restart" Style="{StaticResource Card}" Margin="0,14,0,0" Padding="16,9,9,9" Visibility="Collapsed"><DockPanel>
+        <Border x:Name="Restart" Style="{StaticResource CardBox}" Margin="0,14,0,0" Padding="16,9,9,9" Visibility="Collapsed"><DockPanel>
           <TextBlock Style="{StaticResource Icon}" Text="&#xE777;" Margin="0,0,14,0"/><Button x:Name="RestartNow" DockPanel.Dock="Right" Style="{StaticResource Btn}" Margin="12,0,0,0" VerticalAlignment="Center"/>
           <TextBlock x:Name="RestartText" TextWrapping="Wrap" VerticalAlignment="Center"/></DockPanel></Border>
       </StackPanel>
@@ -346,7 +346,7 @@
     <!-- undo -->
     <DockPanel x:Name="PageUndo" Grid.Row="1" Visibility="Collapsed">
       <Grid DockPanel.Dock="Top" Margin="28,20,28,16"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-        <StackPanel><TextBlock x:Name="HeadUndo" Style="{StaticResource H1}" Focusable="True" Text="{DynamicResource s.undo.title}"/><TextBlock x:Name="UndoText" Style="{StaticResource Sec}" Margin="0,4,20,0"/></StackPanel>
+        <StackPanel><TextBlock x:Name="HeadUndo" Style="{StaticResource H1}" Focusable="True" Text="{DynamicResource s.undo.title}"/><TextBlock x:Name="UndoText" Style="{StaticResource SecText}" Margin="0,4,20,0"/></StackPanel>
         <Button x:Name="UndoAll" Grid.Column="1" Style="{StaticResource Btn}" Content="{DynamicResource s.undo.all}" VerticalAlignment="Top" Margin="0,4,0,0"/>
       </Grid>
       <ListBox x:Name="UndoList" Style="{StaticResource Rows}" ItemTemplate="{StaticResource RunRow}" AutomationProperties.Name="{DynamicResource s.undo.title}"/>
@@ -371,7 +371,7 @@
         <Button x:Name="Done" DockPanel.Dock="Right" Style="{StaticResource Main}" Content="{DynamicResource s.done}" VerticalAlignment="Center"/>
         <Button x:Name="GoUndo" DockPanel.Dock="Right" Style="{StaticResource Btn}" Content="{DynamicResource s.goUndo}" Margin="0,0,8,0" VerticalAlignment="Center"/>
         <Button x:Name="Force" DockPanel.Dock="Right" Style="{StaticResource Btn}" Margin="0,0,8,0" VerticalAlignment="Center"/>
-        <TextBlock x:Name="WaitText" Style="{StaticResource Sec}" Text="{DynamicResource s.wait}" VerticalAlignment="Center"/>
+        <TextBlock x:Name="WaitText" Style="{StaticResource SecText}" Text="{DynamicResource s.wait}" VerticalAlignment="Center"/>
       </DockPanel>
     </Grid></Border>
   </Grid>

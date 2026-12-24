@@ -3,6 +3,7 @@
 # Each procedure: Read (args, sid) -> state with .core (what undo must bring back, comparable), Test (args, state) -> on|off|absent|unknown,
 # Set (args, state, sid), Undo (args, state, sid) and, when undo cannot give the exact same state, Back (args, state, now) -> bool.
 # Read must never change anything: it also runs on PCs where the user only looks.
+# OneWay = $true: maintenance with nothing to put back. It is not written to the journal, and counts as done for the rest of the session.
 
 # ---- helper: a procedure made of ordinary registry values that are computed when it runs ----
 function Read-RegGroup($actions, $sid) {
@@ -139,6 +140,22 @@ function Assert-OneDriveSafe([string]$sid) {
             }
         }
     }
+}
+
+$script:Ran = @{}   # maintenance already done in this session
+
+function Test-CompactOs {
+    # `compact /CompactOS:query` answers in the system language, so ask the filter that keeps compressed system files.
+    if (-not ('Winshear.Wof' -as [type])) {
+        Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; namespace Winshear { public static class Wof { [DllImport("wofutil.dll", CharSet = CharSet.Unicode)] public static extern int WofIsExternalFile(string path, out int isExternal, out uint provider, IntPtr info, IntPtr size); } }'
+    }
+    $n = 0; $files = 'shell32.dll', 'mshtml.dll', 'imageres.dll', 'windows.storage.dll', 'twinui.dll'
+    foreach ($x in $files) { $e = 0; $p = [uint32]0; if ([Winshear.Wof]::WofIsExternalFile("$env:SystemRoot\System32\$x", [ref]$e, [ref]$p, [IntPtr]::Zero, [IntPtr]::Zero) -eq 0 -and $e -and $p -eq 2) { $n++ } }
+    $n -ge 3
+}
+
+function Assert-NoPendingUpdate {
+    if (Test-Path 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Component Based Servicing\RebootPending') { throw 'Windows has an update waiting for a restart. Restart first, then try again.' }
 }
 
 $script:Procedures = @{
@@ -315,5 +332,56 @@ $script:Procedures = @{
             Add-Note 'OneDrive is back; sign in again to sync'
         }
         Back = { param($x, $s, $now) [bool]$now.core.scope }
+    }
+
+    'component-cleanup' = @{   # args: { resetBase: true|false }
+        OneWay = $true
+        Read = { param($x) [pscustomobject]@{ core = [pscustomobject]@{ done = [bool]$script:Ran["cleanup$([bool]$x.resetBase)"] } } }
+        Test = { param($x, $s) if ($s.core.done) { 'on' } else { 'off' } }
+        Set  = {
+            param($x)
+            Assert-NoPendingUpdate
+            $a = '/Online', '/English', '/Cleanup-Image', '/StartComponentCleanup'; if ($x.resetBase) { $a += '/ResetBase' }
+            [void](Invoke-Program "$env:SystemRoot\System32\Dism.exe" $a 5400 0, 3010)
+            $script:Ran["cleanup$([bool]$x.resetBase)"] = $true
+        }
+    }
+
+    'previous-windows' = @{   # C:\Windows.old, through Windows' own cleaner
+        OneWay = $true
+        Read = { param($x) [pscustomobject]@{ core = [pscustomobject]@{ present = Test-Path -LiteralPath "$env:SystemDrive\Windows.old" } } }
+        Test = { param($x, $s) if ($s.core.present) { 'off' } else { 'absent' } }
+        Set  = { param($x) Assert-NoPendingUpdate; [void](Invoke-Program "$env:SystemRoot\System32\cleanmgr.exe" '/autoclean' 1800) }
+    }
+
+    'disk-cleanup' = @{   # never the recycle bin, downloads, previous Windows or the files Reset needs
+        OneWay = $true
+        Read = { param($x) [pscustomobject]@{ core = [pscustomobject]@{ done = [bool]$script:Ran['disk'] } } }
+        Test = { param($x, $s) if ($s.core.done) { 'on' } else { 'off' } }
+        Set  = {
+            param($x)
+            $root = 'SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\VolumeCaches'; $flag = 'StateFlags0777'; $marked = @()
+            try {
+                foreach ($n in 'Active Setup Temp Folders', 'D3D Shader Cache', 'Delivery Optimization Files', 'Diagnostic Data Viewer database files', 'Downloaded Program Files', 'Feedback Hub Archive log files',
+                    'Internet Cache Files', 'Old ChkDsk Files', 'Setup Log Files', 'System error memory dump files', 'System error minidump files', 'Temporary Files', 'Temporary Setup Files', 'Thumbnail Cache',
+                    'Windows Error Reporting Files', 'Windows Upgrade Log Files') {
+                    $k = [Microsoft.Win32.Registry]::LocalMachine.OpenSubKey("$root\$n", $true); if (-not $k) { continue }
+                    $k.SetValue($flag, 2, 'DWord'); $k.Close(); $marked += $n
+                }
+                [void](Invoke-Program "$env:SystemRoot\System32\cleanmgr.exe" '/sagerun:777' 1800)
+            } finally { foreach ($n in $marked) { $k = [Microsoft.Win32.Registry]::LocalMachine.OpenSubKey("$root\$n", $true); if ($k) { $k.DeleteValue($flag, $false); $k.Close() } } }
+            $script:Ran['disk'] = $true
+        }
+    }
+
+    'compact-os' = @{   # args: { state: "always" }
+        Read = { param($x) [pscustomobject]@{ core = [pscustomobject]@{ compact = Test-CompactOs } } }
+        Test = { param($x, $s) if ($s.core.compact) { 'on' } else { 'off' } }
+        Set  = { param($x) [void](Invoke-Program "$env:SystemRoot\System32\compact.exe" '/CompactOS:always' 3600) }
+        Undo = {
+            param($x)
+            if ((New-Object IO.DriveInfo $env:SystemDrive).AvailableFreeSpace -lt 8GB) { throw 'It needs 8 GB free to expand the Windows files again.' }
+            [void](Invoke-Program "$env:SystemRoot\System32\compact.exe" '/CompactOS:never' 3600)
+        }
     }
 }

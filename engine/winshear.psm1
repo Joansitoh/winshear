@@ -671,7 +671,7 @@ function Invoke-Action($entry, $a, $run) {
     $sid = (Get-WinshearContext).UserSid; $t = $script:Types[[string]$a.type]
     $script:Notes = New-Object Collections.Generic.List[string]
     $r = [pscustomobject]@{ Action = $a; State = 'failed'; Error = $null; Notes = $script:Notes }
-    $seq = 0; $before = $null
+    $seq = 0; $before = $null; $oneWay = $false
     try {
         $before = & $t.Read $a $sid
         $state = & $t.Test $a $before
@@ -686,15 +686,15 @@ function Invoke-Action($entry, $a, $run) {
         }
         $run.Seq++; $seq = $run.Seq
         $record = [pscustomobject][ordered]@{ seq = $seq; run = $run.Id; time = [DateTime]::Now.ToString('s'); entry = $entry.id; key = Get-TargetKey $a $sid; sid = $sid; action = $a; before = $before }
-        Write-Journal $record
-        [void]$run.Open.Add($record)
+        $oneWay = $a.type -eq 'procedure' -and (Get-Procedure $a).OneWay
+        if (-not $oneWay) { Write-Journal $record; [void]$run.Open.Add($record) }
         & $t.Set $a $before $sid | Out-Null
         if ((& $t.Test $a (& $t.Read $a $sid)) -notin 'on', 'absent') { throw 'The change did not take: Windows or another program keeps the previous value.' }
-        Write-Journal @{ ref = $seq; is = 'done' }
+        if (-not $oneWay) { Write-Journal @{ ref = $seq; is = 'done' } }
         $r.State = 'on'
     } catch {
         $r.Error = $_.Exception.Message
-        if ($seq) {
+        if ($seq -and -not $oneWay) {
             # Nothing changed after all: there is nothing to undo.
             $same = $false; try { $same = Test-SameState $before (& $t.Read $a $sid) } catch { }
             if ($same) { try { Write-Journal @{ ref = $seq; is = 'closed' } } catch { $r.Notes.Add($_.Exception.Message) } }

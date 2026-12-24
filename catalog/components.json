@@ -1331,45 +1331,6 @@
       }
     },
     {
-      "id": "components.unused-network-drivers",
-      "title": {
-        "en": "Remove network drivers this PC does not use",
-        "es": "Quitar controladores de red que este PC no usa"
-      },
-      "desc": {
-        "en": "Removes built-in Wi-Fi and Ethernet drivers for other hardware (about 150 MB). It keeps the ones in use.",
-        "es": "Quita controladores de Wi-Fi y Ethernet de otros equipos (unos 150 MB). Conserva los que usas."
-      },
-      "level": "extreme",
-      "risk": "high",
-      "security": false,
-      "undo": "partial",
-      "undoNote": {
-        "en": "Undo needs internet through an adapter that still works.",
-        "es": "Deshacerlo necesita internet con un adaptador que aún funcione."
-      },
-      "breaks": {
-        "en": "If you change the network card or motherboard, you may have no internet until you install its driver by hand.",
-        "es": "Si cambias la tarjeta de red o la placa base, puede que no tengas internet hasta instalar su controlador a mano."
-      },
-      "restart": "none",
-      "actions": [
-        {
-          "type": "procedure",
-          "name": "unused-network-drivers",
-          "args": {}
-        }
-      ],
-      "evidence": {
-        "kind": "docs",
-        "note": "Microsoft documents removing those that match no installed adapter.",
-        "refs": [
-          "https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/inbox-network-drivers?view=windows-11",
-          "https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/features-on-demand-non-language-fod?view=windows-11"
-        ]
-      }
-    },
-    {
       "id": "components.system-take-a-test",
       "title": {
         "en": "Remove Take a Test",
