@@ -34,7 +34,7 @@ function Save-VmScreen([Parameter(Mandatory)][string]$Path, [int]$Width = 1280, 
     Add-Type -AssemblyName System.Drawing
     $b = [Drawing.Bitmap]::new($Width, $Height, [Drawing.Imaging.PixelFormat]::Format16bppRgb565)
     $d = $b.LockBits([Drawing.Rectangle]::new(0, 0, $Width, $Height), 'WriteOnly', $b.PixelFormat)
-    [Runtime.InteropServices.Marshal]::Copy([byte[]]$r.ImageData, 0, $d.Scan0, $r.ImageData.Count); $b.UnlockBits($d)
+    [Runtime.InteropServices.Marshal]::Copy([byte[]]$r.ImageData, 4, $d.Scan0, $Width * $Height * 2); $b.UnlockBits($d)   # the first 4 bytes are the length
     $b.Save($Path, [Drawing.Imaging.ImageFormat]::Png); $b.Dispose()
 }
 
@@ -85,8 +85,18 @@ function Invoke-TestVm([Parameter(Mandatory)][string]$Script, [string[]]$Argumen
         Copy-Item $zip -Destination C:\repo.zip -ToSession $s -Force
         Invoke-Command -Session $s { Remove-Item C:\repo -Recurse -Force -ErrorAction SilentlyContinue; Expand-Archive C:\repo.zip C:\repo -Force; New-Item -ItemType Directory -Force C:\out | Out-Null; Remove-Item C:\out\* -Recurse -Force; New-Item C:\winshear-test-machine -ItemType File -Force | Out-Null }
         $rel = [IO.Path]::GetRelativePath($Repo, (Resolve-Path $Script).Path); $log = "C:\out\$($rel -replace '[\\/ ]', '_').log"
-        $job = Invoke-Command -Session $s -AsJob { param($f, $a, $l) & cmd.exe /c "powershell -NoProfile -ExecutionPolicy Bypass -File ""C:\repo\$f"" $a > ""$l"" 2>&1"; $LASTEXITCODE } -ArgumentList $rel, ($Arguments -join ' '), $log
-        if (-not (Wait-Job $job -Timeout ($Minutes * 60))) { Stop-Job $job; $code = 'timeout' } else { $code = Receive-Job $job }
+        # As a task of the signed-in person, elevated: PowerShell Direct alone has no desktop, and cleanmgr, the shell or a window need one
+        Invoke-Command -Session $s {
+            param($f, $a, $l)
+            Remove-Item C:\run.exit -ErrorAction SilentlyContinue
+            "@powershell -NoProfile -ExecutionPolicy Bypass -File ""C:\repo\$f"" $a > ""$l"" 2>&1`r`n@echo %errorlevel%> C:\run.exit" | Set-Content C:\run.cmd -Encoding ascii
+            $do = New-ScheduledTaskAction -Execute conhost.exe -Argument '--headless cmd.exe /c C:\run.cmd'
+            $who = New-ScheduledTaskPrincipal -UserId "$env:COMPUTERNAME\tester" -LogonType Interactive -RunLevel Highest
+            $how = New-ScheduledTaskSettingsSet -ExecutionTimeLimit 0 -AllowStartIfOnBatteries -Priority 4
+            Register-ScheduledTask -TaskName winshear-run -Action $do -Principal $who -Settings $how -Force | Start-ScheduledTask
+        } -ArgumentList $rel, ($Arguments -join ' '), $log
+        $end = (Get-Date).AddMinutes($Minutes); $code = ''
+        while (-not $code) { Start-Sleep 3; if ((Get-Date) -gt $end) { $code = 'timeout' } else { $code = [string](Invoke-Command -Session $s { Get-Content C:\run.exit -ErrorAction SilentlyContinue }) } }
         New-Item -ItemType Directory -Force $OutDir | Out-Null; Copy-Item C:\out\* -Destination $OutDir -FromSession $s -Recurse -Force
         [pscustomobject]@{ Script = $rel; ExitCode = $code; Log = Join-Path $OutDir (Split-Path $log -Leaf) }
     } finally { Remove-PSSession $s }
