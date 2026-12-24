@@ -1,0 +1,14 @@
+# The checks that need no test machine. Nothing here applies a tweak: that only happens in Windows Sandbox or a VM (CONTRIBUTING.md).
+name: check
+on:
+  push: { branches: [main] }
+  pull_request:
+permissions: { contents: read }
+jobs:
+  check:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - shell: pwsh
+        run: ./tools/Check.ps1

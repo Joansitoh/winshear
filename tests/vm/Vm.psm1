@@ -1,10 +1,12 @@
-# A full Windows for what the sandbox cannot do. Needs tools/vm/Enable-HyperV.ps1 once (and a restart); no administrator after that.
+# PowerShell 7 module. A full Windows for what the sandbox cannot do. Needs tools/vm/Enable-HyperV.ps1 once (and a restart); no administrator after that.
 #   New-TestVm -Iso <official evaluation ISO>   installs Windows without questions and leaves the checkpoint 'clean'
 #   Reset-TestVm                                back to 'clean', signed in
 #   Invoke-TestVm -Script tests/x.ps1           copies the repo in, runs a script there, brings back C:\out
 #   Save-VmScreen -Path x.png                   what the screen shows
 Set-StrictMode -Version 1; $ErrorActionPreference = 'Stop'; $ProgressPreference = 'SilentlyContinue'
-$script:Home1 = 'C:\winshear-vm'; $script:Name = 'winshear-test'; $script:Repo = (Resolve-Path "$PSScriptRoot\..\..").Path
+$script:Name = 'winshear-test'; $script:Home1 = 'C:\winshear-vm'   # -Folder of New-TestVm; an existing machine knows its own
+if ($x = Get-VM $Name -ErrorAction SilentlyContinue) { $script:Home1 = Split-Path $x.Path }
+ $script:Repo = (Resolve-Path "$PSScriptRoot\..\..").Path
 
 function Get-VmCredential {
     # A throwaway password for a throwaway machine, kept in the folder only the owner can read
@@ -48,10 +50,12 @@ function Wait-TestVm([int]$Minutes = 10) {
     }
 }
 
-function New-TestVm([Parameter(Mandatory)][string]$Iso, [int]$MemoryGB = 8, [int]$Cpu = 6) {
+function New-TestVm([Parameter(Mandatory)][string]$Iso, [string]$Folder = $Home1, [string]$Language = (Get-UICulture).Name, [int]$MemoryGB = 8, [int]$Cpu = 6) {
     if (Get-VM $Name -ErrorAction SilentlyContinue) { throw "$Name already exists" }
+    # -Language must be the one of the ISO, or setup stops and asks
+    $script:Home1 = (New-Item -ItemType Directory -Force $Folder).FullName
     $c = Get-VmCredential; $answer = "$Home1\answer"; New-Item -ItemType Directory -Force $answer | Out-Null
-    [IO.File]::ReadAllText("$PSScriptRoot\autounattend.xml").Replace('{{PASSWORD}}', $c.GetNetworkCredential().Password) | Set-Content "$answer\autounattend.xml" -Encoding utf8
+    [IO.File]::ReadAllText("$PSScriptRoot\autounattend.xml").Replace('{{PASSWORD}}', $c.GetNetworkCredential().Password).Replace('{{LANGUAGE}}', $Language) | Set-Content "$answer\autounattend.xml" -Encoding utf8
     New-Iso $answer "$Home1\answer.iso"; Remove-Item $answer -Recurse
     [void](New-VM -Name $Name -Generation 2 -MemoryStartupBytes ($MemoryGB * 1GB) -Path $Home1 -NewVHDPath "$Home1\$Name.vhdx" -NewVHDSizeBytes 80GB -SwitchName 'Default Switch')
     Set-VM $Name -ProcessorCount $Cpu -StaticMemory -AutomaticCheckpointsEnabled $false -AutomaticStartAction Nothing -AutomaticStopAction TurnOff -CheckpointType Standard
