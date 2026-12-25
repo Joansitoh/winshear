@@ -227,6 +227,7 @@ Cada ajuste lo avisa antes de aplicarse.
 
 Probado en dos versiones de Windows 11: la 24H2 en Windows Sandbox y una 26H2 completa, con todas sus apps, en una máquina virtual. Con «Extremo» aplicado, Windows arranca y
 siguen funcionando el escritorio, la red, el sonido, la impresión y las actualizaciones; al deshacerlo, los ajustes y servicios que comprobamos vuelven a estar como antes.
+Además, cada vez que cambian el motor o el catálogo, GitHub aplica «Equilibrado», lo deshace y compara, en Windows 11 para ARM y en Windows Server 2025. Si eso falla, no sale ninguna versión.
 
 **Todavía sin probar:** Windows 10, las ediciones Home y Pro, más que Equilibrado en ARM, e instalar una actualización mensual con un nivel puesto.
 Detalle en [docs/TESTING.md](docs/TESTING.md), y ajuste por ajuste en [docs/TESTED.md](docs/TESTED.md). Haz copia de lo importante antes de usarlo.
