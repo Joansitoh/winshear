@@ -25,6 +25,6 @@ function Get-Size([long]$b) {   # like File Explorer: 1 KB is 1024 bytes. In the
 function Get-DiskReason($disk, [string]$to = $Lang) {
     # why a disk is not "good", in words
     foreach ($w in $disk.Reasons) {
-        $texts.$to."disk.why.$w" -f $(switch ($w) { 'wear' { $disk.Wear } 'hot' { $disk.Temperature } 'full' { @($disk.Volumes | Where-Object { $_.Full } | ForEach-Object { "$($_.Letter):" }) -join ', ' } default { '' } })
+        $texts.$to."disk.why.$w" -f $(switch ($w) { 'wear' { $disk.Wear } 'hot' { $disk.Temperature } 'moved' { $disk.Moved } 'full' { @($disk.Volumes | Where-Object { $_.Full } | ForEach-Object { "$($_.Letter):" }) -join ', ' } default { '' } })
     }
 }

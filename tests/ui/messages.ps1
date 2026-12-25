@@ -17,6 +17,7 @@ function Test-Message([string]$where, [string]$text, [string[]]$keep) {
     for ($t = $text; $t; $t = if ($t -match '(?s)^.+?: (.+)$') { $Matches[1] }) { foreach ($e in $texts.engine) { if ([regex]::IsMatch($t, $e.match, 'IgnoreCase, CultureInvariant, Singleline')) { $used[$e.match] = 1; return } } }
 }
 
+foreach ($m in [regex]::Matches([IO.File]::ReadAllText("$root\engine\disk.cs"), 'Exception\("([^"]+)"')) { Test-Message 'disk.cs' $m.Groups[1].Value }
 foreach ($f in 'winshear.psm1', 'procedures.ps1', 'disk.ps1') {
     $errors = $null
     $ast = [Management.Automation.Language.Parser]::ParseFile("$root\engine\$f", [ref]$null, [ref]$errors)

@@ -180,7 +180,7 @@ function Show-Dialog([string]$title, [string[]]$paragraphs, [string]$yes, [strin
 $queue = New-Object 'Collections.Concurrent.ConcurrentQueue[object]'
 $control = [hashtable]::Synchronized(@{ Stop = $false })
 # One thing at a time in each lane. The disk has its own, so that it neither waits for the entries nor holds them up; looking for errors takes minutes.
-$lanes = @{}; $laneOf = @{ disks = 'disk'; space = 'disk'; check = 'check'; usage = 'usage' }
+$lanes = @{}; $laneOf = @{ disks = 'disk'; space = 'disk'; check = 'check'; usage = 'usage'; press = 'person'; pressing = 'person'; bin = 'person'; left = 'person'; twins = 'person' }
 function Get-Lane([string]$verb) {
     $n = [string]$laneOf[$verb]
     if (-not $lanes[$n]) {
@@ -197,7 +197,7 @@ $work = {
     function Send($o) { $global:queue.Enqueue([pscustomobject]$o) }
     try {
         Import-Module $global:engine
-        if ($verb -notin 'disks', 'space', 'check', 'usage' -and -not $global:byId) { $list = @(Get-WinshearCatalog); $global:byId = @{}; foreach ($e in $list) { $global:byId[$e.id] = $e } }
+        if ($verb -notin 'disks', 'space', 'check', 'usage', 'press', 'pressing', 'bin', 'left', 'twins' -and -not $global:byId) { $list = @(Get-WinshearCatalog); $global:byId = @{}; foreach ($e in $list) { $global:byId[$e.id] = $e } }
         switch ($verb) {
             'load' { for ($i = 0; $i -lt $list.Count; $i += 25) { Send @{ t = 'entries'; items = $list[$i..($i + 24)] } }; Send @{ t = 'catalog' } }
             'scan' {
@@ -215,6 +215,11 @@ $work = {
             'disks' { Send @{ t = 'disks'; items = @(Get-WinshearDisk) } }
             'space' { Send @{ t = 'space'; scan = Start-WinshearScan $arg } }
             'usage' { Send @{ t = 'usage'; usage = Get-WinshearUsage } }
+            'left' { Send @{ t = 'left'; of = $arg; items = @(Get-WinshearLeftover $arg) } }
+            'twins' { Send @{ t = 'twins'; of = $arg; twins = Start-WinshearTwins $arg } }
+            'press' { Send @{ t = 'press'; press = Start-WinshearPress $arg } }
+            'pressing' { Start-WinshearPressing $arg.press -Undo:$arg.undo; Send @{ t = 'pressing' } }
+            'bin' { Send @{ t = 'bin'; paths = $arg.paths; left = @(Send-WinshearToBin $arg.paths -Twin $arg.twins) } }
             'check' { $r = try { Test-WinshearVolume $arg } catch { "failed: $($_.Exception.Message)" }; Send @{ t = 'check'; letter = $arg; result = $r } }
             'apply' {
                 $w = $null
@@ -257,6 +262,11 @@ function Receive-Work {
             'disks' { $script:disks = @($m.items); $script:disksError = ''; if ((Get-DiskTab) -eq 'health') { Show-Disks }; $touched = $true }
             'space' { $script:scan = $m.scan; $script:scanState = 'running'; if ($scanStopped) { $scan.Stop() } }
             'check' { Complete-Check $m }
+            'left' { if ($m.of -eq $scan) { $script:left = @($m.items); Show-Space } }
+            'twins' { if ($m.of -eq $scan) { $script:twins = $m.twins; Show-Space } else { $m.twins.Stop() } }
+            'press' { $script:press = $m.press }
+            'pressing' { $script:pressState = 'working' }
+            'bin' { Complete-Bin $m }
             'usage' { $script:usage = $m.usage; $script:usageState = 'done'; if ($page -eq 'Use') { Show-Usage; Send-Live $ui.UseText } }
             'end' {
                 $l = Get-Lane $m.verb; $l.job = $null; $touched = $true
@@ -268,6 +278,9 @@ function Receive-Work {
                 if ($m.verb -in 'apply', 'undo') { Complete-Run 'end.stop'; $ui.RunText.Text = Get-Reason $m.text }
                 elseif ($m.verb -eq 'disks') { $script:disksError = Get-Reason $m.text; $touched = $true }
                 elseif ($m.verb -eq 'usage') { $script:usageState = 'error'; $script:usageError = Get-Reason $m.text; if ($page -eq 'Use') { Show-Usage } }
+                elseif ($m.verb -in 'press', 'pressing') { Complete-Press $m.text }
+                elseif ($m.verb -eq 'bin') { $p = @(Get-Picked | ForEach-Object { $_.Id }); Complete-Bin ([pscustomobject]@{ paths = $p; left = $p }) $m.text }
+                elseif ($m.verb -in 'left', 'twins') { $script:left = $script:twins = $null; $script:twinsText = ''; $ui.ViewFolders.IsChecked = $true; Show-Space; [void](Show-Dialog (Get-Text 'error') @((Get-Reason $m.text)) (Get-Text 'ok')) }
                 elseif ($m.verb -eq 'space') { $script:scanState = 'error'; $script:scanError = Get-Reason $m.text; Show-Space }
                 else { [void](Show-Dialog (Get-Text 'error') @($(if ($m.verb -eq 'load') { Get-Text 'error.catalog' }), (Get-Reason $m.text)) (Get-Text 'ok')) }
             }
@@ -389,12 +402,16 @@ function Select-Menu([string]$id) {
     $script:filling = $false
 }
 
+function Show-Bar {
+    # the lists of what can go and of duplicates have a bar of their own
+    $bar = if ($page -in 'Review', 'Run') { $page } elseif ($page -eq 'List' -and (Test-Picking)) { 'Space' } else { 'Pick' }
+    foreach ($b in 'Pick', 'Space', 'Review', 'Run') { $ui["Bar$b"].Visibility = if ($b -eq $bar) { 'Visible' } else { 'Collapsed' } }
+}
 function Show-Page([string]$name, [switch]$Focus) {
     if ($name -in 'Review', 'Run') { if ($ui.Nav.SelectedItem) { $script:from = $ui.Nav.SelectedItem.Id }; Select-Menu '' }   # not a place in the menu
     $script:page = $name
     foreach ($p in 'Start', 'List', 'Use', 'Review', 'Run', 'Undo') { $ui["Page$p"].Visibility = if ($p -eq $name) { 'Visible' } else { 'Collapsed' } }
-    $bar = if ($name -in 'Review', 'Run') { $name } else { 'Pick' }
-    foreach ($b in 'Pick', 'Review', 'Run') { $ui["Bar$b"].Visibility = if ($b -eq $bar) { 'Visible' } else { 'Collapsed' } }
+    Show-Bar
     if ($Focus) { [void]$ui["Head$name"].Focus() }
 }
 function Show-Selected {
@@ -644,7 +661,7 @@ function Switch-Row($d) { if ($d.Data.evidence) { Set-RowDetails $d }; $d.Open =
 $onClick = [Windows.RoutedEventHandler] {
     param($list, $e)
     $b = $e.OriginalSource; $d = $b.DataContext
-    if ($b -is [Windows.Controls.CheckBox]) { Set-Tick $d ([bool]$b.IsChecked); return }
+    if ($b -is [Windows.Controls.CheckBox]) { if ($list -eq $ui.SpaceList) { Set-SpacePick $d ([bool]$b.IsChecked) } else { Set-Tick $d ([bool]$b.IsChecked) }; return }
     switch ([string]$b.Tag) {
         'fold' { Switch-Row $d }
         # Through Explorer, so the browser does not inherit administrator rights.
@@ -674,11 +691,13 @@ foreach ($b in $ui.UseTabs.Children) { $b.add_Click({ param($s) $script:useTab =
 $ui.UseGo.add_Click({ if ($useTab -eq 'startup') { Start-Process 'ms-settings:startupapps' } else { Start-Usage } })
 foreach ($b in $ui.DiskTabs.Children) { $b.add_Click({ param($s) $script:tab = [string]$s.Tag; Show-List }) }
 $ui.ScanGo.add_Click({ if ($scanState -in 'starting', 'running') { Stop-Scan } else { Start-Scan } })
-foreach ($n in 'ViewFolders', 'ViewFiles') { $ui[$n].add_Click({ Show-Space }) }
+foreach ($n in 'ViewFolders', 'ViewFiles', 'ViewLeft', 'ViewTwins') { $ui[$n].add_Click({ Show-Space }) }
+$ui.PickAll.add_Click({ Set-SpacePicks }); $ui.BinGo.add_Click({ Start-Bin }); $ui.PressGo.add_Click({ Start-Press }); $ui.SpaceAdminGo.add_Click({ Restart-Elevated })
 $ui.Crumbs.AddHandler([Windows.Controls.Primitives.ButtonBase]::ClickEvent, [Windows.RoutedEventHandler] { param($s, $e) Exit-Folder $e.OriginalSource.DataContext.Data })
 $ui.SpaceList.add_PreviewKeyDown({
     param($s, $e)
     if ($e.Key -eq 'Back') { Exit-Folder ($trail.Count - 2); $e.Handled = $true }
+    elseif ($e.Key -eq 'Space' -and $e.OriginalSource -is [Windows.Controls.ListBoxItem] -and $e.OriginalSource.DataContext.Level -eq 'pick') { $d = $e.OriginalSource.DataContext; Set-SpacePick $d (-not $d.Checked); $e.Handled = $true }
     elseif ($e.Key -eq 'Return' -and $e.OriginalSource -is [Windows.Controls.ListBoxItem]) { Enter-Folder $e.OriginalSource.DataContext; $e.Handled = $true }
 })
 
@@ -707,7 +726,7 @@ $ui.RestartNow.add_Click({
     }
 })
 $window.add_PreviewKeyDown({ param($s, $e) if ($e.Key -eq 'F' -and [Windows.Input.Keyboard]::Modifiers -eq 'Control' -and $page -eq 'List' -and $ui.SearchBox.IsVisible) { [void]$ui.Search.Focus(); $e.Handled = $true } })
-$window.add_Closing({ param($s, $e) if ($running) { $e.Cancel = $true; [void](Show-Dialog (Get-Text 'wait.title') @((Get-Text 'wait.text')) (Get-Text 'ok')) } else { $control.Stop = $true } })
+$window.add_Closing({ param($s, $e) if ($running -or $binning -or $pressState -in 'starting', 'working') { $e.Cancel = $true; [void](Show-Dialog (Get-Text 'wait.title') @((Get-Text 'wait.text')) (Get-Text 'ok')) } else { $control.Stop = $true } })
 $window.Dispatcher.add_UnhandledException({
     param($s, $e)
     $e.Handled = $true
@@ -813,7 +832,8 @@ function Invoke-Capture {
     $window.Width = 1160; $window.Height = 800; $window.Show()
     if ($Part -in 'scan', 'disk', 'use') {
         Wait-Ui { $rows }; $control.Stop = $true; Wait-Ui { -not (Get-Lane 'scan').job }
-        if ($Part -eq 'scan') { Measure-Scan } elseif ($Part -eq 'use') { Test-Usage; foreach ($x in @('es', 'light'), @('en', 'dark')) { Set-Language $x[0]; Set-Appearance $x[1]; Save-UseTour "$($x -join '-')" } } else { foreach ($x in @('es', 'light'), @('en', 'dark')) { Set-Language $x[0]; Set-Appearance $x[1]; Save-DiskTour "$($x -join '-')" } }
+        if ($ForDocs) { $ui.Notice.Visibility = 'Collapsed' }
+        if ($Part -eq 'scan') { Measure-Scan } elseif ($Part -eq 'use') { Test-Usage; foreach ($x in @('es', 'light'), @('en', $(if ($ForDocs) { 'light' } else { 'dark' }))) { Set-Language $x[0]; Set-Appearance $x[1]; Save-UseTour "$($x -join '-')" } } else { foreach ($x in @('es', 'light'), @('en', $(if ($ForDocs) { 'light' } else { 'dark' }))) { Set-Language $x[0]; Set-Appearance $x[1]; Save-DiskTour "$($x -join '-')" } }
     }
     else {
         Wait-Ui { $rows -and $scanned -gt 60 }; if ($Part -in 'all', 'rest') { Save-Picture 'looking' }

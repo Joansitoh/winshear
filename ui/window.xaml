@@ -335,23 +335,28 @@
   </DataTemplate>
 
   <!-- a folder or a file and what it takes. Clicking the row goes in; Enter does the same from the keyboard -->
-  <DataTemplate x:Key="SpaceRow"><Border x:Name="card" Style="{StaticResource RowCard}" Margin="0,0,0,4"><Grid>
-    <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-    <Button x:Name="enter" Tag="enter" AutomationProperties.Name="{Binding Title}" Focusable="False" Cursor="Hand" Foreground="{DynamicResource Text}"><Button.Template><ControlTemplate TargetType="Button"><Border Background="Transparent"><ContentPresenter/></Border></ControlTemplate></Button.Template>
-      <Grid MinHeight="42" Margin="16,5,6,6"><Grid.ColumnDefinitions><ColumnDefinition Width="30"/><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="92"/><ColumnDefinition Width="24"/></Grid.ColumnDefinitions>
+  <DataTemplate x:Key="SpaceRow"><StackPanel>
+    <StackPanel Style="{StaticResource RowHead}"><TextBlock Text="{Binding Header}" FontWeight="SemiBold" FontSize="13"/></StackPanel>
+    <Border x:Name="card" Style="{StaticResource RowCard}" Margin="0,0,0,4"><Grid>
+    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+    <CheckBox x:Name="box" Margin="14,0,0,0" VerticalAlignment="Center" Visibility="Collapsed" IsChecked="{Binding Checked, Mode=OneWay}" AutomationProperties.Name="{Binding Title}" AutomationProperties.HelpText="{Binding Desc}"
+              IsTabStop="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}"/>
+    <Button x:Name="enter" Grid.Column="1" Tag="enter" AutomationProperties.Name="{Binding Title}" Focusable="False" Cursor="Hand" Foreground="{DynamicResource Text}"><Button.Template><ControlTemplate TargetType="Button"><Border Background="Transparent"><ContentPresenter/></Border></ControlTemplate></Button.Template>
+      <Grid MinHeight="42" Margin="16,5,6,6"><Grid.ColumnDefinitions><ColumnDefinition Width="30"/><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto" MinWidth="92"/><ColumnDefinition Width="24"/></Grid.ColumnDefinitions>
         <TextBlock Style="{StaticResource StateIcon}" Foreground="{DynamicResource Sec}"/>
         <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,14,0"><TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Title}"/><TextBlock x:Name="sub" Text="{Binding Desc}" Style="{StaticResource Small}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" ToolTip="{Binding Desc}"/></StackPanel>
         <ContentPresenter x:Name="bar" Grid.Column="2" Width="150" VerticalAlignment="Center" Content="{Binding}" ContentTemplate="{StaticResource PartBar}"/>
         <StackPanel Grid.Column="3" VerticalAlignment="Center"><TextBlock Text="{Binding StateText}" FontWeight="SemiBold" TextAlignment="Right"/><TextBlock Text="{Binding LevelText}" Style="{StaticResource Small}" TextAlignment="Right"/></StackPanel>
         <TextBlock x:Name="in" Grid.Column="4" Style="{StaticResource Icon}" Text="&#xE76C;" FontSize="11" Foreground="{DynamicResource Sec}" HorizontalAlignment="Right"/>
       </Grid></Button>
-    <Button x:Name="show" Grid.Column="1" Style="{StaticResource Quiet}" Tag="open" Width="38" Padding="0" Margin="2,0,8,0" VerticalAlignment="Center" AutomationProperties.Name="{DynamicResource s.explorer}" AutomationProperties.HelpText="{Binding Title}" ToolTip="{DynamicResource s.explorer}"
+    <Button x:Name="show" Grid.Column="2" Style="{StaticResource Quiet}" Tag="open" Width="38" Padding="0" Margin="2,0,8,0" VerticalAlignment="Center" AutomationProperties.Name="{DynamicResource s.explorer}" AutomationProperties.HelpText="{Binding Title}" ToolTip="{DynamicResource s.explorer}"
             IsTabStop="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}"><TextBlock Style="{StaticResource Icon}" Text="&#xE8A7;" FontSize="15"/></Button>
-  </Grid></Border>
+  </Grid></Border></StackPanel>
     <DataTemplate.Triggers>
       <DataTrigger Binding="{Binding CanTick}" Value="False"><Setter TargetName="enter" Property="IsHitTestVisible" Value="False"/><Setter TargetName="in" Property="Visibility" Value="Hidden"/></DataTrigger>
       <DataTrigger Binding="{Binding Part}" Value="-1"><Setter TargetName="bar" Property="Visibility" Value="Collapsed"/></DataTrigger>
       <DataTrigger Binding="{Binding Id}" Value=""><Setter TargetName="show" Property="Visibility" Value="Hidden"/></DataTrigger>
+      <DataTrigger Binding="{Binding Level}" Value="pick"><Setter TargetName="box" Property="Visibility" Value="Visible"/><Setter TargetName="in" Property="Visibility" Value="Collapsed"/></DataTrigger>
     </DataTemplate.Triggers>
   </DataTemplate>
   <DataTemplate x:Key="Crumb"><StackPanel Orientation="Horizontal">
@@ -409,9 +414,13 @@
           <DockPanel DockPanel.Dock="Top" Margin="28,2,28,0"><Button x:Name="ScanGo" DockPanel.Dock="Right" Style="{StaticResource Btn}" MinWidth="104" VerticalAlignment="Top" Margin="4,1,0,0"/>
             <ItemsControl x:Name="Drives" Focusable="False" ItemTemplate="{StaticResource DriveChoice}"><ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel></ItemsControl></DockPanel>
           <TextBlock x:Name="SpaceText" DockPanel.Dock="Top" Style="{StaticResource SecText}" FontSize="13" Margin="30,2,28,4" AutomationProperties.LiveSetting="Polite"/>
+          <Border x:Name="SpaceAdmin" DockPanel.Dock="Top" Style="{StaticResource CardBox}" Margin="28,4,28,8" Padding="16,9,9,9" Visibility="Collapsed"><DockPanel>
+            <TextBlock Style="{StaticResource Icon}" Text="&#xE7EF;" Margin="0,0,14,0"/><Button x:Name="SpaceAdminGo" DockPanel.Dock="Right" Style="{StaticResource Btn}" Content="{DynamicResource s.space.admin.go}" Margin="12,0,0,0" VerticalAlignment="Center"/>
+            <TextBlock Text="{DynamicResource s.space.admin}" FontSize="13" TextWrapping="Wrap" VerticalAlignment="Center"/></DockPanel></Border>
           <ProgressBar x:Name="SpaceBar" DockPanel.Dock="Top" Margin="28,4,28,8" AutomationProperties.Name="{DynamicResource s.progress}"/>
-          <WrapPanel x:Name="SpaceViews" DockPanel.Dock="Top" Margin="30,2,28,4"><RadioButton x:Name="ViewFolders" Style="{StaticResource Tab}" GroupName="view" IsChecked="True" Content="{DynamicResource s.view.folders}"/><RadioButton x:Name="ViewFiles" Style="{StaticResource Tab}" GroupName="view" Content="{DynamicResource s.view.files}"/></WrapPanel>
-          <ItemsControl x:Name="Crumbs" DockPanel.Dock="Top" Focusable="False" Margin="30,4,28,8" ItemTemplate="{StaticResource Crumb}" AutomationProperties.Name="{DynamicResource s.crumbs}"><ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel></ItemsControl>
+          <WrapPanel x:Name="SpaceViews" DockPanel.Dock="Top" Margin="30,2,28,4"><RadioButton x:Name="ViewFolders" Style="{StaticResource Tab}" GroupName="view" IsChecked="True" Content="{DynamicResource s.view.folders}"/><RadioButton x:Name="ViewFiles" Style="{StaticResource Tab}" GroupName="view" Content="{DynamicResource s.view.files}"/><RadioButton x:Name="ViewLeft" Style="{StaticResource Tab}" GroupName="view" Content="{DynamicResource s.view.left}"/><RadioButton x:Name="ViewTwins" Style="{StaticResource Tab}" GroupName="view" Content="{DynamicResource s.view.twins}"/></WrapPanel>
+          <DockPanel x:Name="CrumbLine" DockPanel.Dock="Top" Margin="30,4,28,8"><Button x:Name="PressGo" DockPanel.Dock="Right" Style="{StaticResource Quiet}" VerticalAlignment="Top" Content="{DynamicResource s.press}"/>
+          <ItemsControl x:Name="Crumbs" Focusable="False" VerticalAlignment="Center" ItemTemplate="{StaticResource Crumb}" AutomationProperties.Name="{DynamicResource s.crumbs}"><ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel></ItemsControl></DockPanel>
           <ListBox x:Name="SpaceList" Style="{StaticResource Rows}" ItemTemplate="{StaticResource SpaceRow}" AutomationProperties.Name="{DynamicResource s.disk.space}"/>
         </DockPanel></Grid>
     </DockPanel>
@@ -471,6 +480,11 @@
         <Button x:Name="Clear" DockPanel.Dock="Right" Style="{StaticResource Quiet}" Content="{DynamicResource s.clear}" VerticalAlignment="Center"/>
         <StackPanel VerticalAlignment="Center"><TextBlock x:Name="PickText" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
           <StackPanel x:Name="Scan"><TextBlock x:Name="ScanText" Style="{StaticResource Small}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/><ProgressBar x:Name="ScanBar" Height="3" Margin="0,3,14,0" AutomationProperties.Name="{DynamicResource s.scan}"/></StackPanel></StackPanel>
+      </DockPanel>
+      <DockPanel x:Name="BarSpace" Visibility="Collapsed">
+        <Button x:Name="BinGo" DockPanel.Dock="Right" Style="{StaticResource Main}" Content="{DynamicResource s.bin}" VerticalAlignment="Center"/>
+        <Button x:Name="PickAll" DockPanel.Dock="Right" Style="{StaticResource Quiet}" Margin="0,0,10,0" VerticalAlignment="Center"/>
+        <TextBlock x:Name="PickSpace" VerticalAlignment="Center" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" AutomationProperties.LiveSetting="Polite"/>
       </DockPanel>
       <DockPanel x:Name="BarReview" Visibility="Collapsed">
         <Button x:Name="Apply" DockPanel.Dock="Right" Style="{StaticResource Main}" VerticalAlignment="Center"/>

@@ -12,7 +12,9 @@ Without arguments it opens the window. From the command line:
   winshear.ps1 measure                       processes, services, memory and disk in use (reads only)
   winshear.ps1 usage                         what uses memory and processor, and what starts with Windows (reads only)
   winshear.ps1 disk                          health of each disk and room on each drive (reads only)
-  winshear.ps1 scan    [-Path C:\]           the folders, two levels deep, and the files that take the most (reads only)
+  winshear.ps1 scan    [-Path C:\]           the folders, two levels deep, the files that take the most and what comes back by itself (reads only)
+  winshear.ps1 duplicates [-Path C:\]        files over 1 MB with exactly the same content (reads only)
+  winshear.ps1 compress -Path x [-Undo]      compress a folder the way Windows compresses itself, or leave it as it was; says first what it would save
 Presets: safe, balanced, strong, extreme. Each includes the previous ones. None lowers security: those entries only run when named with -Only.
 Exit code: 0 all good, 1 something failed, 2 wrong use or refused.
 .PARAMETER Only
@@ -26,10 +28,10 @@ Results as JSON, for scripts.
 #>
 [CmdletBinding()]
 param(
-    [Parameter(Position = 0)][ValidateSet('gui', 'list', 'status', 'preview', 'apply', 'undo', 'history', 'measure', 'usage', 'disk', 'scan')][string]$Command = 'gui',
+    [Parameter(Position = 0)][ValidateSet('gui', 'list', 'status', 'preview', 'apply', 'undo', 'history', 'measure', 'usage', 'disk', 'scan', 'duplicates', 'compress')][string]$Command = 'gui',
     [ValidateSet('safe', 'balanced', 'strong', 'extreme')][string]$Preset,
     [string[]]$Only, [string[]]$Skip, [string]$Run, [string]$Path = "$env:SystemDrive\",
-    [switch]$Yes, [switch]$Force, [switch]$Json, [switch]$NoRestorePoint,
+    [switch]$Yes, [switch]$Force, [switch]$Json, [switch]$NoRestorePoint, [switch]$Undo,
     [ValidateSet('en', 'es')][string]$Lang
 )
 . ([scriptblock]::Create([IO.File]::ReadAllText("$PSScriptRoot\engine\env.ps1")))   # first of all: see that file
@@ -91,9 +93,29 @@ try {
                 "  $($w.'disk.temp'): $(if ($d.Temperature) { "$($d.Temperature) °C" } else { $mute })"
                 "  $($w.'disk.wear'): $(if ($null -ne $d.Wear) { '{0:p0}' -f ($d.Wear / 100) } elseif ($kind -eq 'hdd') { $w.'disk.wear.hdd' } else { $mute })"
                 "  $($w.'disk.hours'): $(if ($d.Hours) { '{0:n0}' -f $d.Hours } else { $mute })"
+                "  $($w.'disk.written'): $(if ($d.Written) { Get-Size $d.Written } else { $mute })"
                 foreach ($v in $d.Volumes) { "  $($v.Letter):  $($w.'vol.text' -f (Get-Size ($v.Size - $v.Free)), (Get-Size $v.Free), (Get-Size $v.Size))$(if ($v.Full) { "  ($($w.'vol.full'))" })" }
             }
             exit 0
+        }
+        'duplicates' {
+            $scan = Start-WinshearScan $Path; try { while (-not $scan.Done) { Start-Sleep -Milliseconds 100 } } finally { $scan.Stop() }; if ($scan.Error) { throw $scan.Error }
+            $twins = Start-WinshearTwins $scan; try { while (-not $twins.Done) { Start-Sleep -Milliseconds 100 } } finally { $twins.Stop() }; if ($twins.Error) { throw $twins.Error }
+            if ($Json) { Out @($twins.Groups | ForEach-Object { [ordered]@{ size = $_.Length; spare = $_.Spare; files = @($_.Files | ForEach-Object { $_.Path }) } }); exit 0 }
+            $w = $texts.$(if ($es) { 'es' } else { 'en' }); if (-not $twins.Groups) { $w.'twins.none'; exit 0 }
+            $w.'twins.text' -f ($twins.Groups | ForEach-Object { $_.Files.Length - 1 } | Measure-Object -Sum).Sum, (Get-Size ($twins.Groups | Measure-Object Spare -Sum).Sum)
+            foreach ($g in $twins.Groups) { "`n$($w.'twins.group' -f $g.Files.Length, (Get-Size $g.Length))"; $g.Files | ForEach-Object { "  $($_.Path)" } }
+            exit 0
+        }
+        'compress' {
+            if (-not $PSBoundParameters.ContainsKey('Path')) { [Console]::Error.WriteLine((T 'Say which folder with -Path.' 'Di qué carpeta con -Path.')); exit 2 }
+            $w = $texts.$(if ($es) { 'es' } else { 'en' }); $look = { $x = Start-WinshearPress $Path; try { while (-not $x.Done) { Start-Sleep -Milliseconds 100 } } finally { $x.Stop() }; if ($x.Error) { throw $x.Error }; $x }
+            $p = & $look; $was = $p.Now
+            if ($Undo) { $w.'press.undo.what' -f (Get-Size ($p.Length - $p.Now)), (Get-Size $p.Length) } else { $w.'press.what' -f (Get-Size $p.Now), (Get-Size $p.After), (Get-Size ($p.Now - $p.After)) }
+            if (-not $(if ($Undo) { $p.Already } else { $p.Worth })) { exit 0 }
+            if (-not $Yes -and (Read-Host (T 'Go on? (y/N)' '¿Seguir? (s/N)')) -notmatch '^[ys]') { exit 2 }
+            Start-WinshearPressing $p -Undo:$Undo; try { while (-not $p.Done) { Start-Sleep -Milliseconds 100 } } finally { $p.Stop() }; if ($p.Error) { throw $p.Error }
+            $w.'press.end' -f (Get-Size $was), (Get-Size (& $look).Now); if ($p.Failed) { $w.'press.failed' -f $p.Failed; exit 1 }; exit 0
         }
         'scan' {
             $scan = Start-WinshearScan $Path -Biggest 20
@@ -101,7 +123,7 @@ try {
             if ($scan.Error) { throw $scan.Error }
             if ($Json) {
                 $pick = { param($f, $n) [ordered]@{ path = $f.Path; size = $f.Size; files = $f.Files; denied = $f.Denied } + $(if ($n) { @{ folders = @($f.Folders | Select-Object -First $n | ForEach-Object { & $pick $_ 0 }) } } else { @{} }) }
-                Out ([ordered]@{ path = $scan.Root.Path; files = $scan.Files; size = $scan.Bytes; denied = $scan.Denied; folders = @($scan.Root.Folders | Select-Object -First 20 | ForEach-Object { & $pick $_ 10 }); biggest = @($scan.Biggest | ForEach-Object { [ordered]@{ path = $_.Path; size = $_.Size; changed = $_.Changed.ToString('s') } }) })
+                Out ([ordered]@{ path = $scan.Root.Path; files = $scan.Files; size = $scan.Bytes; denied = $scan.Denied; folders = @($scan.Root.Folders | Select-Object -First 20 | ForEach-Object { & $pick $_ 10 }); biggest = @($scan.Biggest | ForEach-Object { [ordered]@{ path = $_.Path; size = $_.Size; changed = $_.Changed.ToString('s') } }); leftovers = @(Get-WinshearLeftover $scan | ForEach-Object { [ordered]@{ path = $_.Folder.Path; kind = $_.Rule; size = $_.Folder.Size; used = $_.Used.ToString('s') } }) })
                 exit 0
             }
             Write-Progress -Activity $Path -Completed
@@ -115,6 +137,8 @@ try {
             }
             if ($scan.Biggest) { "`n$(T 'Largest files' 'Archivos más grandes')" }
             foreach ($b in $scan.Biggest) { "{0,10}  {1:d}  {2}" -f (Get-Size $b.Size), $b.Changed, $b.Path }
+            $left = @(Get-WinshearLeftover $scan); if ($left) { "`n$(T 'What comes back by itself when needed' 'Lo que vuelve solo cuando hace falta'): $(Get-Size ($left | ForEach-Object { $_.Folder.Size } | Measure-Object -Sum).Sum)" }
+            foreach ($l in $left | Select-Object -First 20) { "{0,10}  {1:d}  {2}" -f (Get-Size $l.Folder.Size), $l.Used, $l.Folder.Path }
             exit 0
         }
         'history' {

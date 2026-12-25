@@ -45,8 +45,9 @@ function Get-WinshearContext {
     $script:Ctx
 }
 
+function Assert-MayWrite { if ($env:WINSHEAR_NO_APPLY) { throw 'WINSHEAR_NO_APPLY is set: this session may look but not change anything.' } }   # a person's own files need no administrator
 function Assert-MayChange {
-    if ($env:WINSHEAR_NO_APPLY) { throw 'WINSHEAR_NO_APPLY is set: this session may look but not change anything.' }
+    Assert-MayWrite
     if (-not (Get-WinshearContext).Elevated) { throw 'Changing Windows needs administrator rights.' }
 }
 
@@ -1074,4 +1075,4 @@ function Get-WinshearMeasure {
     }
 }
 
-Export-ModuleMember -Function Get-WinshearContext, Get-WinshearCatalog, Select-WinshearEntry, Get-WinshearStatus, Get-WinshearSpace, Invoke-WinshearApply, Invoke-WinshearUndo, Get-WinshearHistory, Get-WinshearMeasure, Get-WinshearDisk, Get-WinshearUsage, Test-WinshearVolume, Start-WinshearScan, Get-ActionText
+Export-ModuleMember -Function Get-WinshearContext, Get-WinshearCatalog, Select-WinshearEntry, Get-WinshearStatus, Get-WinshearSpace, Invoke-WinshearApply, Invoke-WinshearUndo, Get-WinshearHistory, Get-WinshearMeasure, Get-WinshearDisk, Get-WinshearUsage, Test-WinshearVolume, Start-WinshearScan, Get-WinshearLeftover, Start-WinshearTwins, Start-WinshearPress, Start-WinshearPressing, Send-WinshearToBin, Get-ActionText
