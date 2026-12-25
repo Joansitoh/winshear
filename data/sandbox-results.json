@@ -1718,1075 +1718,6 @@
    ]
   }
  },
- "extreme 26300": {
-  "build": "26300.10251",
-  "edition": "EnterpriseEval",
-  "targets": 565,
-  "differencesAfterUndo": [
-   "service|OneSyncSvc",
-   "reg|HKU\\<user>\\Software\\Classes\\ms-gamebar|URL Protocol",
-   "key|HKU\\<user>\\Software\\Classes\\ms-gamebar",
-   "reg|HKU\\<user>\\Software\\Classes\\ms-gamebar|"
-  ],
-  "health": {
-   "explorer": true,
-   "startMenu": true,
-   "dns": true,
-   "https": true,
-   "audio": true,
-   "printing": true,
-   "firewall": true,
-   "updates": true
-  },
-  "entries": {
-   "apps.bing-search": [
-    "applied",
-    "manual"
-   ],
-   "apps.calculator": [
-    "applied",
-    "manual"
-   ],
-   "apps.camera": [
-    "applied",
-    "manual"
-   ],
-   "apps.clipchamp": [
-    "applied",
-    "manual"
-   ],
-   "apps.clock": [
-    "applied",
-    "manual"
-   ],
-   "apps.codecs": [
-    "applied",
-    "manual"
-   ],
-   "apps.dell-delivery": [
-    "already"
-   ],
-   "apps.dev-home": [
-    "applied",
-    "manual"
-   ],
-   "apps.family": [
-    "already"
-   ],
-   "apps.feedback-hub": [
-    "applied",
-    "manual"
-   ],
-   "apps.get-help": [
-    "applied",
-    "manual"
-   ],
-   "apps.hp-extras": [
-    "already"
-   ],
-   "apps.journal": [
-    "already"
-   ],
-   "apps.m365-companions": [
-    "already"
-   ],
-   "apps.media-player": [
-    "applied",
-    "manual"
-   ],
-   "apps.mobile-plans": [
-    "already"
-   ],
-   "apps.movies-tv": [
-    "already"
-   ],
-   "apps.news": [
-    "applied",
-    "manual"
-   ],
-   "apps.notepad": [
-    "applied",
-    "manual"
-   ],
-   "apps.oem-media-trials": [
-    "already"
-   ],
-   "apps.oem-welcome": [
-    "already"
-   ],
-   "apps.office-ai-helpers": [
-    "already"
-   ],
-   "apps.office-hub": [
-    "already"
-   ],
-   "apps.old-3d": [
-    "already"
-   ],
-   "apps.old-cortana": [
-    "already"
-   ],
-   "apps.old-mail": [
-    "already"
-   ],
-   "apps.old-maps": [
-    "already"
-   ],
-   "apps.old-misc": [
-    "already"
-   ],
-   "apps.old-mixed-reality": [
-    "already"
-   ],
-   "apps.old-msn": [
-    "already"
-   ],
-   "apps.old-onenote": [
-    "already"
-   ],
-   "apps.old-people": [
-    "already"
-   ],
-   "apps.old-phone": [
-    "already"
-   ],
-   "apps.old-remote-desktop": [
-    "already"
-   ],
-   "apps.old-skype": [
-    "already"
-   ],
-   "apps.old-tips": [
-    "already"
-   ],
-   "apps.outlook-new": [
-    "applied",
-    "manual"
-   ],
-   "apps.paint": [
-    "applied",
-    "manual"
-   ],
-   "apps.pc-manager": [
-    "already"
-   ],
-   "apps.phone-link": [
-    "applied",
-    "manual"
-   ],
-   "apps.photos": [
-    "applied",
-    "manual"
-   ],
-   "apps.power-automate": [
-    "applied",
-    "manual"
-   ],
-   "apps.power-bi": [
-    "already"
-   ],
-   "apps.quick-assist": [
-    "applied",
-    "manual"
-   ],
-   "apps.samsung-apps": [
-    "already"
-   ],
-   "apps.samsung-extras": [
-    "already"
-   ],
-   "apps.snipping-tool": [
-    "applied",
-    "manual"
-   ],
-   "apps.solitaire": [
-    "applied",
-    "manual"
-   ],
-   "apps.sound-recorder": [
-    "applied",
-    "manual"
-   ],
-   "apps.speed-test": [
-    "already"
-   ],
-   "apps.sponsored-games": [
-    "already"
-   ],
-   "apps.sponsored-misc": [
-    "already"
-   ],
-   "apps.sticky-notes": [
-    "applied",
-    "manual"
-   ],
-   "apps.sway": [
-    "already"
-   ],
-   "apps.teams": [
-    "applied",
-    "manual"
-   ],
-   "apps.teams-chat": [
-    "already"
-   ],
-   "apps.terminal": [
-    "applied",
-    "manual"
-   ],
-   "apps.todo": [
-    "applied",
-    "manual"
-   ],
-   "apps.weather": [
-    "applied",
-    "manual"
-   ],
-   "apps.whiteboard": [
-    "already"
-   ],
-   "apps.widgets": [
-    "applied",
-    "restored",
-    "already"
-   ],
-   "apps.windows-app": [
-    "already"
-   ],
-   "apps.xbox-app": [
-    "applied",
-    "manual"
-   ],
-   "apps.xbox-services": [
-    "applied",
-    "manual"
-   ],
-   "components.cross-device": [
-    "applied",
-    "manual"
-   ],
-   "components.edge-game-assist": [
-    "already"
-   ],
-   "components.system-barcode-scanner": [
-    "applied",
-    "restored"
-   ],
-   "components.system-content-delivery": [
-    "applied",
-    "restored"
-   ],
-   "components.system-edge-devtools": [
-    "already"
-   ],
-   "components.system-external-gpu": [
-    "applied",
-    "restored"
-   ],
-   "components.system-eye-control": [
-    "applied",
-    "manual"
-   ],
-   "components.system-kiosk-lock": [
-    "applied",
-    "restored"
-   ],
-   "components.system-narrator-quickstart": [
-    "applied",
-    "restored"
-   ],
-   "components.system-people": [
-    "applied",
-    "restored"
-   ],
-   "components.system-pinning-dialog": [
-    "applied",
-    "restored"
-   ],
-   "components.system-take-a-test": [
-    "applied",
-    "restored"
-   ],
-   "disk.delivery-cache": [
-    "applied"
-   ],
-   "disk.temp-files": [
-    "applied"
-   ],
-   "gaming.hibernation": [
-    "already"
-   ],
-   "update.pc-health-check": [
-    "unsupported"
-   ],
-   "update.reserved-storage": [
-    "applied",
-    "restored"
-   ],
-   "components.classic-paint": [
-    "unsupported"
-   ],
-   "components.handwriting": [
-    "applied",
-    "failed"
-   ],
-   "components.math-recognizer": [
-    "applied",
-    "failed"
-   ],
-   "components.ocr": [
-    "applied",
-    "failed"
-   ],
-   "components.onesync": [
-    "applied",
-    "failed"
-   ],
-   "components.powershell-ise": [
-    "applied",
-    "failed"
-   ],
-   "components.print-management": [
-    "applied",
-    "failed"
-   ],
-   "components.quick-assist-old": [
-    "already"
-   ],
-   "components.speech": [
-    "applied",
-    "failed"
-   ],
-   "components.steps-recorder": [
-    "applied",
-    "failed"
-   ],
-   "components.vbscript": [
-    "applied",
-    "restored"
-   ],
-   "components.wireless-display": [
-    "already"
-   ],
-   "components.wmic": [
-    "already"
-   ],
-   "components.wordpad": [
-    "unsupported"
-   ],
-   "components.fax-scan": [
-    "already"
-   ],
-   "components.internet-explorer": [
-    "applied",
-    "failed"
-   ],
-   "components.internet-printing": [
-    "applied",
-    "restored"
-   ],
-   "components.legacy-media-player": [
-    "applied",
-    "failed"
-   ],
-   "components.legacy-network-clients": [
-    "already"
-   ],
-   "components.lpd-printing": [
-    "already"
-   ],
-   "components.powershell-2": [
-    "absent"
-   ],
-   "components.work-folders": [
-    "applied",
-    "restored"
-   ],
-   "components.xps": [
-    "already"
-   ],
-   "security.smb1": [
-    "already"
-   ],
-   "browsers.office-telemetry-tasks": [
-    "absent"
-   ],
-   "gaming.usb-ceip-task": [
-    "applied",
-    "restored"
-   ],
-   "services.autochk-data-task": [
-    "applied",
-    "restored"
-   ],
-   "services.hardware-inventory-tasks": [
-    "applied",
-    "restored"
-   ],
-   "services.mobile-broadband-metadata": [
-    "absent"
-   ],
-   "telemetry.compat-appraiser": [
-    "applied",
-    "restored"
-   ],
-   "telemetry.disk-diagnostic-data": [
-    "applied",
-    "restored"
-   ],
-   "update.feature-usage-report": [
-    "applied",
-    "restored"
-   ],
-   "ai.fabric-service": [
-    "applied",
-    "restored"
-   ],
-   "browsers.nvidia-telemetry-service": [
-    "absent"
-   ],
-   "gaming.xbox-accessory-service": [
-    "applied",
-    "restored"
-   ],
-   "gaming.xbox-services": [
-    "applied",
-    "restored"
-   ],
-   "security.file-sharing": [
-    "applied",
-    "restored"
-   ],
-   "security.remote-registry": [
-    "already"
-   ],
-   "services.connected-devices": [
-    "applied",
-    "restored"
-   ],
-   "services.ip-helper": [
-    "applied",
-    "restored"
-   ],
-   "services.link-tracking": [
-    "applied",
-    "restored"
-   ],
-   "services.mail-calendar-sync": [
-    "applied",
-    "restored"
-   ],
-   "services.network-discovery": [
-    "applied",
-    "restored"
-   ],
-   "services.wallet-payments": [
-    "applied",
-    "restored"
-   ],
-   "telemetry.wap-push": [
-    "applied",
-    "restored"
-   ],
-   "ai.agent-connectors": [
-    "applied",
-    "restored"
-   ],
-   "ai.chrome-local-model": [
-    "applied",
-    "restored"
-   ],
-   "ai.click-to-do": [
-    "applied",
-    "restored"
-   ],
-   "ai.copilot-app": [
-    "applied",
-    "restored"
-   ],
-   "ai.copilot-pin-screen": [
-    "applied",
-    "restored"
-   ],
-   "ai.copilot-sidebar-legacy": [
-    "unsupported"
-   ],
-   "ai.copilot-taskbar": [
-    "applied",
-    "restored"
-   ],
-   "ai.edge-copilot-actions": [
-    "applied",
-    "restored"
-   ],
-   "ai.edge-copilot-suggestions": [
-    "applied",
-    "restored"
-   ],
-   "ai.edge-local-model": [
-    "applied",
-    "restored"
-   ],
-   "ai.edge-sidebar": [
-    "applied",
-    "restored"
-   ],
-   "ai.paint-ai": [
-    "applied",
-    "restored"
-   ],
-   "ai.paint-image-creator": [
-    "applied",
-    "restored"
-   ],
-   "ai.recall-remove": [
-    "applied",
-    "restored"
-   ],
-   "ai.recall-snapshots": [
-    "applied",
-    "restored"
-   ],
-   "ai.settings-agent": [
-    "applied",
-    "restored"
-   ],
-   "ai.system-models": [
-    "applied",
-    "restored"
-   ],
-   "apps.game-bar": [
-    "applied",
-    "restored",
-    "manual"
-   ],
-   "browsers.brave-ai": [
-    "applied",
-    "restored"
-   ],
-   "browsers.brave-extras": [
-    "applied",
-    "restored"
-   ],
-   "browsers.brave-telemetry": [
-    "applied",
-    "restored"
-   ],
-   "browsers.chrome-gemini": [
-    "applied",
-    "restored"
-   ],
-   "browsers.chrome-url-data": [
-    "applied",
-    "restored"
-   ],
-   "browsers.edge-ai-apis": [
-    "applied",
-    "restored"
-   ],
-   "browsers.edge-ai-themes": [
-    "applied",
-    "restored"
-   ],
-   "browsers.edge-background": [
-    "applied",
-    "restored"
-   ],
-   "browsers.edge-error-pages": [
-    "applied",
-    "restored"
-   ],
-   "browsers.edge-feedback": [
-    "applied",
-    "restored"
-   ],
-   "browsers.edge-first-run": [
-    "applied",
-    "restored"
-   ],
-   "browsers.edge-import-nag": [
-    "applied",
-    "restored"
-   ],
-   "browsers.edge-nags": [
-    "applied",
-    "restored"
-   ],
-   "browsers.edge-news-feed": [
-    "applied",
-    "restored"
-   ],
-   "browsers.edge-newtab-chat": [
-    "applied",
-    "restored"
-   ],
-   "browsers.edge-rewards": [
-    "applied",
-    "restored"
-   ],
-   "browsers.edge-searchbar": [
-    "applied",
-    "restored"
-   ],
-   "browsers.edge-shopping": [
-    "applied",
-    "restored"
-   ],
-   "browsers.edge-sponsored-tiles": [
-    "applied",
-    "restored"
-   ],
-   "browsers.edge-telemetry": [
-    "applied",
-    "restored"
-   ],
-   "browsers.firefox-telemetry": [
-    "applied",
-    "restored"
-   ],
-   "browsers.media-player-online-lookup": [
-    "applied",
-    "restored"
-   ],
-   "browsers.media-sharing-off": [
-    "applied",
-    "restored"
-   ],
-   "browsers.office-content-analysis": [
-    "applied",
-    "restored"
-   ],
-   "browsers.office-diagnostic-data": [
-    "applied",
-    "restored"
-   ],
-   "browsers.office-optional-experiences": [
-    "applied",
-    "restored"
-   ],
-   "browsers.onedrive-no-folder-move": [
-    "applied",
-    "restored"
-   ],
-   "browsers.onedrive-uninstall": [
-    "applied",
-    "restored"
-   ],
-   "browsers.vscode-telemetry": [
-    "applied",
-    "restored"
-   ],
-   "gaming.fast-startup": [
-    "applied",
-    "restored"
-   ],
-   "gaming.game-bar-controller-button": [
-    "applied",
-    "restored"
-   ],
-   "gaming.game-captures": [
-    "applied",
-    "restored"
-   ],
-   "gaming.print-screen-snipping": [
-    "applied",
-    "restored"
-   ],
-   "gaming.standby-network": [
-    "applied",
-    "restored"
-   ],
-   "security.admin-shares": [
-    "applied",
-    "restored"
-   ],
-   "security.anonymous-listing": [
-    "applied",
-    "restored"
-   ],
-   "security.block-pua": [
-    "applied",
-    "restored"
-   ],
-   "security.defender-core-telemetry": [
-    "applied",
-    "restored"
-   ],
-   "security.defender-light-scans": [
-    "applied",
-    "restored"
-   ],
-   "security.lsa-protection": [
-    "already"
-   ],
-   "security.netbios-names": [
-    "applied",
-    "restored"
-   ],
-   "security.ntlmv2-only": [
-    "unsupported"
-   ],
-   "security.phishing-capture": [
-    "applied",
-    "restored"
-   ],
-   "security.quiet-notifications": [
-    "applied",
-    "restored"
-   ],
-   "security.remote-assistance": [
-    "applied",
-    "restored"
-   ],
-   "security.remote-desktop": [
-    "already"
-   ],
-   "security.script-host": [
-    "applied",
-    "restored"
-   ],
-   "security.smb-guest": [
-    "applied",
-    "restored"
-   ],
-   "services.background-apps": [
-    "unsupported"
-   ],
-   "services.cross-device": [
-    "applied",
-    "restored"
-   ],
-   "services.driver-co-installers": [
-    "applied",
-    "restored"
-   ],
-   "services.firmware-software": [
-    "applied",
-    "restored"
-   ],
-   "services.font-streaming": [
-    "applied",
-    "restored"
-   ],
-   "services.licence-validation": [
-    "applied",
-    "restored"
-   ],
-   "services.llmnr": [
-    "applied",
-    "restored"
-   ],
-   "services.malware-tool-report": [
-    "applied",
-    "restored"
-   ],
-   "services.phone": [
-    "applied",
-    "restored"
-   ],
-   "services.share-suggestions": [
-    "applied",
-    "restored"
-   ],
-   "services.typing-insights": [
-    "applied",
-    "restored"
-   ],
-   "services.visual-studio-ceip": [
-    "applied",
-    "restored"
-   ],
-   "services.workplace-join-prompt": [
-    "applied",
-    "restored"
-   ],
-   "shell.account-health-toast": [
-    "applied",
-    "restored"
-   ],
-   "shell.backup-reminder": [
-    "applied",
-    "restored"
-   ],
-   "shell.cloud-search": [
-    "applied",
-    "restored"
-   ],
-   "shell.consumer-features": [
-    "applied",
-    "restored"
-   ],
-   "shell.cortana": [
-    "unsupported"
-   ],
-   "shell.explorer-recommendations": [
-    "applied",
-    "restored"
-   ],
-   "shell.explorer-sync-ads": [
-    "applied",
-    "restored"
-   ],
-   "shell.ink-suggested-apps": [
-    "applied",
-    "restored"
-   ],
-   "shell.lockscreen-tips": [
-    "applied",
-    "restored"
-   ],
-   "shell.lockscreen-widgets": [
-    "applied",
-    "restored"
-   ],
-   "shell.meet-now": [
-    "unsupported"
-   ],
-   "shell.new-app-alert": [
-    "applied",
-    "restored"
-   ],
-   "shell.news-interests-win10": [
-    "unsupported"
-   ],
-   "shell.notepad-ai": [
-    "applied",
-    "restored"
-   ],
-   "shell.notepad-store-banner": [
-    "applied",
-    "restored"
-   ],
-   "shell.online-tips": [
-    "applied",
-    "restored"
-   ],
-   "shell.people-button": [
-    "unsupported"
-   ],
-   "shell.scoobe": [
-    "applied",
-    "restored"
-   ],
-   "shell.search-highlights": [
-    "applied",
-    "restored"
-   ],
-   "shell.search-location": [
-    "applied",
-    "restored"
-   ],
-   "shell.settings-account-ads": [
-    "applied",
-    "restored"
-   ],
-   "shell.settings-suggestions": [
-    "applied",
-    "restored"
-   ],
-   "shell.silent-app-installs": [
-    "applied",
-    "restored"
-   ],
-   "shell.spotlight-features": [
-    "applied",
-    "restored"
-   ],
-   "shell.start-account-nags": [
-    "applied",
-    "restored"
-   ],
-   "shell.start-iris": [
-    "applied",
-    "restored"
-   ],
-   "shell.start-phone-link": [
-    "applied",
-    "restored"
-   ],
-   "shell.start-recommended-websites": [
-    "applied",
-    "restored"
-   ],
-   "shell.start-suggestions": [
-    "applied",
-    "restored"
-   ],
-   "shell.suggested-toasts": [
-    "applied",
-    "restored"
-   ],
-   "shell.taskbar-chat": [
-    "unsupported"
-   ],
-   "shell.taskbar-companion": [
-    "applied",
-    "restored"
-   ],
-   "shell.task-view-button": [
-    "applied",
-    "restored"
-   ],
-   "shell.timeline-suggestions": [
-    "unsupported"
-   ],
-   "shell.web-search": [
-    "applied",
-    "restored"
-   ],
-   "shell.welcome-experience": [
-    "applied",
-    "restored"
-   ],
-   "shell.widgets": [
-    "applied",
-    "restored"
-   ],
-   "shell.windows-tips": [
-    "applied",
-    "restored"
-   ],
-   "telemetry.activity-history": [
-    "applied",
-    "restored"
-   ],
-   "telemetry.advertising-id": [
-    "applied",
-    "restored"
-   ],
-   "telemetry.app-background": [
-    "applied",
-    "restored"
-   ],
-   "telemetry.app-diagnostics": [
-    "applied",
-    "restored"
-   ],
-   "telemetry.ceip": [
-    "applied",
-    "restored"
-   ],
-   "telemetry.clipboard-sync": [
-    "applied",
-    "restored"
-   ],
-   "telemetry.developer-tools": [
-    "applied",
-    "restored"
-   ],
-   "telemetry.diagnostic-data": [
-    "applied",
-    "restored"
-   ],
-   "telemetry.diagtrack-service": [
-    "applied",
-    "restored"
-   ],
-   "telemetry.error-report-data": [
-    "applied",
-    "restored"
-   ],
-   "telemetry.error-reporting": [
-    "applied",
-    "restored"
-   ],
-   "telemetry.feedback-prompts": [
-    "applied",
-    "restored"
-   ],
-   "telemetry.input-data": [
-    "applied",
-    "restored"
-   ],
-   "telemetry.inventory": [
-    "applied",
-    "restored"
-   ],
-   "telemetry.language-list": [
-    "applied",
-    "restored"
-   ],
-   "telemetry.location": [
-    "applied",
-    "restored"
-   ],
-   "telemetry.message-sync": [
-    "applied",
-    "restored"
-   ],
-   "telemetry.offline-maps": [
-    "applied",
-    "restored"
-   ],
-   "telemetry.onesettings": [
-    "applied",
-    "restored"
-   ],
-   "telemetry.online-speech": [
-    "applied",
-    "restored"
-   ],
-   "telemetry.personal-dictionary": [
-    "applied",
-    "restored"
-   ],
-   "telemetry.program-compat-assistant": [
-    "applied",
-    "restored"
-   ],
-   "telemetry.settings-sync": [
-    "applied",
-    "restored"
-   ],
-   "telemetry.tailored-experiences": [
-    "applied",
-    "restored"
-   ],
-   "telemetry.voice-activation": [
-    "applied",
-    "restored"
-   ],
-   "update.active-hours": [
-    "applied",
-    "restored"
-   ],
-   "update.delay-feature-updates": [
-    "applied",
-    "restored"
-   ],
-   "update.delivery-optimization": [
-    "applied",
-    "restored"
-   ],
-   "update.no-insider": [
-    "applied",
-    "restored"
-   ],
-   "update.no-new-device-drivers": [
-    "applied",
-    "restored"
-   ],
-   "update.no-outlook-autoinstall": [
-    "unsupported"
-   ],
-   "update.no-previews": [
-    "applied",
-    "restored"
-   ],
-   "update.no-remote-app-install": [
-    "applied",
-    "restored"
-   ],
-   "update.no-vendor-apps": [
-    "applied",
-    "restored"
-   ],
-   "update.quiet-notifications": [
-    "applied",
-    "restored"
-   ]
-  }
- },
  "optional 26300": {
   "build": "26300.10251",
   "edition": "EnterpriseEval",
@@ -3490,6 +2421,1017 @@
     "restored"
    ],
    "update.no-store-auto-updates": [
+    "applied",
+    "restored"
+   ]
+  }
+ },
+ "extreme 26300": {
+  "build": "26300.10251",
+  "edition": "EnterpriseEval",
+  "targets": 582,
+  "differencesAfterUndo": [
+   "reg|HKU\\<user>\\Software\\Classes\\ms-gamebar|URL Protocol",
+   "key|HKU\\<user>\\Software\\Classes\\ms-gamebar",
+   "reg|HKU\\<user>\\Software\\Classes\\ms-gamebar|"
+  ],
+  "health": {
+   "explorer": true,
+   "startMenu": true,
+   "dns": true,
+   "https": true,
+   "audio": true,
+   "printing": true,
+   "firewall": true,
+   "updates": true
+  },
+  "entries": {
+   "apps.bing-search": [
+    "applied",
+    "restored"
+   ],
+   "apps.calculator": [
+    "applied",
+    "restored"
+   ],
+   "apps.camera": [
+    "applied",
+    "restored"
+   ],
+   "apps.clipchamp": [
+    "applied",
+    "restored"
+   ],
+   "apps.clock": [
+    "applied",
+    "restored"
+   ],
+   "apps.codecs": [
+    "applied",
+    "restored",
+    "manual"
+   ],
+   "apps.dell-delivery": [
+    "already"
+   ],
+   "apps.dev-home": [
+    "applied",
+    "restored"
+   ],
+   "apps.family": [
+    "already"
+   ],
+   "apps.feedback-hub": [
+    "applied",
+    "restored"
+   ],
+   "apps.get-help": [
+    "applied",
+    "failed"
+   ],
+   "apps.hp-extras": [
+    "already"
+   ],
+   "apps.journal": [
+    "already"
+   ],
+   "apps.m365-companions": [
+    "already"
+   ],
+   "apps.media-player": [
+    "applied",
+    "restored"
+   ],
+   "apps.mobile-plans": [
+    "already"
+   ],
+   "apps.movies-tv": [
+    "already"
+   ],
+   "apps.news": [
+    "applied",
+    "restored"
+   ],
+   "apps.notepad": [
+    "applied",
+    "restored"
+   ],
+   "apps.oem-media-trials": [
+    "already"
+   ],
+   "apps.oem-welcome": [
+    "already"
+   ],
+   "apps.office-ai-helpers": [
+    "already"
+   ],
+   "apps.office-hub": [
+    "already"
+   ],
+   "apps.old-3d": [
+    "already"
+   ],
+   "apps.old-cortana": [
+    "already"
+   ],
+   "apps.old-mail": [
+    "already"
+   ],
+   "apps.old-maps": [
+    "already"
+   ],
+   "apps.old-misc": [
+    "already"
+   ],
+   "apps.old-mixed-reality": [
+    "already"
+   ],
+   "apps.old-msn": [
+    "already"
+   ],
+   "apps.old-onenote": [
+    "already"
+   ],
+   "apps.old-people": [
+    "already"
+   ],
+   "apps.old-phone": [
+    "already"
+   ],
+   "apps.old-remote-desktop": [
+    "already"
+   ],
+   "apps.old-skype": [
+    "already"
+   ],
+   "apps.old-tips": [
+    "already"
+   ],
+   "apps.outlook-new": [
+    "applied",
+    "restored"
+   ],
+   "apps.paint": [
+    "applied",
+    "restored"
+   ],
+   "apps.pc-manager": [
+    "already"
+   ],
+   "apps.phone-link": [
+    "applied",
+    "restored"
+   ],
+   "apps.photos": [
+    "applied",
+    "restored"
+   ],
+   "apps.power-automate": [
+    "applied",
+    "restored"
+   ],
+   "apps.power-bi": [
+    "already"
+   ],
+   "apps.quick-assist": [
+    "applied",
+    "restored"
+   ],
+   "apps.samsung-apps": [
+    "already"
+   ],
+   "apps.samsung-extras": [
+    "already"
+   ],
+   "apps.snipping-tool": [
+    "applied",
+    "restored"
+   ],
+   "apps.solitaire": [
+    "applied",
+    "manual"
+   ],
+   "apps.sound-recorder": [
+    "applied",
+    "restored"
+   ],
+   "apps.speed-test": [
+    "already"
+   ],
+   "apps.sponsored-games": [
+    "already"
+   ],
+   "apps.sponsored-misc": [
+    "already"
+   ],
+   "apps.sticky-notes": [
+    "applied",
+    "restored"
+   ],
+   "apps.sway": [
+    "already"
+   ],
+   "apps.teams": [
+    "applied",
+    "failed"
+   ],
+   "apps.teams-chat": [
+    "already"
+   ],
+   "apps.terminal": [
+    "applied",
+    "restored"
+   ],
+   "apps.todo": [
+    "applied",
+    "restored"
+   ],
+   "apps.weather": [
+    "applied",
+    "restored"
+   ],
+   "apps.whiteboard": [
+    "already"
+   ],
+   "apps.widgets": [
+    "applied",
+    "restored",
+    "already"
+   ],
+   "apps.windows-app": [
+    "already"
+   ],
+   "apps.xbox-app": [
+    "applied",
+    "restored"
+   ],
+   "apps.xbox-services": [
+    "applied",
+    "restored"
+   ],
+   "components.cross-device": [
+    "applied",
+    "restored"
+   ],
+   "components.edge-game-assist": [
+    "already"
+   ],
+   "components.system-barcode-scanner": [
+    "applied",
+    "restored"
+   ],
+   "components.system-content-delivery": [
+    "applied",
+    "restored"
+   ],
+   "components.system-edge-devtools": [
+    "already"
+   ],
+   "components.system-external-gpu": [
+    "applied",
+    "restored"
+   ],
+   "components.system-eye-control": [
+    "applied",
+    "manual"
+   ],
+   "components.system-kiosk-lock": [
+    "applied",
+    "restored"
+   ],
+   "components.system-narrator-quickstart": [
+    "applied",
+    "restored"
+   ],
+   "components.system-people": [
+    "applied",
+    "restored"
+   ],
+   "components.system-pinning-dialog": [
+    "applied",
+    "restored"
+   ],
+   "components.system-take-a-test": [
+    "applied",
+    "restored"
+   ],
+   "disk.delivery-cache": [
+    "applied"
+   ],
+   "disk.temp-files": [
+    "applied"
+   ],
+   "gaming.hibernation": [
+    "already"
+   ],
+   "update.pc-health-check": [
+    "unsupported"
+   ],
+   "update.reserved-storage": [
+    "applied",
+    "restored"
+   ],
+   "components.internet-printing": [
+    "applied",
+    "restored"
+   ],
+   "components.legacy-network-clients": [
+    "already"
+   ],
+   "components.lpd-printing": [
+    "already"
+   ],
+   "components.powershell-2": [
+    "absent"
+   ],
+   "security.smb1": [
+    "already"
+   ],
+   "browsers.office-telemetry-tasks": [
+    "absent"
+   ],
+   "gaming.usb-ceip-task": [
+    "applied",
+    "restored"
+   ],
+   "services.autochk-data-task": [
+    "applied",
+    "restored"
+   ],
+   "services.hardware-inventory-tasks": [
+    "applied",
+    "restored"
+   ],
+   "services.mobile-broadband-metadata": [
+    "absent"
+   ],
+   "telemetry.compat-appraiser": [
+    "applied",
+    "restored"
+   ],
+   "telemetry.disk-diagnostic-data": [
+    "applied",
+    "restored"
+   ],
+   "update.feature-usage-report": [
+    "applied",
+    "restored"
+   ],
+   "ai.fabric-service": [
+    "applied",
+    "restored"
+   ],
+   "browsers.nvidia-telemetry-service": [
+    "absent"
+   ],
+   "gaming.xbox-accessory-service": [
+    "applied",
+    "restored"
+   ],
+   "gaming.xbox-services": [
+    "applied",
+    "restored"
+   ],
+   "security.file-sharing": [
+    "applied",
+    "restored"
+   ],
+   "security.remote-registry": [
+    "already"
+   ],
+   "services.connected-devices": [
+    "applied",
+    "restored"
+   ],
+   "services.ip-helper": [
+    "applied",
+    "restored"
+   ],
+   "services.link-tracking": [
+    "applied",
+    "restored"
+   ],
+   "services.mail-calendar-sync": [
+    "applied",
+    "restored"
+   ],
+   "services.network-discovery": [
+    "applied",
+    "restored"
+   ],
+   "services.wallet-payments": [
+    "applied",
+    "restored"
+   ],
+   "telemetry.wap-push": [
+    "applied",
+    "restored"
+   ],
+   "ai.agent-connectors": [
+    "applied",
+    "restored"
+   ],
+   "ai.chrome-local-model": [
+    "applied",
+    "restored"
+   ],
+   "ai.click-to-do": [
+    "applied",
+    "restored"
+   ],
+   "ai.copilot-app": [
+    "applied",
+    "restored"
+   ],
+   "ai.copilot-pin-screen": [
+    "applied",
+    "restored"
+   ],
+   "ai.copilot-sidebar-legacy": [
+    "unsupported"
+   ],
+   "ai.copilot-taskbar": [
+    "applied",
+    "restored"
+   ],
+   "ai.edge-copilot-actions": [
+    "applied",
+    "restored"
+   ],
+   "ai.edge-copilot-suggestions": [
+    "applied",
+    "restored"
+   ],
+   "ai.edge-local-model": [
+    "applied",
+    "restored"
+   ],
+   "ai.edge-sidebar": [
+    "applied",
+    "restored"
+   ],
+   "ai.paint-ai": [
+    "applied",
+    "restored"
+   ],
+   "ai.paint-image-creator": [
+    "applied",
+    "restored"
+   ],
+   "ai.recall-remove": [
+    "applied",
+    "restored"
+   ],
+   "ai.recall-snapshots": [
+    "applied",
+    "restored"
+   ],
+   "ai.settings-agent": [
+    "applied",
+    "restored"
+   ],
+   "ai.system-models": [
+    "applied",
+    "restored"
+   ],
+   "apps.game-bar": [
+    "applied",
+    "restored"
+   ],
+   "browsers.brave-ai": [
+    "applied",
+    "restored"
+   ],
+   "browsers.brave-extras": [
+    "applied",
+    "restored"
+   ],
+   "browsers.brave-telemetry": [
+    "applied",
+    "restored"
+   ],
+   "browsers.chrome-ai-features": [
+    "applied",
+    "restored"
+   ],
+   "browsers.chrome-gemini": [
+    "applied",
+    "restored"
+   ],
+   "browsers.chrome-url-data": [
+    "applied",
+    "restored"
+   ],
+   "browsers.edge-ai-apis": [
+    "applied",
+    "restored"
+   ],
+   "browsers.edge-ai-themes": [
+    "applied",
+    "restored"
+   ],
+   "browsers.edge-background": [
+    "applied",
+    "restored"
+   ],
+   "browsers.edge-error-pages": [
+    "applied",
+    "restored"
+   ],
+   "browsers.edge-feedback": [
+    "applied",
+    "restored"
+   ],
+   "browsers.edge-first-run": [
+    "applied",
+    "restored"
+   ],
+   "browsers.edge-import-nag": [
+    "applied",
+    "restored"
+   ],
+   "browsers.edge-nags": [
+    "applied",
+    "restored"
+   ],
+   "browsers.edge-news-feed": [
+    "applied",
+    "restored"
+   ],
+   "browsers.edge-newtab-chat": [
+    "applied",
+    "restored"
+   ],
+   "browsers.edge-rewards": [
+    "applied",
+    "restored"
+   ],
+   "browsers.edge-searchbar": [
+    "applied",
+    "restored"
+   ],
+   "browsers.edge-shopping": [
+    "applied",
+    "restored"
+   ],
+   "browsers.edge-sponsored-tiles": [
+    "applied",
+    "restored"
+   ],
+   "browsers.edge-telemetry": [
+    "applied",
+    "restored"
+   ],
+   "browsers.firefox-telemetry": [
+    "applied",
+    "restored"
+   ],
+   "browsers.media-player-online-lookup": [
+    "applied",
+    "restored"
+   ],
+   "browsers.media-sharing-off": [
+    "applied",
+    "restored"
+   ],
+   "browsers.office-content-analysis": [
+    "applied",
+    "restored"
+   ],
+   "browsers.office-diagnostic-data": [
+    "applied",
+    "restored"
+   ],
+   "browsers.office-optional-experiences": [
+    "applied",
+    "restored"
+   ],
+   "browsers.onedrive-no-folder-move": [
+    "applied",
+    "restored"
+   ],
+   "browsers.onedrive-uninstall": [
+    "applied",
+    "restored"
+   ],
+   "browsers.vscode-telemetry": [
+    "applied",
+    "restored"
+   ],
+   "gaming.fast-startup": [
+    "applied",
+    "restored"
+   ],
+   "gaming.game-bar-controller-button": [
+    "applied",
+    "restored"
+   ],
+   "gaming.game-captures": [
+    "applied",
+    "restored"
+   ],
+   "gaming.print-screen-snipping": [
+    "applied",
+    "restored"
+   ],
+   "gaming.standby-network": [
+    "applied",
+    "restored"
+   ],
+   "security.admin-shares": [
+    "applied",
+    "restored"
+   ],
+   "security.anonymous-listing": [
+    "applied",
+    "restored"
+   ],
+   "security.block-pua": [
+    "applied",
+    "restored"
+   ],
+   "security.defender-core-telemetry": [
+    "applied",
+    "restored"
+   ],
+   "security.defender-light-scans": [
+    "applied",
+    "restored"
+   ],
+   "security.lsa-protection": [
+    "already"
+   ],
+   "security.netbios-names": [
+    "applied",
+    "restored"
+   ],
+   "security.ntlmv2-only": [
+    "unsupported"
+   ],
+   "security.phishing-capture": [
+    "applied",
+    "restored"
+   ],
+   "security.quiet-notifications": [
+    "applied",
+    "restored"
+   ],
+   "security.remote-assistance": [
+    "applied",
+    "restored"
+   ],
+   "security.remote-desktop": [
+    "already"
+   ],
+   "security.script-host": [
+    "applied",
+    "restored"
+   ],
+   "security.smb-guest": [
+    "applied",
+    "restored"
+   ],
+   "services.background-apps": [
+    "unsupported"
+   ],
+   "services.cross-device": [
+    "applied",
+    "restored"
+   ],
+   "services.driver-co-installers": [
+    "applied",
+    "restored"
+   ],
+   "services.firmware-software": [
+    "applied",
+    "restored"
+   ],
+   "services.font-streaming": [
+    "applied",
+    "restored"
+   ],
+   "services.licence-validation": [
+    "applied",
+    "restored"
+   ],
+   "services.llmnr": [
+    "applied",
+    "restored"
+   ],
+   "services.malware-tool-report": [
+    "applied",
+    "restored"
+   ],
+   "services.phone": [
+    "applied",
+    "restored"
+   ],
+   "services.search-index-battery": [
+    "applied",
+    "restored"
+   ],
+   "services.share-suggestions": [
+    "applied",
+    "restored"
+   ],
+   "services.typing-insights": [
+    "applied",
+    "restored"
+   ],
+   "services.visual-studio-ceip": [
+    "applied",
+    "restored"
+   ],
+   "services.workplace-join-prompt": [
+    "applied",
+    "restored"
+   ],
+   "shell.account-health-toast": [
+    "applied",
+    "restored"
+   ],
+   "shell.backup-reminder": [
+    "applied",
+    "restored"
+   ],
+   "shell.cloud-search": [
+    "applied",
+    "restored"
+   ],
+   "shell.consumer-features": [
+    "applied",
+    "restored"
+   ],
+   "shell.cortana": [
+    "unsupported"
+   ],
+   "shell.explorer-recommendations": [
+    "applied",
+    "restored"
+   ],
+   "shell.explorer-sync-ads": [
+    "applied",
+    "restored"
+   ],
+   "shell.ink-suggested-apps": [
+    "applied",
+    "restored"
+   ],
+   "shell.lockscreen-tips": [
+    "applied",
+    "restored"
+   ],
+   "shell.lockscreen-widgets": [
+    "applied",
+    "restored"
+   ],
+   "shell.meet-now": [
+    "unsupported"
+   ],
+   "shell.new-app-alert": [
+    "applied",
+    "restored"
+   ],
+   "shell.news-interests-win10": [
+    "unsupported"
+   ],
+   "shell.notepad-ai": [
+    "applied",
+    "restored"
+   ],
+   "shell.notepad-store-banner": [
+    "applied",
+    "restored"
+   ],
+   "shell.online-tips": [
+    "applied",
+    "restored"
+   ],
+   "shell.people-button": [
+    "unsupported"
+   ],
+   "shell.scoobe": [
+    "applied",
+    "restored"
+   ],
+   "shell.search-highlights": [
+    "applied",
+    "restored"
+   ],
+   "shell.search-location": [
+    "applied",
+    "restored"
+   ],
+   "shell.settings-account-ads": [
+    "applied",
+    "restored"
+   ],
+   "shell.settings-suggestions": [
+    "applied",
+    "restored"
+   ],
+   "shell.silent-app-installs": [
+    "applied",
+    "restored"
+   ],
+   "shell.spotlight-features": [
+    "applied",
+    "restored"
+   ],
+   "shell.start-account-nags": [
+    "applied",
+    "restored"
+   ],
+   "shell.start-iris": [
+    "applied",
+    "restored"
+   ],
+   "shell.start-phone-link": [
+    "applied",
+    "restored"
+   ],
+   "shell.start-recommended-websites": [
+    "applied",
+    "restored"
+   ],
+   "shell.start-suggestions": [
+    "applied",
+    "restored"
+   ],
+   "shell.suggested-toasts": [
+    "applied",
+    "restored"
+   ],
+   "shell.taskbar-chat": [
+    "unsupported"
+   ],
+   "shell.taskbar-companion": [
+    "applied",
+    "restored"
+   ],
+   "shell.task-view-button": [
+    "applied",
+    "restored"
+   ],
+   "shell.timeline-suggestions": [
+    "unsupported"
+   ],
+   "shell.web-search": [
+    "applied",
+    "restored"
+   ],
+   "shell.welcome-experience": [
+    "applied",
+    "restored"
+   ],
+   "shell.widgets": [
+    "applied",
+    "restored"
+   ],
+   "shell.windows-tips": [
+    "applied",
+    "restored"
+   ],
+   "telemetry.activity-history": [
+    "applied",
+    "restored"
+   ],
+   "telemetry.advertising-id": [
+    "applied",
+    "restored"
+   ],
+   "telemetry.app-background": [
+    "applied",
+    "restored"
+   ],
+   "telemetry.app-diagnostics": [
+    "applied",
+    "restored"
+   ],
+   "telemetry.ceip": [
+    "applied",
+    "restored"
+   ],
+   "telemetry.clipboard-sync": [
+    "applied",
+    "restored"
+   ],
+   "telemetry.compat-sampling": [
+    "applied",
+    "restored"
+   ],
+   "telemetry.developer-tools": [
+    "applied",
+    "restored"
+   ],
+   "telemetry.diagnostic-data": [
+    "applied",
+    "restored"
+   ],
+   "telemetry.diagtrack-service": [
+    "applied",
+    "restored"
+   ],
+   "telemetry.error-report-data": [
+    "applied",
+    "restored"
+   ],
+   "telemetry.error-reporting": [
+    "applied",
+    "restored"
+   ],
+   "telemetry.feedback-prompts": [
+    "applied",
+    "restored"
+   ],
+   "telemetry.input-data": [
+    "applied",
+    "restored"
+   ],
+   "telemetry.inventory": [
+    "applied",
+    "restored"
+   ],
+   "telemetry.language-list": [
+    "applied",
+    "restored"
+   ],
+   "telemetry.location": [
+    "applied",
+    "restored"
+   ],
+   "telemetry.message-sync": [
+    "applied",
+    "restored"
+   ],
+   "telemetry.offline-maps": [
+    "applied",
+    "restored"
+   ],
+   "telemetry.onesettings": [
+    "applied",
+    "restored"
+   ],
+   "telemetry.online-speech": [
+    "applied",
+    "restored"
+   ],
+   "telemetry.personal-dictionary": [
+    "applied",
+    "restored"
+   ],
+   "telemetry.program-compat-assistant": [
+    "applied",
+    "restored"
+   ],
+   "telemetry.settings-sync": [
+    "applied",
+    "restored"
+   ],
+   "telemetry.tailored-experiences": [
+    "applied",
+    "restored"
+   ],
+   "telemetry.voice-activation": [
+    "applied",
+    "restored"
+   ],
+   "update.active-hours": [
+    "applied",
+    "restored"
+   ],
+   "update.delay-feature-updates": [
+    "applied",
+    "restored"
+   ],
+   "update.delivery-optimization": [
+    "applied",
+    "restored"
+   ],
+   "update.no-insider": [
+    "applied",
+    "restored"
+   ],
+   "update.no-new-device-drivers": [
+    "applied",
+    "restored"
+   ],
+   "update.no-outlook-autoinstall": [
+    "unsupported"
+   ],
+   "update.no-previews": [
+    "applied",
+    "restored"
+   ],
+   "update.no-remote-app-install": [
+    "applied",
+    "restored"
+   ],
+   "update.no-vendor-apps": [
+    "applied",
+    "restored"
+   ],
+   "update.quiet-notifications": [
     "applied",
     "restored"
    ]
