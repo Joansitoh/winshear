@@ -15,13 +15,13 @@
         "en": "Removes the old tool that recorded your clicks step by step. Microsoft no longer updates it and plans to remove it.",
         "es": "Quita la vieja herramienta que grababa tus clics paso a paso. Microsoft ya no la actualiza y piensa retirarla."
       },
-      "level": "balanced",
+      "level": "optional",
       "risk": "low",
       "security": false,
-      "undo": "full",
+      "undo": "partial",
       "undoNote": {
-        "en": "Undo downloads it again from Windows Update, so it needs internet.",
-        "es": "Al deshacerlo se vuelve a descargar de Windows Update, así que hace falta internet."
+        "en": "Windows has to download and rebuild it: many minutes, with internet, and it may fail, above all when several come back at once. If it does, restart and undo again.",
+        "es": "Windows tiene que descargarlo y reconstruirlo: muchos minutos, con internet, y puede fallar, sobre todo si vuelven varios a la vez. Si falla, reinicia y vuelve a deshacer."
       },
       "breaks": {
         "en": "psr.exe no longer opens. The Snipping Tool can record the screen instead.",
@@ -53,13 +53,13 @@
         "en": "Removes the old text editor. Windows 11 24H2 and later no longer have it.",
         "es": "Quita el antiguo editor de texto. Windows 11 24H2 y posteriores ya no lo traen."
       },
-      "level": "strong",
+      "level": "optional",
       "risk": "medium",
       "security": false,
-      "undo": "full",
+      "undo": "partial",
       "undoNote": {
-        "en": "Undo downloads it again from Windows Update, so it needs internet.",
-        "es": "Al deshacerlo se vuelve a descargar de Windows Update, así que hace falta internet."
+        "en": "Windows has to download and rebuild it: many minutes, with internet, and it may fail, above all when several come back at once. If it does, restart and undo again.",
+        "es": "Windows tiene que descargarlo y reconstruirlo: muchos minutos, con internet, y puede fallar, sobre todo si vuelven varios a la vez. Si falla, reinicia y vuelve a deshacer."
       },
       "breaks": {
         "en": ".rtf files need another program, such as Word or LibreOffice.",
@@ -94,13 +94,13 @@
         "en": "Removes the panel that turns handwritten formulas into text (about 32 MB).",
         "es": "Quita el panel que convierte fórmulas escritas a mano en texto (unos 32 MB)."
       },
-      "level": "strong",
+      "level": "optional",
       "risk": "low",
       "security": false,
-      "undo": "full",
+      "undo": "partial",
       "undoNote": {
-        "en": "Undo downloads it again from Windows Update, so it needs internet.",
-        "es": "Al deshacerlo se vuelve a descargar de Windows Update, así que hace falta internet."
+        "en": "Windows has to download and rebuild it: many minutes, with internet, and it may fail, above all when several come back at once. If it does, restart and undo again.",
+        "es": "Windows tiene que descargarlo y reconstruirlo: muchos minutos, con internet, y puede fallar, sobre todo si vuelven varios a la vez. Si falla, reinicia y vuelve a deshacer."
       },
       "breaks": {
         "en": "The Math Input Panel no longer opens.",
@@ -131,13 +131,13 @@
         "en": "Removes the old fax and scanning program. New installs no longer include it.",
         "es": "Quita el antiguo programa de fax y escáner. Las instalaciones nuevas ya no lo incluyen."
       },
-      "level": "strong",
+      "level": "optional",
       "risk": "medium",
       "security": false,
-      "undo": "full",
+      "undo": "partial",
       "undoNote": {
-        "en": "Undo downloads it again from Windows Update, so it needs internet.",
-        "es": "Al deshacerlo se vuelve a descargar de Windows Update, así que hace falta internet."
+        "en": "Windows has to download and rebuild it: many minutes, with internet, and it may fail, above all when several come back at once. If it does, restart and undo again.",
+        "es": "Windows tiene que descargarlo y reconstruirlo: muchos minutos, con internet, y puede fallar, sobre todo si vuelven varios a la vez. Si falla, reinicia y vuelve a deshacer."
       },
       "breaks": {
         "en": "No faxing, and no scanning from this program. Other scanning apps still work.",
@@ -173,13 +173,13 @@
         "en": "Removes the old PowerShell script editor. PowerShell itself stays.",
         "es": "Quita el antiguo editor de scripts de PowerShell. PowerShell no se toca."
       },
-      "level": "strong",
+      "level": "optional",
       "risk": "low",
       "security": false,
-      "undo": "full",
+      "undo": "partial",
       "undoNote": {
-        "en": "Undo downloads it again from Windows Update, so it needs internet.",
-        "es": "Al deshacerlo se vuelve a descargar de Windows Update, así que hace falta internet."
+        "en": "Windows has to download and rebuild it: many minutes, with internet, and it may fail, above all when several come back at once. If it does, restart and undo again.",
+        "es": "Windows tiene que descargarlo y reconstruirlo: muchos minutos, con internet, y puede fallar, sobre todo si vuelven varios a la vez. Si falla, reinicia y vuelve a deshacer."
       },
       "breaks": {
         "en": "powershell_ise.exe no longer opens. Use VS Code instead.",
@@ -210,13 +210,13 @@
         "en": "Removes the background part that kept the retired Mail, Calendar and People apps up to date.",
         "es": "Quita la parte en segundo plano que mantenía al día las apps retiradas de Correo, Calendario y Contactos."
       },
-      "level": "strong",
+      "level": "optional",
       "risk": "medium",
       "security": false,
-      "undo": "full",
+      "undo": "partial",
       "undoNote": {
-        "en": "Undo downloads it again from Windows Update, so it needs internet.",
-        "es": "Al deshacerlo se vuelve a descargar de Windows Update, así que hace falta internet."
+        "en": "Windows has to download and rebuild it: many minutes, with internet, and it may fail, above all when several come back at once. If it does, restart and undo again.",
+        "es": "Windows tiene que descargarlo y reconstruirlo: muchos minutos, con internet, y puede fallar, sobre todo si vuelven varios a la vez. Si falla, reinicia y vuelve a deshacer."
       },
       "breaks": {
         "en": "The old Mail, Calendar and People apps stop syncing.",
@@ -248,13 +248,13 @@
         "en": "Removes the part of Internet Explorer that Edge still uses to open very old websites.",
         "es": "Quita la parte de Internet Explorer que Edge aún usa para abrir webs muy antiguas."
       },
-      "level": "strong",
+      "level": "optional",
       "risk": "medium",
       "security": false,
-      "undo": "full",
+      "undo": "partial",
       "undoNote": {
-        "en": "Undo downloads it again from Windows Update, so it needs internet.",
-        "es": "Al deshacerlo se vuelve a descargar de Windows Update, así que hace falta internet."
+        "en": "Windows has to download and rebuild it: many minutes, with internet, and it may fail, above all when several come back at once. If it does, restart and undo again.",
+        "es": "Windows tiene que descargarlo y reconstruirlo: muchos minutos, con internet, y puede fallar, sobre todo si vuelven varios a la vez. Si falla, reinicia y vuelve a deshacer."
       },
       "breaks": {
         "en": "Edge can no longer open sites in Internet Explorer mode. Some company or government sites need it.",
@@ -291,13 +291,13 @@
         "en": "Removes the classic player. Your files stay, and so does the new Media Player app unless you remove it too.",
         "es": "Quita el reproductor clásico. Tus archivos siguen ahí, y la nueva app Reproductor multimedia también, salvo que la quites aparte."
       },
-      "level": "strong",
+      "level": "optional",
       "risk": "medium",
       "security": false,
-      "undo": "full",
+      "undo": "partial",
       "undoNote": {
-        "en": "Undo downloads it again from Windows Update, so it needs internet.",
-        "es": "Al deshacerlo se vuelve a descargar de Windows Update, así que hace falta internet."
+        "en": "Windows has to download and rebuild it: many minutes, with internet, and it may fail, above all when several come back at once. If it does, restart and undo again.",
+        "es": "Windows tiene que descargarlo y reconstruirlo: muchos minutos, con internet, y puede fallar, sobre todo si vuelven varios a la vez. Si falla, reinicia y vuelve a deshacer."
       },
       "breaks": {
         "en": "Old programs with the classic player built in may not play video or audio.",
@@ -334,13 +334,13 @@
         "en": "Removes a file sync feature that only works with a company server.",
         "es": "Quita una función para sincronizar archivos que solo sirve con un servidor de empresa."
       },
-      "level": "balanced",
+      "level": "optional",
       "risk": "low",
       "security": false,
-      "undo": "full",
+      "undo": "partial",
       "undoNote": {
-        "en": "Undo downloads it again from Windows Update, so it needs internet.",
-        "es": "Al deshacerlo se vuelve a descargar de Windows Update, así que hace falta internet."
+        "en": "Windows has to download and rebuild it: many minutes, with internet, and it may fail, above all when several come back at once. If it does, restart and undo again.",
+        "es": "Windows tiene que descargarlo y reconstruirlo: muchos minutos, con internet, y puede fallar, sobre todo si vuelven varios a la vez. Si falla, reinicia y vuelve a deshacer."
       },
       "breaks": {
         "en": "Work Folders set up by your company stop syncing.",
@@ -376,13 +376,13 @@
         "en": "Removes the old built-in version. The current one is a Store app and has its own entry.",
         "es": "Quita la versión antigua integrada. La actual es una app de la Store y tiene su propia entrada."
       },
-      "level": "strong",
+      "level": "optional",
       "risk": "low",
       "security": false,
       "undo": "partial",
       "undoNote": {
-        "en": "Windows Update may no longer offer it. The Store app replaces it.",
-        "es": "Puede que Windows Update ya no lo ofrezca. Lo sustituye la app de la Store."
+        "en": "Windows has to download and rebuild it: many minutes, with internet, and it may fail, above all when several come back at once. If it does, restart and undo again.",
+        "es": "Windows tiene que descargarlo y reconstruirlo: muchos minutos, con internet, y puede fallar, sobre todo si vuelven varios a la vez. Si falla, reinicia y vuelve a deshacer."
       },
       "breaks": {
         "en": "On older Windows you need the Store app to get remote help.",
@@ -413,13 +413,13 @@
         "en": "Removes the app that lets this PC act as a screen for other devices.",
         "es": "Quita la app que permite usar este PC como pantalla de otros dispositivos."
       },
-      "level": "strong",
+      "level": "optional",
       "risk": "low",
       "security": false,
-      "undo": "full",
+      "undo": "partial",
       "undoNote": {
-        "en": "Undo downloads it again from Windows Update, so it needs internet.",
-        "es": "Al deshacerlo se vuelve a descargar de Windows Update, así que hace falta internet."
+        "en": "Windows has to download and rebuild it: many minutes, with internet, and it may fail, above all when several come back at once. If it does, restart and undo again.",
+        "es": "Windows tiene que descargarlo y reconstruirlo: muchos minutos, con internet, y puede fallar, sobre todo si vuelven varios a la vez. Si falla, reinicia y vuelve a deshacer."
       },
       "breaks": {
         "en": "Phones and other PCs can no longer project to this one.",
@@ -451,13 +451,13 @@
         "en": "Removes a retired command-line tool. Newer Windows versions no longer have it.",
         "es": "Quita una herramienta de línea de comandos ya retirada. Los Windows más nuevos no la traen."
       },
-      "level": "strong",
+      "level": "optional",
       "risk": "medium",
       "security": false,
       "undo": "partial",
       "undoNote": {
-        "en": "Recent Windows versions no longer offer it, so it may not come back.",
-        "es": "Los Windows recientes ya no lo ofrecen, así que puede que no vuelva."
+        "en": "Windows has to download and rebuild it: many minutes, with internet, and it may fail, above all when several come back at once. If it does, restart and undo again.",
+        "es": "Windows tiene que descargarlo y reconstruirlo: muchos minutos, con internet, y puede fallar, sobre todo si vuelven varios a la vez. Si falla, reinicia y vuelve a deshacer."
       },
       "breaks": {
         "en": "Old scripts and installers that call wmic fail.",
@@ -489,13 +489,13 @@
         "en": "Removes an old script language that Microsoft is retiring.",
         "es": "Quita un lenguaje de scripts antiguo que Microsoft está retirando."
       },
-      "level": "extreme",
+      "level": "optional",
       "risk": "high",
       "security": false,
       "undo": "partial",
       "undoNote": {
-        "en": "It needs internet, and only works while Microsoft still offers it.",
-        "es": "Necesita internet y solo funciona mientras Microsoft lo siga ofreciendo."
+        "en": "Windows has to download and rebuild it: many minutes, with internet, and it may fail, above all when several come back at once. If it does, restart and undo again.",
+        "es": "Windows tiene que descargarlo y reconstruirlo: muchos minutos, con internet, y puede fallar, sobre todo si vuelven varios a la vez. Si falla, reinicia y vuelve a deshacer."
       },
       "breaks": {
         "en": "Some installers, printer tools, Office macros and Windows commands such as slmgr stop working.",
@@ -682,13 +682,13 @@
         "en": "Removes the viewer and the virtual printer for XPS, an old Microsoft rival to PDF.",
         "es": "Quita el visor y la impresora virtual de XPS, un antiguo rival de Microsoft para el PDF."
       },
-      "level": "balanced",
+      "level": "optional",
       "risk": "low",
       "security": false,
-      "undo": "full",
+      "undo": "partial",
       "undoNote": {
-        "en": "Undo downloads it again from Windows Update, so it needs internet.",
-        "es": "Al deshacerlo se vuelve a descargar de Windows Update, así que hace falta internet."
+        "en": "Windows has to download and rebuild it: many minutes, with internet, and it may fail, above all when several come back at once. If it does, restart and undo again.",
+        "es": "Windows tiene que descargarlo y reconstruirlo: muchos minutos, con internet, y puede fallar, sobre todo si vuelven varios a la vez. Si falla, reinicia y vuelve a deshacer."
       },
       "breaks": {
         "en": "You cannot open .xps files or print to that format.",
@@ -757,13 +757,13 @@
         "en": "Removes an administrator tool for print servers. You can still print.",
         "es": "Quita una herramienta de administración para servidores de impresión. Puedes seguir imprimiendo."
       },
-      "level": "strong",
+      "level": "optional",
       "risk": "low",
       "security": false,
-      "undo": "full",
+      "undo": "partial",
       "undoNote": {
-        "en": "Undo downloads it again from Windows Update, so it needs internet.",
-        "es": "Al deshacerlo se vuelve a descargar de Windows Update, así que hace falta internet."
+        "en": "Windows has to download and rebuild it: many minutes, with internet, and it may fail, above all when several come back at once. If it does, restart and undo again.",
+        "es": "Windows tiene que descargarlo y reconstruirlo: muchos minutos, con internet, y puede fallar, sobre todo si vuelven varios a la vez. Si falla, reinicia y vuelve a deshacer."
       },
       "breaks": {
         "en": "printmanagement.msc no longer opens. Printers are still managed in Settings.",
@@ -930,13 +930,13 @@
         "en": "Removes the data that turns pen writing into text, in every installed language.",
         "es": "Quita los datos que convierten la escritura con lápiz en texto, en todos los idiomas instalados."
       },
-      "level": "extreme",
+      "level": "optional",
       "risk": "medium",
       "security": false,
-      "undo": "full",
+      "undo": "partial",
       "undoNote": {
-        "en": "Undo downloads it again from Windows Update, so it needs internet.",
-        "es": "Al deshacerlo se vuelve a descargar de Windows Update, así que hace falta internet."
+        "en": "Windows has to download and rebuild it: many minutes, with internet, and it may fail, above all when several come back at once. If it does, restart and undo again.",
+        "es": "Windows tiene que descargarlo y reconstruirlo: muchos minutos, con internet, y puede fallar, sobre todo si vuelven varios a la vez. Si falla, reinicia y vuelve a deshacer."
       },
       "breaks": {
         "en": "Writing with a pen or finger is no longer turned into text.",
@@ -967,13 +967,13 @@
         "en": "Removes the data Windows uses to read text inside pictures, in every installed language.",
         "es": "Quita los datos que usa Windows para leer texto dentro de imágenes, en todos los idiomas instalados."
       },
-      "level": "extreme",
+      "level": "optional",
       "risk": "medium",
       "security": false,
-      "undo": "full",
+      "undo": "partial",
       "undoNote": {
-        "en": "Undo downloads it again from Windows Update, so it needs internet.",
-        "es": "Al deshacerlo se vuelve a descargar de Windows Update, así que hace falta internet."
+        "en": "Windows has to download and rebuild it: many minutes, with internet, and it may fail, above all when several come back at once. If it does, restart and undo again.",
+        "es": "Windows tiene que descargarlo y reconstruirlo: muchos minutos, con internet, y puede fallar, sobre todo si vuelven varios a la vez. Si falla, reinicia y vuelve a deshacer."
       },
       "breaks": {
         "en": "Copying text from pictures may fail in Snipping Tool, PowerToys and other apps.",
@@ -1004,13 +1004,13 @@
         "en": "Removes the data for talking to the PC, in every installed language.",
         "es": "Quita los datos para hablarle al PC, en todos los idiomas instalados."
       },
-      "level": "extreme",
+      "level": "optional",
       "risk": "medium",
       "security": false,
-      "undo": "full",
+      "undo": "partial",
       "undoNote": {
-        "en": "Undo downloads it again from Windows Update, so it needs internet.",
-        "es": "Al deshacerlo se vuelve a descargar de Windows Update, así que hace falta internet."
+        "en": "Windows has to download and rebuild it: many minutes, with internet, and it may fail, above all when several come back at once. If it does, restart and undo again.",
+        "es": "Windows tiene que descargarlo y reconstruirlo: muchos minutos, con internet, y puede fallar, sobre todo si vuelven varios a la vez. Si falla, reinicia y vuelve a deshacer."
       },
       "breaks": {
         "en": "Voice commands and offline dictation may stop working.",
@@ -1081,13 +1081,13 @@
         "en": "Removes the old Paint in Windows 10. The Paint app in Windows 11 has its own entry.",
         "es": "Quita el antiguo Paint de Windows 10. La app Paint de Windows 11 tiene su propia entrada."
       },
-      "level": "strong",
+      "level": "optional",
       "risk": "medium",
       "security": false,
-      "undo": "full",
+      "undo": "partial",
       "undoNote": {
-        "en": "Undo downloads it again from Windows Update, so it needs internet.",
-        "es": "Al deshacerlo se vuelve a descargar de Windows Update, así que hace falta internet."
+        "en": "Windows has to download and rebuild it: many minutes, with internet, and it may fail, above all when several come back at once. If it does, restart and undo again.",
+        "es": "Windows tiene que descargarlo y reconstruirlo: muchos minutos, con internet, y puede fallar, sobre todo si vuelven varios a la vez. Si falla, reinicia y vuelve a deshacer."
       },
       "breaks": {
         "en": "You need another program to edit pictures.",
