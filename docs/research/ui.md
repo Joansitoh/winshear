@@ -13,6 +13,6 @@
 - Clean-ups (`OneWay` procedures) never reach the history: "Go to Undo" and the command line's "To go back" only show when there is something there.
 - Disk page: `ui/disk.ps1`. It is the list page of the area `disk` with three tabs; "Clean and optimize" is the ordinary list, so ticks, review and apply are the same code. Texts about why a disk is not well (`disk.why.*`) and `Get-Size` are shared with `winshear.ps1 disk` and `scan` through `messages.ps1`.
 - The scan's tree stays in .NET objects. Only the folder being looked at becomes rows, 200 at most and one more for the rest. A new scan lets go of the old tree first.
-- `-Part scan` really scans the Windows drive with the page open and prints numbers, never names. Here (2026-12-24, NVMe SSD, 3.4 million files, no administrator): 13 s, the window never went more than 0.32 s without answering, 512 MB at the end. Without `SustainedLowLatency` garbage collection stopped it for up to 0.66 s.
+- `-Part scan` really scans the Windows drive with the page open and prints numbers, never names. With 3.4 million files on an NVMe SSD, without administrator: 13 s, the window never went more than 0.32 s without answering, 512 MB at the end. Without `SustainedLowLatency` garbage collection stopped it for up to 0.66 s.
 - Pictures of the Disk page use made-up disks and folders. Never capture a real scan or a real drive label.
 - "Look for errors" runs only as administrator and never with `WINSHEAR_NO_APPLY`, so its three answers have only been seen with made-up results.

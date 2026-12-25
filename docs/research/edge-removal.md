@@ -1,6 +1,6 @@
 # Removing Edge: what the uninstaller really checks
 
-Observed on 2026-12-24 in the test machine: Windows 11 Enterprise 26H2 (26300.9457), device region Spain, Edge 152 updating itself to 159.0.4402.78.
+Observed on 2026-12-24 in the test machine: Windows 11 Enterprise 26H2 (26300.9457), a region of the EEA, Edge 152 updating itself to 159.0.4402.78.
 Source: Edge's own log, `C:\Windows\SystemTemp\msedge_installer.log`, and trying each variant on its own.
 
 | tried | result |

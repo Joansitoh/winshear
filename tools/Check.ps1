@@ -58,6 +58,7 @@ $checks = [ordered]@{
     }
     'documents are for anyone, not notes about one PC' = {
         $hits = @(git grep -nIiE --untracked "\bthe owner|\bthis host\b|\bthe host\b|\bon this PC\b|this session|orchestrator or|notes/" -- '*.md'); if ($LASTEXITCODE -notin 0, 1) { 'git could not look'; return 1 }
+        $hits += @(git grep -nIiP --untracked '[\x{00E1}\x{00E9}\x{00ED}\x{00F3}\x{00FA}\x{00F1}\x{00BF}\x{00A1}]|winshear-' -- tools .github '*.md' ':!README*.md' ':!docs/SCHEMA.md' ':!tools/Check.ps1'); if ($LASTEXITCODE -notin 0, 1) { 'git could not look'; return 1 }   # Spanish is for what the user reads
         $hits; $hits.Count
     }
 }

@@ -94,7 +94,9 @@ function Complete-Check($m) {
 
 function Show-Drives {
     foreach ($r in $ui.Drives.ItemsSource) { if ($r.Checked) { $script:drive = $r.Id } }
-    $rows = @(foreach ($d in [IO.DriveInfo]::GetDrives()) {
+    # Pictures never show the drives of whoever takes them
+    $all = if ($Capture -and $Part -ne 'scan') { foreach ($x in @('C:\', 930GB, 61GB), @('D:\', 1400GB, 640GB)) { [pscustomobject]@{ Name = $x[0]; DriveType = 'Fixed'; IsReady = $true; TotalSize = [long]$x[1]; TotalFreeSpace = [long]$x[2] } } } else { [IO.DriveInfo]::GetDrives() }
+    $rows = @(foreach ($d in $all) {
         if ($d.DriveType -notin 'Fixed', 'Removable') { continue }
         try { if ($d.IsReady -and $d.TotalSize) { $t = Get-Text 'drive' (Get-Size $d.TotalFreeSpace) (Get-Size $d.TotalSize); New-Row @{ Id = $d.Name; Title = $d.Name.TrimEnd('\'); Desc = $t; About = "$($d.Name.TrimEnd('\')) $t"; Checked = $d.Name -eq $drive; Space = $d.TotalSize - $d.TotalFreeSpace } } } catch { }
     })
