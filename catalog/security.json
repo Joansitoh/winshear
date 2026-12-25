@@ -549,8 +549,8 @@
         "es": "Que los análisis de Defender usen menos procesador"
       },
       "desc": {
-        "en": "Scans use up to 20% of the processor instead of 50%, and scheduled ones run at low priority. Protection stays the same.",
-        "es": "Los análisis usan hasta un 20 % del procesador en vez del 50 %, y los programados van con prioridad baja. La protección es la misma."
+        "en": "Scans use up to 20% of the processor instead of 50%, and scheduled ones run at low priority. Protection stays the same. Windows skips the limit in scheduled scans while the PC has little to do.",
+        "es": "Los análisis usan hasta un 20 % del procesador en vez del 50 %, y los programados van con prioridad baja. La protección es la misma. Windows se salta el límite en los programados cuando el PC tiene poco que hacer."
       },
       "level": "balanced",
       "risk": "low",

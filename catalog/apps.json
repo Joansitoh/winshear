@@ -2677,8 +2677,8 @@
         "es": "La app Xbox se reinstala desde la Store; el antiguo Complemento de la consola no."
       },
       "breaks": {
-        "en": "No Game Pass for PC or Xbox game library.",
-        "es": "Sin Game Pass para PC ni biblioteca de juegos de Xbox."
+        "en": "No Game Pass for PC or Xbox game library, and no Xbox mode, the full screen one that leaves the desktop unloaded while you play.",
+        "es": "Sin Game Pass para PC ni biblioteca de juegos de Xbox, ni modo Xbox, el de pantalla completa que no carga el escritorio mientras juegas."
       },
       "restart": "none",
       "actions": [
@@ -2719,8 +2719,8 @@
         "es": "Game Bar se reinstala desde la Store; el complemento antiguo no."
       },
       "breaks": {
-        "en": "No Win+G, game clips or FPS widget. Some AMD X3D processors rely on Game Bar to pick the right cores.",
-        "es": "Sin Win+G, clips ni contador de FPS. Algunos procesadores AMD X3D la necesitan para elegir los núcleos adecuados."
+        "en": "No Win+G, game clips or FPS widget, and one way less into Xbox mode (full screen for games). Some AMD X3D processors rely on Game Bar to pick the right cores.",
+        "es": "Sin Win+G, clips ni contador de FPS, y una entrada menos al modo Xbox (pantalla completa para jugar). Algunos procesadores AMD X3D la necesitan para elegir los núcleos adecuados."
       },
       "restart": "signout",
       "actions": [
