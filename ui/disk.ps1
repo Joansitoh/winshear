@@ -285,7 +285,7 @@ function Open-Explorer($d) {
     $file = 'file' -in $d.Level, $d.State
     $there = if ($file) { [IO.File]::Exists($d.Id) } else { [IO.Directory]::Exists($d.Id) }
     if (-not $there) { [void](Show-Dialog (Get-Text 'explorer') @((Get-Text 'explorer.no')) (Get-Text 'ok')); return }
-    Start-Process "$env:SystemRoot\explorer.exe" -ArgumentList $(if ($file) { "/select,`"$($d.Id)`"" } elseif ($d.Id.EndsWith('\')) { $d.Id } else { "`"$($d.Id)`"" })
+    Start-Program 'explorer.exe' $(if ($file) { "/select,`"$($d.Id)`"" } elseif ($d.Id.EndsWith('\')) { $d.Id } else { "`"$($d.Id)`"" })
 }
 
 # ---------- capture: made-up disks and folders, so nobody's names end up in a picture ----------

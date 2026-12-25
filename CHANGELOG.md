@@ -4,6 +4,7 @@
 
 - **An app like any other**: the one-line start puts winshear in Start, where search finds it, and in Settings > Apps, where it is uninstalled. The zip still installs nothing.
 - **New versions**: when it opens, it asks GitHub whether there is a newer one and offers to update. It never updates by itself. `WINSHEAR_NO_UPDATE_CHECK=1` stops the question.
+- **Safer start**: while it installs or runs as administrator, it no longer takes modules, or the way to open programs, from places that any program of the person can write.
 - If you have 0.9.0, paste the line of the README once more: that version does not tell you about new ones.
 
 ## 0.9.0

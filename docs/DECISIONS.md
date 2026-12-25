@@ -9,7 +9,7 @@ Why winshear is the way it is. What was tested and what was not is in [TESTING.m
 - **The catalogue is declarative** ([SCHEMA.md](SCHEMA.md)). Entries carry no code; the few special cases are named procedures in one file.
 - **Not debloating, so not here**: repairing Windows Update or the network, installing programs, DNS, performance plans, and small preferences with their own switch in Settings.
 - **New versions are offered, never installed alone.** winshear runs as administrator, so an update that installs itself would let whoever got into the repository run code on every PC without anybody pressing anything.
-  The window asks GitHub for the number of the last version when it opens, and that is all that leaves the PC.
+  The window asks GitHub for the number of the last version when it opens. GitHub sees the IP address and the name `winshear`, and nothing else is sent.
 
 ## Evidence
 

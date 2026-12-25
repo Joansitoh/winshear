@@ -63,6 +63,8 @@ function Get-Text([string]$key) {
 function Get-Count([string]$key, [int]$n) { Get-Text "$key.$(if ($n -eq 1) { 'one' } else { 'many' })" $n }
 function ConvertTo-Plain([string]$s) { ($s.Normalize([Text.NormalizationForm]::FormD) -replace '\p{Mn}').ToLowerInvariant() }
 # Rows go to WPF in typed arrays: inside PowerShell's own wrapper they would not report their changes.
+# As administrator, Start-Process would ask this person's registry, which any program can write, how to open things. This runs the file itself.
+function Start-Program([string]$file, [string]$arguments) { $i = New-Object Diagnostics.ProcessStartInfo "$env:SystemRoot\$file", $arguments; $i.UseShellExecute = $false; [void][Diagnostics.Process]::Start($i) }
 function New-Row([hashtable]$with) { $r = New-Object WinshearUi.Row; foreach ($k in $with.Keys) { $r.$k = $with[$k] }; $r }
 
 # ---------- window ----------
@@ -667,7 +669,7 @@ $onClick = [Windows.RoutedEventHandler] {
     switch ([string]$b.Tag) {
         'fold' { Switch-Row $d }
         # Through Explorer, so the browser does not inherit administrator rights.
-        'link' { Start-Process "$env:SystemRoot\explorer.exe" -ArgumentList "`"$d`"" }
+        'link' { Start-Program 'explorer.exe' "`"$d`"" }
         'undo-run' { Start-Undo (Get-Text 'undo.ask') @(Get-UndoText $d) @{ run = $d.Id } (Get-Text 'undo.yes') }
         'check' { Start-Check $d }
         'enter' { Enter-Folder $d }
@@ -690,7 +692,7 @@ foreach ($l in $ui.List, $ui.ReviewList, $ui.UndoList, $ui.RunList, $ui.DiskList
 }
 
 foreach ($b in $ui.UseTabs.Children) { $b.add_Click({ param($s) $script:useTab = [string]$s.Tag; Show-Usage }) }
-$ui.UseGo.add_Click({ if ($useTab -eq 'startup') { Start-Process 'ms-settings:startupapps' } else { Start-Usage } })
+$ui.UseGo.add_Click({ if ($useTab -eq 'startup') { Start-Program 'explorer.exe' 'ms-settings:startupapps' } else { Start-Usage } })
 foreach ($b in $ui.DiskTabs.Children) { $b.add_Click({ param($s) $script:tab = [string]$s.Tag; Show-List }) }
 $ui.ScanGo.add_Click({ if ($scanState -in 'starting', 'running') { Stop-Scan } else { Start-Scan } })
 foreach ($n in 'ViewFolders', 'ViewFiles', 'ViewLeft', 'ViewTwins') { $ui[$n].add_Click({ Show-Space }) }
@@ -757,7 +759,7 @@ function Update-VersionNotice {
     $ui.UpdateText.Text = Get-Text 'update.new' $newest $version; $ui.UpdateGo.Content = Get-Text $(if ($installed) { 'update.go' } else { 'update.page' })
 }
 $ui.UpdateGo.add_Click({
-    if (-not $installed) { Start-Process "$env:SystemRoot\explorer.exe" -ArgumentList '"https://github.com/Joansitoh/winshear/releases/latest"'; return }
+    if (-not $installed) { Start-Program 'explorer.exe' '"https://github.com/Joansitoh/winshear/releases/latest"'; return }
     if (@(Get-Ticked).Count -and -not (Show-Dialog (Get-Text 'update.ask') @((Get-Text 'update.text')) (Get-Text 'update.go') (Get-Text 'cancel'))) { return }
     $window.Close(); $script:updating = -not $window.IsVisible   # it stays open while something is being changed
 })
@@ -916,8 +918,8 @@ if ($Capture) { Invoke-Capture } else {
     $window.add_ContentRendered({ [void]$window.Activate() })
     if (-not $readOnly -and -not $env:WINSHEAR_NO_UPDATE_CHECK) { Start-VersionCheck }
     [void]$window.ShowDialog()
-    # The same line as the first time, in a console that shows how it goes
-    if ($updating) { Start-Process "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe" -ArgumentList '-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', 'try { irm https://raw.githubusercontent.com/Joansitoh/winshear/main/get.ps1 | iex } catch { Write-Host $_ -ForegroundColor Red; Read-Host Enter }' }
+    # The same line as the first time, in a console of its own (that is conhost) that shows how it goes
+    if ($updating) { Start-Program 'System32\conhost.exe' "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -ExecutionPolicy Bypass -Command `"try { irm https://raw.githubusercontent.com/Joansitoh/winshear/main/get.ps1 | iex } catch { Write-Host `$_ -ForegroundColor Red; Read-Host Enter }`"" }
 }
 } catch {
     if ($Capture) { [Console]::Error.WriteLine("$_`n$($_.ScriptStackTrace)"); exit 1 }
