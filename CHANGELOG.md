@@ -5,6 +5,7 @@
 First version. 467 entries in four levels, a window in English and Spanish, a command line, and undo.
 
 - **Levels**: Safe, Balanced, Strong and Extreme, and single choices apart. What lowers security is never in a level.
+- **One line to start**: `irm ... | iex` downloads it, checks it and opens it. There is a zip too.
 - **Undo** puts back the value that was there, from its own journal.
 - **Disk**: health without administrator, what takes up space in seconds, what can go, duplicates, compressing a folder, cleaning and optimizing.
 - **What uses resources**: memory and processor by program, and what starts with Windows.

@@ -14,7 +14,7 @@
   <img alt="PowerShell: 5.1" src="https://img.shields.io/badge/PowerShell-5.1-5391FE?logo=powershell&logoColor=white">
   <a href="LICENSE"><img alt="licencia: MIT" src="https://img.shields.io/badge/licencia-MIT-2ea44f"></a>
   <img alt="idioma: EN | ES" src="https://img.shields.io/badge/idioma-EN%20%7C%20ES-8250df">
-  <img alt="instala: nada" src="https://img.shields.io/badge/instala-nada-555555">
+  <img alt="dependencias: ninguna" src="https://img.shields.io/badge/dependencias-ninguna-555555">
 </p>
 
 <p align="center">
@@ -45,7 +45,7 @@ Anuncios, telemetría, funciones de IA, apps de serie, Edge, OneDrive y servicio
 - 💽 **Una sección entera de disco**: estado, qué ocupa espacio en segundos, restos, repetidos, compresión y limpiezas.
 - 📊 **Qué consume**: memoria y procesador por programa, y qué arranca con Windows.
 - 🛡️ **Claro con la seguridad**: lo que la baja no está en ningún nivel y te avisa sin rodeos.
-- 📦 **Sin instalar nada**: Windows PowerShell y archivos JSON que cualquiera puede leer.
+- 📦 **Sin dependencias**: Windows PowerShell y archivos JSON que cualquiera puede leer.
 
 > [!NOTE]
 > Todavía no hay ninguna versión publicada: sigue en desarrollo.
@@ -135,14 +135,29 @@ cuentas o las actualizaciones está en una sección aparte, se elige de uno en u
 
 ## Cómo se usa
 
-1. Descarga el zip desde [Releases](https://github.com/Joansitoh/winshear/releases). Antes de extraerlo: clic derecho > Propiedades > **Desbloquear**. Extráelo donde solo escribas tú.
-   Aún no lleva firma digital, así que Windows puede avisar. Para saber que es el auténtico, compara `Get-FileHash winshear-*.zip` con el `.sha256` que lo acompaña.
+Abre PowerShell o Terminal y pega esto:
+
+```powershell
+irm https://raw.githubusercontent.com/Joansitoh/winshear/main/get.ps1 | iex
+```
+
+Descarga la última versión, la comprueba, la deja en `C:\Program Files\winshear` y abre la ventana. Windows pide permiso de administrador.
+Después elige un nivel, repasa la lista y pulsa **Revisar cambios**. Nada cambia hasta que lo confirmas.
+
+Pégalo otra vez para actualizar. Para quitar winshear, deshaz lo que quieras recuperar y borra esa carpeta. [`get.ps1`](get.ps1) es corto: léelo antes si quieres.
+
+<details>
+<summary>Sin el comando: descargar el zip</summary>
+
+1. Descarga `winshear.zip` desde [Releases](https://github.com/Joansitoh/winshear/releases). Antes de extraerlo: clic derecho > Propiedades > **Desbloquear**. Extráelo donde solo escribas tú.
+   Aún no lleva firma digital, así que Windows puede avisar. Para saber que la descarga está completa, compara `Get-FileHash winshear.zip` con el `.sha256` que lo acompaña.
 2. Haz doble clic en **`winshear.cmd`** y acepta el permiso de administrador.
-3. Elige un nivel, repasa la lista y pulsa **Revisar cambios**. Nada cambia hasta que lo confirmas.
+
+</details>
 
 ![Un ajuste con sus cambios exactos y sus fuentes](docs/img/details-es.png)
 
-Desde la terminal:
+Desde la terminal, en la carpeta de winshear:
 
 ```powershell
 .\winshear.cmd status                               # qué está ya hecho (no cambia nada)

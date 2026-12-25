@@ -59,6 +59,7 @@ It checks the catalogue, both languages, that generated docs are up to date, tha
 | the window or its texts | `powershell -File ui/window.ps1 -Capture out/ui`, and **look at the pictures** | 1 min |
 | what uses resources (`engine/usage.ps1`, `ui/usage.ps1`) | `powershell -File ui/window.ps1 -Capture out/use -Part use`: a real measurement that must add up, and its pictures | 1 min |
 | the scanner, leftovers, duplicates, compression, the recycle bin | the test machine: `tests/engine/space.tests.ps1` | 1 min |
+| `get.ps1`, the one-line start | the test machine: `tests/engine/get.tests.ps1` | 1 min |
 | features, capabilities, Edge, WebView2, disk clean-ups | the test machine, below | |
 | before a release | `pwsh tests/sandbox/Test-Restart.ps1` for each preset, and everything above | 8 min each |
 

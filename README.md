@@ -14,7 +14,7 @@
   <img alt="PowerShell: 5.1" src="https://img.shields.io/badge/PowerShell-5.1-5391FE?logo=powershell&logoColor=white">
   <a href="LICENSE"><img alt="license: MIT" src="https://img.shields.io/badge/license-MIT-2ea44f"></a>
   <img alt="language: EN | ES" src="https://img.shields.io/badge/language-EN%20%7C%20ES-8250df">
-  <img alt="installs: nothing" src="https://img.shields.io/badge/installs-nothing-555555">
+  <img alt="dependencies: none" src="https://img.shields.io/badge/dependencies-none-555555">
 </p>
 
 <p align="center">
@@ -45,7 +45,7 @@ Ads, telemetry, AI features, preinstalled apps, Edge, OneDrive and services that
 - 💽 **A whole disk section**: health, what takes up space in seconds, leftovers, duplicates, compression and clean-ups.
 - 📊 **What uses resources**: memory and processor by program, and what starts with Windows.
 - 🛡️ **Honest about security**: what weakens it is in no level, and warns you in plain words.
-- 📦 **Nothing to install**: Windows PowerShell and JSON files that anyone can read.
+- 📦 **No dependencies**: Windows PowerShell and JSON files that anyone can read.
 
 > [!NOTE]
 > No version has been released yet: this is work in progress.
@@ -135,14 +135,29 @@ Control or updates sits in a section of its own, is chosen one by one, and says 
 
 ## How to use it
 
-1. Download the zip from [Releases](https://github.com/Joansitoh/winshear/releases). Before extracting it: right-click > Properties > **Unblock**. Extract it somewhere only you can write to.
-   It is not digitally signed yet, so Windows may warn. To know it is the real one, compare `Get-FileHash winshear-*.zip` with the `.sha256` next to it.
+Open PowerShell or Terminal and paste this:
+
+```powershell
+irm https://raw.githubusercontent.com/Joansitoh/winshear/main/get.ps1 | iex
+```
+
+It downloads the latest version, checks it, puts it in `C:\Program Files\winshear` and opens the window. Windows asks for administrator permission.
+Then pick a level, go through the list and press **Review changes**. Nothing changes until you confirm.
+
+Paste it again to update. To remove winshear, undo what you want back and delete that folder. [`get.ps1`](get.ps1) is short: read it first if you like.
+
+<details>
+<summary>Without the command: download the zip</summary>
+
+1. Download `winshear.zip` from [Releases](https://github.com/Joansitoh/winshear/releases). Before extracting it: right-click > Properties > **Unblock**. Extract it somewhere only you can write to.
+   It is not digitally signed yet, so Windows may warn. To know the download is complete, compare `Get-FileHash winshear.zip` with the `.sha256` next to it.
 2. Double-click **`winshear.cmd`** and accept the administrator prompt.
-3. Pick a level, go through the list and press **Review changes**. Nothing changes until you confirm.
+
+</details>
 
 ![An entry with its exact changes and its sources](docs/img/details-en.png)
 
-From a terminal:
+From a terminal, in the folder of winshear:
 
 ```powershell
 .\winshear.cmd status                               # what is already done (changes nothing)
