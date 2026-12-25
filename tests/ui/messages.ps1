@@ -49,6 +49,7 @@ foreach ($f in 'winshear.psm1', 'procedures.ps1', 'disk.ps1') {
     }
 }
 # Texts the engine puts together from two pieces
+Test-Message 'a second restore point in a day' "No restore point: Windows' own words, in its language, 'SystemRestorePointCreationFrequency'."
 Test-Message 'app without a Store page' 'Some.App: other accounts on this PC had it too. Each has to install it from the Store' 'Some.App'
 Test-Message 'task refused' 'Some task: As SYSTEM, C:\Windows\System32\schtasks.exe ended with code 1' 'Some task', 'C:\Windows\System32\schtasks.exe'
 Test-Message 'clean-up refused' 'As the signed-in user, C:\Windows\System32\powershell.exe ended with code 1' 'C:\Windows\System32\powershell.exe'
