@@ -10,6 +10,7 @@ Without arguments it opens the window. From the command line:
   winshear.ps1 history                       runs that can be undone
   winshear.ps1 undo    [-Run r] [-Only y]    put back what was there before (everything, back to before a run, or some entries)
   winshear.ps1 measure                       processes, services, memory and disk in use (reads only)
+  winshear.ps1 usage                         what uses memory and processor, and what starts with Windows (reads only)
   winshear.ps1 disk                          health of each disk and room on each drive (reads only)
   winshear.ps1 scan    [-Path C:\]           the folders, two levels deep, and the files that take the most (reads only)
 Presets: safe, balanced, strong, extreme. Each includes the previous ones. None lowers security: those entries only run when named with -Only.
@@ -25,7 +26,7 @@ Results as JSON, for scripts.
 #>
 [CmdletBinding()]
 param(
-    [Parameter(Position = 0)][ValidateSet('gui', 'list', 'status', 'preview', 'apply', 'undo', 'history', 'measure', 'disk', 'scan')][string]$Command = 'gui',
+    [Parameter(Position = 0)][ValidateSet('gui', 'list', 'status', 'preview', 'apply', 'undo', 'history', 'measure', 'usage', 'disk', 'scan')][string]$Command = 'gui',
     [ValidateSet('safe', 'balanced', 'strong', 'extreme')][string]$Preset,
     [string[]]$Only, [string[]]$Skip, [string]$Run, [string]$Path = "$env:SystemDrive\",
     [switch]$Yes, [switch]$Force, [switch]$Json, [switch]$NoRestorePoint,
@@ -67,6 +68,15 @@ try {
     [void](Get-WinshearContext 3>&1 | Show-Warning)
     switch ($Command) {
         'measure' { Out (Get-WinshearMeasure); exit 0 }
+        'usage' {
+            $u = Get-WinshearUsage; if ($Json) { Out $u; exit 0 }
+            $w = $texts.$(if ($es) { 'es' } else { 'en' }); $n = { param($i) if ($i.Exe -eq 'svchost.exe') { $w.'use.services' } else { $i.Name } }
+            $w.'use.memory.text' -f (Get-Size $u.InUse), (Get-Size $u.Total), (Get-Size $u.Programs), (Get-Size $u.Windows)
+            "`n$($w.'use.memory')"; $u.Items | Select-Object -First 15 | ForEach-Object { '{0,10}  {1}{2}' -f (Get-Size $_.Memory), (& $n $_), $(if ($_.Windows) { "  ($($w.'use.windows'))" }) }
+            "`n$($w.'use.cpu')"; $u.Items | Sort-Object Cpu, CpuSeconds -Descending | Select-Object -First 10 | ForEach-Object { '{0,8:n1} %  {1}{2}' -f $_.Cpu, (& $n $_), $(if ($_.Windows) { "  ($($w.'use.windows'))" }) }
+            "`n$($w.'use.startup')"; $u.Startup | ForEach-Object { '{0,10}  {1}' -f $(if ($_.On) { $w.'use.on' } else { $w.'use.off' }), $_.Name }
+            exit 0
+        }
         'disk' {
             $disks = @(Get-WinshearDisk)
             foreach ($d in $disks) { foreach ($p in 'Wear', 'Temperature', 'Hours', 'Trim') { if ($null -eq $d.$p) { $d.$p = $null } } }   # an empty answer would print as {}

@@ -237,7 +237,7 @@
   <!-- left menu -->
   <DataTemplate x:Key="NavRow"><StackPanel>
     <Border x:Name="gap" Height="1" Background="{DynamicResource Line}" Margin="12,8" Visibility="Collapsed"/>
-    <Border x:Name="b" CornerRadius="4" MinHeight="36" Margin="0,1" Background="Transparent"><Grid>
+    <Border x:Name="b" CornerRadius="4" MinHeight="31" Background="Transparent"><Grid>
       <Grid.ColumnDefinitions><ColumnDefinition Width="44"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
       <Border x:Name="pill" Width="3" Height="16" CornerRadius="1.5" Background="{DynamicResource Accent}" HorizontalAlignment="Left" Visibility="Hidden"/>
       <TextBlock Style="{StaticResource StateIcon}" HorizontalAlignment="Center"/>
@@ -414,6 +414,15 @@
           <ItemsControl x:Name="Crumbs" DockPanel.Dock="Top" Focusable="False" Margin="30,4,28,8" ItemTemplate="{StaticResource Crumb}" AutomationProperties.Name="{DynamicResource s.crumbs}"><ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel></ItemsControl>
           <ListBox x:Name="SpaceList" Style="{StaticResource Rows}" ItemTemplate="{StaticResource SpaceRow}" AutomationProperties.Name="{DynamicResource s.disk.space}"/>
         </DockPanel></Grid>
+    </DockPanel>
+
+    <!-- what uses memory and processor, and what starts with Windows -->
+    <DockPanel x:Name="PageUse" Grid.Row="1" Visibility="Collapsed">
+      <Grid DockPanel.Dock="Top" Margin="28,20,28,2"><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+        <StackPanel Margin="0,0,20,0"><TextBlock x:Name="HeadUse" Style="{StaticResource H1}" Focusable="True" Text="{DynamicResource s.nav.use}"/><TextBlock x:Name="UseText" Style="{StaticResource SecText}" FontSize="13" Margin="0,4,0,0" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/></StackPanel>
+        <Button x:Name="UseGo" Grid.Column="1" Style="{StaticResource Btn}" MinWidth="104" VerticalAlignment="Top" Margin="0,4,0,0"/></Grid>
+      <WrapPanel x:Name="UseTabs" DockPanel.Dock="Top" Margin="28,8,28,6"><RadioButton Style="{StaticResource Tab}" GroupName="use" Tag="memory" IsChecked="True" Content="{DynamicResource s.use.memory}"/><RadioButton Style="{StaticResource Tab}" GroupName="use" Tag="cpu" Content="{DynamicResource s.use.cpu}"/><RadioButton Style="{StaticResource Tab}" GroupName="use" Tag="startup" Content="{DynamicResource s.use.startup}"/></WrapPanel>
+      <ListBox x:Name="UseList" Style="{StaticResource Rows}" ItemTemplate="{StaticResource SpaceRow}" Margin="0,8,0,0" AutomationProperties.Name="{DynamicResource s.nav.use}"/>
     </DockPanel>
 
     <!-- before applying -->

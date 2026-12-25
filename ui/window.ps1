@@ -6,7 +6,7 @@ Everything that reads or changes Windows runs in one background runspace; it ans
 -Part takes only some of them, so that several can run at once; disk takes the Disk page alone, without waiting for what each entry frees; scan takes none and measures a real scan of the Windows drive instead.
 This file is ASCII on purpose: Windows PowerShell reads files without BOM as ANSI. Texts live in strings.json.
 #>
-param([ValidateSet('en', 'es')][string]$Lang = 'en', [string]$Selection, [string]$Capture, [switch]$ForDocs, [ValidateSet('all', 'es-light', 'es-dark', 'en-light', 'en-dark', 'rest', 'disk', 'scan')][string]$Part = 'all')
+param([ValidateSet('en', 'es')][string]$Lang = 'en', [string]$Selection, [string]$Capture, [switch]$ForDocs, [ValidateSet('all', 'es-light', 'es-dark', 'en-light', 'en-dark', 'rest', 'disk', 'scan', 'use')][string]$Part = 'all')
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, System.Xaml
 
@@ -179,7 +179,7 @@ function Show-Dialog([string]$title, [string[]]$paragraphs, [string]$yes, [strin
 $queue = New-Object 'Collections.Concurrent.ConcurrentQueue[object]'
 $control = [hashtable]::Synchronized(@{ Stop = $false })
 # One thing at a time in each lane. The disk has its own, so that it neither waits for the entries nor holds them up; looking for errors takes minutes.
-$lanes = @{}; $laneOf = @{ disks = 'disk'; space = 'disk'; check = 'check' }
+$lanes = @{}; $laneOf = @{ disks = 'disk'; space = 'disk'; check = 'check'; usage = 'usage' }
 function Get-Lane([string]$verb) {
     $n = [string]$laneOf[$verb]
     if (-not $lanes[$n]) {
@@ -196,7 +196,7 @@ $work = {
     function Send($o) { $global:queue.Enqueue([pscustomobject]$o) }
     try {
         Import-Module $global:engine
-        if ($verb -notin 'disks', 'space', 'check' -and -not $global:byId) { $list = @(Get-WinshearCatalog); $global:byId = @{}; foreach ($e in $list) { $global:byId[$e.id] = $e } }
+        if ($verb -notin 'disks', 'space', 'check', 'usage' -and -not $global:byId) { $list = @(Get-WinshearCatalog); $global:byId = @{}; foreach ($e in $list) { $global:byId[$e.id] = $e } }
         switch ($verb) {
             'load' { for ($i = 0; $i -lt $list.Count; $i += 25) { Send @{ t = 'entries'; items = $list[$i..($i + 24)] } }; Send @{ t = 'catalog' } }
             'scan' {
@@ -213,6 +213,7 @@ $work = {
             }
             'disks' { Send @{ t = 'disks'; items = @(Get-WinshearDisk) } }
             'space' { Send @{ t = 'space'; scan = Start-WinshearScan $arg } }
+            'usage' { Send @{ t = 'usage'; usage = Get-WinshearUsage } }
             'check' { $r = try { Test-WinshearVolume $arg } catch { "failed: $($_.Exception.Message)" }; Send @{ t = 'check'; letter = $arg; result = $r } }
             'apply' {
                 $w = $null
@@ -255,6 +256,7 @@ function Receive-Work {
             'disks' { $script:disks = @($m.items); $script:disksError = ''; if ((Get-DiskTab) -eq 'health') { Show-Disks }; $touched = $true }
             'space' { $script:scan = $m.scan; $script:scanState = 'running'; if ($scanStopped) { $scan.Stop() } }
             'check' { Complete-Check $m }
+            'usage' { $script:usage = $m.usage; $script:usageState = 'done'; if ($page -eq 'Use') { Show-Usage; Send-Live $ui.UseText } }
             'end' {
                 $l = Get-Lane $m.verb; $l.job = $null; $touched = $true
                 if ($m.verb -eq 'scan') { $script:scanTotal = 0 }
@@ -264,6 +266,7 @@ function Receive-Work {
             'error' {
                 if ($m.verb -in 'apply', 'undo') { Complete-Run 'end.stop'; $ui.RunText.Text = Get-Reason $m.text }
                 elseif ($m.verb -eq 'disks') { $script:disksError = Get-Reason $m.text; $touched = $true }
+                elseif ($m.verb -eq 'usage') { $script:usageState = 'error'; $script:usageError = Get-Reason $m.text; if ($page -eq 'Use') { Show-Usage } }
                 elseif ($m.verb -eq 'space') { $script:scanState = 'error'; $script:scanError = Get-Reason $m.text; Show-Space }
                 else { [void](Show-Dialog (Get-Text 'error') @($(if ($m.verb -eq 'load') { Get-Text 'error.catalog' }), (Get-Reason $m.text)) (Get-Text 'ok')) }
             }
@@ -356,6 +359,7 @@ function Open-Selection([string]$file) {
 $page = 'Start'; $filling = $false; $from = 'start'
 
 . "$PSScriptRoot\disk.ps1"
+. "$PSScriptRoot\usage.ps1"
 
 function Show-Menu {
     $keep = if ($ui.Nav.SelectedItem) { $ui.Nav.SelectedItem.Id } elseif ($page -eq 'Start') { 'start' } else { '' }
@@ -363,6 +367,7 @@ function Show-Menu {
         , @('start', (Get-Text 'nav.start'), 'E80F', '')
         if ($rows) {
             , @('all', (Get-Text 'nav.all'), 'E8FD', '')
+            , @('use', (Get-Text 'nav.use'), 'EC4A', '')
             $gap = 'gap'
             foreach ($g in $rows | Where-Object { -not $_.Data.security } | Group-Object { $_.Data.area } | Sort-Object { $_.Group[0].Data.areaTitle.$Lang }) {
                 $hex = $texts.icons.($g.Name); if (-not $hex) { $hex = 'E71D' }
@@ -386,13 +391,13 @@ function Select-Menu([string]$id) {
 function Show-Page([string]$name, [switch]$Focus) {
     if ($name -in 'Review', 'Run') { if ($ui.Nav.SelectedItem) { $script:from = $ui.Nav.SelectedItem.Id }; Select-Menu '' }   # not a place in the menu
     $script:page = $name
-    foreach ($p in 'Start', 'List', 'Review', 'Run', 'Undo') { $ui["Page$p"].Visibility = if ($p -eq $name) { 'Visible' } else { 'Collapsed' } }
+    foreach ($p in 'Start', 'List', 'Use', 'Review', 'Run', 'Undo') { $ui["Page$p"].Visibility = if ($p -eq $name) { 'Visible' } else { 'Collapsed' } }
     $bar = if ($name -in 'Review', 'Run') { $name } else { 'Pick' }
     foreach ($b in 'Pick', 'Review', 'Run') { $ui["Bar$b"].Visibility = if ($b -eq $bar) { 'Visible' } else { 'Collapsed' } }
     if ($Focus) { [void]$ui["Head$name"].Focus() }
 }
 function Show-Selected {
-    switch ($ui.Nav.SelectedItem.Id) { 'start' { Show-Page 'Start' } 'undo' { Show-Page 'Undo' } default { Show-Page 'List'; Show-List } }
+    switch ($ui.Nav.SelectedItem.Id) { 'start' { Show-Page 'Start' } 'undo' { Show-Page 'Undo' } 'use' { Show-Page 'Use'; Show-Usage } default { Show-Page 'List'; Show-List } }
 }
 
 function Set-Rows($box, $items) {
@@ -664,6 +669,8 @@ foreach ($l in $ui.List, $ui.ReviewList, $ui.UndoList, $ui.RunList, $ui.DiskList
     $l.add_GotKeyboardFocus({ param($s, $e) $d = $e.OriginalSource.DataContext; if ($d -is [WinshearUi.Row] -and $s.SelectedItem -ne $d -and $s.Items.Contains($d)) { $s.SelectedItem = $d } })
 }
 
+foreach ($b in $ui.UseTabs.Children) { $b.add_Click({ param($s) $script:useTab = [string]$s.Tag; Show-Usage }) }
+$ui.UseGo.add_Click({ if ($useTab -eq 'startup') { Start-Process 'ms-settings:startupapps' } else { Start-Usage } })
 foreach ($b in $ui.DiskTabs.Children) { $b.add_Click({ param($s) $script:tab = [string]$s.Tag; Show-List }) }
 $ui.ScanGo.add_Click({ if ($scanState -in 'starting', 'running') { Stop-Scan } else { Start-Scan } })
 foreach ($n in 'ViewFolders', 'ViewFiles') { $ui[$n].add_Click({ Show-Space }) }
@@ -781,7 +788,7 @@ function Save-Tour([string]$tag) {
     Save-Picture "$tag-13-forgotten"
     if ($forget -or $ui.Manual.Visibility -eq 'Visible') { throw 'It still asks about what was just taken off the list' }
     $script:forced = $false
-    $script:history = $real; Show-History; Save-DiskTour $tag; Select-Menu 'start'; Show-Selected
+    $script:history = $real; Show-History; Save-DiskTour $tag; Save-UseTour $tag; Select-Menu 'start'; Show-Selected
 }
 $manual = 'Clipchamp.Clipchamp: the Store could not install it (code 5). Link: https://apps.microsoft.com/detail/9P1J8S7CCWWT', 'Microsoft.549981C3F5F10: its files are gone and it is not in the Store. It comes back with a Windows repair install.'
 function Test-SavedList {
@@ -803,9 +810,9 @@ function Invoke-Capture {
     $script:Capture = (New-Item -ItemType Directory -Force $Capture).FullName; $script:broken = 0
     $window.WindowStartupLocation = 'Manual'; $window.Left = -20000; $window.Top = 0; $window.ShowInTaskbar = $false; $window.ShowActivated = $false
     $window.Width = 1160; $window.Height = 800; $window.Show()
-    if ($Part -in 'scan', 'disk') {
+    if ($Part -in 'scan', 'disk', 'use') {
         Wait-Ui { $rows }; $control.Stop = $true; Wait-Ui { -not (Get-Lane 'scan').job }
-        if ($Part -eq 'scan') { Measure-Scan } else { foreach ($x in @('es', 'light'), @('en', 'dark')) { Set-Language $x[0]; Set-Appearance $x[1]; Save-DiskTour "$($x -join '-')" } }
+        if ($Part -eq 'scan') { Measure-Scan } elseif ($Part -eq 'use') { Test-Usage; foreach ($x in @('es', 'light'), @('en', 'dark')) { Set-Language $x[0]; Set-Appearance $x[1]; Save-UseTour "$($x -join '-')" } } else { foreach ($x in @('es', 'light'), @('en', 'dark')) { Set-Language $x[0]; Set-Appearance $x[1]; Save-DiskTour "$($x -join '-')" } }
     }
     else {
         Wait-Ui { $rows -and $scanned -gt 60 }; if ($Part -in 'all', 'rest') { Save-Picture 'looking' }

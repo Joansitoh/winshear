@@ -609,6 +609,7 @@ function Set-Feature([string]$name, [string]$state) {
 $script:Procedures = @{}
 . ([scriptblock]::Create([IO.File]::ReadAllText((Join-Path $PSScriptRoot 'procedures.ps1'))))   # not by path: brackets in a folder name would be read as a pattern
 . ([scriptblock]::Create([IO.File]::ReadAllText((Join-Path $PSScriptRoot 'disk.ps1'))))
+. ([scriptblock]::Create([IO.File]::ReadAllText((Join-Path $PSScriptRoot 'usage.ps1'))))
 
 function Get-Procedure($a) { $p = $script:Procedures[[string]$a.name]; if (-not $p) { throw "Unknown procedure '$($a.name)'" }; $p }
 
@@ -1026,4 +1027,4 @@ function Get-WinshearMeasure {
     }
 }
 
-Export-ModuleMember -Function Get-WinshearContext, Get-WinshearCatalog, Select-WinshearEntry, Get-WinshearStatus, Get-WinshearSpace, Invoke-WinshearApply, Invoke-WinshearUndo, Get-WinshearHistory, Get-WinshearMeasure, Get-WinshearDisk, Test-WinshearVolume, Start-WinshearScan, Get-ActionText
+Export-ModuleMember -Function Get-WinshearContext, Get-WinshearCatalog, Select-WinshearEntry, Get-WinshearStatus, Get-WinshearSpace, Invoke-WinshearApply, Invoke-WinshearUndo, Get-WinshearHistory, Get-WinshearMeasure, Get-WinshearDisk, Get-WinshearUsage, Test-WinshearVolume, Start-WinshearScan, Get-ActionText
