@@ -48,7 +48,7 @@ Ads, telemetry, AI features, preinstalled apps, Edge, OneDrive and services that
 - 📦 **No dependencies**: Windows PowerShell and JSON files that anyone can read.
 
 > [!NOTE]
-> No version has been released yet: this is work in progress.
+> First version. Tried on Windows 11 24H2 and 26H2, not yet on Windows 10, Home or Pro: see [How far to trust it](#how-far-to-trust-it).
 
 ## What you gain
 
@@ -228,7 +228,7 @@ Every entry says so before it is applied.
 Tested on two versions of Windows 11: 24H2 in Windows Sandbox and a full 26H2, with all its apps, in a virtual machine. With "Extreme" applied, Windows starts and the
 desktop, network, sound, printing and updates keep working; after undoing it, the settings and services we check go back to what they were.
 
-**Not tested yet:** Windows 10, the Home and Pro editions, ARM, and installing a monthly update with a level applied.
+**Not tested yet:** Windows 10, the Home and Pro editions, more than Balanced on ARM, and installing a monthly update with a level applied.
 Details in [docs/TESTING.md](docs/TESTING.md), entry by entry in [docs/TESTED.md](docs/TESTED.md). Back up what matters before you use it.
 
 ## Requirements

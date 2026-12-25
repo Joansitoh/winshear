@@ -95,7 +95,8 @@ $run0 = (Get-Service DiagTrack).Status
 $r = Apply (Entry 'svc' @($names + 'NoSuchService' | ForEach-Object { @{ type = 'service'; name = $_; startup = 'Disabled' } }))
 Check 'services disabled' ($r.Status -eq 'applied' -and -not @($names | Where-Object { (Get-ItemProperty "HKLM:\SYSTEM\CurrentControlSet\Services\$_").Start -ne 4 }).Count); $r.Errors; $r.Notes
 Check 'service stopped' ((Get-Service DiagTrack).Status -eq 'Stopped')
-$inst = @(Get-ChildItem HKLM:\SYSTEM\CurrentControlSet\Services | Where-Object PSChildName -match '^CDPUserSvc_'); Check "per-user copies stopped ($($inst.Count))" ($inst.Count -and -not @($inst | Where-Object { (Get-Service $_.PSChildName).Status -ne 'Stopped' }).Count)
+$inst = @(Get-ChildItem HKLM:\SYSTEM\CurrentControlSet\Services | Where-Object PSChildName -match '^CDPUserSvc_')
+if (-not $inst.Count -and $env:RUNNER_ENVIRONMENT -eq 'github-hosted') { "note  GitHub's machines have no per-user copies of services: not tested here" } else { Check "per-user copies stopped ($($inst.Count))" ($inst.Count -and -not @($inst | Where-Object { (Get-Service $_.PSChildName).Status -ne 'Stopped' }).Count) }
 $u = Invoke-WinshearUndo; $u | ForEach-Object { $_.Error; $_.Notes }
 Check 'services back' ((($names | ForEach-Object { Svc $_ }) -join ',') -eq ($was -join ',')); "      $($was -join ',') -> $(($names | ForEach-Object { Svc $_ }) -join ',')"
 Check "DiagTrack is $run0 again" ((Get-Service DiagTrack).Status -eq $run0)

@@ -1,0 +1,7 @@
+# The only things from outside are the actions of the workflow, pinned to a commit. This proposes the new ones.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: { interval: monthly }
+    groups: { actions: { patterns: ['*'] } }

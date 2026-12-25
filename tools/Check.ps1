@@ -20,6 +20,9 @@ $checks = [ordered]@{
         foreach ($f in 'README.md', 'README.es.md', 'CHANGELOG.md') { if ((Get-Content $f -Raw) -notmatch "\b$n (changes|cambios|entries)") { $bad++; "$f does not say $n entries" } }
         $bad
     }
+    'CHANGELOG.md says what is new in VERSION' = {
+        $v = (Get-Content VERSION -Raw).Trim(); if ($v -match '^\d+\.\d+\.\d+$' -and (Get-Content CHANGELOG.md) -match "^## $([regex]::Escape($v))( |$)") { 0 } else { "there is no section '## $v'"; 1 }
+    }
     'scripts parse in Windows PowerShell, and those with accents have a BOM' = {
         powershell.exe -NoProfile -Command {
             $bad = 0

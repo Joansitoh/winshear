@@ -859,6 +859,8 @@ function Enter-Exclusive {
     $m = New-Object Threading.Mutex($false, 'Global\winshear')
     try { $ok = $m.WaitOne(0) } catch [Threading.AbandonedMutexException] { $ok = $true }
     if (-not $ok) { $m.Dispose(); throw 'winshear is already making changes in another window.' }
+    # The window may have been open for hours: what was read then is not what there is now
+    foreach ($k in @($script:Cache.Keys)) { if ($k -ne 'Scheduler') { $script:Cache.Remove($k) } }
     $m
 }
 

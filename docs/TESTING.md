@@ -1,6 +1,7 @@
 # What was proven, and what was not
 
 In Windows Sandbox (Windows 11 Enterprise 24H2, 26100) and in a full Windows in Hyper-V (Windows 11 Enterprise 26H2, 26300.9457 and 26300.10251), on 2026-12-24 and 25. Both had Spanish as their language.
+Also, on every change to the engine or the catalogue, in GitHub's machines: Windows 11 Enterprise 25H2 on ARM (26200) and Windows Server 2025 (26100), in English.
 Nothing was ever applied on a real PC. Entry by entry: [TESTED.md](TESTED.md). Numbers: [GAINS.md](GAINS.md).
 
 ## Proven
@@ -16,11 +17,12 @@ Nothing was ever applied on a real PC. Entry by entry: [TESTED.md](TESTED.md). N
 | `extreme` on a full Windows | `tests/presets/extreme.ps1` on 26300.10251, final catalogue: 203 applied, none failed; undo took 13 minutes: 379 of 386 back | Settings, services and features back. Not back by themselves: Solitaire (the Store refused it twice; the tool gives the link), two video codecs and a helper of the system. Get Help and Teams failed there because App Installer updated itself in the middle; handled since, and seen to come back. An earlier run, with old Windows features still in the level, had ten of them fail: they are in no level now |
 | Every `optional` entry on a full Windows | `tests/presets/optional.ps1` on 26300.10251: 149 applied; the two Defender ones ask to turn off Tamper Protection first, as they should | 223 back. OpenSSH client and Hello face did not, with the update block undone in the same run; since then the engine tries again, and in a second test OpenSSH client came back that way without a restart. The Store cannot come back, as its entry says |
 | `balanced` there and back on a full Windows | `tests/presets/roundtrip.ps1 -Set balanced` on 26300.10251, final code | 117 applied, 226 changes undone, all 400 targets identical, 0 failures, two and a half minutes |
+| `balanced` there and back on ARM and on Windows Server | the same in GitHub's machines | ARM: 109 applied, all 400 targets identical after undo. Server: 100 applied, all 398 identical. No restart, and hardly any Store apps there |
 | `balanced` and `strong` on a full Windows, with a restart | `tests/vm/Measure-Gains.ps1` | All 116 changes of balanced hold; of the 176 of strong, Windows put the widgets app back by itself |
 | The apps a normal Windows comes with | `tests/presets/apps.ps1` | Installed from the Store one by one, measured, removed with their entries (list in GAINS.md) |
 | OneDrive | `tests/engine/edge-onedrive.tests.ps1` | Uninstalled and reinstalled. Refuses when Documents lives inside it or a file is only in the cloud; its folder is never touched |
 | Disk clean-ups | `tests/engine/temp.tests.ps1`, `disk.tests.ps1` | Old temporary files, recycle bin and browser caches go; recent, open and other people's files stay; links are not followed; profiles, cookies and passwords are not touched |
-| Disk scanner | `disk.tests.ps1`; `space.tests.ps1` in the full Windows; a read-only run on a real PC | From the file table: 156,000 files in 0.7 s against 12 s folder by folder, and the total equals to the byte what Windows says is in use (its reserve apart). Folder by folder, on a real PC: 1.7 million files in 9 to 16 s |
+| Disk scanner | `disk.tests.ps1`; `space.tests.ps1` in the full Windows; a read-only run on a real PC | From the file table: 156,000 files in 0.7 s against 12 s folder by folder, and the total equals to the byte what Windows says is in use (its reserve apart). 1,170,000 files in 14 s on GitHub's Server, equal too. Folder by folder, on a real PC: 1.7 million files in 9 to 16 s |
 | What can go, duplicates, recycle bin | `space.tests.ps1`, and the window's own buttons in the test machine | Finds a project's packages, build output and a cache, not folders that only share the name; two equal files yes, one that differs in one byte and a second name of the same file no. Goes to the bin with the person's rights; Windows, programs, `..` and `*` are refused. With the bin turned off nothing is touched; with a file too big for it, Windows asked before deleting for good (seen on screen, 26100) |
 | Compressing a folder | same | 25.2 to 7.4 MB on a text file, 0.1% from the estimate, same content and date, back to the same size; DirectStorage refused |
 | The one-line start, `get.ps1` | `get.tests.ps1` in the full Windows, against a web server of its own | From a console without administrator to the open window; a changed download, no download and a folder of somebody else change nothing; run again, it updates. Not tried against GitHub: nothing is published yet |
@@ -31,7 +33,7 @@ Nothing was ever applied on a real PC. Entry by entry: [TESTED.md](TESTED.md). N
 | Code planted by a program without administrator rights | `engine.tests.ps1` in both | Modules left in the person's folder do not run |
 | Edge | `edge-onedrive.tests.ps1` in the full Windows, with a European and a US region | Refuses when it is the only browser. US: removed, also while open, and back with undo. Europe: Microsoft only lets Settings do it; the tool opens Settings, says what to press and leaves Edge working. Pressing it there removed Edge in a second ([details](research/edge-removal.md)) |
 | Policies that Windows lets nobody write | `policy.tests.ps1` in both | On 26300 the widgets policy goes through the local policy file: the widget left the taskbar on screen, undo brings the value back and somebody else's policies in the file survive |
-| Optional features and capabilities | `procedures.tests.ps1`, the presets, in the full Windows | In small groups, removed and brought back; many at once failed, see `extreme` below. Bringing one capability back took 7 minutes, three together 6: undo asks for all of them at once |
+| Optional features and capabilities | `procedures.tests.ps1`, the presets, in the full Windows; the first also on ARM and Windows Server | In small groups, removed and brought back; many at once failed, see `extreme` below. Bringing one capability back took 7 minutes, three together 6: undo asks for all of them at once |
 | Windows' own cleaner and old drivers | `disk-heavy.tests.ps1` in the full Windows | They run, end, leave no marks, and Windows' files stay healthy |
 | The window | off-screen captures in both languages, light, dark and high contrast; 14 real changes applied and undone through it in the sandbox | Works; never stalled for more than 0.12 s |
 
@@ -67,7 +69,8 @@ The clean-up freed 3.3 GB right after a monthly update.
 - **Disk health** on hard disks, on disks behind USB or RAID, and with warnings of failure; **the search for file system errors**; and TRIM or defragmenting: the sandbox has no visible drive.
 - **Compressing a real game**: only made-up files were compressed.
 - **A monthly update or a version upgrade after applying a preset**, and what it brings back.
-- **Windows 10, Windows 11 Home or Pro, 25H2, ARM64.** Both test Windows are Enterprise, where a few policies work that Home and Pro ignore; those entries say so.
+- **Windows 10, Windows 11 Home or Pro.** All the Windows 11 tried are Enterprise, where a few policies work that Home and Pro ignore; those entries say so.
+- **Strong, Extreme, a restart and the window on ARM64.**
 - **Copilot+ hardware**: Recall, Click to Do and the on-device models.
 - **Maker software, several accounts on one PC, work accounts, and signing in with a Microsoft account and PIN.**
 - **Printing on a real printer, Bluetooth, games.**

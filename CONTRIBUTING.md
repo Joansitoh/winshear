@@ -4,7 +4,7 @@ Thanks for helping. The rules are in [AGENTS.md](AGENTS.md), and they are short;
 
 ## The golden rule
 
-**Never apply a tweak on a real PC while developing.** Applying and undoing happen only in Windows Sandbox or in the Hyper-V test machine.
+**Never apply a tweak on a real PC while developing.** Applying and undoing happen only in Windows Sandbox, in the Hyper-V test machine, or in the machines GitHub makes for one run.
 Three things enforce it, and none of them may be removed or worked around:
 
 - `WINSHEAR_NO_APPLY=1` makes the engine refuse to apply or undo. Set it in every shell you work from: `$env:WINSHEAR_NO_APPLY = 1`.
@@ -63,7 +63,19 @@ It checks the catalogue, both languages, that generated docs are up to date, tha
 | features, capabilities, Edge, WebView2, disk clean-ups | the test machine, below | |
 | before a release | `pwsh tests/sandbox/Test-Restart.ps1` for each preset, and everything above | 8 min each |
 
-**3. Write down what you proved.** `python tools/data/tested.py <extreme.json> <optional.json>` (files that the preset tests leave in `out/`), and the
+**3. What GitHub runs by itself**, on every pull request and every push to `main` ([check.yml](.github/workflows/check.yml)). Only what the change touches:
+
+| changed | runs |
+|---|---|
+| anything, a README too | `Check.ps1` |
+| `engine/`, `catalog/`, their tests, `winshear.ps1` | the engine tests and Balanced there and back, on Windows Server 2025 and on Windows 11 ARM |
+| `ui/`, `engine/`, `catalog/`, `winshear.ps1` | opens the window and leaves the pictures with the run: look at them |
+| `get.ps1`, `winshear.cmd` | the one-line start |
+| `VERSION`, the workflow | everything |
+
+Those machines are not a normal Windows 11: they have hardly any Store apps, and every program runs as administrator, so what must happen without those rights is not proven there. They do not replace the table above.
+
+**4. Write down what you proved.** `python tools/data/tested.py <extreme.json> <optional.json>` (files that the preset tests leave in `out/`), and the
 table in `docs/TESTING.md`. What you could not test goes to "Not tested", in the same detail.
 
 ## The sandbox
@@ -122,7 +134,9 @@ Restart-TestVm
 
 ## Releasing
 
-Done by the maintainer. `VERSION` and `CHANGELOG.md` first, commit, then `pwsh tools/New-Release.ps1`: it runs the checks, makes the zip and its SHA-256 in `out/release`, and sees that the unpacked tool starts.
+Up to the maintainer, and it is one change: the new number in `VERSION` and its section (`## 1.2.3`) in `CHANGELOG.md`.
+When that reaches `main`, GitHub runs every test and, if all pass, publishes the release with its zip and SHA-256. A version that already has its release is never published again, so any other change releases nothing.
+To see the zip before: `pwsh tools/New-Release.ps1` leaves it in `out/release`.
 
 ## What a pull request must say
 
@@ -137,7 +151,7 @@ Never paste logs with user names, e-mails or serial numbers. A security problem 
 
 | you see | it is |
 |---|---|
-| `Refusing: this only runs inside the sandbox or the test machine` | The guard doing its job. Use a runner |
+| `Refusing: this only runs inside the sandbox or a test machine` | The guard doing its job. Use a runner |
 | `CO_E_APPSINGLEUSE` | Another sandbox is open. The runner waits |
 | `0x800F0831`, or `cleanmgr` never ends, in the sandbox | Its limits. Use the test machine |
 | The installer stops on a question | `-Language` is not the one of the ISO, or image 1 of the ISO is another edition |

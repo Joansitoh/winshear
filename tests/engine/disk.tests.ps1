@@ -22,7 +22,7 @@ $n = $cat | Where-Object id -eq 'disk.recycle-bin' | Get-WinshearSpace
 if ($n) { $q = Run 'disk.recycle-bin'; Check 'recycle bin emptied' ($q.Status -eq 'applied' -and -not ($cat | Where-Object id -eq 'disk.recycle-bin' | Get-WinshearSpace)) "$n bytes $($q.Errors)" } else { 'note  nothing could be put in the recycle bin here' }
 # browsers: caches of every profile go, the rest stays; an open browser is said
 $u = "$env:LOCALAPPDATA\Google\Chrome\User Data"; foreach ($p in 'Default\Cache\Cache_Data', 'Profile 1\Code Cache\js', 'Default\Network') { New-Item -ItemType Directory -Force "$u\$p" | Out-Null; [IO.File]::WriteAllBytes("$u\$p\f.bin", (New-Object byte[] (15MB))) }
-Get-Process msedge -ErrorAction SilentlyContinue | Stop-Process -Force
+Get-Process msedge, chrome, brave, firefox -ErrorAction SilentlyContinue | Stop-Process -Force
 $q = Run 'disk.browser-cache'; Check 'browser caches' ($q.Status -eq 'applied' -and -not (Test-Path "$u\Default\Cache\Cache_Data\f.bin") -and -not (Test-Path "$u\Profile 1\Code Cache\js\f.bin") -and (Test-Path "$u\Default\Network\f.bin")) "$($q.Errors)"
 foreach ($i in 'disk.delivery-cache', 'disk.optimize') { $q = Run $i; "note  $i $($q.Status) $($q.Errors)" }
 "$fail failures"; exit $fail

@@ -33,7 +33,7 @@ $r = Invoke-WinshearApply $plain; [IO.File]::WriteAllBytes($pol, [byte[]](1, 2, 
 Check 'undo works with a damaged policy file' ($r.Status -eq 'applied' -and $u[0].Status -eq 'restored') "$($u.Error)"
 & (Get-Module winshear) { Set-PolicyFile 'SOFTWARE\Policies\winshear-test' 'mine' $null; Set-PolicyFile 'SOFTWARE\Policies\Microsoft\Dsh' 'AllowNewsAndInterests' $null; Update-Policy }; Check 'and they can go too' (-not (Get-ItemProperty HKLM:\SOFTWARE\Policies\winshear-test -ErrorAction SilentlyContinue).mine)
 # the telemetry service writes its AutoLogger again as it stops
-$e = $cat | Where-Object id -eq 'telemetry.diagtrack-service'; $r = Invoke-WinshearApply $e; Start-Sleep 5
+$e = $cat | Where-Object id -eq 'telemetry.diagtrack-service'; $first = (Get-WinshearStatus $e).Status; $r = Invoke-WinshearApply $e; Start-Sleep 5
 Check 'telemetry service and its log stay off' ($r.Status -eq 'applied' -and (Get-WinshearStatus $e).Status -eq 'applied') "$($r.Status) $((Get-WinshearStatus $e).Status)"
-$u = @(Invoke-WinshearUndo); Check 'and come back' (-not @($u | Where-Object Status -ne 'restored').Count -and (Get-WinshearStatus $e).Status -eq 'available') "$($u.Status) $($u.Error)"
+$u = @(Invoke-WinshearUndo); Check 'and come back' (-not @($u | Where-Object Status -ne 'restored').Count -and (Get-WinshearStatus $e).Status -eq $first -and $first -ne 'applied') "$first -> applied -> $((Get-WinshearStatus $e).Status) $($u.Status) $($u.Error)"
 "$fail failures"; exit $fail

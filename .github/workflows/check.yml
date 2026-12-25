@@ -1,14 +1,144 @@
-# The checks that need no test machine. Nothing here applies a tweak: that only happens in Windows Sandbox or a VM (CONTRIBUTING.md).
+# On every pull request and every push to main, only what the change touches:
+#   anything             the quick checks (10 seconds; they also read the documents)
+#   the tool, the tests  tests that apply and undo changes, on GitHub's throwaway machines
+#   the window           every page is opened
+#   get.ps1              the one-line start, against a web server of the test
+#   VERSION              all of it; and on main, if it passes, the release is made. To release: change VERSION and CHANGELOG.md
 name: check
 on:
   push: { branches: [main] }
   pull_request:
+  workflow_dispatch:
 permissions: { contents: read }
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+defaults: { run: { shell: pwsh } }
+
 jobs:
+  changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs: { tool: "${{ steps.see.outputs.tool }}", window: "${{ steps.see.outputs.window }}", start: "${{ steps.see.outputs.start }}", release: "${{ steps.see.outputs.release }}", tag: "${{ steps.see.outputs.tag }}" }
+    env:
+      GH_TOKEN: ${{ github.token }}
+      BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+      EVENT: ${{ github.event_name }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { fetch-depth: 0 }
+      - id: see
+        run: |
+          $v = (Get-Content VERSION -Raw).Trim(); if ($v -notmatch '^\d+\.\d+\.\d+$') { throw "VERSION is '$v', and must be like 1.2.3" }
+          $out = @(gh release list --limit 1000 --json tagName --jq '.[].tagName'); if ($LASTEXITCODE) { throw 'GitHub did not say which releases there are' }
+          $release = $env:EVENT -ne 'pull_request' -and $env:GITHUB_REF -eq 'refs/heads/main' -and "v$v" -notin $out
+          # Not knowing what changed (run by hand, a rewritten branch) means everything
+          $files = $null; if ($env:BASE -match '^[0-9a-f]*[1-9a-f][0-9a-f]*$') { $files = @(git diff --name-only "$env:BASE...HEAD" 2>$null); if ($LASTEXITCODE) { $files = $null } }
+          $all = $release -or $null -eq $files -or ($files -match '^(VERSION$|\.github/workflows/)')
+          $tool = $all -or ($files -match '^(engine|catalog|tests/engine|tests/presets)/|^tests/guard|^winshear\.(ps1|cmd)$'); $start = $all -or ($files -match '^get\.ps1$|^tests/engine/get\.|^winshear\.cmd$')
+          $window = $all -or ($files -match '^(ui|engine|catalog)/|^winshear\.(ps1|cmd)$')
+          "changed: $(if ($null -eq $files) { 'not known' } else { $files -join ', ' })"
+          "tool=$("$([bool]$tool)".ToLower())", "window=$("$([bool]$window)".ToLower())", "start=$("$([bool]$start)".ToLower())", "release=$("$([bool]$release)".ToLower())", "tag=v$v" | Tee-Object -Append $env:GITHUB_OUTPUT
+          exit 0   # a git that did not know the base is not a failure
+
   check:
     runs-on: windows-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - shell: pwsh
-        run: ./tools/Check.ps1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: ./tools/Check.ps1
+
+  # Really applies and undoes. tests/guard.ps1 knows these machines; it goes on refusing on any other PC
+  windows:
+    needs: changes
+    if: needs.changes.outputs.tool == 'true'
+    name: ${{ matrix.what }} on ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2025, windows-11-arm]
+        what: [engine, extras, others, components, space, balanced]
+        include:
+          - { what: engine, script: tests\engine\all.ps1 -Only engine }
+          - { what: extras, script: tests\engine\all.ps1 -Only extras }
+          - { what: others, script: "tests\\engine\\all.ps1 -Only 'policy,temp,disk'" }
+          - { what: components, script: tests\engine\all.ps1 -Only procedures }
+          - { what: space, script: tests\engine\space.tests.ps1 }
+          - { what: balanced, script: tests\presets\roundtrip.ps1 -Set balanced }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Copy to C:\repo, where the tests expect it
+        run: |
+          Copy-Item $PWD C:\repo -Recurse; New-Item -ItemType Directory C:\out | Out-Null; New-Item C:\winshear-test-machine | Out-Null
+          $v = Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion'; "$($v.EditionID) $($v.CurrentBuild).$($v.UBR) $env:PROCESSOR_ARCHITECTURE, UAC $($u = Get-ItemProperty HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System; $u.EnableLUA), filter '$($u.FilterAdministratorToken)', account $(([Security.Principal.WindowsIdentity]::GetCurrent().User.Value -split '-')[-1])"
+      - run: powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\repo\${{ matrix.script }}; exit $LASTEXITCODE
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: "${{ matrix.what }}-${{ matrix.os }}", path: 'C:\out', if-no-files-found: ignore, retention-days: 14 }
+
+  # Opens every page in both languages without changing anything. The pictures stay with the run
+  window:
+    needs: changes
+    if: needs.changes.outputs.window == 'true'
+    runs-on: windows-latest
+    timeout-minutes: 15
+    env: { WINSHEAR_NO_APPLY: 1 }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: |
+          $jobs = foreach ($p in 'es-light', 'en-dark', 'disk') { Start-ThreadJob -Name $p { $o = powershell.exe -NoProfile -ExecutionPolicy Bypass -File ui/window.ps1 -Capture out/ui/$using:p -Part $using:p 2>&1; [pscustomobject]@{ Part = $using:p; Code = $LASTEXITCODE; Out = $o | Out-String } } }
+          $bad = 0; foreach ($r in $jobs | Receive-Job -Wait) { $n = @(Get-ChildItem out/ui/$($r.Part) -Filter *.png -ErrorAction Ignore).Count; "$($r.Part): exit $($r.Code), $n pictures"; $r.Out; if ($r.Code -or $n -lt 5) { $bad++ } }; exit $bad
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: pictures, path: out/ui, if-no-files-found: ignore, retention-days: 14 }
+
+  start:
+    needs: changes
+    if: needs.changes.outputs.start == 'true'
+    runs-on: windows-2025
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: |
+          Copy-Item $PWD C:\repo -Recurse; New-Item -ItemType Directory C:\out | Out-Null; New-Item C:\winshear-test-machine | Out-Null
+          powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\repo\tests\engine\get.tests.ps1; exit $LASTEXITCODE
+
+  # The one result that main asks for before a merge: what was not needed is skipped, and nothing failed
+  passed:
+    needs: [changes, check, windows, window, start]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - env: { RESULTS: "${{ join(needs.*.result, ' ') }}", NEEDED: "${{ needs.changes.result }} ${{ needs.check.result }}" }
+        run: |
+          "$env:RESULTS"; if ($env:NEEDED -ne 'success success' -or $env:RESULTS -match 'failure|cancelled') { exit 1 }; exit 0
+
+  release:
+    needs: [changes, passed]
+    if: needs.changes.outputs.release == 'true'
+    runs-on: windows-latest
+    timeout-minutes: 10
+    permissions: { contents: write, id-token: write, attestations: write }
+    env: { GH_TOKEN: "${{ github.token }}", TAG: "${{ needs.changes.outputs.tag }}" }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: ./tools/New-Release.ps1
+      - run: gh release create $env:TAG out/release/winshear.zip out/release/winshear.zip.sha256 --target $env:GITHUB_SHA --title "winshear $env:TAG" --notes-file out/release/notes.md; exit $LASTEXITCODE
+      # Proof that GitHub made this zip from this code: gh attestation verify winshear.zip --repo Joansitoh/winshear. Only public repositories have it
+      - if: ${{ !github.event.repository.private }}
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with: { subject-path: out/release/winshear.zip }
+
+  # The line of the README, as a stranger would paste it
+  one-line:
+    needs: [changes, release]
+    if: ${{ !github.event.repository.private }}
+    runs-on: windows-latest
+    timeout-minutes: 5
+    steps:
+      - run: |
+          irm https://raw.githubusercontent.com/${{ github.repository }}/main/get.ps1 | iex
+          $v = "v$((Get-Content "$env:ProgramFiles\winshear\VERSION" -Raw).Trim())"; "installed $v"; if ($v -ne '${{ needs.changes.outputs.tag }}') { exit 1 }

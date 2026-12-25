@@ -48,7 +48,7 @@ Anuncios, telemetría, funciones de IA, apps de serie, Edge, OneDrive y servicio
 - 📦 **Sin dependencias**: Windows PowerShell y archivos JSON que cualquiera puede leer.
 
 > [!NOTE]
-> Todavía no hay ninguna versión publicada: sigue en desarrollo.
+> Primera versión. Probada en Windows 11 24H2 y 26H2, todavía no en Windows 10, Home ni Pro: mira [Hasta dónde fiarte](#hasta-dónde-fiarte).
 
 ## Qué ganas
 
@@ -228,7 +228,7 @@ Cada ajuste lo avisa antes de aplicarse.
 Probado en dos versiones de Windows 11: la 24H2 en Windows Sandbox y una 26H2 completa, con todas sus apps, en una máquina virtual. Con «Extremo» aplicado, Windows arranca y
 siguen funcionando el escritorio, la red, el sonido, la impresión y las actualizaciones; al deshacerlo, los ajustes y servicios que comprobamos vuelven a estar como antes.
 
-**Todavía sin probar:** Windows 10, las ediciones Home y Pro, ARM e instalar una actualización mensual con un nivel puesto.
+**Todavía sin probar:** Windows 10, las ediciones Home y Pro, más que Equilibrado en ARM, e instalar una actualización mensual con un nivel puesto.
 Detalle en [docs/TESTING.md](docs/TESTING.md), y ajuste por ajuste en [docs/TESTED.md](docs/TESTED.md). Haz copia de lo importante antes de usarlo.
 
 ## Requisitos

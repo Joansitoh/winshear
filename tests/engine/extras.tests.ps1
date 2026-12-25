@@ -37,7 +37,9 @@ $u = @(Invoke-WinshearUndo); Check 'undo when the file is gone' ($r.Status -eq '
 $key = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\OneDriveSetup.exe'; $was = (Get-ItemProperty $key -ErrorAction SilentlyContinue).UninstallString; $mark = "$env:PUBLIC\rights.txt"; Remove-Item $mark -ErrorAction SilentlyContinue
 New-Item $key -Force | Out-Null; Set-ItemProperty $key UninstallString "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -Command `"whoami.exe /groups | Set-Content '$mark'; Remove-Item '$key'`""
 $null = Invoke-WinshearApply (Entry 'browsers.onedrive-uninstall'); $rights = [string](Get-Content $mark -ErrorAction SilentlyContinue)
-if ((Get-WinshearContext).UserSid -like '*-504') { 'note  the account of the sandbox always has full rights: the next one says nothing here'; if ($rights) { $rights = 'ran' } }
+# Windows' own Administrator (500) and the sandbox's account (504) have no lesser rights to give
+$full = [Security.Principal.WindowsIdentity]::GetCurrent().User.Value -match $(if ((Get-ItemProperty HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System).FilterAdministratorToken -eq 1) { '-504$' } else { '-50[04]$' })
+if ($full) { 'note  every program of this account has full rights: the next one only says that it ran'; if ($rights) { $rights = 'ran' } }
 Check 'a planted uninstaller gets no administrator rights' ($rights -and $rights -notmatch 'S-1-16-(12288|16384)') "$(if (-not $rights) { 'it did not run' })"
 if ($was) { New-Item $key -Force | Out-Null; Set-ItemProperty $key UninstallString $was }
 "$fail failures"; exit $fail

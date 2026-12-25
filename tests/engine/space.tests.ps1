@@ -28,13 +28,13 @@ fsutil volume flush C: 2>$null | Out-Null; [void](Write-VolumeCache C -ErrorActi
 
 # --- both ways of scanning
 $s = Start-WinshearScan C:\; $a = Wait-Done $s; $v = Get-Volume C; $used = $v.Size - $v.SizeRemaining - $s.Reserved
-$o = Start-WinshearScan C:\ -NoTable; $c = Wait-Done $o
-"note  table: $($s.FromTable), $([math]::Round($a, 1)) s, $($s.Files) files, $([math]::Round($s.Bytes / 1GB, 2)) GB; folder by folder: $([math]::Round($c, 1)) s, $($o.Files) files, $([math]::Round($o.Bytes / 1GB, 2)) GB, $($o.Denied) closed; Windows says $([math]::Round($used / 1GB, 2)) GB in use, and $([math]::Round($s.Reserved / 1GB, 2)) GB reserved"
+$o = Start-WinshearScan C:\ -NoTable; $c = Wait-Done $o 60; $whole = $o.Done; $o.Stop(); [void](Wait-Done $o 20)   # a million files takes minutes this way: then only the first level is compared
+"note  table: $($s.FromTable), $([math]::Round($a, 1)) s, $($s.Files) files, $([math]::Round($s.Bytes / 1GB, 2)) GB; folder by folder$(if (-not $whole) { ' (stopped)' }): $([math]::Round($c, 1)) s, $($o.Files) files, $([math]::Round($o.Bytes / 1GB, 2)) GB, $($o.Denied) closed; Windows says $([math]::Round($used / 1GB, 2)) GB in use, and $([math]::Round($s.Reserved / 1GB, 2)) GB reserved"
 Check 'read from the file table' ($s.FromTable -and -not $s.Error) $s.Error
 Check 'its total is what Windows says is in use' ([math]::Abs($s.Root.Size - $used) -lt $used * 0.005 -and -not @($s.Root.Folders | Where-Object Name -eq '?')) "$($s.Root.Size) $used"
 Check 'the bytes shown while scanning end in the total' ([math]::Abs($s.Bytes - $s.Root.Size) -lt 4MB) "$($s.Bytes) $($s.Root.Size)"
 Check 'both ways find the same names' (@(Compare-Object @($s.Root.Folders | ForEach-Object Name) @($o.Root.Folders | ForEach-Object Name) | Where-Object SideIndicator -eq '=>').Count -eq 0) (($s.Root.Folders | Select-Object -First 5 | ForEach-Object { "$($_.Name)=$([int]($_.Size / 1MB))" }) -join ' ')
-$x = Find-Folder $s.Root $r; $y = Find-Folder $o.Root $r
+$x = Find-Folder $s.Root $r; $t = Start-WinshearScan $r -NoTable; [void](Wait-Done $t); $y = $t.Root
 Check 'a known tree measures the same' ($x -and $y -and $x.Files -eq $y.Files - 1 -and [math]::Abs($x.Size - $y.Size) -lt 4MB) "$($x.Files) $($x.Size) / $($y.Files) $($y.Size)"   # the file with two names counts once
 Check 'a file with holes counts what it takes' (-not ($s.Large | Where-Object Path -eq $h)) ''
 $g = $s.Large | Where-Object Path -eq "$r\text\big.txt"; Check 'large files carry length and date' ($g.Length -ge 24MB -and $g.Changed.Year -eq 2020) "$($g.Length) $($g.Changed)"
@@ -75,8 +75,10 @@ foreach ($f in 'a', 'b', 'c') { [IO.File]::WriteAllText("$m\$f.bin", 'same') }; 
 $left = @(Send-WinshearToBin "$m\a.bin", "$m\c.bin" -Twin "$m\b.bin", "$m\b.bin"); Check 'a copy goes only while the other is there and equal' ($left.Count -eq 1 -and $left[0] -eq "$m\c.bin" -and -not (Test-Path "$m\a.bin")) "$left"
 $left = @(Send-WinshearToBin "$m\b.bin" -Twin "$m\a.bin"); Check 'and the last one never does' ($left.Count -eq 1 -and (Test-Path "$m\b.bin")) ''
 # without administrator rights: the person's own things, as the person
+$full = [Security.Principal.WindowsIdentity]::GetCurrent().User.Value -match $(if ((Get-ItemProperty HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System).FilterAdministratorToken -eq 1) { '-504$' } else { '-50[04]$' })   # Windows' own Administrator and the sandbox's account have no lesser rights to give
+if ($full) { 'note  every program of this account has full rights: the next one only says that it works in another process' }
 $sid = [Security.Principal.WindowsIdentity]::GetCurrent().User.Value; Set-Content "$m\mine.txt" 'x'
-& (Get-Module winshear) { param($c, $s) Invoke-AsUser $c $s 60 } "Set-ExecutionPolicy Bypass Process; Import-Module C:\repo\engine\winshear.psm1; if ((Get-WinshearContext).Elevated) { exit 3 }; if (Send-WinshearToBin (Join-Path `$env:USERPROFILE ('it' + [char]39 + 's mine\mine.txt'))) { exit 4 }" $sid
+& (Get-Module winshear) { param($c, $s) Invoke-AsUser $c $s 60 } "Set-ExecutionPolicy Bypass Process; Import-Module C:\repo\engine\winshear.psm1; if ((Get-WinshearContext).Elevated -and -not `$$full) { exit 3 }; if (Send-WinshearToBin (Join-Path `$env:USERPROFILE ('it' + [char]39 + 's mine\mine.txt'))) { exit 4 }" $sid
 Check 'also without administrator' (-not (Test-Path "$m\mine.txt")) ''
 # a bin that keeps nothing: the older way of Windows deletes for good here without a word (seen 2026-12-25), so nothing may be touched
 $k = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\BitBucket\Volume\' + ((Get-Volume C).UniqueId -replace '.*(\{.+\}).*', '$1'); New-Item $k -Force | Out-Null

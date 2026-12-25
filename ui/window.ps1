@@ -837,7 +837,10 @@ function Invoke-Capture {
     }
     else {
         Wait-Ui { $rows -and $scanned -gt 60 }; if ($Part -in 'all', 'rest') { Save-Picture 'looking' }
-        Wait-Ui { -not (Get-Lane 'scan').job -and $scanTotal -eq 0 -and $queue.IsEmpty } 55
+        # The first question about Windows' features takes minutes on a slow PC
+        $clock = [Diagnostics.Stopwatch]::StartNew()
+        try { Wait-Ui { -not (Get-Lane 'scan').job -and $scanTotal -eq 0 -and $queue.IsEmpty } 300 } catch { throw "$_`nNot read yet: $(@($rows | Where-Object State -eq 'pending' | ForEach-Object Id) -join ', ')" }
+        "state of everything read in $([int]$clock.Elapsed.TotalSeconds) s"
         if ($ForDocs) { $ui.Notice.Visibility = 'Collapsed' }
         foreach ($l in 'es', 'en') { foreach ($m in 'light', 'dark') { if ($Part -in 'all', "$l-$m") { Set-Language $l; Set-Appearance $m; Save-Tour "$l-$m" } } }
     }

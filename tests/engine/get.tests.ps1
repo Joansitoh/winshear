@@ -13,7 +13,7 @@ Start-Sleep 2
 function Get-Window { @(Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" | Where-Object CommandLine -like '*Program Files\winshear\winshear.ps1*') }
 try {
     # as somebody types it, in a console without administrator rights; the prompt says yes by itself in this machine
-    $uac = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System'; $was = (Get-ItemProperty $uac).ConsentPromptBehaviorAdmin; Set-ItemProperty $uac ConsentPromptBehaviorAdmin 0
+    $uac = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System'; $was = (Get-ItemProperty $uac).ConsentPromptBehaviorAdmin; if ([Security.Principal.WindowsIdentity]::GetCurrent().User.Value -match '-50[04]$') { 'note  every program of this account has full rights, also that console: the question of Windows is not tested here' }; Set-ItemProperty $uac ConsentPromptBehaviorAdmin 0
     $who = New-ScheduledTaskPrincipal -UserId "$env:COMPUTERNAME\$env:USERNAME" -LogonType Interactive -RunLevel Limited
     Register-ScheduledTask get-test -Action (New-ScheduledTaskAction powershell.exe "-NoProfile -Command `"irm $at/get.ps1 | iex`"") -Principal $who -Force | Start-ScheduledTask
     $n = 0; while (-not (Get-Window) -and $n -lt 40) { Start-Sleep 1; $n++ }
