@@ -7,7 +7,7 @@ How to set up, test and send changes is in [CONTRIBUTING.md](CONTRIBUTING.md); w
 
 1. **Never apply a tweak on the PC you develop on.** Applying and undoing happen only in Windows Sandbox or a virtual machine; reading the state of a PC is fine.
    Set `WINSHEAR_NO_APPLY=1` in every shell you work from. Do not unset it there, and do not weaken `tests/guard.ps1`.
-2. **No placebo.** A tweak ships only with evidence: Microsoft's documentation, or an effect seen in a test. What is rejected is written down with the reason.
+2. **No placebo.** A tweak ships only with evidence: Microsoft's documentation, an effect seen in a test, or acting directly on what it names (an app, a service, a switch of Windows). What is rejected is written down with the reason.
 3. **Honest risk.** What weakens security, or cannot be undone, is never in the Safe or Balanced levels. What weakens security is in no level at all. Both say so in plain words before they run.
 4. **Say what you tested and what you did not.** Never skip or loosen a check to make it pass.
 5. **Licences.** Copy code only from MIT projects, with attribution in [THIRD-PARTY.md](THIRD-PARTY.md). Facts, such as a registry path or a package name, can come from anywhere.
