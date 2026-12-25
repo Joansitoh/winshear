@@ -225,10 +225,11 @@ $work = {
             'bin' { Send @{ t = 'bin'; paths = $arg.paths; left = @(Send-WinshearToBin $arg.paths -Twin $arg.twins) } }
             'check' { $r = try { Test-WinshearVolume $arg } catch { "failed: $($_.Exception.Message)" }; Send @{ t = 'check'; letter = $arg; result = $r } }
             'apply' {
-                $w = $null
-                $r = @(Invoke-WinshearApply -Entries @($arg.ids | ForEach-Object { $global:byId[$_] }) -RestorePoint:$arg.point -WarningVariable w -WarningAction SilentlyContinue -OnProgress {
-                    param($n, $of, $e, $res) $global:queue.Enqueue([pscustomobject]@{ t = 'step'; verb = 'apply'; n = $n; of = $of; id = $e.id; res = $res }) })
-                Send @{ t = 'finished'; verb = 'apply'; results = $r; warnings = @($w | ForEach-Object { "$_" }) }
+                # From the stream, not with -WarningVariable: that one also keeps what the engine silenced
+                $all = @(Invoke-WinshearApply -Entries @($arg.ids | ForEach-Object { $global:byId[$_] }) -RestorePoint:$arg.point -OnProgress {
+                    param($n, $of, $e, $res) $global:queue.Enqueue([pscustomobject]@{ t = 'step'; verb = 'apply'; n = $n; of = $of; id = $e.id; res = $res }) } 3>&1)
+                $w, $r = $all.Where({ $_ -is [Management.Automation.WarningRecord] }, 'Split')
+                Send @{ t = 'finished'; verb = 'apply'; results = @($r); warnings = @($w | ForEach-Object { $_.Message }) }
             }
             'undo' {
                 $all = @(Invoke-WinshearUndo -Only $arg.only -Run $arg.run -Force:([bool]$arg.force) -OnProgress {
@@ -554,7 +555,8 @@ function Start-Run([string]$verb) {
     $script:running = $verb; $script:restart = 'none'; $script:force = @(); $script:forget = @()
     $script:results = New-Object 'Collections.ObjectModel.ObservableCollection[WinshearUi.Row]'; $ui.RunList.ItemsSource = $results
     $ui.HeadRun.Text = Get-Text "run.$verb"; $ui.RunText.Text = Get-Text 'run.prepare'; $ui.RunBar.Value = 0; $ui.RunBar.Visibility = 'Visible'
-    foreach ($b in 'Restart', 'Manual', 'Done', 'GoUndo', 'Force') { $ui[$b].Visibility = 'Collapsed' }; $ui.WaitText.Text = Get-Text $(if ($verb -eq 'undo') { 'wait.undo' } else { 'wait' }); $ui.WaitText.Visibility = 'Visible'
+    $ui.RunSum.ItemsSource = $null; [Windows.Automation.AutomationProperties]::SetHelpText($ui.HeadRun, '')
+    foreach ($b in 'Note', 'Restart', 'Manual', 'Done', 'GoUndo', 'Force') { $ui[$b].Visibility = 'Collapsed' }; $ui.WaitText.Text = Get-Text $(if ($verb -eq 'undo') { 'wait.undo' } else { 'wait' }); $ui.WaitText.Visibility = 'Visible'
     $ui.Nav.IsEnabled = $false; $ui.Language.IsEnabled = $false
     Show-Page 'Run' -Focus
 }
@@ -608,9 +610,13 @@ function Show-Finished($m) {
         $n[$r.Level]++
         if ($r.Level -ne $last) { $last = $r.Level; $r.Header = Get-Text $last; if ($last -in 'res.failed', 'res.manual', 'res.changed', 'res.dropped') { $r.HeaderNote = Get-Text "$last.note" } }
     }
+    # Tone: 'bad' sorts before 'warn'
+    $sum = @(foreach ($g in $order) { if ($n[$g]) { $worst = @($all | Where-Object { $_.Level -eq $g } | Sort-Object Tone)[0]; New-Row @{ Title = "$($n[$g])"; Desc = Get-Text $g.Replace('res.', 'sum.'); Icon = $worst.Icon; Tone = $worst.Tone } } })
+    $note = @($m.warnings | ForEach-Object { Get-Reason $_ }) -join "`n"
+    [Windows.Automation.AutomationProperties]::SetHelpText($ui.HeadRun, (@($sum | ForEach-Object { "$($_.Desc): $($_.Title)" }) + $note -join '. '))   # said with the title, which takes the focus
     Complete-Run $(if ($n['res.failed']) { 'end.bad' } elseif ($n['res.manual']) { 'end.manual' } elseif ($n['res.changed']) { 'end.left' } elseif ($n['res.done'] + $n['res.restored'] + $n['res.dropped']) { 'end.ok' } else { 'end.none' })
-    $sum = @(foreach ($g in $order) { if ($n[$g]) { Get-Text $g.Replace('res.', 'sum.') $n[$g] } }) -join '. '
-    $ui.RunText.Text = "$sum$(if ($sum) { '.' })$($m.warnings | ForEach-Object { " $(Get-Reason $_)" })"
+    $ui.RunText.Text = ''; $ui.RunSum.ItemsSource = [WinshearUi.Row[]]$sum
+    if ($note) { $ui.Note.Visibility = 'Visible'; $ui.NoteText.Text = $note }
     Set-Rows $ui.RunList $all
     $script:restart = Get-Restart $values
     if ($restart -ne 'none') { $ui.Restart.Visibility = 'Visible'; $ui.RestartText.Text = Get-Text "restart.$restart"; $ui.RestartNow.Content = Get-Text $(if ($restart -eq 'reboot') { 'restart.now' } else { 'signout.now' }) }
@@ -821,7 +827,7 @@ function Save-Tour([string]$tag) {
     Start-Run 'apply'
     for ($n = 1; $n -le 14; $n++) { Add-Step ([pscustomobject]@{ verb = 'apply'; n = $n; of = $t.Count; id = $fake[$n - 1].Id; res = $fake[$n - 1] }) }
     Save-Picture "$tag-7-applying"
-    Show-Finished ([pscustomobject]@{ verb = 'apply'; results = $fake; warnings = @('No restore point: off') }); Save-Picture "$tag-8-results"
+    Show-Finished ([pscustomobject]@{ verb = 'apply'; results = $fake; warnings = @('No restore point: ... SystemRestorePointCreationFrequency ...') }); Save-Picture "$tag-8-results"
 
     Show-History; $ui.UndoList.Items[0].Open = $true; Select-Menu 'undo'; Show-Selected; Save-Picture "$tag-9-undo"
     Save-Dialog "$tag-10-undo-confirm" (New-Dialog (Get-Text 'undo.ask') @(Get-UndoText $ui.UndoList.Items[2]) (Get-Text 'undo.yes') (Get-Text 'cancel'))

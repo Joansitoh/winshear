@@ -128,6 +128,11 @@ foreach ($m in @('Appx', 'Get-AppxPackage'), @('CimCmdlets', 'Get-CimInstance'),
 Remove-Item $mark -ErrorAction SilentlyContinue; & powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\repo\winshear.ps1 status -Only 'apps.calculator,shell.widgets' | Out-Null
 Check 'planted modules do not run' ($LASTEXITCODE -eq 0 -and -not (Test-Path $mark)) "$(Get-Content $mark -ErrorAction SilentlyContinue)"
 Remove-Item $mine -Recurse -Force
+# --- Windows makes one restore point a day and says so with a warning: said once, and without PowerShell's own words
+& (Get-Module winshear) { function script:Checkpoint-Computer { [CmdletBinding()] param($Description, $RestorePointType) Write-Warning 'one a day' } }
+$said = @(Invoke-WinshearApply -Entries $d -RestorePoint 3>&1 | Where-Object { $_ -is [Management.Automation.WarningRecord] } | ForEach-Object { $_.Message })
+Check 'no second restore point: one plain warning' ($said.Count -eq 1 -and $said[0] -eq 'No restore point: one a day')
+& (Get-Module winshear) { Remove-Item function:script:Checkpoint-Computer }; $null = Invoke-WinshearUndo
 $env:WINSHEAR_NO_APPLY = '1'; $refused = 0; try { Apply $d } catch { $refused++ }; try { Invoke-WinshearUndo } catch { $refused++ }
 Check 'WINSHEAR_NO_APPLY refuses apply and undo' ($refused -eq 2)
 "$($script:fail) failures"; exit $script:fail
