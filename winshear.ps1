@@ -32,6 +32,7 @@ param(
     [switch]$Yes, [switch]$Force, [switch]$Json, [switch]$NoRestorePoint,
     [ValidateSet('en', 'es')][string]$Lang
 )
+. ([scriptblock]::Create([IO.File]::ReadAllText("$PSScriptRoot\engine\env.ps1")))   # first of all: see that file
 $ErrorActionPreference = 'Stop'
 # "powershell -File" passes a,b as one text
 $Only = @($Only | ForEach-Object { "$_".Split(',') } | Where-Object { $_ }); $Skip = @($Skip | ForEach-Object { "$_".Split(',') } | Where-Object { $_ })

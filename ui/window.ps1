@@ -7,6 +7,7 @@ Everything that reads or changes Windows runs in one background runspace; it ans
 This file is ASCII on purpose: Windows PowerShell reads files without BOM as ANSI. Texts live in strings.json.
 #>
 param([ValidateSet('en', 'es')][string]$Lang = 'en', [string]$Selection, [string]$Capture, [switch]$ForDocs, [ValidateSet('all', 'es-light', 'es-dark', 'en-light', 'en-dark', 'rest', 'disk', 'scan', 'use')][string]$Part = 'all')
+. ([scriptblock]::Create([IO.File]::ReadAllText("$PSScriptRoot\..\engine\env.ps1")))   # first of all: see that file
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, System.Xaml
 

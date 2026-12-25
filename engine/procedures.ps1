@@ -201,8 +201,8 @@ function Invoke-AsUser([string]$code, [string]$sid) {
 $EmptyStart = ''
 $StartFile = 'AppData\Local\Packages\Microsoft.Windows.StartMenuExperienceHost_cw5n1h2txyewy\LocalState\start2.bin'
 $StoreFile = 'AppData\Local\Packages\Microsoft.WindowsStore_8wekyb3d8bbwe\LocalState\store.db'
-function Set-StartPins([string]$content, [string]$sid) {
-    Invoke-AsUser "`$f = Join-Path `$env:USERPROFILE '$StartFile'; [IO.File]::WriteAllBytes(`$f, [Convert]::FromBase64String('$content'))" $sid
+function Set-StartPins([string]$code, [string]$sid) {
+    Invoke-AsUser "`$f = Join-Path `$env:USERPROFILE '$StartFile'; `$keep = `$f + '.winshear'; $code" $sid
     Get-Process StartMenuExperienceHost -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue   # it comes back by itself and reads the file
 }
 
@@ -355,12 +355,16 @@ $script:Procedures = @{
         Undo = { param($x, $s) $p = @{ ([string]$x.name) = $s.core.value }; Set-MpPreference @p -ErrorAction Stop }
     }
 
-    'start-pins' = @{   # nothing pinned in Start; what was pinned is kept in the journal
+    'start-pins' = @{   # nothing pinned in Start. What was pinned stays next to the file, in the person's own folder; that copy is also the mark that it was done, because Start rewrites the file
         PerUser = $true
-        Read = { param($x, $sid) $f = "$(Get-UserProfile $sid)\$StartFile"; $b = if ([IO.File]::Exists($f) -and (New-Object IO.FileInfo $f).Length -lt 1MB) { [Convert]::ToBase64String([IO.File]::ReadAllBytes($f)) }; [pscustomobject]@{ core = [pscustomobject]@{ file = $b } } }
-        Test = { param($x, $s) if (-not $s.core.file) { 'absent' } elseif ($s.core.file -eq $EmptyStart) { 'on' } else { 'off' } }
-        Set  = { param($x, $s, $sid) Set-StartPins $EmptyStart $sid }
-        Undo = { param($x, $s, $sid) Set-StartPins $s.core.file $sid }
+        Read = { param($x, $sid) $f = "$(Get-UserProfile $sid)\$StartFile"; [pscustomobject]@{ core = [pscustomobject]@{ there = [IO.File]::Exists($f); emptied = [IO.File]::Exists("$f.winshear") } } }
+        Test = { param($x, $s) if (-not $s.core.there) { 'absent' } elseif ($s.core.emptied) { 'on' } else { 'off' } }
+        Set  = { param($x, $s, $sid) Set-StartPins "[IO.File]::Copy(`$f, `$keep, `$false); [IO.File]::WriteAllBytes(`$f, [Convert]::FromBase64String('$EmptyStart'))" $sid }
+        Undo = {
+            param($x, $s, $sid)
+            if (-not [IO.File]::Exists("$(Get-UserProfile $sid)\$StartFile.winshear")) { Stop-Manual 'The copy of what was pinned in Start is gone. Pin the apps again yourself.' }
+            Set-StartPins '[IO.File]::Copy($keep, $f, $true); [IO.File]::Delete($keep)' $sid
+        }
     }
 
     'store-search' = @{   # Windows Search reads the Store's list of apps from this file; without permission it suggests none
@@ -373,7 +377,8 @@ $script:Procedures = @{
         }
         Test = { param($x, $s) if (-not $s.core.there) { 'absent' } elseif ($s.core.closed) { 'on' } else { 'off' } }
         Set  = { param($x, $s, $sid) Invoke-AsUser "icacls.exe (Join-Path `$env:USERPROFILE '$StoreFile') /deny '*S-1-1-0:(RD,WD,AD)' | Out-Null; if (`$LASTEXITCODE) { exit 1 }" $sid }
-        Undo = { param($x, $s, $sid) Invoke-AsUser "icacls.exe (Join-Path `$env:USERPROFILE '$StoreFile') /remove:d '*S-1-1-0' | Out-Null; if (`$LASTEXITCODE) { exit 1 }" $sid }
+        Back = { param($x, $s, $now) -not $now.core.closed }
+        Undo = { param($x, $s, $sid) if (-not [IO.File]::Exists("$(Get-UserProfile $sid)\$StoreFile")) { return }; Invoke-AsUser "icacls.exe (Join-Path `$env:USERPROFILE '$StoreFile') /remove:d '*S-1-1-0' | Out-Null; if (`$LASTEXITCODE) { exit 1 }" $sid }
     }
 
     'edge-uninstall' = @{   # keeps the profile (bookmarks, passwords), Edge Update and WebView2
@@ -433,9 +438,9 @@ $script:Procedures = @{
             if ($s.core.scope -eq 'user' -and -not (Get-WinshearContext).SameUser) { throw 'OneDrive belongs to the signed-in user: run winshear from that account.' }
             if ($s.uninstall -notmatch '(?i)^"?([a-z]:\\[^"]+?\.exe)"?\s*(.*)$') { throw "OneDrive has an uninstaller of a kind not known here: $($s.uninstall)" }
             $exe = $Matches[1]; $arguments = $Matches[2]
-            Assert-MicrosoftSigned $exe   # its path comes from the user's part of the registry
             Get-Process OneDrive -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
-            [void](Invoke-Program $exe $arguments 300)
+            # The whole line of a personal install comes from the person's part of the registry, so it gets that person's rights and no more
+            if ($s.core.scope -eq 'user') { Invoke-AsSystem $exe $arguments $sid 300 } else { Assert-MicrosoftSigned $exe; [void](Invoke-Program $exe $arguments 300) }
             $end = [DateTime]::UtcNow.AddSeconds(60)
             while ((Get-OneDriveInstall $sid) -and [DateTime]::UtcNow -lt $end) { Start-Sleep 1 }
         }

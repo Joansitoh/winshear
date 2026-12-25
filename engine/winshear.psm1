@@ -3,6 +3,7 @@
 # Every change follows the same path (Invoke-Action): read the current state, write it to the journal, change, read again.
 # Undo works from the journal alone, so it does not need the catalogue that made the change.
 
+. ([scriptblock]::Create([IO.File]::ReadAllText("$PSScriptRoot\env.ps1")))   # first of all: see that file
 Set-StrictMode -Version 1
 $ErrorActionPreference = 'Stop'
 if ($PSVersionTable.PSEdition -eq 'Core') { throw 'Run this with Windows PowerShell 5.1 (powershell.exe), not PowerShell 7.' }
@@ -198,26 +199,61 @@ function Read-PolicyFile([string]$file) {
     }
 }
 
-function Set-LocalPolicy([string]$key, [string]$name, $value) {
-    # $value: a DWord, or null to take the setting out
-    $dir = Join-Path $env:SystemRoot 'System32\GroupPolicy'; $file = "$dir\Machine\Registry.pol"; $ini = "$dir\gpt.ini"; $u = [Text.Encoding]::Unicode
+function Get-PolicyEntry([string]$key, [string]$name) { @(Read-PolicyFile "$env:SystemRoot\System32\GroupPolicy\Machine\Registry.pol" | Where-Object { $_.key -eq $key -and $_.name -eq $name })[0] }
+function New-PolicyEntry([string]$key, [string]$name, [uint32]$value) {
+    $u = [Text.Encoding]::Unicode; $sep = $u.GetBytes(';')
+    , [byte[]]($u.GetBytes("[$key`0;$name`0;") + [BitConverter]::GetBytes([uint32]4) + $sep + [BitConverter]::GetBytes([uint32]4) + $sep + [BitConverter]::GetBytes($value) + $u.GetBytes(']'))
+}
+function Write-Whole([string]$file, [byte[]]$bytes) {
+    # the new file takes the place of the old one in one step: a power cut leaves one of the two, never half
+    $new = "$file.winshear"; [IO.File]::WriteAllBytes($new, $bytes)
+    if ([IO.File]::Exists($file)) { [IO.File]::Replace($new, $file, "$file.winshear-old"); [IO.File]::Delete("$file.winshear-old") } else { [IO.File]::Move($new, $file) }
+}
+function Set-PolicyFile([string]$key, [string]$name, $entry) {
+    # $entry: its bytes, or null to take the setting out. Everybody else's settings stay byte by byte.
+    # ponytail: no lock against gpedit saving in the same instant; EnterCriticalPolicySection if that ever happens to somebody
+    $dir = "$env:SystemRoot\System32\GroupPolicy"; $file = "$dir\Machine\Registry.pol"; $ini = "$dir\gpt.ini"
     $keep = @(Read-PolicyFile $file | Where-Object { $_.key -ne $key -or $_.name -ne $name })
     $m = New-Object IO.MemoryStream; $w = New-Object IO.BinaryWriter $m
-    $w.Write([uint32]0x67655250); $w.Write([uint32]1); foreach ($x in $keep) { $w.Write([byte[]]$x.bytes) }
-    if ($null -ne $value) {
-        $w.Write($u.GetBytes("[$key`0;$name`0;")); $w.Write([uint32]4); $w.Write($u.GetBytes(';')); $w.Write([uint32]4); $w.Write($u.GetBytes(';')); $w.Write([uint32]$value); $w.Write($u.GetBytes(']'))
-    }
-    $w.Flush(); [void][IO.Directory]::CreateDirectory("$dir\Machine")
-    # Windows reads the file again only when the version of the machine half (the low 16 bits) changes
-    $text = if ([IO.File]::Exists($ini)) { [IO.File]::ReadAllText($ini) } else { "[General]`r`n" }
+    $w.Write([uint32]0x67655250); $w.Write([uint32]1); foreach ($x in $keep) { $w.Write([byte[]]$x.bytes) }; if ($null -ne $entry) { $w.Write([byte[]]$entry) }; $w.Flush()
+    [void][IO.Directory]::CreateDirectory("$dir\Machine")
+    # Windows reads the file again only when the version of the machine half (the low 16 bits) changes; 0 would mean "nothing here"
+    $ansi = [Text.Encoding]::Default; $text = if ([IO.File]::Exists($ini)) { [IO.File]::ReadAllText($ini, $ansi) } else { "[General]`r`n" }
     $v = if ($text -match '(?im)^\s*Version\s*=\s*(\d+)') { [uint32]$Matches[1] } else { [uint32]0 }
-    $v = ($v -band 0xFFFF0000L) -bor ((($v -band 0xFFFF) + 1) -band 0xFFFF)
+    $low = (($v -band 0xFFFF) + 1) -band 0xFFFF; if (-not $low) { $low = 1 }; $v = ($v -band 0xFFFF0000L) -bor $low
     $text = if ($text -match '(?im)^\s*Version\s*=') { $text -replace '(?im)^\s*Version\s*=\s*\d+', "Version=$v" } else { $text.TrimEnd() + "`r`nVersion=$v`r`n" }
     $ext = '[{35378EAC-683F-11D2-A89A-00C04FBBCFA2}{D02B1F72-3407-48AE-BA88-E8213C6761F1}]'   # "this policy has registry settings"
     if ($text -notmatch '(?im)^\s*gPCMachineExtensionNames\s*=') { $text = $text.TrimEnd() + "`r`ngPCMachineExtensionNames=$ext`r`n" }
     elseif ($text -notlike "*{35378EAC-683F-11D2-A89A-00C04FBBCFA2}*") { $text = $text -replace '(?im)^(\s*gPCMachineExtensionNames\s*=)', "`$1$ext" }
-    [IO.File]::WriteAllBytes($file, $m.ToArray()); [IO.File]::WriteAllText($ini, $text, [Text.Encoding]::ASCII)
-    [void](Invoke-Program "$env:SystemRoot\System32\gpupdate.exe" '/target:computer', '/wait:90' 120)
+    Write-Whole $file $m.ToArray(); Write-Whole $ini $ansi.GetBytes($text)
+}
+function Update-Policy { [void](Invoke-Program "$env:SystemRoot\System32\gpupdate.exe" '/target:computer', '/wait:90' 120) }
+
+# What each setting held in the file before we touched it: StateDir\policy.json. Undo changes the file only for what is noted here.
+function Read-PolicyNotes { $f = Join-Path (Get-WinshearContext).StateDir 'policy.json'; if ([IO.File]::Exists($f)) { [IO.File]::ReadAllText($f) | ConvertFrom-Json | ForEach-Object { $_ } } }
+function Write-PolicyNotes($notes) { Write-Whole (Join-Path (Initialize-StateDir) 'policy.json') ([Text.Encoding]::UTF8.GetBytes((ConvertTo-Json @($notes) -Compress))) }
+
+function Set-LocalPolicy([string]$key, [string]$name, [uint32]$value) {
+    $old = Get-PolicyEntry $key $name; $notes = @(Read-PolicyNotes)
+    if (-not @($notes | Where-Object { $_.key -eq $key -and $_.name -eq $name }).Count) { Write-PolicyNotes @($notes + [pscustomobject]@{ key = $key; name = $name; old = $(if ($old) { [Convert]::ToBase64String($old.bytes) }) }) }
+    try {
+        Set-PolicyFile $key $name (New-PolicyEntry $key $name $value); Update-Policy; $end = [DateTime]::UtcNow.AddSeconds(15)
+        while ($true) {
+            $k = [Microsoft.Win32.Registry]::LocalMachine.OpenSubKey($key); $now = if ($k) { $k.GetValue($name); $k.Close() }
+            if ($null -ne $now -and [BitConverter]::ToUInt32([BitConverter]::GetBytes([int]$now), 0) -eq $value) { return }
+            if ([DateTime]::UtcNow -gt $end) { throw 'It took too long' }; Start-Sleep 1
+        }
+    } catch {
+        # or it would arrive by itself later, with nobody knowing
+        $why = $_.Exception.Message
+        Set-PolicyFile $key $name $(if ($old) { $old.bytes }); Write-PolicyNotes $notes
+        throw "Windows did not take the policy, so the policy file was left as it was ($why)."
+    }
+}
+function Undo-LocalPolicy([string]$key, [string]$name) {
+    $notes = @(Read-PolicyNotes); $mine = @($notes | Where-Object { $_.key -eq $key -and $_.name -eq $name })[0]; if (-not $mine) { return }
+    Set-PolicyFile $key $name $(if ($mine.old) { [Convert]::FromBase64String($mine.old) }); Update-Policy
+    Write-PolicyNotes @($notes | Where-Object { $_.key -ne $key -or $_.name -ne $name })
 }
 
 function Test-PolicyPath($a) { $a.path -like 'HKLM\SOFTWARE\Policies\*' }
@@ -253,6 +289,12 @@ $RegistryType = @{
         param($a, $s, $sid)
         $r = Resolve-RegPath $a.path $sid
         if ($a.op -eq 'deleteKey') { $r.Hive.DeleteSubKeyTree($r.Sub, $false); return }
+        if (Test-PolicyPath $a) {
+            # What the policy file says wins sooner or later, so another value there has to change there
+            $there = try { Get-PolicyEntry $r.Sub $a.name } catch { $null }
+            if ($there -and ($a.op -or $a.kind -ne 'DWord')) { throw 'It is set in the local policy editor (gpedit). Change it there.' }
+            if ($there -and [Convert]::ToBase64String($there.bytes) -ne [Convert]::ToBase64String((New-PolicyEntry $r.Sub $a.name $a.value))) { Set-LocalPolicy $r.Sub $a.name $a.value; return }
+        }
         $k = Open-RegKey $r $true
         try {
             if ($a.op -eq 'delete') { $k.DeleteValue($a.name, $false) }
@@ -271,10 +313,7 @@ $RegistryType = @{
             try { Write-RegTree $k $s.core.tree } finally { $k.Close() }
             return
         }
-        if ((Test-PolicyPath $a) -and @(Read-PolicyFile "$env:SystemRoot\System32\GroupPolicy\Machine\Registry.pol" | Where-Object { $_.key -eq $r.Sub -and $_.name -eq $a.name }).Count) {
-            # it lives in the policy file: changed only in the registry, Windows would put it back
-            Set-LocalPolicy $r.Sub $a.name $(if ($s.core.present) { $s.core.value })
-        }
+        if (Test-PolicyPath $a) { Undo-LocalPolicy $r.Sub $a.name }   # only if it went through the policy file
         if ($s.core.present) {
             if (Test-SameState $s (& $RegistryType.Read $a $sid)) { return }
             $k = Open-RegKey $r $true
@@ -463,7 +502,7 @@ function Get-AppxCache {
 
 function Get-Winget {
     # From the protected install folder, not through PATH: that alias lives where the user's own programs can write.
-    $p = @(Get-AppxPackage Microsoft.DesktopAppInstaller | Where-Object { $_.InstallLocation } | ForEach-Object { Join-Path $_.InstallLocation 'winget.exe' } | Where-Object { Test-Path -LiteralPath $_ })
+    $p = @(Get-AppxPackage Microsoft.DesktopAppInstaller | Where-Object { $_.PackageFamilyName -eq 'Microsoft.DesktopAppInstaller_8wekyb3d8bbwe' -and $_.InstallLocation -like "$env:ProgramFiles\WindowsApps\*" } | ForEach-Object { Join-Path $_.InstallLocation 'winget.exe' } | Where-Object { Test-Path -LiteralPath $_ })
     if ($p) { $p[0] }
 }
 
@@ -474,8 +513,9 @@ function Install-StoreApp([string]$winget, [string]$id) {
     # The winget a new Windows brings expects a certificate the Store no longer uses (0x8A15005E). Its own setting for that, only while this lasts;
     # the connection is still checked by Windows and the packages by their signature.
     if ($LASTEXITCODE -eq -1978335138) {
-        & $winget settings --enable BypassCertificatePinningForMicrosoftStore | Out-Null
-        try { & $winget $a | Out-Null; $code = $LASTEXITCODE } finally { & $winget settings --disable BypassCertificatePinningForMicrosoftStore | Out-Null }
+        $was = (& $winget settings export | Out-String) -match '"BypassCertificatePinningForMicrosoftStore"\s*:\s*true'
+        if (-not $was) { & $winget settings --enable BypassCertificatePinningForMicrosoftStore | Out-Null; Add-Note "While it installed, winget's extra check of the Store certificate was off" }
+        try { & $winget $a | Out-Null; $code = $LASTEXITCODE } finally { if (-not $was) { & $winget settings --disable BypassCertificatePinningForMicrosoftStore | Out-Null } }
         return $code
     }
     $LASTEXITCODE

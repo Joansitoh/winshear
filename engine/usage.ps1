@@ -14,7 +14,7 @@ function Get-FileTitle([string]$path, [string]$else) {
 function Get-CommandFile([string]$command) {
     # the program inside a command line: "C:\a b\c.exe" /x  or  C:\a b\c.exe /x
     $c = [Environment]::ExpandEnvironmentVariables($command)
-    if ($c -match '^\s*"([^"]+)"' -or $c -match '(?i)^\s*(.+?\.exe)(\s|$)') { $Matches[1] }
+    if ($c -match '^\s*"([^"]+)"' -or $c -match '(?i)^\s*(.+?\.(?:exe|bat|cmd|com|vbs|js))(\s|$)') { $Matches[1] }
 }
 
 function Test-WindowsFile([string]$path, [string]$name) {
@@ -31,8 +31,10 @@ function Get-StartupItem {
     foreach ($r in @($lm, '', "$cv\Run", 'Run'), @($lm, '', 'Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Run', 'Run32'), @($us, "$sid\", "$sid\$cv\Run", 'Run')) {
         $k = $r[0].OpenSubKey($r[2]); if (-not $k) { continue }
         foreach ($n in $k.GetValueNames()) {
-            $file = Get-CommandFile ([string]$k.GetValue($n)); if (-not $file) { continue }
-            [pscustomobject]@{ Name = Get-FileTitle $file $n; Id = $n; On = [bool](& $on $r[0] $r[1] $r[3] $n); Windows = [bool](Test-WindowsFile $file $n) }
+            $file = Get-CommandFile ([string]$k.GetValue($n))
+            # what runs somebody's script is not "part of Windows", and its own name says nothing
+            if ($file -and [IO.Path]::GetFileName($file) -match '^(powershell|pwsh|cmd|wscript|cscript|mshta|rundll32|regsvr32|conhost)\.exe$') { $file = '' }
+            [pscustomobject]@{ Name = Get-FileTitle $file $n; Id = $n; On = [bool](& $on $r[0] $r[1] $r[3] $n); Windows = [bool]($file -and (Test-WindowsFile $file $n)) }
         }
         $k.Close()
     }
