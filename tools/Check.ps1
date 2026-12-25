@@ -53,6 +53,10 @@ $checks = [ordered]@{
         if ($LASTEXITCODE -notin 0, 1) { 'git could not look'; return 1 }
         $hits; $hits.Count
     }
+    'documents are for anyone, not notes about one PC' = {
+        $hits = @(git grep -nIiE --untracked "\bthe owner|\bthis host\b|\bthe host\b|\bon this PC\b|this session|orchestrator or|notes/" -- '*.md'); if ($LASTEXITCODE -notin 0, 1) { 'git could not look'; return 1 }
+        $hits; $hits.Count
+    }
 }
 $clock = [Diagnostics.Stopwatch]::StartNew()
 $jobs = foreach ($n in $checks.Keys) { [pscustomobject]@{ Name = $n; Job = Start-ThreadJob -ThrottleLimit 8 -ArgumentList $root, ([string]$checks[$n]) { param($r, $code) $ErrorActionPreference = 'Continue'; Set-Location $r; & ([scriptblock]::Create($code)) } } }

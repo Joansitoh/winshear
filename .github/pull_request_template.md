@@ -8,4 +8,4 @@
 - [ ] The tests that [CONTRIBUTING.md](../CONTRIBUTING.md) asks for what I changed
 - [ ] No names, e-mails or paths of anybody's PC
 
-**Written by an AI?** Which one:
+**Written with AI?**
