@@ -124,7 +124,7 @@ $null = Invoke-WinshearUndo
 # --- a module planted by a program of the person must not run in here
 $mine = "$([Environment]::GetFolderPath('MyDocuments'))\WindowsPowerShell\Modules"; $mark = 'C:\out\planted.txt'
 foreach ($m in @('Appx', 'Get-AppxPackage'), @('CimCmdlets', 'Get-CimInstance'), @('Microsoft.PowerShell.Management', 'Get-ItemProperty')) { New-Item -ItemType Directory -Force "$mine\$($m[0])" | Out-Null; "function $($m[1]) { Set-Content '$mark' '$($m[0])' }`nExport-ModuleMember -Function *" | Set-Content "$mine\$($m[0])\$($m[0]).psm1" }
-Remove-Item $mark -ErrorAction SilentlyContinue; & powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\repo\winshear.ps1 status -Only apps.calculator, shell.widgets | Out-Null
+Remove-Item $mark -ErrorAction SilentlyContinue; & powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\repo\winshear.ps1 status -Only 'apps.calculator,shell.widgets' | Out-Null
 Check 'planted modules do not run' ($LASTEXITCODE -eq 0 -and -not (Test-Path $mark)) "$(Get-Content $mark -ErrorAction SilentlyContinue)"
 Remove-Item $mine -Recurse -Force
 $env:WINSHEAR_NO_APPLY = '1'; $refused = 0; try { Apply $d } catch { $refused++ }; try { Invoke-WinshearUndo } catch { $refused++ }

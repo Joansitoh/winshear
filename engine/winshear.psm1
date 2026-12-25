@@ -206,16 +206,18 @@ function New-PolicyEntry([string]$key, [string]$name, [uint32]$value) {
 }
 function Write-Whole([string]$file, [byte[]]$bytes) {
     # the new file takes the place of the old one in one step: a power cut leaves one of the two, never half
-    $new = "$file.winshear"; [IO.File]::WriteAllBytes($new, $bytes)
-    if ([IO.File]::Exists($file)) { [IO.File]::Replace($new, $file, "$file.winshear-old"); [IO.File]::Delete("$file.winshear-old") } else { [IO.File]::Move($new, $file) }
+    $new = "$file.$([guid]::NewGuid().ToString('N'))"; [IO.File]::WriteAllBytes($new, $bytes)
+    if ([IO.File]::Exists($file)) { [IO.File]::Replace($new, $file, "$new.old"); [IO.File]::Delete("$new.old") } else { [IO.File]::Move($new, $file) }
 }
 function Set-PolicyFile([string]$key, [string]$name, $entry) {
     # $entry: its bytes, or null to take the setting out. Everybody else's settings stay byte by byte.
     # ponytail: no lock against gpedit saving in the same instant; EnterCriticalPolicySection if that ever happens to somebody
     $dir = "$env:SystemRoot\System32\GroupPolicy"; $file = "$dir\Machine\Registry.pol"; $ini = "$dir\gpt.ini"
-    $keep = @(Read-PolicyFile $file | Where-Object { $_.key -ne $key -or $_.name -ne $name })
+    $put = $null -ne $entry
+    $parts = @(foreach ($x in Read-PolicyFile $file) { if ($x.key -ne $key -or $x.name -ne $name) { $x } elseif ($put) { [pscustomobject]@{ bytes = $entry }; $put = $false } })   # in its place
+    if ($put) { $parts += [pscustomobject]@{ bytes = $entry } }
     $m = New-Object IO.MemoryStream; $w = New-Object IO.BinaryWriter $m
-    $w.Write([uint32]0x67655250); $w.Write([uint32]1); foreach ($x in $keep) { $w.Write([byte[]]$x.bytes) }; if ($null -ne $entry) { $w.Write([byte[]]$entry) }; $w.Flush()
+    $w.Write([uint32]0x67655250); $w.Write([uint32]1); foreach ($x in $parts) { $w.Write([byte[]]$x.bytes) }; $w.Flush()
     [void][IO.Directory]::CreateDirectory("$dir\Machine")
     # Windows reads the file again only when the version of the machine half (the low 16 bits) changes; 0 would mean "nothing here"
     $ansi = [Text.Encoding]::Default; $text = if ([IO.File]::Exists($ini)) { [IO.File]::ReadAllText($ini, $ansi) } else { "[General]`r`n" }
