@@ -141,17 +141,21 @@ Open PowerShell or Terminal and paste this:
 irm https://raw.githubusercontent.com/Joansitoh/winshear/main/get.ps1 | iex
 ```
 
-It downloads the latest version, checks it, puts it in `C:\Program Files\winshear` and opens the window. Windows asks for administrator permission.
+It downloads the latest version, checks it, installs it in `C:\Program Files\winshear` and opens the window. Windows asks for administrator permission.
+From then on it is an app like any other: search for **winshear** in Start.
 Then pick a level, go through the list and press **Review changes**. Nothing changes until you confirm.
 
-Paste it again to update. To remove winshear, undo what you want back and delete that folder. [`get.ps1`](get.ps1) is short: read it first if you like.
+**Updates**: when it opens, it asks GitHub whether there is a newer version and, if so, shows an **Update** button. It never updates by itself, and sends nothing about you or your PC.
+To stop it from asking, set the environment variable `WINSHEAR_NO_UPDATE_CHECK` to `1`.
+
+**Uninstall**: in *Settings > Apps*, like the rest. Undo first what you want back. [`get.ps1`](get.ps1) is short: read it before pasting the line if you like.
 
 <details>
 <summary>Without the command: download the zip</summary>
 
 1. Download `winshear.zip` from [Releases](https://github.com/Joansitoh/winshear/releases). Before extracting it: right-click > Properties > **Unblock**. Extract it somewhere only you can write to.
    It is not digitally signed yet, so Windows may warn. To know the download is complete, compare `Get-FileHash winshear.zip` with the `.sha256` next to it.
-2. Double-click **`winshear.cmd`** and accept the administrator prompt.
+2. Double-click **`winshear.cmd`** and accept the administrator prompt. This way nothing is installed: it does not appear in Start, and to remove it you delete the folder.
 
 </details>
 

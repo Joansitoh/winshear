@@ -1,11 +1,14 @@
-# The one-line install (get.ps1), against a web server of our own: without administrator, with a bad download, and updating. Full test machine only.
+# The one-line install (get.ps1), against a web server of our own: without administrator, with a bad download, updating, its place in Start and in Settings, the Update button and uninstalling. Full test machine only.
 . "$PSScriptRoot\..\guard.ps1"
 $fail = 0; function Check($what, [bool]$ok, $more) { if (-not $ok) { $script:fail++ }; "$(if ($ok) { 'ok   ' } else { 'FAIL ' }) $what  $more" }
 $web = 'C:\web'; $dir = "$env:ProgramFiles\winshear"; $at = 'http://localhost:8765'; Remove-Item $web, $dir -Recurse -Force -ErrorAction SilentlyContinue
-New-Item -ItemType Directory "$web\in\winshear" -Force | Out-Null; foreach ($x in 'winshear.cmd', 'winshear.ps1', 'engine', 'catalog', 'ui', 'VERSION') { Copy-Item "C:\repo\$x" "$web\in\winshear" -Recurse }
+New-Item -ItemType Directory "$web\in\winshear" -Force | Out-Null; foreach ($x in 'winshear.cmd', 'winshear.ps1', 'uninstall.ps1', 'engine', 'catalog', 'ui', 'VERSION') { Copy-Item "C:\repo\$x" "$web\in\winshear" -Recurse }
+# the window asks and updates from the same place
+$w = [IO.File]::ReadAllText("$web\in\winshear\ui\window.ps1"); $w2 = $w.Replace('https://api.github.com/repos/Joansitoh/winshear/releases/latest', "$at/latest").Replace('https://raw.githubusercontent.com/Joansitoh/winshear/main', $at)
+[IO.File]::WriteAllText("$web\in\winshear\ui\window.ps1", $w2); '{"tag_name":"v0.0.1"}' | Set-Content "$web\latest"
 function Publish { Remove-Item "$web\winshear.zip" -ErrorAction SilentlyContinue; Compress-Archive "$web\in\winshear" "$web\winshear.zip"; "$((Get-FileHash "$web\winshear.zip").Hash.ToLower())  winshear.zip" | Set-Content "$web\winshear.zip.sha256" -Encoding ascii }
 $code = [IO.File]::ReadAllText('C:\repo\get.ps1'); $mine = $code.Replace('https://raw.githubusercontent.com/Joansitoh/winshear/main', $at).Replace('https://github.com/Joansitoh/winshear/releases/latest/download', $at)
-Check 'plain ASCII, no address but ours' ($code -notmatch '[^\x00-\x7F]' -and $mine -notmatch 'https://') ''
+Check 'plain ASCII, no address but ours' ($code -notmatch '[^\x00-\x7F]' -and $mine -notmatch "https://(?!github\.com/Joansitoh/winshear')" -and ([regex]::Matches($w2, "$at/")).Count -eq 2) ''
 [IO.File]::WriteAllText("$web\get.ps1", $mine); Publish
 $server = Start-Job { $l = New-Object Net.HttpListener; $l.Prefixes.Add('http://localhost:8765/'); $l.Start(); while ($true) { $c = $l.GetContext(); if ($c.Request.Url.LocalPath -eq '/stop') { $c.Response.Close(); $l.Stop(); break }; $f = "C:\web$($c.Request.Url.LocalPath.Replace('/', '\'))"
     if (Test-Path $f) { $b = [IO.File]::ReadAllBytes($f); $c.Response.ContentType = if ($f -like '*.ps1') { 'text/plain; charset=utf-8' } else { 'application/octet-stream' }; $c.Response.OutputStream.Write($b, 0, $b.Length) } else { $c.Response.StatusCode = 404 }; $c.Response.Close() } }
@@ -35,8 +38,30 @@ try {
     'old' | Set-Content "$dir\old.txt"; '9.9.9' | Set-Content "$web\in\winshear\VERSION"; Publish; Invoke-RestMethod "$at/get.ps1" | Invoke-Expression
     Check 'again: updates' ((Get-Content "$dir\VERSION") -eq '9.9.9' -and -not (Test-Path "$dir\old.txt")) ''
     Start-Sleep 5; Get-Window | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }
+    # an app like any other
+    $n = 0; while (-not ($app = Get-StartApps | Where-Object Name -eq winshear) -and $n -lt 20) { Start-Sleep 1; $n++ }; Check 'it is in Start, where search looks' ([bool]$app) "$n s  $($app.AppID)"
+    $key = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\winshear'; $lnk = "$env:ProgramData\Microsoft\Windows\Start Menu\Programs\winshear.lnk"
+    $k = Get-ItemProperty $key -ErrorAction SilentlyContinue; Check 'and in Settings > Apps, with the new version' ($k.DisplayVersion -eq '9.9.9' -and (Test-Path $k.DisplayIcon) -and $k.EstimatedSize -gt 500) "$($k.DisplayVersion), $($k.EstimatedSize) KB"
+    # opened from Start, with a newer one published: a button, and nothing by itself
+    Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes; $A = [Windows.Automation.AutomationElement]
+    function Find-Button { $w = $A::RootElement.FindFirst('Children', (New-Object Windows.Automation.PropertyCondition $A::NameProperty, 'winshear')); if ($w) { $w.FindFirst('Descendants', (New-Object Windows.Automation.PropertyCondition $A::AutomationIdProperty, 'UpdateGo')) | Where-Object { -not $_.Current.IsOffscreen } } }
+    Start-Process $lnk -WorkingDirectory $dir; $n = 0; do { Start-Sleep 1; $n++; $w = Get-Window | ForEach-Object { Get-Process -Id $_.ProcessId -ErrorAction SilentlyContinue } | Where-Object MainWindowTitle -eq 'winshear' } until ($w -or $n -ge 40)
+    Start-Sleep 5; Check 'opened from Start; with an older one published it says nothing' ($w -and -not (Find-Button)) "$n s"
+    Get-Window | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }
+    '9.9.10' | Set-Content "$web\in\winshear\VERSION"; Publish; '{"tag_name":"v9.9.10"}' | Set-Content "$web\latest"
+    Start-Process $lnk -WorkingDirectory $dir; $n = 0; do { Start-Sleep 1; $n++; $b = Find-Button } until ($b -or $n -ge 40); Start-Sleep 3
+    Check 'with a newer one there is a button, and nothing changes by itself' ($b -and (Get-Content "$dir\VERSION") -eq '9.9.9') "$n s  $($b.Current.Name)"
+    $m = New-Object Drawing.Bitmap $s.Width, $s.Height; [Drawing.Graphics]::FromImage($m).CopyFromScreen(0, 0, 0, 0, $m.Size); $m.Save('C:\out\update.png')
+    $was = @(Get-Window | ForEach-Object ProcessId); if ($b) { $b.GetCurrentPattern([Windows.Automation.InvokePattern]::Pattern).Invoke() }
+    $n = 0; do { Start-Sleep 1; $n++; $now = @(Get-Window | Where-Object ProcessId -notin $was) } until ($now -or $n -ge 60)
+    Check 'the button updates and opens the new one' ($now -and (Get-Content "$dir\VERSION") -eq '9.9.10' -and (Get-ItemProperty $key).DisplayVersion -eq '9.9.10') "$n s"
+    Start-Sleep 5; Get-Window | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }
+    # uninstalling, with the command that Settings uses
+    $keep = "$env:ProgramData\winshear\test.txt"; [void](New-Item -ItemType Directory -Force (Split-Path $keep)); 'x' | Set-Content $keep
+    [void](Invoke-CimMethod Win32_Process Create -Arguments @{ CommandLine = (Get-ItemProperty $key).QuietUninstallString; CurrentDirectory = $dir }); $n = 0; while ((Test-Path $key) -and $n -lt 20) { Start-Sleep 1; $n++ }
+    Check 'uninstalled: folder, Start and Settings; the journal stays' (-not (Test-Path $dir) -and -not (Test-Path $lnk) -and -not (Test-Path $key) -and (Test-Path $keep)) "$n s"; Remove-Item $keep
     # a folder of somebody else with that name
-    Remove-Item $dir -Recurse -Force; New-Item -ItemType Directory $dir | Out-Null; 'x' | Set-Content "$dir\theirs.txt"; $e = ''; try { Invoke-RestMethod "$at/get.ps1" | Invoke-Expression } catch { $e = "$_" }
+    Remove-Item $dir -Recurse -Force -ErrorAction SilentlyContinue; New-Item -ItemType Directory $dir | Out-Null; 'x' | Set-Content "$dir\theirs.txt"; $e = ''; try { Invoke-RestMethod "$at/get.ps1" | Invoke-Expression } catch { $e = "$_" }
     Check 'a folder that is not ours is not touched' ($e -like '*is not winshear*' -and (Test-Path "$dir\theirs.txt")) $e
     $env:WINSHEAR_NO_APPLY = '1'; $e = ''; try { Invoke-RestMethod "$at/get.ps1" | Invoke-Expression } catch { $e = "$_" }; $env:WINSHEAR_NO_APPLY = $null; Check 'WINSHEAR_NO_APPLY stops it' ($e -like '*WINSHEAR_NO_APPLY*') $e
 } finally { try { [void](Invoke-WebRequest "$at/stop" -UseBasicParsing) } catch { }; [void](Wait-Job $server -Timeout 5); Remove-Job $server -Force; Remove-Item $web, $dir -Recurse -Force -ErrorAction SilentlyContinue }

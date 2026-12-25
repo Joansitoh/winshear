@@ -380,11 +380,18 @@
   </DockPanel>
 
   <Grid Grid.Column="1"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+    <StackPanel>
+    <Border x:Name="Update" Style="{StaticResource CardBox}" Margin="28,16,28,0" Padding="14,7,7,7" MinHeight="48" Visibility="Collapsed"><DockPanel>
+      <TextBlock Style="{StaticResource Icon}" Text="&#xE896;" Margin="0,0,12,0"/>
+      <Button x:Name="UpdateGo" DockPanel.Dock="Right" Style="{StaticResource Btn}" Margin="12,0,0,0" VerticalAlignment="Center"/>
+      <TextBlock x:Name="UpdateText" FontSize="13" LineHeight="18" TextWrapping="Wrap" VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite"/>
+    </DockPanel></Border>
     <Border x:Name="Notice" Style="{StaticResource CardBox}" Margin="28,16,28,0" Padding="14,7,7,7" MinHeight="48"><DockPanel>
       <TextBlock Style="{StaticResource Icon}" Text="&#xE946;" Margin="0,0,12,0"/>
       <Button x:Name="Elevate" DockPanel.Dock="Right" Style="{StaticResource Btn}" Content="{DynamicResource s.elevate}" Margin="12,0,0,0" VerticalAlignment="Center"/>
       <TextBlock x:Name="NoticeText" Style="{StaticResource SecText}" FontSize="13" LineHeight="18" VerticalAlignment="Center"/>
     </DockPanel></Border>
+    </StackPanel>
 
     <!-- start -->
     <ScrollViewer x:Name="PageStart" Grid.Row="1" VerticalScrollBarVisibility="Visible" Focusable="False"><StackPanel Margin="28,20,14,20">

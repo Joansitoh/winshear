@@ -1,5 +1,5 @@
 # Downloads the latest winshear, checks it and opens it:   irm https://raw.githubusercontent.com/Joansitoh/winshear/main/get.ps1 | iex
-# It goes to Program Files, where only an administrator can write, because the tool runs as administrator. Run it again to update. To remove it, delete that folder.
+# It goes to Program Files, where only an administrator can write, because the tool runs as administrator. It gets its place in Start and in Settings > Apps, where it is uninstalled. Run it again to update.
 # Plain ASCII, and inside a function called at the end: half a download does nothing.
 function Get-Winshear {
     $ErrorActionPreference = 'Stop'; $ProgressPreference = 'SilentlyContinue'
@@ -23,8 +23,20 @@ function Get-Winshear {
         if ((Get-FileHash "$new\winshear.zip" -Algorithm SHA256).Hash -ne ([IO.File]::ReadAllText("$new\winshear.zip.sha256") -split '\s')[0]) { throw 'The download does not match its SHA-256: nothing was changed.' }
         Expand-Archive "$new\winshear.zip" $new
         if (-not (Test-Path "$new\winshear\winshear.ps1")) { throw 'The download is not what was expected: nothing was changed.' }
-        if (Test-Path $dir) { Remove-Item $dir -Recurse -Force }
+        # The old one is put aside in one go: if something has it open, it stays whole. A console that is inside that folder counts, this one too
+        Set-Location $env:SystemRoot; [Environment]::CurrentDirectory = $env:SystemRoot
+        if (Test-Path $dir) { Move-Item $dir "$new\old" }
         Move-Item "$new\winshear" $dir
+        if (Test-Path "$dir\uninstall.ps1") {   # 0.9.0 does not have it
+            $link = (New-Object -ComObject WScript.Shell).CreateShortcut("$([Environment]::GetFolderPath('CommonPrograms'))\winshear.lnk")
+            $link.TargetPath = "$dir\winshear.cmd"; $link.IconLocation = "$dir\ui\winshear.ico"; $link.WindowStyle = 7; $link.Save()
+            $key = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\winshear'; [void](New-Item $key -Force)
+            $remove = "`"$ps`" -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$dir\uninstall.ps1`""
+            $about = @{ DisplayName = 'winshear'; DisplayVersion = [IO.File]::ReadAllText("$dir\VERSION").Trim(); Publisher = 'Joansitoh'; DisplayIcon = "$dir\ui\winshear.ico"; InstallLocation = $dir
+                URLInfoAbout = 'https://github.com/Joansitoh/winshear'; UninstallString = $remove; QuietUninstallString = "$remove -Quiet"; NoModify = 1; NoRepair = 1
+                EstimatedSize = [int]((Get-ChildItem $dir -Recurse -File | Measure-Object Length -Sum).Sum / 1KB) }
+            foreach ($k in $about.Keys) { Set-ItemProperty $key $k $about[$k] }
+        }
     } finally { Remove-Item $new -Recurse -Force -ErrorAction SilentlyContinue }
     Write-Host $(if ($es) { "Listo: $dir. Abriendo..." } else { "Ready: $dir. Opening..." })
     Start-Process "$dir\winshear.cmd" -WindowStyle Hidden
