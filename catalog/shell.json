@@ -1515,7 +1515,7 @@
       ],
       "evidence": {
         "kind": "observed",
-        "note": "Start reads its pins from start2.bin; an empty one is put in its place. Seen on 26300: nothing pinned, also after a restart.",
+        "note": "Start reads its pins from start2.bin; an empty one, written by Windows itself, is put in its place. Seen on 26100 and 26300: nothing pinned, also after a restart.",
         "refs": [
           "https://lazyadmin.nl/win-11/customize-windows-11-start-menu-layout/"
         ]

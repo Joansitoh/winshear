@@ -230,4 +230,4 @@ Para ayudar: [CONTRIBUTING.md](CONTRIBUTING.md) (en inglés). Un problema de seg
 
 ## Licencia
 
-[MIT](LICENSE). Lo que viene de otros está en [THIRD-PARTY.md](THIRD-PARTY.md). Se ofrece sin ninguna garantía: haz una copia de seguridad.
+[MIT](LICENSE). Se ofrece sin ninguna garantía: haz una copia de seguridad.

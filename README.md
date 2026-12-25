@@ -230,4 +230,4 @@ To help: [CONTRIBUTING.md](CONTRIBUTING.md). A security problem: [SECURITY.md](S
 
 ## Licence
 
-[MIT](LICENSE). What comes from others is in [THIRD-PARTY.md](THIRD-PARTY.md). It comes without any warranty: make a backup.
+[MIT](LICENSE). It comes without any warranty: make a backup.

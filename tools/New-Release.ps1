@@ -9,7 +9,7 @@ $ErrorActionPreference = 'Stop'; $root = (Resolve-Path "$PSScriptRoot\..").Path;
 if (git status --porcelain) { throw 'Commit first: the zip is made from the last commit.' }
 & pwsh -NoProfile -File tools/Check.ps1; if ($LASTEXITCODE) { throw 'tools/Check.ps1 found problems.' }
 $name = "winshear-$((Get-Content VERSION -Raw).Trim())"; $dir = (New-Item -ItemType Directory -Force out\release).FullName; $zip = "$dir\$name.zip"
-git archive --format=zip --prefix="$name/" -o $zip HEAD winshear.cmd winshear.ps1 engine catalog ui README.md README.es.md docs LICENSE THIRD-PARTY.md SECURITY.md CHANGELOG.md VERSION
+git archive --format=zip --prefix="$name/" -o $zip HEAD winshear.cmd winshear.ps1 engine catalog ui README.md README.es.md docs LICENSE SECURITY.md CHANGELOG.md VERSION
 if ($LASTEXITCODE) { throw 'git archive failed' }
 # unpack it and see that it starts from there, reading only
 $try = "$dir\try"; if (Test-Path $try) { Remove-Item $try -Recurse -Force }; Expand-Archive $zip $try; $env:WINSHEAR_NO_APPLY = '1'
