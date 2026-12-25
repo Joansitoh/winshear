@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.10.1
+
+- **Clearer results**: after applying or undoing, the totals are cards with an icon, a colour and a number, and notices have a card of their own.
+- **One restore point a day**: when Windows does not make another one, it is said once and in plain words, in the window and on the command line. Before, Windows' own text came out twice.
+
 ## 0.10.0
 
 - **An app like any other**: the one-line start puts winshear in Start, where search finds it, and in Settings > Apps, where it is uninstalled. The zip still installs nothing.

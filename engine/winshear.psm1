@@ -912,7 +912,8 @@ function Invoke-Action($entry, $a, $run) {
 
 function New-RestorePoint([string]$name) {
     # A second safety net besides our own undo. Off on many PCs, and Windows allows one a day.
-    try { Checkpoint-Computer -Description $name -RestorePointType MODIFY_SETTINGS -WarningAction Stop; $null } catch { $_.Exception.Message }
+    # That there is one already comes as a warning, not an error. Returns why there is no new one, or nothing.
+    try { Checkpoint-Computer -Description $name -RestorePointType MODIFY_SETTINGS -WarningAction SilentlyContinue -WarningVariable said; "$said" } catch { $_.Exception.Message }
 }
 
 function Invoke-WinshearApply {

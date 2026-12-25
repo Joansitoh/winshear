@@ -459,6 +459,14 @@
         <TextBlock x:Name="HeadRun" Style="{StaticResource H1}" Focusable="True"/>
         <TextBlock x:Name="RunText" Style="{StaticResource SecText}" Margin="0,4,0,0" AutomationProperties.LiveSetting="Polite"/>
         <ProgressBar x:Name="RunBar" Margin="0,14,0,8" AutomationProperties.Name="{DynamicResource s.progress}"/>
+        <ItemsControl x:Name="RunSum" Focusable="False" Margin="0,12,-8,-8">
+          <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate><DataTemplate><Border Style="{StaticResource CardBox}" Margin="0,0,8,8" Padding="14,7,18,8"><StackPanel Orientation="Horizontal">
+            <TextBlock Style="{StaticResource StateIcon}" Margin="0,1,12,0"/><TextBlock Text="{Binding Title}" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center"/><TextBlock Text="{Binding Desc}" Style="{StaticResource SecText}" Margin="8,2,0,0" VerticalAlignment="Center"/>
+          </StackPanel></Border></DataTemplate></ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <Border x:Name="Note" Style="{StaticResource CardBox}" Margin="0,14,0,0" Padding="16,12" Visibility="Collapsed"><DockPanel>
+          <TextBlock Style="{StaticResource Icon}" Text="&#xE946;" Margin="0,0,14,0"/><TextBlock x:Name="NoteText" TextWrapping="Wrap" VerticalAlignment="Center"/></DockPanel></Border>
         <Border x:Name="Restart" Style="{StaticResource CardBox}" Margin="0,14,0,0" Padding="16,9,9,9" Visibility="Collapsed"><DockPanel>
           <TextBlock Style="{StaticResource Icon}" Text="&#xE777;" Margin="0,0,14,0"/><Button x:Name="RestartNow" DockPanel.Dock="Right" Style="{StaticResource Btn}" Margin="12,0,0,0" VerticalAlignment="Center"/>
           <TextBlock x:Name="RestartText" TextWrapping="Wrap" VerticalAlignment="Center"/></DockPanel></Border>
