@@ -1,0 +1,11 @@
+# Changelog
+
+## 0.9.0 (not released yet)
+
+First version. 467 entries in four levels, a window in English and Spanish, a command line, and undo.
+
+- **Levels**: Safe, Balanced, Strong and Extreme, and single choices apart. What lowers security is never in a level.
+- **Undo** puts back the value that was there, from its own journal.
+- **Disk**: health, what takes up space, cleaning and optimizing.
+- **What uses resources**: memory and processor by program, and what starts with Windows.
+- Tried on Windows 11 24H2 and 26H2, Enterprise edition. Not yet on Windows 10, Home, Pro or ARM: see [docs/TESTING.md](docs/TESTING.md).

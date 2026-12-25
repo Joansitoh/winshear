@@ -1,0 +1,24 @@
+name: Something went wrong
+description: An entry failed, broke something, or did not come back
+body:
+  - type: markdown
+    attributes: { value: "Before posting, take out names, e-mails, folder names and serial numbers. Security problems go in private: see SECURITY.md." }
+  - type: input
+    id: windows
+    attributes: { label: Windows, description: "Edition and build, for example: Windows 11 Pro 26200.7171 (Settings > System > About)" }
+    validations: { required: true }
+  - type: input
+    id: version
+    attributes: { label: winshear version, description: The file VERSION }
+    validations: { required: true }
+  - type: input
+    id: entry
+    attributes: { label: Entry or level, description: "For example: Balanced, or shell.widgets" }
+  - type: textarea
+    id: what
+    attributes: { label: What happened, description: "What you did, what you expected, and the message it showed" }
+    validations: { required: true }
+  - type: dropdown
+    id: undo
+    attributes: { label: Did undo put it back?, options: [ "Yes", "No", "Only partly", "I did not try" ] }
+    validations: { required: true }

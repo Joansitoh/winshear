@@ -1,0 +1,19 @@
+<#
+.SYNOPSIS
+Makes the zip people download, and its SHA-256, in out\release. Publishes nothing.
+.DESCRIPTION
+Only what is needed to run the tool goes in, taken from the last commit. The version is the file VERSION.
+#>
+#Requires -Version 7
+$ErrorActionPreference = 'Stop'; $root = (Resolve-Path "$PSScriptRoot\..").Path; Set-Location $root
+if (git status --porcelain) { throw 'Commit first: the zip is made from the last commit.' }
+& pwsh -NoProfile -File tools/Check.ps1; if ($LASTEXITCODE) { throw 'tools/Check.ps1 found problems.' }
+$name = "winshear-$((Get-Content VERSION -Raw).Trim())"; $dir = (New-Item -ItemType Directory -Force out\release).FullName; $zip = "$dir\$name.zip"
+git archive --format=zip --prefix="$name/" -o $zip HEAD winshear.cmd winshear.ps1 engine catalog ui README.md README.es.md docs LICENSE THIRD-PARTY.md SECURITY.md CHANGELOG.md VERSION
+if ($LASTEXITCODE) { throw 'git archive failed' }
+# unpack it and see that it starts from there, reading only
+$try = "$dir\try"; if (Test-Path $try) { Remove-Item $try -Recurse -Force }; Expand-Archive $zip $try; $env:WINSHEAR_NO_APPLY = '1'
+$n = & powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$try\$name\winshear.ps1" list -Lang en | Measure-Object | ForEach-Object Count; if ($LASTEXITCODE -or $n -lt 400) { throw "The unpacked tool does not list its entries ($n lines)" }
+Remove-Item $try -Recurse -Force
+$hash = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower(); "$hash  $name.zip" | Set-Content "$zip.sha256" -Encoding ascii
+"{0}  {1:n1} MB`n{2}" -f $zip, ((Get-Item $zip).Length / 1MB), $hash

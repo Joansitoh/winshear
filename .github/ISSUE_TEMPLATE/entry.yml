@@ -1,0 +1,14 @@
+name: Propose a tweak, or question one
+description: Something to add, or an entry that does not do what it says
+body:
+  - type: input
+    id: target
+    attributes: { label: What it touches, description: "Registry path and value, service, task or app" }
+    validations: { required: true }
+  - type: textarea
+    id: proof
+    attributes: { label: Proof, description: "Microsoft's page, or a measurement: who, on what, how. Without proof it can only go to the list of rejected ones, which is useful too." }
+    validations: { required: true }
+  - type: textarea
+    id: loses
+    attributes: { label: What is lost, description: What stops working for whoever applies it }
