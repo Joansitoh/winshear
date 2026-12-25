@@ -13,7 +13,7 @@ $script:Root = Split-Path $PSScriptRoot
 $script:Cache = @{}
 if ($env:WINSHEAR_NO_APPLY) { $env:WINSHEAR_NO_APPLY = '1' }   # its old name: sessions opened before the rename still carry it
 $script:Notes = $null      # warnings of the action being processed
-$script:Ctx = $null
+$script:Ctx = $null; $script:Said = ""
 
 # ---------- context ----------
 
@@ -508,19 +508,24 @@ function Get-Winget {
     if ($p) { $p[0] }
 }
 
-function Install-StoreApp([string]$winget, [string]$id) {
-    # returns winget's code
+function Invoke-Winget([string[]]$arguments) {
+    # -> its code. On a new PC App Installer updates itself while this works, and the program moves: it is looked for every time
+    for ($i = 0; ; $i++) {
+        try { $script:Said = & (Get-Winget) $arguments | Out-String; return $LASTEXITCODE } catch { if ($i -ge 5) { throw }; Start-Sleep 5; Clear-AppxCache }
+    }
+}
+function Install-StoreApp([string]$id) {
     $a = 'install', '--id', $id, '--source', 'msstore', '--accept-package-agreements', '--accept-source-agreements', '--silent', '--disable-interactivity'
-    & $winget $a | Out-Null
+    $code = Invoke-Winget $a
     # The winget a new Windows brings expects a certificate the Store no longer uses (0x8A15005E). Its own setting for that, only while this lasts;
     # the connection is still checked by Windows and the packages by their signature.
-    if ($LASTEXITCODE -eq -1978335138) {
-        $was = (& $winget settings export | Out-String) -match '"BypassCertificatePinningForMicrosoftStore"\s*:\s*true'
-        if (-not $was) { & $winget settings --enable BypassCertificatePinningForMicrosoftStore | Out-Null; Add-Note "While it installed, winget's extra check of the Store certificate was off" }
-        try { & $winget $a | Out-Null; $code = $LASTEXITCODE } finally { if (-not $was) { & $winget settings --disable BypassCertificatePinningForMicrosoftStore | Out-Null } }
-        return $code
+    if ($code -eq -1978335138) {
+        [void](Invoke-Winget 'settings', 'export'); $was = $script:Said -match '"BypassCertificatePinningForMicrosoftStore"\s*:\s*true'
+        if (-not $was) { [void](Invoke-Winget 'settings', '--enable', 'BypassCertificatePinningForMicrosoftStore'); Add-Note "While it installed, winget's extra check of the Store certificate was off" }
+        try { $code = Invoke-Winget $a } finally { if (-not $was) { [void](Invoke-Winget 'settings', '--disable', 'BypassCertificatePinningForMicrosoftStore') } }
     }
-    $LASTEXITCODE
+    if ($code -eq -1978335212) { Start-Sleep 10; $code = Invoke-Winget $a }   # "not found": also what it says while its list is being renewed
+    $code
 }
 
 function Clear-AppxCache { $script:Cache.Remove('Appx'); $script:Cache.Remove('Prov') }
@@ -567,10 +572,10 @@ $AppxType = @{
                 $manifest = if ($p.Location) { Join-Path $p.Location 'AppxManifest.xml' }
                 if ($manifest -and (Test-Path -LiteralPath $manifest)) { Add-AppxPackage -Register $manifest -DisableDevelopmentMode; continue }
                 if (-not $a.storeId) { $left += "$($p.Name): its files are gone and it is not in the Store. It comes back with a Windows repair install."; continue }
-                $w = Get-Winget
-                if (-not $w) { $left += "$($p.Name): install it by hand from $link"; continue }
-                $code = Install-StoreApp $w $a.storeId
+                if (-not (Get-Winget)) { $left += "$($p.Name): install it by hand from $link"; continue }
+                $code = Install-StoreApp $a.storeId
                 if ($code) { $left += "$($p.Name): the Store could not install it (code $code). Link: $link" }
+                else { $end = [DateTime]::UtcNow.AddSeconds(90); while (-not @(Get-AppxPackage $p.Name).Count -and [DateTime]::UtcNow -lt $end) { Start-Sleep 3 } }   # some, like Teams, arrive a little after their installer ends
             }
             if (@($s.prov).Count) { Add-Note 'Installed again for this user only; new users will not get it' }
             $me = (Get-WinshearContext).UserSid
