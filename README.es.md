@@ -218,7 +218,7 @@ Lo que no vuelve del todo:
 
 Cada ajuste lo avisa antes de aplicarse.
 
-## Qué la hace diferente
+## Qué lo hace diferente
 
 - **Se comprueba solo.** Tras cada cambio vuelve a leer Windows. Si no ha funcionado, dice que ha fallado.
 - **Cada ajuste enseña sus pruebas**, y los trucos famosos que hemos dejado fuera están escritos con el motivo.
