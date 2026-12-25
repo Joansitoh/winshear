@@ -1,5 +1,5 @@
 ﻿# The clean-ups the sandbox cannot do: Windows' own cleaner, old drivers, Windows files compressed, old update files. Test machine only.
-param([string[]]$Only = @('disk-cleanup', 'old-drivers', 'compact-os', 'component-cleanup', 'component-cleanup-deep'))
+param([string[]]$Only = @('disk-cleanup', 'old-drivers', 'compact-os', 'component-cleanup'))
 . "$PSScriptRoot\..\guard.ps1"
 Import-Module C:\repo\engine\winshear.psm1
 $fail = 0; $clock = [Diagnostics.Stopwatch]::StartNew(); $cat = @(Get-WinshearCatalog)

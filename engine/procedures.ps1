@@ -408,16 +408,16 @@ $script:Procedures = @{
         Back = { param($x, $s, $now) [bool]$now.core.scope }
     }
 
-    'component-cleanup' = @{   # args: { resetBase: true|false }
+    'component-cleanup' = @{
         OneWay = $true
-        Read = { param($x) [pscustomobject]@{ core = [pscustomobject]@{ done = [bool]$script:Ran["cleanup$([bool]$x.resetBase)"] } } }
+        Read = { param($x) [pscustomobject]@{ core = [pscustomobject]@{ done = [bool]$script:Ran['components'] } } }
         Test = { param($x, $s) if ($s.core.done) { 'on' } else { 'off' } }
         Set  = {
             param($x)
             Assert-NoPendingUpdate
-            $a = '/Online', '/English', '/Cleanup-Image', '/StartComponentCleanup'; if ($x.resetBase) { $a += '/ResetBase' }
+            $a = '/Online', '/English', '/Cleanup-Image', '/StartComponentCleanup'
             [void](Invoke-Program "$env:SystemRoot\System32\Dism.exe" $a 5400 0, 3010)
-            $script:Ran["cleanup$([bool]$x.resetBase)"] = $true
+            $script:Ran['components'] = $true
         }
     }
 

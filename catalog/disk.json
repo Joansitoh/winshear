@@ -238,62 +238,20 @@
         "es": "Las copias antiguas se pierden para siempre, pero Windows no las necesita."
       },
       "breaks": {
-        "en": "You can no longer uninstall the updates it has cleaned up.",
-        "es": "Ya no podrás desinstalar las actualizaciones que haya limpiado."
+        "en": "You can no longer uninstall the updates it has cleaned up. On Windows 11 26H2, a full check (DISM) then reports a few old icon files as damaged; it is a flaw of Microsoft's own command and nothing uses them.",
+        "es": "Ya no podrás desinstalar las actualizaciones que haya limpiado. En Windows 11 26H2, una revisión a fondo (DISM) marca después unos iconos antiguos como dañados; es un fallo del propio comando de Microsoft y nada los usa."
       },
       "restart": "none",
       "actions": [
         {
           "type": "procedure",
           "name": "component-cleanup",
-          "args": {
-            "resetBase": false
-          }
+          "args": {}
         }
       ],
       "evidence": {
         "kind": "docs",
-        "note": "DISM /StartComponentCleanup, the documented way. It can take many minutes.",
-        "refs": [
-          "https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/clean-up-the-winsxs-folder?view=windows-11"
-        ]
-      }
-    },
-    {
-      "id": "disk.component-cleanup-deep",
-      "title": {
-        "en": "Clean up update files completely",
-        "es": "Limpiar a fondo los archivos de actualizaciones"
-      },
-      "desc": {
-        "en": "Like the normal clean-up, and also drops what is needed to uninstall the updates you already have.",
-        "es": "Como la limpieza normal, pero además elimina lo necesario para desinstalar las actualizaciones que ya tienes."
-      },
-      "level": "optional",
-      "risk": "medium",
-      "security": false,
-      "undo": "none",
-      "undoNote": {
-        "en": "Installed updates become permanent.",
-        "es": "Las actualizaciones instaladas pasan a ser permanentes."
-      },
-      "breaks": {
-        "en": "If an update gives you trouble, you cannot uninstall it any more.",
-        "es": "Si una actualización te da problemas, ya no podrás desinstalarla."
-      },
-      "restart": "none",
-      "actions": [
-        {
-          "type": "procedure",
-          "name": "component-cleanup",
-          "args": {
-            "resetBase": true
-          }
-        }
-      ],
-      "evidence": {
-        "kind": "docs",
-        "note": "DISM /StartComponentCleanup /ResetBase. Microsoft: existing updates cannot be uninstalled afterwards.",
+        "note": "DISM /StartComponentCleanup, the documented way. It can take many minutes. On 26300.10251 it freed 3.3 GB after a monthly update (docs/TESTING.md).",
         "refs": [
           "https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/clean-up-the-winsxs-folder?view=windows-11"
         ]
@@ -429,6 +387,16 @@
       "why": "placebo",
       "reason": "A few orphan keys take no noticeable space or time, and deleting a wrong one breaks programs. We found no measurement of any gain.",
       "refs": []
+    },
+    {
+      "targets": [
+        "other|dism /StartComponentCleanup /ResetBase"
+      ],
+      "why": "harmful",
+      "reason": "Installed updates can never be uninstalled again, and the normal clean-up already frees most of the space.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/clean-up-the-winsxs-folder?view=windows-11"
+      ]
     }
   ]
 }

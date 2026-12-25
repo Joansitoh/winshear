@@ -467,6 +467,20 @@ function Get-Winget {
     if ($p) { $p[0] }
 }
 
+function Install-StoreApp([string]$winget, [string]$id) {
+    # returns winget's code
+    $a = 'install', '--id', $id, '--source', 'msstore', '--accept-package-agreements', '--accept-source-agreements', '--silent', '--disable-interactivity'
+    & $winget $a | Out-Null
+    # The winget a new Windows brings expects a certificate the Store no longer uses (0x8A15005E). Its own setting for that, only while this lasts;
+    # the connection is still checked by Windows and the packages by their signature.
+    if ($LASTEXITCODE -eq -1978335138) {
+        & $winget settings --enable BypassCertificatePinningForMicrosoftStore | Out-Null
+        try { & $winget $a | Out-Null; $code = $LASTEXITCODE } finally { & $winget settings --disable BypassCertificatePinningForMicrosoftStore | Out-Null }
+        return $code
+    }
+    $LASTEXITCODE
+}
+
 function Clear-AppxCache { $script:Cache.Remove('Appx'); $script:Cache.Remove('Prov') }
 
 function Remove-SystemApp($p) {
@@ -513,8 +527,8 @@ $AppxType = @{
                 if (-not $a.storeId) { $left += "$($p.Name): its files are gone and it is not in the Store. It comes back with a Windows repair install."; continue }
                 $w = Get-Winget
                 if (-not $w) { $left += "$($p.Name): install it by hand from $link"; continue }
-                & $w install --id $a.storeId --source msstore --accept-package-agreements --accept-source-agreements --silent | Out-Null
-                if ($LASTEXITCODE) { $left += "$($p.Name): the Store could not install it (code $LASTEXITCODE). Link: $link" }
+                $code = Install-StoreApp $w $a.storeId
+                if ($code) { $left += "$($p.Name): the Store could not install it (code $code). Link: $link" }
             }
             if (@($s.prov).Count) { Add-Note 'Installed again for this user only; new users will not get it' }
             $me = (Get-WinshearContext).UserSid
@@ -530,10 +544,10 @@ $AppxType = @{
 function Add-Capability([string[]]$names) {
     # In one request: Windows plans, downloads and patches per request, and that is what takes minutes
     $a = @('/Online', '/English', '/NoRestart', '/Quiet', '/Add-Capability') + @($names | ForEach-Object { "/CapabilityName:$_" }); $dism = "$env:SystemRoot\System32\Dism.exe"
-    $code = Invoke-Program $dism $a 10800 0, 3010, 0x80240438, 0x8024500C, 0x8024002E
-    if ($code -notin 0, 3010) {
-        # Windows Update keeps believing it is blocked for a while after the policy is gone: starting it again is enough
-        Restart-Service wuauserv -Force; Start-Sleep 5; $code = Invoke-Program $dism $a 10800 0, 3010
+    try { $code = Invoke-Program $dism $a 10800 0, 3010 } catch {
+        # Windows Update keeps believing it is blocked for a while after the policy is gone: starting it again can be enough
+        Restart-Service wuauserv -Force -ErrorAction SilentlyContinue; Start-Sleep 5
+        try { $code = Invoke-Program $dism $a 10800 0, 3010 } catch { throw "Windows Update did not give it back. Restart the PC and undo again: it stays in the list. $($_.Exception.Message)" }
     }
     if ($code -eq 3010) { foreach ($n in $names) { Add-Note "$n`: finishes after a restart" } }
 }

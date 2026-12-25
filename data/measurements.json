@@ -314,40 +314,28 @@
   {
    "set": "balanced",
    "before": {
-    "uptime": 76,
-    "processes": 82,
-    "servicesRunning": 83,
-    "servicesAuto": 59,
-    "servicesDisabled": 29,
-    "tasksEnabled": 195,
-    "ramUsedMB": 1835,
-    "committedMB": 1613,
-    "diskUsedMB": 5067,
-    "storeApps": 40
+    "uptime": 93,
+    "processes": 135,
+    "servicesRunning": 92,
+    "servicesAuto": 65,
+    "servicesDisabled": 10,
+    "tasksEnabled": 216,
+    "ramUsedMB": 2279,
+    "committedMB": 2014,
+    "diskUsedMB": 29531,
+    "storeApps": 88
    },
    "after": {
-    "uptime": 75,
-    "processes": 79,
-    "servicesRunning": 77,
-    "servicesAuto": 58,
-    "servicesDisabled": 31,
-    "tasksEnabled": 184,
-    "ramUsedMB": 1697,
-    "committedMB": 1467,
-    "diskUsedMB": 5069,
-    "storeApps": 40
-   },
-   "restored": {
-    "uptime": 76,
-    "processes": 78,
-    "servicesRunning": 79,
-    "servicesAuto": 59,
-    "servicesDisabled": 29,
-    "tasksEnabled": 195,
-    "ramUsedMB": 1735,
-    "committedMB": 1513,
-    "diskUsedMB": 5081,
-    "storeApps": 40
+    "uptime": 89,
+    "processes": 129,
+    "servicesRunning": 90,
+    "servicesAuto": 63,
+    "servicesDisabled": 13,
+    "tasksEnabled": 201,
+    "ramUsedMB": 2133,
+    "committedMB": 1911,
+    "diskUsedMB": 26426,
+    "storeApps": 85
    },
    "health": {
     "explorer": true,
@@ -358,45 +346,72 @@
     "printing": true,
     "firewall": true,
     "updates": true
-   }
+   },
+   "applied": 116
   },
   {
    "set": "strong",
    "before": {
-    "uptime": 75,
-    "processes": 81,
-    "servicesRunning": 82,
+    "uptime": 77,
+    "processes": 136,
+    "servicesRunning": 92,
+    "servicesAuto": 65,
+    "servicesDisabled": 10,
+    "tasksEnabled": 216,
+    "ramUsedMB": 2267,
+    "committedMB": 2014,
+    "diskUsedMB": 29526,
+    "storeApps": 88
+   },
+   "after": {
+    "uptime": 126,
+    "processes": 129,
+    "servicesRunning": 94,
     "servicesAuto": 59,
-    "servicesDisabled": 29,
-    "tasksEnabled": 195,
-    "ramUsedMB": 1846,
-    "committedMB": 1604,
-    "diskUsedMB": 5053,
-    "storeApps": 40
+    "servicesDisabled": 23,
+    "tasksEnabled": 196,
+    "ramUsedMB": 2344,
+    "committedMB": 1986,
+    "diskUsedMB": 25234,
+    "storeApps": 64
+   },
+   "health": {
+    "explorer": true,
+    "startMenu": true,
+    "dns": true,
+    "https": true,
+    "audio": true,
+    "printing": true,
+    "firewall": true,
+    "updates": true
+   },
+   "applied": 176
+  },
+  {
+   "set": "extreme",
+   "before": {
+    "uptime": 106,
+    "processes": 132,
+    "servicesRunning": 92,
+    "servicesAuto": 65,
+    "servicesDisabled": 10,
+    "tasksEnabled": 216,
+    "ramUsedMB": 2282,
+    "committedMB": 1989,
+    "diskUsedMB": 29529,
+    "storeApps": 88
    },
    "after": {
     "uptime": 76,
-    "processes": 77,
-    "servicesRunning": 74,
+    "processes": 117,
+    "servicesRunning": 82,
     "servicesAuto": 55,
-    "servicesDisabled": 42,
-    "tasksEnabled": 183,
-    "ramUsedMB": 1657,
-    "committedMB": 1446,
-    "diskUsedMB": 5065,
-    "storeApps": 40
-   },
-   "restored": {
-    "uptime": 76,
-    "processes": 78,
-    "servicesRunning": 79,
-    "servicesAuto": 59,
-    "servicesDisabled": 29,
+    "servicesDisabled": 38,
     "tasksEnabled": 195,
-    "ramUsedMB": 1729,
-    "committedMB": 1500,
-    "diskUsedMB": 5080,
-    "storeApps": 40
+    "ramUsedMB": 2086,
+    "committedMB": 1833,
+    "diskUsedMB": 17985,
+    "storeApps": 38
    },
    "health": {
     "explorer": true,
@@ -407,105 +422,8 @@
     "printing": true,
     "firewall": true,
     "updates": true
-   }
-  },
-  {
-   "set": "extreme",
-   "before": {
-    "uptime": 76,
-    "processes": 81,
-    "servicesRunning": 82,
-    "servicesAuto": 59,
-    "servicesDisabled": 29,
-    "tasksEnabled": 195,
-    "ramUsedMB": 1835,
-    "committedMB": 1593,
-    "diskUsedMB": 5053,
-    "storeApps": 40
    },
-   "after": {
-    "uptime": 77,
-    "processes": 76,
-    "servicesRunning": 70,
-    "servicesAuto": 51,
-    "servicesDisabled": 55,
-    "tasksEnabled": 184,
-    "ramUsedMB": 1664,
-    "committedMB": 1437,
-    "diskUsedMB": 5088,
-    "storeApps": 31
-   },
-   "restored": {
-    "uptime": 76,
-    "processes": 78,
-    "servicesRunning": 79,
-    "servicesAuto": 58,
-    "servicesDisabled": 29,
-    "tasksEnabled": 197,
-    "ramUsedMB": 1738,
-    "committedMB": 1505,
-    "diskUsedMB": 5097,
-    "storeApps": 40
-   },
-   "health": {
-    "explorer": true,
-    "startMenu": true,
-    "dns": true,
-    "https": true,
-    "audio": true,
-    "printing": true,
-    "firewall": true,
-    "updates": true
-   }
-  },
-  {
-   "set": "extreme",
-   "before": {
-    "uptime": 77,
-    "processes": 81,
-    "servicesRunning": 83,
-    "servicesAuto": 59,
-    "servicesDisabled": 29,
-    "tasksEnabled": 195,
-    "ramUsedMB": 1844,
-    "committedMB": 1617,
-    "diskUsedMB": 5055,
-    "storeApps": 40
-   },
-   "after": {
-    "uptime": 75,
-    "processes": 76,
-    "servicesRunning": 70,
-    "servicesAuto": 51,
-    "servicesDisabled": 55,
-    "tasksEnabled": 184,
-    "ramUsedMB": 1649,
-    "committedMB": 1439,
-    "diskUsedMB": 5088,
-    "storeApps": 31
-   },
-   "restored": {
-    "uptime": 75,
-    "processes": 78,
-    "servicesRunning": 79,
-    "servicesAuto": 58,
-    "servicesDisabled": 29,
-    "tasksEnabled": 197,
-    "ramUsedMB": 1720,
-    "committedMB": 1512,
-    "diskUsedMB": 5095,
-    "storeApps": 40
-   },
-   "health": {
-    "explorer": true,
-    "startMenu": true,
-    "dns": true,
-    "https": true,
-    "audio": true,
-    "printing": true,
-    "firewall": true,
-    "updates": true
-   }
+   "applied": 212
   }
  ]
 }
