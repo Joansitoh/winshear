@@ -192,6 +192,20 @@ function Remove-UserFiles([string[]]$patterns, [int]$days, [string]$sid) {
     Invoke-AsSystem "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe" "-NoProfile -NonInteractive -WindowStyle Hidden -EncodedCommand $code" $sid 900
 }
 
+function Invoke-AsUser([string]$code, [string]$sid) {
+    # In a person's own folders we work with that person's rights: a folder swapped for a link gains nobody anything
+    $code = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes("`$ErrorActionPreference = 'Stop'; try { $code } catch { exit 1 }"))
+    Invoke-AsSystem "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe" "-NoProfile -NonInteractive -WindowStyle Hidden -EncodedCommand $code" $sid 60
+}
+
+$EmptyStart = ''
+$StartFile = 'AppData\Local\Packages\Microsoft.Windows.StartMenuExperienceHost_cw5n1h2txyewy\LocalState\start2.bin'
+$StoreFile = 'AppData\Local\Packages\Microsoft.WindowsStore_8wekyb3d8bbwe\LocalState\store.db'
+function Set-StartPins([string]$content, [string]$sid) {
+    Invoke-AsUser "`$f = Join-Path `$env:USERPROFILE '$StartFile'; [IO.File]::WriteAllBytes(`$f, [Convert]::FromBase64String('$content'))" $sid
+    Get-Process StartMenuExperienceHost -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue   # it comes back by itself and reads the file
+}
+
 function Get-UserFilesSpace([string[]]$patterns, [int]$days, [string]$sid) {
     $home1 = Get-UserProfile $sid; $n = [long]0
     foreach ($p in $patterns) {
@@ -332,6 +346,34 @@ $script:Procedures = @{
             if ($now.live -ne $x.want) { & $RegistryType.Undo $a $s $sid; throw 'Defender ignored the change, so it was put back.' }
         }
         Undo = { param($x, $s, $sid) & $RegistryType.Undo (New-RegAction $x.path $x.name 'DWord' $x.value) $s $sid; Add-Note 'If you turned off Tamper Protection for this, turn it on again in Windows Security.' }
+    }
+
+    'defender-preference' = @{   # args: { name, value }: only the harmless ones listed here, that have no policy
+        Read = { param($x) $m = try { Get-MpPreference -ErrorAction Stop } catch { $null }; $v = if ($m -and $m.PSObject.Properties[[string]$x.name]) { $m.($x.name) }; [pscustomobject]@{ core = [pscustomobject]@{ value = $v } } }
+        Test = { param($x, $s) if ($null -eq $s.core.value) { 'absent' } elseif ($s.core.value -eq $x.value) { 'on' } else { 'off' } }
+        Set  = { param($x) if ($x.name -notin 'DisableCpuThrottleOnIdleScans') { throw "Unknown procedure '$($x.name)'" }; $p = @{ ([string]$x.name) = $x.value }; Set-MpPreference @p -ErrorAction Stop }
+        Undo = { param($x, $s) $p = @{ ([string]$x.name) = $s.core.value }; Set-MpPreference @p -ErrorAction Stop }
+    }
+
+    'start-pins' = @{   # nothing pinned in Start; what was pinned is kept in the journal
+        PerUser = $true
+        Read = { param($x, $sid) $f = "$(Get-UserProfile $sid)\$StartFile"; $b = if ([IO.File]::Exists($f) -and (New-Object IO.FileInfo $f).Length -lt 1MB) { [Convert]::ToBase64String([IO.File]::ReadAllBytes($f)) }; [pscustomobject]@{ core = [pscustomobject]@{ file = $b } } }
+        Test = { param($x, $s) if (-not $s.core.file) { 'absent' } elseif ($s.core.file -eq $EmptyStart) { 'on' } else { 'off' } }
+        Set  = { param($x, $s, $sid) Set-StartPins $EmptyStart $sid }
+        Undo = { param($x, $s, $sid) Set-StartPins $s.core.file $sid }
+    }
+
+    'store-search' = @{   # Windows Search reads the Store's list of apps from this file; without permission it suggests none
+        PerUser = $true
+        Read = {
+            param($x, $sid)
+            $f = "$(Get-UserProfile $sid)\$StoreFile"; $closed = $false
+            if ([IO.File]::Exists($f)) { $closed = try { [bool]@((New-Object IO.FileInfo $f).GetAccessControl('Access').GetAccessRules($true, $false, [Security.Principal.SecurityIdentifier]) | Where-Object { $_.IdentityReference.Value -eq 'S-1-1-0' -and [string]$_.AccessControlType -eq 'Deny' }).Count } catch { $true } }
+            [pscustomobject]@{ core = [pscustomobject]@{ there = [IO.File]::Exists($f); closed = $closed } }
+        }
+        Test = { param($x, $s) if (-not $s.core.there) { 'absent' } elseif ($s.core.closed) { 'on' } else { 'off' } }
+        Set  = { param($x, $s, $sid) Invoke-AsUser "icacls.exe (Join-Path `$env:USERPROFILE '$StoreFile') /deny '*S-1-1-0:(RD,WD,AD)' | Out-Null; if (`$LASTEXITCODE) { exit 1 }" $sid }
+        Undo = { param($x, $s, $sid) Invoke-AsUser "icacls.exe (Join-Path `$env:USERPROFILE '$StoreFile') /remove:d '*S-1-1-0' | Out-Null; if (`$LASTEXITCODE) { exit 1 }" $sid }
     }
 
     'edge-uninstall' = @{   # keeps the profile (bookmarks, passwords), Edge Update and WebView2

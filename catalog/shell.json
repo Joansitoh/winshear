@@ -853,6 +853,37 @@
       }
     },
     {
+      "id": "shell.store-search",
+      "title": {
+        "en": "No Store apps in the search of Start",
+        "es": "Sin apps de la Store al buscar en Inicio"
+      },
+      "desc": {
+        "en": "Searching in Start no longer suggests apps to install from the Microsoft Store. In Europe Windows usually does not suggest them.",
+        "es": "Al buscar en Inicio ya no se proponen apps para instalar desde la Microsoft Store. En Europa, Windows no suele proponerlas."
+      },
+      "level": "optional",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "builds": {
+        "min": 22000
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "procedure",
+          "name": "store-search",
+          "args": {}
+        }
+      ],
+      "evidence": {
+        "kind": "observed",
+        "note": "",
+        "refs": []
+      }
+    },
+    {
       "id": "shell.search-highlights",
       "title": {
         "en": "No pictures and news in the search box",
@@ -1450,6 +1481,39 @@
         "note": "Start_Layout: 0 default, 1 more pins, 2 more recommendations. Pre-25H2 Start menu.",
         "refs": [
           "https://learn.microsoft.com/en-us/windows/apps/develop/settings/settings-windows-11"
+        ]
+      }
+    },
+    {
+      "id": "shell.start-unpin-all",
+      "title": {
+        "en": "Empty the pinned apps of Start",
+        "es": "Vaciar las apps ancladas de Inicio"
+      },
+      "desc": {
+        "en": "Start opens with nothing pinned. The apps stay installed, and undo pins the same ones again.",
+        "es": "Inicio se abre sin nada anclado. Las apps siguen instaladas, y al deshacer vuelven a anclarse las mismas."
+      },
+      "level": "optional",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "builds": {
+        "min": 22621
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "procedure",
+          "name": "start-pins",
+          "args": {}
+        }
+      ],
+      "evidence": {
+        "kind": "observed",
+        "note": "Start reads its pins from start2.bin; an empty one is put in its place.",
+        "refs": [
+          "https://lazyadmin.nl/win-11/customize-windows-11-start-menu-layout/"
         ]
       }
     },

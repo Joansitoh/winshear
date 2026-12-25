@@ -549,8 +549,8 @@
         "es": "Que los análisis de Defender usen menos procesador"
       },
       "desc": {
-        "en": "Scans use up to 20% of the processor instead of 50%, and scheduled ones run at low priority. Protection stays the same. Windows skips the limit in scheduled scans while the PC has little to do.",
-        "es": "Los análisis usan hasta un 20 % del procesador en vez del 50 %, y los programados van con prioridad baja. La protección es la misma. Windows se salta el límite en los programados cuando el PC tiene poco que hacer."
+        "en": "Scans use up to 20% of the processor instead of 50%, also the scheduled ones, where Windows skips the limit when the PC has little to do, and those run at low priority. Protection stays the same.",
+        "es": "Los análisis usan hasta un 20 % del procesador en vez del 50 %, también los programados, donde Windows se salta el límite si el PC tiene poco que hacer, y estos van con prioridad baja. La protección es la misma."
       },
       "level": "balanced",
       "risk": "low",
@@ -575,14 +575,23 @@
           "name": "LowCpuPriority",
           "kind": "DWord",
           "value": 1
+        },
+        {
+          "type": "procedure",
+          "name": "defender-preference",
+          "args": {
+            "name": "DisableCpuThrottleOnIdleScans",
+            "value": false
+          }
         }
       ],
       "evidence": {
         "kind": "docs",
-        "note": "Both policies are documented (default 50% and off). Microsoft notes that limits of 5-30% make scans longer and that scans on an idle PC may skip the limit.",
+        "note": "The policies are documented (default 50% and off). Microsoft also documents that scheduled scans ignore the limit on an idle PC, below 80-90% of processor use, unless DisableCpuThrottleOnIdleScans is false.",
         "refs": [
           "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-defender",
-          "https://learn.microsoft.com/en-us/defender-endpoint/schedule-antivirus-scans-group-policy"
+          "https://learn.microsoft.com/en-us/defender-endpoint/schedule-antivirus-scans-group-policy",
+          "https://learn.microsoft.com/en-us/windows/client-management/mdm/defender-csp"
         ]
       }
     },

@@ -252,6 +252,69 @@
       }
     },
     {
+      "id": "telemetry.compat-sampling",
+      "title": {
+        "en": "Stop sampling how programs work",
+        "es": "Dejar de tomar muestras de cómo funcionan los programas"
+      },
+      "desc": {
+        "en": "Windows stops noting down installs and the functions, files and settings that programs use, which it does to look for compatibility problems.",
+        "es": "Windows deja de anotar las instalaciones y las funciones, archivos y ajustes que usan los programas, algo que hace para buscar problemas de compatibilidad."
+      },
+      "level": "balanced",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "builds": {
+        "min": 26100
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppCompat",
+          "name": "DisableInstallTracing",
+          "kind": "DWord",
+          "value": 1
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppCompat",
+          "name": "DisableAPISampling",
+          "kind": "DWord",
+          "value": 1
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppCompat",
+          "name": "DisableApplicationFootprint",
+          "kind": "DWord",
+          "value": 1
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppCompat",
+          "name": "DisableWin32AppBackup",
+          "kind": "DWord",
+          "value": 1
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppCompat",
+          "name": "DisableApplicationInboxDependencyData",
+          "kind": "DWord",
+          "value": 1
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "The five policies of AppDeviceInventory.admx, Windows 11 24H2 and later. Nobody has measured what they save: it is background work and data, not speed.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-appdeviceinventory"
+        ]
+      }
+    },
+    {
       "id": "telemetry.program-compat-assistant",
       "title": {
         "en": "Turn off the Program Compatibility Assistant",

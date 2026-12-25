@@ -1796,6 +1796,38 @@
           "https://learn.microsoft.com/en-us/windows-server/security/windows-services/security-guidelines-for-disabling-system-services-in-windows-server"
         ]
       }
+    },
+    {
+      "id": "services.search-index-battery",
+      "title": {
+        "en": "No search indexing on battery",
+        "es": "No indexar la búsqueda con batería"
+      },
+      "desc": {
+        "en": "Windows Search stops cataloguing files while a laptop runs on battery, and goes on when it is plugged in.",
+        "es": "La búsqueda de Windows deja de catalogar archivos mientras el portátil va con batería, y sigue al enchufarlo."
+      },
+      "level": "balanced",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Search",
+          "name": "PreventIndexOnBattery",
+          "kind": "DWord",
+          "value": 1
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Policy \"Prevent indexing when running on battery power\" of Search.admx. No measurement of what it saves; a desktop PC notices nothing.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/troubleshoot/windows-client/shell-experience/windows-search-performance-issues"
+        ]
+      }
     }
   ],
   "rejected": [

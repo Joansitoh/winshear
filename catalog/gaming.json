@@ -1713,6 +1713,16 @@
       "why": "placebo",
       "reason": "No measured cost and no visible effect;",
       "refs": []
+    },
+    {
+      "targets": [
+        "other|bcdedit useplatformclock, useplatformtick, disabledynamictick, tscsyncpolicy"
+      ],
+      "why": "harmful",
+      "reason": "Microsoft says of each: \"This option should only be used for debugging\". No measurement shows a gain.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/windows-hardware/drivers/devtest/bcdedit--set"
+      ]
     }
   ]
 }

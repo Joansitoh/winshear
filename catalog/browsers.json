@@ -1360,6 +1360,112 @@
       }
     },
     {
+      "id": "browsers.chrome-ai-features",
+      "title": {
+        "en": "No AI writing, tabs or searches in Chrome",
+        "es": "Sin IA para escribir, comparar o buscar en Chrome"
+      },
+      "desc": {
+        "en": "Turns off Help me write, AI Mode in the address bar, comparing tabs, AI themes, voice typing with AI and AI in the developer tools, and sharing pages with them.",
+        "es": "Desactiva Ayúdame a escribir, el Modo IA de la barra de direcciones, comparar pestañas, los temas con IA, el dictado con IA, la IA de las herramientas de desarrollo y compartir páginas con ellas."
+      },
+      "level": "balanced",
+      "risk": "medium",
+      "security": false,
+      "undo": "full",
+      "breaks": {
+        "en": "Those Chrome features disappear, and Chrome shows \"managed by your organization\".",
+        "es": "Esas funciones de Chrome desaparecen, y Chrome muestra «gestionado por tu organización»."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Google\\Chrome",
+          "name": "AIModeSettings",
+          "kind": "DWord",
+          "value": 1
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Google\\Chrome",
+          "name": "ChromeSuggestionsSettings",
+          "kind": "DWord",
+          "value": 1
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Google\\Chrome",
+          "name": "CreateThemesSettings",
+          "kind": "DWord",
+          "value": 2
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Google\\Chrome",
+          "name": "DevToolsGenAiSettings",
+          "kind": "DWord",
+          "value": 2
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Google\\Chrome",
+          "name": "GeminiSparkSettings",
+          "kind": "DWord",
+          "value": 1
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Google\\Chrome",
+          "name": "HelpMeWriteSettings",
+          "kind": "DWord",
+          "value": 2
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Google\\Chrome",
+          "name": "SearchContentSharingSettings",
+          "kind": "DWord",
+          "value": 1
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Google\\Chrome",
+          "name": "SmartTabSharingSettings",
+          "kind": "DWord",
+          "value": 1
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Google\\Chrome",
+          "name": "TabCompareSettings",
+          "kind": "DWord",
+          "value": 2
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Google\\Chrome",
+          "name": "ThirdPartyAiChatSettings",
+          "kind": "DWord",
+          "value": 1
+        },
+        {
+          "type": "registry",
+          "path": "HKLM\\SOFTWARE\\Policies\\Google\\Chrome",
+          "name": "VoiceTypingSettings",
+          "kind": "DWord",
+          "value": 2
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Each value read in Google's policy templates for Chrome 159.",
+        "refs": [
+          "https://dl.google.com/dl/edgedl/chrome/policy/policy_templates.zip"
+        ]
+      }
+    },
+    {
       "id": "browsers.brave-telemetry",
       "title": {
         "en": "Brave stops sending usage data",
@@ -2114,22 +2220,17 @@
     {
       "targets": [
         "reg|*\\Policies\\Google\\Chrome\\*",
-        "reg|HKLM\\SOFTWARE\\Policies\\Google\\Chrome|AIModeSettings",
         "reg|HKLM\\SOFTWARE\\Policies\\Google\\Chrome|AutofillPredictionSettings",
         "reg|HKLM\\SOFTWARE\\Policies\\Google\\Chrome|BackgroundModeEnabled",
         "reg|HKLM\\SOFTWARE\\Policies\\Google\\Chrome|BlockThirdPartyCookies",
         "reg|HKLM\\SOFTWARE\\Policies\\Google\\Chrome|ChromeCleanupEnabled",
         "reg|HKLM\\SOFTWARE\\Policies\\Google\\Chrome|ChromeCleanupReportingEnabled",
-        "reg|HKLM\\SOFTWARE\\Policies\\Google\\Chrome|ChromeSuggestionsSettings",
         "reg|HKLM\\SOFTWARE\\Policies\\Google\\Chrome|CloudReportingEnabled",
-        "reg|HKLM\\SOFTWARE\\Policies\\Google\\Chrome|CreateThemesSettings",
         "reg|HKLM\\SOFTWARE\\Policies\\Google\\Chrome|DeviceMetricsReportingEnabled",
         "reg|HKLM\\SOFTWARE\\Policies\\Google\\Chrome|ExtensionManifestV2Availability",
         "reg|HKLM\\SOFTWARE\\Policies\\Google\\Chrome|FindAndFillWithGeminiSettings",
         "reg|HKLM\\SOFTWARE\\Policies\\Google\\Chrome|GeminiSettings",
-        "reg|HKLM\\SOFTWARE\\Policies\\Google\\Chrome|GeminiSparkSettings",
         "reg|HKLM\\SOFTWARE\\Policies\\Google\\Chrome|HardwareAccelerationModeEnabled",
-        "reg|HKLM\\SOFTWARE\\Policies\\Google\\Chrome|HelpMeWriteSettings",
         "reg|HKLM\\SOFTWARE\\Policies\\Google\\Chrome|HighEfficiencyModeEnabled",
         "reg|HKLM\\SOFTWARE\\Policies\\Google\\Chrome|HistorySearchSettings",
         "reg|HKLM\\SOFTWARE\\Policies\\Google\\Chrome|MetricsReportingEnabled",
@@ -2143,18 +2244,13 @@
         "reg|HKLM\\SOFTWARE\\Policies\\Google\\Chrome|SafeBrowsingExtendedReportingEnabled",
         "reg|HKLM\\SOFTWARE\\Policies\\Google\\Chrome|SafeBrowsingProtectionLevel",
         "reg|HKLM\\SOFTWARE\\Policies\\Google\\Chrome|SafeBrowsingSurveysEnabled",
-        "reg|HKLM\\SOFTWARE\\Policies\\Google\\Chrome|SearchContentSharingSettings",
-        "reg|HKLM\\SOFTWARE\\Policies\\Google\\Chrome|SmartTabSharingSettings",
-        "reg|HKLM\\SOFTWARE\\Policies\\Google\\Chrome|TabCompareSettings",
-        "reg|HKLM\\SOFTWARE\\Policies\\Google\\Chrome|ThirdPartyAiChatSettings",
         "reg|HKLM\\SOFTWARE\\Policies\\Google\\Chrome|UrlKeyedAnonymizedDataCollectionEnabled",
         "reg|HKLM\\SOFTWARE\\Policies\\Google\\Chrome|UserFeedbackAllowed",
-        "reg|HKLM\\SOFTWARE\\Policies\\Google\\Chrome|VoiceTypingSettings",
         "reg|HKLM\\SOFTWARE\\Policies\\Google\\Chrome|WebRtcEventLogCollectionAllowed",
         "reg|HKLM\\Software\\Policies\\Google\\Chrome|ChromeEnabled"
       ],
       "why": "out-of-scope",
-      "reason": "Other Chrome preferences, AI toggles not reviewed yet, or settings that weaken or change security.",
+      "reason": "Other Chrome preferences, AI settings Google has removed (history search) or describes without saying which value turns them off, or settings that weaken or change security.",
       "refs": []
     },
     {
