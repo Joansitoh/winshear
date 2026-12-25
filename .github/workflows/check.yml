@@ -35,7 +35,7 @@ jobs:
           # Not knowing what changed (run by hand, a rewritten branch) means everything
           $files = $null; if ($env:BASE -match '^[0-9a-f]*[1-9a-f][0-9a-f]*$') { $files = @(git diff --name-only "$env:BASE...HEAD" 2>$null); if ($LASTEXITCODE) { $files = $null } }
           $all = $release -or $null -eq $files -or ($files -match '^(VERSION$|\.github/workflows/)')
-          $tool = $all -or ($files -match '^(engine|catalog|tests/engine|tests/presets)/|^tests/guard|^winshear\.(ps1|cmd)$'); $start = $all -or ($files -match '^get\.ps1$|^tests/engine/get\.|^winshear\.cmd$')
+          $tool = $all -or ($files -match '^(engine|catalog|tests/engine|tests/presets)/|^tests/guard|^winshear\.(ps1|cmd)$'); $start = $all -or ($files -match '^(get|uninstall|ui/window)\.ps1$|^tests/engine/get\.|^winshear\.cmd$')
           $window = $all -or ($files -match '^(ui|engine|catalog)/|^winshear\.(ps1|cmd)$')
           "changed: $(if ($null -eq $files) { 'not known' } else { $files -join ', ' })"
           "tool=$("$([bool]$tool)".ToLower())", "window=$("$([bool]$window)".ToLower())", "start=$("$([bool]$start)".ToLower())", "release=$("$([bool]$release)".ToLower())", "tag=v$v" | Tee-Object -Append $env:GITHUB_OUTPUT

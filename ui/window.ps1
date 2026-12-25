@@ -13,6 +13,7 @@ Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, Sys
 
 try {
 $readOnly = [bool]$env:WINSHEAR_NO_APPLY
+if (-not $Capture) { Set-Location $env:SystemRoot; [Environment]::CurrentDirectory = $env:SystemRoot }   # a window inside its own folder would not let it be updated
 $self = $PSCommandPath
 $engine = Join-Path (Split-Path $PSScriptRoot) 'engine\winshear.psm1'
 Import-Module $engine
@@ -488,6 +489,7 @@ function Set-Language([string]$to) {
     foreach ($p in $texts.$to.PSObject.Properties) { $t = ([string]$p.Value).Replace('{app}', $appName); $script:words[$p.Name] = $t; $window.Resources["s.$($p.Name)"] = $t }
     $window.Resources['s.app'] = $appName; $window.Language = [Windows.Markup.XmlLanguage]::GetLanguage($to); [Threading.Thread]::CurrentThread.CurrentCulture = [Globalization.CultureInfo]::GetCultureInfo($(if ($to -eq 'es') { 'es-ES' } else { 'en-US' }))
     $ui.NoticeText.Text = Get-Text $(if ($readOnly) { 'notice.readonly' } else { 'notice.user' })
+    Update-VersionNotice
     if ($pcWarning) { $ui.NoticeText.Text = "$(Get-Reason $pcWarning) $(if ($readOnly -or -not $pc.Elevated) { $ui.NoticeText.Text })".Trim() }
     $i = 0
     foreach ($b in $ui.Presets.Children) {
@@ -734,6 +736,32 @@ $window.Dispatcher.add_UnhandledException({
     else { [void](Show-Dialog (Get-Text 'error') @((Get-Reason $e.Exception.Message)) (Get-Text 'ok')) }
 })
 
+# ---------- new versions ----------
+
+# Asks GitHub once, when the window opens, in a runspace of its own: a slow network must not hold the window up. No answer, no notice.
+# Nothing is downloaded until the person presses the button. WINSHEAR_NO_UPDATE_CHECK=1 stops the question.
+function Start-VersionCheck {
+    $script:asking = [powershell]::Create().AddScript({
+        [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor 3072   # TLS 1.2
+        $w = New-Object Net.WebClient; $w.Headers['User-Agent'] = 'winshear'; $w.DownloadString('https://api.github.com/repos/Joansitoh/winshear/releases/latest')
+    })
+    $script:answer = $asking.BeginInvoke()
+}
+function Receive-Version {
+    if (-not $asking -or -not $answer.IsCompleted) { return }
+    $text = try { "$($asking.EndInvoke($answer))" } catch { '' }; $asking.Dispose(); $script:asking = $null
+    if ($text -match '"tag_name":\s*"v(\d+\.\d+\.\d+)"') { $script:newest = [version]$Matches[1]; Update-VersionNotice }
+}
+function Update-VersionNotice {
+    $new = $newest -and $newest -gt $version; $ui.Update.Visibility = if ($new) { 'Visible' } else { 'Collapsed' }; if (-not $new) { return }
+    $ui.UpdateText.Text = Get-Text 'update.new' $newest $version; $ui.UpdateGo.Content = Get-Text $(if ($installed) { 'update.go' } else { 'update.page' })
+}
+$ui.UpdateGo.add_Click({
+    if (-not $installed) { Start-Process "$env:SystemRoot\explorer.exe" -ArgumentList '"https://github.com/Joansitoh/winshear/releases/latest"'; return }
+    if (@(Get-Ticked).Count -and -not (Show-Dialog (Get-Text 'update.ask') @((Get-Text 'update.text')) (Get-Text 'update.go') (Get-Text 'cancel'))) { return }
+    $window.Close(); $script:updating = -not $window.IsVisible   # it stays open while something is being changed
+})
+
 # ---------- capture ----------
 
 function Wait-Ui([scriptblock]$until, [int]$max = 40) {
@@ -848,6 +876,7 @@ function Invoke-Capture {
         Set-Language 'es'; Set-Appearance 'light'; Test-SavedList; Test-Space; Set-FakeDisks; Set-Preset 'balanced'
         # 200 % on a small screen, and the high contrast colours
         $window.Width = 960; $window.Height = 540; Select-Menu 'start'; Show-Selected; Save-Picture 'small-start' $ui.Root 2
+        $script:newest = [version]'99.0.0'; $script:installed = $true; Update-VersionNotice; Save-Picture 'small-update' $ui.Root 2; $script:newest = $null; Update-VersionNotice
         Select-Menu 'area:shell'; Show-Selected; Save-Picture 'small-area' $ui.Root 2
         Set-DiskTab 'health'; Save-Picture 'small-disk-health' $ui.Root 2; Set-DiskTab 'space'; Save-Picture 'small-disk-space' $ui.Root 2
         Set-Preset 'strong'; Show-Review; Save-Picture 'small-review' $ui.Root 2
@@ -860,6 +889,8 @@ function Invoke-Capture {
 
 # ---------- go ----------
 
+$version = [version][IO.File]::ReadAllText("$PSScriptRoot\..\VERSION").Trim(); $newest = $null; $asking = $null; $updating = $false
+$installed = (Split-Path $PSScriptRoot) -eq "$env:ProgramFiles\winshear"
 [void][WinshearUi.Native]::SetCurrentProcessExplicitAppUserModelID($appName)
 Set-Language $Lang
 Set-Appearance (Get-Appearance)
@@ -874,7 +905,7 @@ $icon = New-Object Windows.Media.Imaging.RenderTargetBitmap 64, 64, 96, 96, ([Wi
 
 $timer = New-Object Windows.Threading.DispatcherTimer; $timer.Interval = [TimeSpan]::FromMilliseconds(60); $ticks = 0
 $timer.add_Tick({
-    Receive-Work; Update-Scan
+    Receive-Work; Update-Scan; Receive-Version
     if (++$script:ticks % 30 -eq 0 -and -not $Capture) { $m = Get-Appearance; if ("$m$(Get-Accent ($m -eq 'dark'))" -ne $lookKey) { Set-Appearance $m } }   # follow Windows while open
 })
 $timer.Start()
@@ -883,7 +914,10 @@ Start-Work 'load' $null
 if ($Capture) { Invoke-Capture } else {
     $window.add_SourceInitialized({ Set-TitleBar $window })
     $window.add_ContentRendered({ [void]$window.Activate() })
+    if (-not $readOnly -and -not $env:WINSHEAR_NO_UPDATE_CHECK) { Start-VersionCheck }
     [void]$window.ShowDialog()
+    # The same line as the first time, in a console that shows how it goes
+    if ($updating) { Start-Process "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe" -ArgumentList '-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', 'try { irm https://raw.githubusercontent.com/Joansitoh/winshear/main/get.ps1 | iex } catch { Write-Host $_ -ForegroundColor Red; Read-Host Enter }' }
 }
 } catch {
     if ($Capture) { [Console]::Error.WriteLine("$_`n$($_.ScriptStackTrace)"); exit 1 }
