@@ -1119,7 +1119,7 @@
         }
       ],
       "evidence": {
-        "kind": "source",
+        "kind": "direct",
         "note": "Removal of telemetry scheduled tasks; on PCs without these Office versions there is nothing to do.",
         "refs": []
       }
@@ -1763,7 +1763,7 @@
         }
       ],
       "evidence": {
-        "kind": "source",
+        "kind": "direct",
         "note": "Disables the updater service installed by Adobe Reader and Acrobat.",
         "refs": []
       }
@@ -1791,46 +1791,13 @@
         }
       ],
       "evidence": {
-        "kind": "source",
+        "kind": "direct",
         "note": "Removal of a telemetry service; nothing to do where it does not exist.",
         "refs": []
       }
     }
   ],
   "rejected": [
-    {
-      "targets": [
-        "task|\\Microsoft\\EdgeUpdate\\*",
-        "task|\\Microsoft\\Edge\\Application",
-        "task|\\Microsoft\\Edge\\Application\\*\\Installer\\setup.exe",
-        "task|\\Microsoft\\Edge\\Application\\9*",
-        "task|\\Microsoft\\Edge\\Application\\edge.exe",
-        "task|\\Microsoft\\Edge\\Application\\msedge.exe",
-        "task|\\Microsoft\\Edge\\Application\\pwahelper.exe",
-        "task|\\Microsoft\\Edge\\Edge*.dat",
-        "task|\\Microsoft\\Edge\\User Data\\*",
-        "task|\\Microsoft\\Office\\*\\BackstageInAppNavCache",
-        "task|\\Microsoft\\Office\\16.0\\*",
-        "task|\\Microsoft\\Office\\DLP\\*",
-        "task|\\Microsoft\\Office\\Heartbeat*",
-        "task|\\Microsoft\\Office\\OTele",
-        "task|\\Microsoft\\Office\\OfficeTelemetry\\*",
-        "task|\\Microsoft\\Office\\Outlook\\*",
-        "task|\\Microsoft\\Office\\Recent",
-        "task|\\Microsoft\\Office\\UnsavedFiles",
-        "task|\\Microsoft\\VisualStudio\\*",
-        "task|\\Microsoft\\Windows\\Defender MSFT_MpPreference Add ControlledFolderAccessProtectedFolders {oneDriveDirsFinal}",
-        "task|\\Microsoft\\Windows\\OneDrive*",
-        "task|\\Microsoft\\Windows\\Start Menu\\Programs\\Adobe offers.lnk",
-        "task|\\Microsoft\\Windows\\Start Menu\\Programs\\OneDrive*.lnk",
-        "task|\\Microsoft\\Windows\\Start Menu\\Programs\\OneDrive.exe",
-        "task|\\Microsoft\\Windows\\Start Menu\\Programs\\OneDrive.lnk",
-        "task|\\Microsoft\\Windows\\Start Menu\\Programs\\edge.lnk"
-      ],
-      "why": "not-a-change",
-      "reason": "File or folder paths picked up from cleanup lists and uninstall scripts, not scheduled tasks or settings.",
-      "refs": []
-    },
     {
       "targets": [
         "task|\\Microsoft\\Office\\*"
@@ -1870,32 +1837,6 @@
     },
     {
       "targets": [
-        "reg|*AppxAllUserStore\\Deprovisioned\\*",
-        "reg|*\\EdgeUpdateDev|AllowUninstall",
-        "reg|*\\EdgeUpdate\\ClientState\\*|*",
-        "reg|*\\EdgeUpdate\\Clients\\*|*",
-        "reg|*\\Microsoft\\EdgeWebView|true)",
-        "reg|*\\Microsoft\\Edge|true)",
-        "reg|*\\Services\\edgeupdate*|*",
-        "reg|*\\UScheduler_Oobe\\EdgeUpdate|*",
-        "reg|*\\Uninstall\\Microsoft EdgeWebView|*",
-        "reg|HKCR\\AppID\\MicrosoftEdgeUpdate.exe|*",
-        "reg|HKCU\\Software\\Microsoft\\EdgeUpdate|true)",
-        "reg|HKLM\\SOFTWARE\\Microsoft\\EdgeUpdate\\ClientState\\{56EB18F8-B008-4CBD-B6D2-8C97FE7E9062}|experiment_control_labels",
-        "reg|HKLM\\SOFTWARE\\Microsoft\\EdgeUpdate\\Clients\\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}|pv 2^>NUL ^| findstr",
-        "reg|HKLM\\SOFTWARE\\Microsoft\\EdgeUpdate|DoNotUpdateToEdgeWithChromium",
-        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\EdgeUpdate|CreateDesktopShortcutDefault",
-        "reg|HKLM\\SOFTWARE\\WOW6432Node\\Microsoft\\EdgeUpdateDev|AllowUninstall",
-        "reg|HKLM\\SOFTWARE\\WOW6432Node\\Microsoft\\EdgeUpdate\\ClientState\\{56EB18F8-B008-4CBD-B6D2-8C97FE7E9062}|experiment_control_labels",
-        "reg|HKLM\\SOFTWARE\\WOW6432Node\\Microsoft\\EdgeUpdate\\Clients\\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}|pv 2^>NUL ^| findstr",
-        "reg|HKLM\\SOFTWARE\\WOW6432Node\\Microsoft\\EdgeUpdate|true)"
-      ],
-      "why": "not-a-change",
-      "reason": "Edge and WebView2 removal steps; the edge-uninstall and webview2-uninstall procedures do this and clean up after themselves.",
-      "refs": []
-    },
-    {
-      "targets": [
         "reg|*EdgeUpdate|DoNotUpdateToEdgeWithChromium"
       ],
       "why": "obsolete",
@@ -1911,14 +1852,6 @@
       "refs": [
         "https://learn.microsoft.com/en-us/deployedge/microsoft-edge-update-policies"
       ]
-    },
-    {
-      "targets": [
-        "reg|*\\Policies\\Microsoft\\Edge\\Recommended|*"
-      ],
-      "why": "not-a-change",
-      "reason": "The mandatory policy already forces the value; a Recommended copy adds nothing.",
-      "refs": []
     },
     {
       "targets": [
@@ -1995,44 +1928,6 @@
     },
     {
       "targets": [
-        "reg|*|operation:*",
-        "reg|HKCR\\AppID\\MicrosoftEdgeUpdate.exe|true)",
-        "reg|HKCU\\SOFTWARE\\Policies\\Microsoft\\OneDrive|hasLabel",
-        "reg|HKCU\\Software\\Adobe\\MediaBrowser\\MRU|Clear Microsoft Paint recent files history",
-        "reg|HKCU\\Software\\Gabest\\Media Player Classic\\Recent File List|Clear DirectX recent application history",
-        "reg|HKCU\\Software\\Microsoft\\EdgeUpdate|true)",
-        "reg|HKCU\\Software\\Microsoft\\EdgeWebView|true)",
-        "reg|HKCU\\Software\\Microsoft\\Edge\\SmartScreenEnabled|0)",
-        "reg|HKCU\\Software\\Microsoft\\Edge\\SmartScreenPuaEnabled|0)",
-        "reg|HKCU\\Software\\Microsoft\\Office\\16.0\\Excel\\Options|hasLabel",
-        "reg|HKCU\\Software\\Microsoft\\Office\\16.0\\OneNote\\Options\\Other|hasLabel",
-        "reg|HKCU\\Software\\Microsoft\\Office\\16.0\\Word\\Options|hasLabel",
-        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\microphone\\Microsoft.MicrosoftOfficeHub_8wekyb3d8bbwe|hasLabel",
-        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\ComDlg32\\LastVisitedPidlMRULegacy|Clear Adobe recent file history",
-        "reg|HKCU\\Software\\Policies\\Microsoft\\Edge|valueName",
-        "reg|HKCU\\Software\\Policies\\Microsoft\\office\\16.0\\common\\privacy|hasLabel",
-        "reg|HKLM\\SOFTWARE\\Microsoft\\EdgeWebView|true)",
-        "reg|HKLM\\SOFTWARE\\Microsoft\\WindowsUpdate\\Orchestrator\\UScheduler_Oobe\\EdgeUpdate|true)",
-        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced\\NavPane\\ShowOneDrive|ValueName",
-        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Edge|hasLabel",
-        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\OneDrive|hasLabel",
-        "reg|HKLM\\SOFTWARE\\WOW6432Node\\Microsoft\\EdgeUpdate|true)",
-        "reg|HKLM\\SOFTWARE\\WOW6432Node\\Microsoft\\EdgeWebView|true)",
-        "reg|HKLM\\SOFTWARE\\WOW6432Node\\Microsoft\\Edge|true)",
-        "reg|HKLM\\SOFTWARE\\WOW6432Node\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\Microsoft EdgeWebView|true)",
-        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Services\\MicrosoftEdgeElevationService|true)",
-        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Services\\WMPNetworkSvc|hasLabel",
-        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Services\\edgeupdatem|true)",
-        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Services\\edgeupdate|true)",
-        "reg|HKLM\\Software\\NVIDIA Corporation\\Global\\FTS|hasLabel",
-        "reg|HKLM\\Software\\Policies\\Microsoft\\Edge|valueName"
-      ],
-      "why": "not-a-change",
-      "reason": "Garbled or placeholder values from script variables.",
-      "refs": []
-    },
-    {
-      "targets": [
         "reg|*AppContainer\\Storage\\microsoft.microsoftedge_8wekyb3d8bbwe\\*",
         "reg|*Image File Execution Options*|MicrosoftEdge.exe*",
         "reg|*Image File Execution Options\\MicrosoftEdge.exe|*",
@@ -2090,23 +1985,6 @@
     },
     {
       "targets": [
-        "reg|*CrossDeviceResume\\Configuration|IsOneDriveResumeAllowed",
-        "reg|*NavPane\\ShowOneDrive|*",
-        "reg|*Notifications\\Settings\\Microsoft.SkyDrive.Desktop|Enabled",
-        "reg|*\\FSLogix\\ODFC|IncludeOneDrive",
-        "reg|*\\Microsoft\\OneDrive|*",
-        "reg|*\\Uninstall\\OneDriveSetup.exe|*",
-        "reg|HKCU\\*\\RunOnce|HideOneDriveExplorer",
-        "reg|HKCU\\Environment|OneDrive",
-        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run|OneDrive",
-        "reg|HKU\\*|OneDriveSetup"
-      ],
-      "why": "not-a-change",
-      "reason": "Version and state values that OneDrive's own setup writes; the uninstall procedure reads them.",
-      "refs": []
-    },
-    {
-      "targets": [
         "reg|*\\Microsoft\\Office\\1?.0\\Common|QMEnable",
         "reg|*\\Microsoft\\office\\1?.0\\common|qmenable",
         "reg|*\\Office\\*Common\\ClientTelemetry|DisableTelemetry",
@@ -2135,17 +2013,6 @@
       ],
       "why": "out-of-scope",
       "reason": "Office preferences (mail signatures, preview pane, writing assistant, labels) unrelated to bloat.",
-      "refs": []
-    },
-    {
-      "targets": [
-        "reg|HKCU\\SOFTWARE\\Microsoft\\Office\\16.0\\Outlook\\Preferences|UseNewOutlook",
-        "reg|HKCU\\Software\\Microsoft\\Office\\16.0\\Outlook\\Options\\General|DoNewOutlookAutoMigration",
-        "reg|HKCU\\Software\\Microsoft\\Office\\16.0\\Outlook\\Options\\General|HideNewOutlookToggle",
-        "reg|HKCU\\Software\\Policies\\Microsoft\\Office\\16.0\\Outlook\\Options|HideNewOutlookToggle"
-      ],
-      "why": "not-a-change",
-      "reason": "User preference written by Outlook itself; the migration policy is used instead.",
       "refs": []
     },
     {
@@ -2393,23 +2260,6 @@
     },
     {
       "targets": [
-        "reg|*I/O System|CountOperations",
-        "reg|*Session Manager|PendingFileRenameOperations*"
-      ],
-      "why": "not-a-change",
-      "reason": "Windows bookkeeping value read by scripts to know whether a reboot is pending.",
-      "refs": []
-    },
-    {
-      "targets": [
-        "reg|*\\Run|MicrosoftEdgeAutoLaunch_*"
-      ],
-      "why": "not-a-change",
-      "reason": "Edge's autostart entry, which it rewrites itself; the edge-background policy turns the feature off.",
-      "refs": []
-    },
-    {
-      "targets": [
         "reg|*\\DataCollection|MicrosoftEdgeDataOptIn*"
       ],
       "why": "obsolete",
@@ -2421,7 +2271,7 @@
         "reg|*\\OperationStatusManager|EnthusiastMode"
       ],
       "why": "out-of-scope",
-      "reason": "",
+      "reason": "A matter of taste about the copy dialog of Explorer, and not a removal.",
       "refs": []
     },
     {

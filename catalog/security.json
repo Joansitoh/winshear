@@ -798,7 +798,7 @@
       ],
       "evidence": {
         "kind": "docs",
-        "note": "Documented policy that still works, but Microsoft states it is not applied while Tamper Protection is on, even if the value is written.",
+        "note": "Documented policy that still works, but Microsoft states it is not applied while Tamper Protection is on, even if the value is written. DisableAntiSpyware is retired.",
         "refs": [
           "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-defender",
           "https://learn.microsoft.com/en-us/defender-endpoint/tamper-protection-overview",
@@ -875,7 +875,7 @@
         }
       ],
       "evidence": {
-        "kind": "source",
+        "kind": "direct",
         "note": "Disabling the task removes the scheduled scan. The policy \"day of the week = never\" is not used because Microsoft lists \"never\" as its default already.",
         "refs": [
           "https://learn.microsoft.com/en-us/defender-endpoint/schedule-antivirus-scans-group-policy"
@@ -1292,17 +1292,6 @@
     },
     {
       "targets": [
-        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Real-Time Protection|DisableRealtimeMonitoring",
-        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows Defender\\Spynet|SpynetReporting"
-      ],
-      "why": "not-a-change",
-      "reason": "Not dropped: security.defender-realtime and security.defender-cloud set these through the defender-policy procedure, because a plain write looks applied while Tamper Protection ignores it.",
-      "refs": [
-        "https://learn.microsoft.com/en-us/defender-endpoint/tamper-protection-overview"
-      ]
-    },
-    {
-      "targets": [
         "reg|HKLM\\SOFTWARE\\Wow6432Node\\Policies\\Microsoft\\Windows Defender*"
       ],
       "why": "placebo",
@@ -1442,14 +1431,6 @@
     },
     {
       "targets": [
-        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows Defender\\*",
-        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows Defender|*"
-      ],
-      "why": "not-a-change",
-      "reason": "Internal state that the Defender service writes and protects itself. The documented policy does the same job."
-    },
-    {
-      "targets": [
         "service|SecurityHealthService",
         "service|WdBoot",
         "service|WdFilter",
@@ -1533,15 +1514,6 @@
     },
     {
       "targets": [
-        "task|\\Microsoft\\Windows\\Defender*",
-        "task|\\Microsoft\\Windows\\DeviceGuard*",
-        "task|\\Microsoft\\Windows\\Windows Defender"
-      ],
-      "why": "not-a-change",
-      "reason": "WMI class names and folder names caught by the extraction, not scheduled tasks."
-    },
-    {
-      "targets": [
         "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows Defender Security Center\\Notifications|DisableNotifications"
       ],
       "why": "harmful",
@@ -1600,16 +1572,6 @@
     },
     {
       "targets": [
-        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\WTDS\\*"
-      ],
-      "why": "not-a-change",
-      "reason": "State the Windows Security app writes for itself, or the switches behind the policy already used in security.phishing-protection.",
-      "refs": [
-        "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-webthreatdefense"
-      ]
-    },
-    {
-      "targets": [
         "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WTDS\\Components|NotifyMalicious",
         "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WTDS\\Components|NotifyPasswordReuse",
         "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\WTDS\\Components|NotifyUnsafeApp"
@@ -1629,13 +1591,6 @@
       "refs": [
         "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-smartscreen"
       ]
-    },
-    {
-      "targets": [
-        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\System|ShellSmartScreenLevel"
-      ],
-      "why": "not-a-change",
-      "reason": "Chooses between warning and blocking while SmartScreen is on; it means nothing once it is off, and \"Warn\" is the default."
     },
     {
       "targets": [
@@ -1692,19 +1647,6 @@
       "reason": "Turns off the list of drivers known to be used in attacks, which is part of code signing checks. It is on by default.",
       "refs": [
         "https://learn.microsoft.com/en-us/windows/security/hardware-security/enable-virtualization-based-protection-of-code-integrity"
-      ]
-    },
-    {
-      "targets": [
-        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\DeviceGuard*",
-        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\CI\\State|HVCIEnabled",
-        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\DeviceGuard|*"
-      ],
-      "why": "not-a-change",
-      "reason": "State written by Windows, or UEFI lock and hardware requirements that only matter while the feature is on. Clearing \"Locked\" in the registry does not remove a real UEFI lock.",
-      "refs": [
-        "https://learn.microsoft.com/en-us/windows/security/hardware-security/enable-virtualization-based-protection-of-code-integrity",
-        "https://learn.microsoft.com/en-us/windows/security/identity-protection/credential-guard/configure"
       ]
     },
     {
@@ -1804,14 +1746,6 @@
     },
     {
       "targets": [
-        "service|AppIDSvc",
-        "service|applockerfltr"
-      ],
-      "why": "not-a-change",
-      "reason": "Tools start this service to repair Windows Update or for app control. It starts only when needed."
-    },
-    {
-      "targets": [
         "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\SecurityProviders\\SCHANNEL*",
         "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Cryptography\\*"
       ],
@@ -1830,7 +1764,7 @@
         "reg|HKLM\\SOFTWARE\\Microsoft\\WindowsMitigation|UserPreference"
       ],
       "why": "out-of-scope",
-      "reason": "Undocumented store of the \"recommended troubleshooting\" choice in Settings; tools disagree on the value. The documented policy is TroubleshootingAllowRecommendations.",
+      "reason": "Undocumented store of the \"recommended troubleshooting\" choice in Settings, with no known meaning for each value. The documented policy is TroubleshootingAllowRecommendations.",
       "refs": [
         "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-troubleshooting"
       ]
@@ -1850,41 +1784,6 @@
       ],
       "why": "out-of-scope",
       "reason": "Not a security matter (\"Autorun\" here is a disk cleanup flag that keeps thumbnails). Only how-to pages describe it, nobody measured it, and Microsoft does not document the value."
-    },
-    {
-      "targets": [
-        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Ext\\Settings\\{2781761E-28E1-4109-99FE-B9D127C57AFE}|Disable Defender Antivirus UAC AMSI provider",
-        "reg|HKCU\\Software\\Policies\\Microsoft\\Windows Defender Security Center\\Notifications|hasLabel",
-        "reg|HKLM\\Software\\Classes\\CLSID\\{DDECE4B2-979F-4CDB-9F58-B036FE5A510C}|Disable Defender Firewall",
-        "reg|HKLM\\SOFTWARE\\Classes\\WOW6432Node\\Interface\\{024E9756-BA6C-4ad1-8321-87BAE78FD0E3}|Disable Defender Shell Service",
-        "reg|HKLM\\Software\\Microsoft\\Windows Defender Security Center\\Notifications|hasLabel",
-        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\PasswordLess\\Device|hasLabel",
-        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\ShellServiceObjects\\{F56F6FDD-AA9D-4618-A949-C1B91AF43B1A}|Disable Defender Firewall Control Panel applet",
-        "reg|HKLM\\Software\\Policies\\Microsoft\\Windows Defender Security Center\\Notifications|hasLabel",
-        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows Defender Security Center|EnabledV9",
-        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\BitLocker|hasLabel",
-        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\CI\\Config|EnabledV9",
-        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\CI\\Policy|hasLabel",
-        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\DeviceGuard\\Scenarios\\HypervisorEnforcedCodeIntegrity|hasLabel",
-        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\DeviceGuard|hasLabel",
-        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Remote Assistance|hasLabel",
-        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\SafeBoot\\Network\\WinDefend|Disable Defender Antivirus service always-on state",
-        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Services\\MsSecCore|MsSecCore *",
-        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Services\\MsSecFlt|MsSecFlt *",
-        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Services\\MsSecWfp|MsSecWfp *",
-        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Services\\SgrmAgent|SgrmAgent *",
-        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Services\\SgrmBroker|SgrmBroker *",
-        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Services\\WdBoot|WdBoot *",
-        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Services\\WdFilter|WdFilter *",
-        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Services\\WdNisDrv|WdNisDrv *",
-        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Services\\WdNisSvc|WdNisSvc *",
-        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Services\\webthreatdefsvc|webthreatdefsvc *",
-        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Services\\webthreatdefusersvc|webthreatdefusersvc *",
-        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Services\\SecurityHealthService|SecurityHealthService",
-        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows Script Host|Settings"
-      ],
-      "why": "not-a-change",
-      "reason": "Labels, comments and existence checks caught by the extraction."
     },
     {
       "targets": [

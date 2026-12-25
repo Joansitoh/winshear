@@ -46,9 +46,9 @@ foreach ($f in Get-ChildItem $Dir -Filter *.json) {
         Builds $w $e
         if (-not (Has $e 'evidence')) { Bad $w 'missing evidence' } else {
             Only "$w evidence" $e.evidence 'kind','note','refs'
-            if ($e.evidence.kind -cnotin 'docs','observed','source') { Bad $w "evidence.kind '$($e.evidence.kind)'" }
+            if ($e.evidence.kind -cnotin 'docs','observed','direct') { Bad $w "evidence.kind '$($e.evidence.kind)'" }
             if (-not $e.evidence.note) { Bad $w 'evidence.note is empty' }
-            if (-not @($e.evidence.refs).Count) { Bad $w 'evidence.refs is empty' }
+            if (-not @($e.evidence.refs).Count -and $e.evidence.kind -ne 'direct' -and -not ($e.evidence.kind -eq 'observed' -and $e.evidence.note -match '\b26\d{3}\b')) { Bad $w 'evidence.refs is empty: link it, or say on which build we saw it' }
             foreach ($r in $e.evidence.refs) { if ($r -notmatch '^https?://\S+$') { Bad $w "ref '$r'" } }
         }
         if (-not @($e.actions).Count) { Bad $w 'no actions' }

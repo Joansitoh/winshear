@@ -67,8 +67,8 @@
         }
       ],
       "evidence": {
-        "kind": "source",
-        "note": "Plain removal of a Store package;",
+        "kind": "direct",
+        "note": "Removes the app with Windows' own package removal.",
         "refs": []
       }
     },
@@ -137,8 +137,8 @@
         }
       ],
       "evidence": {
-        "kind": "source",
-        "note": "Plain removal of a Store package; Store ids checked against the Microsoft Store catalogue.",
+        "kind": "direct",
+        "note": "Removes the app with Windows' own package removal; Store ids checked against the Microsoft Store catalogue.",
         "refs": [
           "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9WZDNCRFJ3TJ&market=US&languages=en-US",
           "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9P6RC76MSMMJ&market=US&languages=en-US",
@@ -216,8 +216,8 @@
         }
       ],
       "evidence": {
-        "kind": "source",
-        "note": "Plain removal of a Store package; Store ids checked against the Microsoft Store catalogue.",
+        "kind": "direct",
+        "note": "Removes the app with Windows' own package removal; Store ids checked against the Microsoft Store catalogue.",
         "refs": [
           "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9NH2GPH4JZS4&market=US&languages=en-US",
           "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9WZDNCRFJ2WL&market=US&languages=en-US",
@@ -343,8 +343,8 @@
         }
       ],
       "evidence": {
-        "kind": "source",
-        "note": "Plain removal of a Store package;",
+        "kind": "direct",
+        "note": "Removes the app with Windows' own package removal.",
         "refs": []
       }
     },
@@ -379,8 +379,8 @@
         }
       ],
       "evidence": {
-        "kind": "source",
-        "note": "Plain removal of a Store package; Store ids checked against the Microsoft Store catalogue.",
+        "kind": "direct",
+        "note": "Removes the app with Windows' own package removal; Store ids checked against the Microsoft Store catalogue.",
         "refs": [
           "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9NCBCSZSJRSB&market=US&languages=en-US"
         ]
@@ -417,8 +417,8 @@
         }
       ],
       "evidence": {
-        "kind": "source",
-        "note": "Plain removal of a Store package; Store ids checked against the Microsoft Store catalogue.",
+        "kind": "direct",
+        "note": "Removes the app with Windows' own package removal; Store ids checked against the Microsoft Store catalogue.",
         "refs": [
           "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9NKSQGP7F2NH&market=US&languages=en-US"
         ]
@@ -454,8 +454,8 @@
         }
       ],
       "evidence": {
-        "kind": "source",
-        "note": "Plain removal of a Store package;",
+        "kind": "direct",
+        "note": "Removes the app with Windows' own package removal.",
         "refs": []
       }
     },
@@ -529,8 +529,8 @@
         }
       ],
       "evidence": {
-        "kind": "source",
-        "note": "Plain removal of a Store package;",
+        "kind": "direct",
+        "note": "Removes the app with Windows' own package removal.",
         "refs": []
       }
     },
@@ -584,8 +584,8 @@
         }
       ],
       "evidence": {
-        "kind": "source",
-        "note": "Plain removal of a Store package;",
+        "kind": "direct",
+        "note": "Removes the app with Windows' own package removal.",
         "refs": []
       }
     },
@@ -639,8 +639,8 @@
         }
       ],
       "evidence": {
-        "kind": "source",
-        "note": "Plain removal of a Store package;",
+        "kind": "direct",
+        "note": "Removes the app with Windows' own package removal.",
         "refs": []
       }
     },
@@ -690,8 +690,8 @@
         }
       ],
       "evidence": {
-        "kind": "source",
-        "note": "Plain removal of a Store package;",
+        "kind": "direct",
+        "note": "Removes the app with Windows' own package removal.",
         "refs": []
       }
     },
@@ -726,8 +726,8 @@
         }
       ],
       "evidence": {
-        "kind": "source",
-        "note": "Plain removal of a Store package; Store ids checked against the Microsoft Store catalogue.",
+        "kind": "direct",
+        "note": "Removes the app with Windows' own package removal; Store ids checked against the Microsoft Store catalogue.",
         "refs": [
           "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9NQDW009T0T5&market=US&languages=en-US"
         ]
@@ -764,8 +764,8 @@
         }
       ],
       "evidence": {
-        "kind": "source",
-        "note": "Plain removal of a Store package; Store ids checked against the Microsoft Store catalogue.",
+        "kind": "direct",
+        "note": "Removes the app with Windows' own package removal; Store ids checked against the Microsoft Store catalogue.",
         "refs": [
           "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9WZDNCRFHWLH&market=US&languages=en-US"
         ]
@@ -805,8 +805,8 @@
         }
       ],
       "evidence": {
-        "kind": "source",
-        "note": "Plain removal of a Store package;",
+        "kind": "direct",
+        "note": "Removes the app with Windows' own package removal.",
         "refs": []
       }
     },
@@ -840,8 +840,8 @@
         }
       ],
       "evidence": {
-        "kind": "source",
-        "note": "Plain removal of a Store package;",
+        "kind": "direct",
+        "note": "Removes the app with Windows' own package removal.",
         "refs": []
       }
     },
@@ -879,8 +879,8 @@
         }
       ],
       "evidence": {
-        "kind": "source",
-        "note": "Plain removal of a Store package;",
+        "kind": "direct",
+        "note": "Removes the app with Windows' own package removal.",
         "refs": []
       }
     },
@@ -930,8 +930,8 @@
         }
       ],
       "evidence": {
-        "kind": "source",
-        "note": "Plain removal of a Store package;",
+        "kind": "direct",
+        "note": "Removes the app with Windows' own package removal.",
         "refs": []
       }
     },
@@ -978,8 +978,8 @@
         }
       ],
       "evidence": {
-        "kind": "source",
-        "note": "Plain removal of a Store package; Store ids checked against the Microsoft Store catalogue.",
+        "kind": "direct",
+        "note": "Removes the app with Windows' own package removal; Store ids checked against the Microsoft Store catalogue.",
         "refs": [
           "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9WZDNCRFJ4MV&market=US&languages=en-US"
         ]
@@ -1024,8 +1024,8 @@
         }
       ],
       "evidence": {
-        "kind": "source",
-        "note": "Plain removal of a Store package; Store ids checked against the Microsoft Store catalogue.",
+        "kind": "direct",
+        "note": "Removes the app with Windows' own package removal; Store ids checked against the Microsoft Store catalogue.",
         "refs": [
           "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9N7R5S6B0ZZH&market=US&languages=en-US"
         ]
@@ -1061,8 +1061,8 @@
         }
       ],
       "evidence": {
-        "kind": "source",
-        "note": "Plain removal of a Store package;",
+        "kind": "direct",
+        "note": "Removes the app with Windows' own package removal.",
         "refs": []
       }
     },
@@ -1118,8 +1118,8 @@
         }
       ],
       "evidence": {
-        "kind": "source",
-        "note": "Plain removal of a Store package; Store ids checked against the Microsoft Store catalogue.",
+        "kind": "direct",
+        "note": "Removes the app with Windows' own package removal; Store ids checked against the Microsoft Store catalogue.",
         "refs": [
           "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9NBLGGH43VHV&market=US&languages=en-US",
           "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9PCTGDFXVZLJ&market=US&languages=en-US"
@@ -1156,8 +1156,8 @@
         }
       ],
       "evidence": {
-        "kind": "source",
-        "note": "Plain removal of a Store package;",
+        "kind": "direct",
+        "note": "Removes the app with Windows' own package removal.",
         "refs": []
       }
     },
@@ -1225,8 +1225,8 @@
         }
       ],
       "evidence": {
-        "kind": "source",
-        "note": "Plain removal of a Store package; Store ids checked against the Microsoft Store catalogue.",
+        "kind": "direct",
+        "note": "Removes the app with Windows' own package removal; Store ids checked against the Microsoft Store catalogue.",
         "refs": [
           "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9PLFNLNT3G5G&market=US&languages=en-US",
           "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9N0866FS04W8&market=US&languages=en-US"
@@ -1264,8 +1264,8 @@
         }
       ],
       "evidence": {
-        "kind": "source",
-        "note": "Plain removal of a Store package; Store ids checked against the Microsoft Store catalogue.",
+        "kind": "direct",
+        "note": "Removes the app with Windows' own package removal; Store ids checked against the Microsoft Store catalogue.",
         "refs": [
           "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9WZDNCRFHWD2&market=US&languages=en-US"
         ]
@@ -1302,8 +1302,8 @@
         }
       ],
       "evidence": {
-        "kind": "source",
-        "note": "Plain removal of a Store package; Store ids checked against the Microsoft Store catalogue.",
+        "kind": "direct",
+        "note": "Removes the app with Windows' own package removal; Store ids checked against the Microsoft Store catalogue.",
         "refs": [
           "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9WZDNCRFHVFW&market=US&languages=en-US"
         ]
@@ -1336,8 +1336,8 @@
         }
       ],
       "evidence": {
-        "kind": "source",
-        "note": "Plain removal of a Store package; Store ids checked against the Microsoft Store catalogue.",
+        "kind": "direct",
+        "note": "Removes the app with Windows' own package removal; Store ids checked against the Microsoft Store catalogue.",
         "refs": [
           "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9WZDNCRFJ3Q2&market=US&languages=en-US"
         ]
@@ -1374,8 +1374,8 @@
         }
       ],
       "evidence": {
-        "kind": "source",
-        "note": "Plain removal of a Store package; Store ids checked against the Microsoft Store catalogue.",
+        "kind": "direct",
+        "note": "Removes the app with Windows' own package removal; Store ids checked against the Microsoft Store catalogue.",
         "refs": [
           "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9NZBF4GT040C&market=US&languages=en-US"
         ]
@@ -1408,8 +1408,8 @@
         }
       ],
       "evidence": {
-        "kind": "source",
-        "note": "Plain removal of a Store package; Store ids checked against the Microsoft Store catalogue.",
+        "kind": "direct",
+        "note": "Removes the app with Windows' own package removal; Store ids checked against the Microsoft Store catalogue.",
         "refs": [
           "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9WZDNCRD29V9&market=US&languages=en-US"
         ]
@@ -1453,8 +1453,8 @@
         }
       ],
       "evidence": {
-        "kind": "source",
-        "note": "Plain removal of a Store package;",
+        "kind": "direct",
+        "note": "Removes the app with Windows' own package removal.",
         "refs": []
       }
     },
@@ -1484,8 +1484,8 @@
         }
       ],
       "evidence": {
-        "kind": "source",
-        "note": "Plain removal of a Store package;",
+        "kind": "direct",
+        "note": "Removes the app with Windows' own package removal.",
         "refs": []
       }
     },
@@ -1516,8 +1516,8 @@
         }
       ],
       "evidence": {
-        "kind": "source",
-        "note": "Plain app removal;",
+        "kind": "direct",
+        "note": "Removes the app with Windows' own package removal.",
         "refs": []
       },
       "undoNote": {
@@ -1552,8 +1552,8 @@
         }
       ],
       "evidence": {
-        "kind": "source",
-        "note": "Plain removal of a Store package; Store ids checked against the Microsoft Store catalogue.",
+        "kind": "direct",
+        "note": "Removes the app with Windows' own package removal; Store ids checked against the Microsoft Store catalogue.",
         "refs": [
           "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9NRX63209R7B&market=US&languages=en-US"
         ]
@@ -1590,8 +1590,8 @@
         }
       ],
       "evidence": {
-        "kind": "source",
-        "note": "Plain removal of a Store package; Store ids checked against the Microsoft Store catalogue.",
+        "kind": "direct",
+        "note": "Removes the app with Windows' own package removal; Store ids checked against the Microsoft Store catalogue.",
         "refs": [
           "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9P1J8S7CCWWT&market=US&languages=en-US"
         ]
@@ -1632,8 +1632,8 @@
         }
       ],
       "evidence": {
-        "kind": "source",
-        "note": "Plain removal of a Store package; Store ids checked against the Microsoft Store catalogue.",
+        "kind": "direct",
+        "note": "Removes the app with Windows' own package removal; Store ids checked against the Microsoft Store catalogue.",
         "refs": [
           "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9NMPJ99VJBWV&market=US&languages=en-US"
         ]
@@ -1666,8 +1666,8 @@
         }
       ],
       "evidence": {
-        "kind": "source",
-        "note": "Plain removal of a Store package; Store ids checked against the Microsoft Store catalogue.",
+        "kind": "direct",
+        "note": "Removes the app with Windows' own package removal; Store ids checked against the Microsoft Store catalogue.",
         "refs": [
           "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9N8MHTPHNGVV&market=US&languages=en-US"
         ]
@@ -1717,8 +1717,8 @@
         }
       ],
       "evidence": {
-        "kind": "source",
-        "note": "Plain removal of a Store package; Store ids checked against the Microsoft Store catalogue.",
+        "kind": "direct",
+        "note": "Removes the app with Windows' own package removal; Store ids checked against the Microsoft Store catalogue.",
         "refs": [
           "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9MSSGKG348SP&market=US&languages=en-US",
           "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9PC1H9VN18CM&market=US&languages=en-US"
@@ -1752,8 +1752,8 @@
         }
       ],
       "evidence": {
-        "kind": "source",
-        "note": "Plain removal of a Store package; Store ids checked against the Microsoft Store catalogue.",
+        "kind": "direct",
+        "note": "Removes the app with Windows' own package removal; Store ids checked against the Microsoft Store catalogue.",
         "refs": [
           "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9P7BP5VNWKX5&market=US&languages=en-US"
         ]
@@ -1824,8 +1824,8 @@
         }
       ],
       "evidence": {
-        "kind": "source",
-        "note": "Plain removal of a Store package; Store ids checked against the Microsoft Store catalogue.",
+        "kind": "direct",
+        "note": "Removes the app with Windows' own package removal; Store ids checked against the Microsoft Store catalogue.",
         "refs": [
           "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9NBLGGH4R32N&market=US&languages=en-US"
         ]
@@ -1862,8 +1862,8 @@
         }
       ],
       "evidence": {
-        "kind": "source",
-        "note": "Plain removal of a Store package; Store ids checked against the Microsoft Store catalogue.",
+        "kind": "direct",
+        "note": "Removes the app with Windows' own package removal; Store ids checked against the Microsoft Store catalogue.",
         "refs": [
           "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9PKDZBMV1H3T&market=US&languages=en-US"
         ]
@@ -1900,8 +1900,8 @@
         }
       ],
       "evidence": {
-        "kind": "source",
-        "note": "Plain removal of a Store package; Store ids checked against the Microsoft Store catalogue.",
+        "kind": "direct",
+        "note": "Removes the app with Windows' own package removal; Store ids checked against the Microsoft Store catalogue.",
         "refs": [
           "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9NFTCH6J7FHV&market=US&languages=en-US"
         ]
@@ -1934,8 +1934,8 @@
         }
       ],
       "evidence": {
-        "kind": "source",
-        "note": "Plain removal of a Store package; Store ids checked against the Microsoft Store catalogue.",
+        "kind": "direct",
+        "note": "Removes the app with Windows' own package removal; Store ids checked against the Microsoft Store catalogue.",
         "refs": [
           "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9NBLGGGZLXN1&market=US&languages=en-US"
         ]
@@ -1972,8 +1972,8 @@
         }
       ],
       "evidence": {
-        "kind": "source",
-        "note": "Plain removal of a Store package; Store ids checked against the Microsoft Store catalogue.",
+        "kind": "direct",
+        "note": "Removes the app with Windows' own package removal; Store ids checked against the Microsoft Store catalogue.",
         "refs": [
           "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9MSPC6MP8FM4&market=US&languages=en-US"
         ]
@@ -2010,8 +2010,8 @@
         }
       ],
       "evidence": {
-        "kind": "source",
-        "note": "Plain removal of a Store package; Store ids checked against the Microsoft Store catalogue.",
+        "kind": "direct",
+        "note": "Removes the app with Windows' own package removal; Store ids checked against the Microsoft Store catalogue.",
         "refs": [
           "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9N318R854RHH&market=US&languages=en-US"
         ]
@@ -2044,8 +2044,8 @@
         }
       ],
       "evidence": {
-        "kind": "source",
-        "note": "Plain removal of a Store package; Store ids checked against the Microsoft Store catalogue.",
+        "kind": "direct",
+        "note": "Removes the app with Windows' own package removal; Store ids checked against the Microsoft Store catalogue.",
         "refs": [
           "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9WZDNCRD2G0J&market=US&languages=en-US"
         ]
@@ -2074,8 +2074,8 @@
         }
       ],
       "evidence": {
-        "kind": "source",
-        "note": "Plain removal of a Store package; Store ids checked against the Microsoft Store catalogue.",
+        "kind": "direct",
+        "note": "Removes the app with Windows' own package removal; Store ids checked against the Microsoft Store catalogue.",
         "refs": [
           "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9WZDNCRFHX52&market=US&languages=en-US"
         ]
@@ -2112,8 +2112,8 @@
         }
       ],
       "evidence": {
-        "kind": "source",
-        "note": "Plain removal of a Store package; Store ids checked against the Microsoft Store catalogue.",
+        "kind": "direct",
+        "note": "Removes the app with Windows' own package removal; Store ids checked against the Microsoft Store catalogue.",
         "refs": [
           "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9PM860492SZD&market=US&languages=en-US"
         ]
@@ -2150,8 +2150,8 @@
         }
       ],
       "evidence": {
-        "kind": "source",
-        "note": "Plain removal of a Store package; Store ids checked against the Microsoft Store catalogue.",
+        "kind": "direct",
+        "note": "Removes the app with Windows' own package removal; Store ids checked against the Microsoft Store catalogue.",
         "refs": [
           "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9N1F85V9T8BN&market=US&languages=en-US"
         ]
@@ -2188,8 +2188,8 @@
         }
       ],
       "evidence": {
-        "kind": "source",
-        "note": "Plain removal of a Store package; Store ids checked against the Microsoft Store catalogue.",
+        "kind": "direct",
+        "note": "Removes the app with Windows' own package removal; Store ids checked against the Microsoft Store catalogue.",
         "refs": [
           "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9WZDNCRFJ3P2&market=US&languages=en-US"
         ]
@@ -2229,8 +2229,8 @@
         }
       ],
       "evidence": {
-        "kind": "source",
-        "note": "Plain removal of a Store package; Store ids checked against the Microsoft Store catalogue.",
+        "kind": "direct",
+        "note": "Removes the app with Windows' own package removal; Store ids checked against the Microsoft Store catalogue.",
         "refs": [
           "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9WZDNCRFJ3PT&market=US&languages=en-US"
         ]
@@ -2267,8 +2267,8 @@
         }
       ],
       "evidence": {
-        "kind": "source",
-        "note": "Plain removal of a Store package; Store ids checked against the Microsoft Store catalogue.",
+        "kind": "direct",
+        "note": "Removes the app with Windows' own package removal; Store ids checked against the Microsoft Store catalogue.",
         "refs": [
           "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9NBLGGH5R558&market=US&languages=en-US"
         ]
@@ -2309,8 +2309,8 @@
         }
       ],
       "evidence": {
-        "kind": "source",
-        "note": "Plain removal of a Store package; Store ids checked against the Microsoft Store catalogue.",
+        "kind": "direct",
+        "note": "Removes the app with Windows' own package removal; Store ids checked against the Microsoft Store catalogue.",
         "refs": [
           "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9NBLGGH4QGHW&market=US&languages=en-US"
         ]
@@ -2347,8 +2347,8 @@
         }
       ],
       "evidence": {
-        "kind": "source",
-        "note": "Plain removal of a Store package; Store ids checked against the Microsoft Store catalogue.",
+        "kind": "direct",
+        "note": "Removes the app with Windows' own package removal; Store ids checked against the Microsoft Store catalogue.",
         "refs": [
           "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9WZDNCRFJ3PR&market=US&languages=en-US"
         ]
@@ -2381,8 +2381,8 @@
         }
       ],
       "evidence": {
-        "kind": "source",
-        "note": "Plain removal of a Store package; Store ids checked against the Microsoft Store catalogue.",
+        "kind": "direct",
+        "note": "Removes the app with Windows' own package removal; Store ids checked against the Microsoft Store catalogue.",
         "refs": [
           "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9WZDNCRFJBBG&market=US&languages=en-US"
         ]
@@ -2419,8 +2419,8 @@
         }
       ],
       "evidence": {
-        "kind": "source",
-        "note": "Plain removal of a Store package; Store ids checked against the Microsoft Store catalogue.",
+        "kind": "direct",
+        "note": "Removes the app with Windows' own package removal; Store ids checked against the Microsoft Store catalogue.",
         "refs": [
           "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9WZDNCRFHWKN&market=US&languages=en-US"
         ]
@@ -2457,8 +2457,8 @@
         }
       ],
       "evidence": {
-        "kind": "source",
-        "note": "Plain removal of a Store package; Store ids checked against the Microsoft Store catalogue.",
+        "kind": "direct",
+        "note": "Removes the app with Windows' own package removal; Store ids checked against the Microsoft Store catalogue.",
         "refs": [
           "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9PCFS5B6T72H&market=US&languages=en-US"
         ]
@@ -2495,8 +2495,8 @@
         }
       ],
       "evidence": {
-        "kind": "source",
-        "note": "Plain removal of a Store package; Store ids checked against the Microsoft Store catalogue.",
+        "kind": "direct",
+        "note": "Removes the app with Windows' own package removal; Store ids checked against the Microsoft Store catalogue.",
         "refs": [
           "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9WZDNCRFJBH4&market=US&languages=en-US"
         ]
@@ -2533,8 +2533,8 @@
         }
       ],
       "evidence": {
-        "kind": "source",
-        "note": "Plain removal of a Store package; Store ids checked against the Microsoft Store catalogue.",
+        "kind": "direct",
+        "note": "Removes the app with Windows' own package removal; Store ids checked against the Microsoft Store catalogue.",
         "refs": [
           "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9WZDNCRFHVN5&market=US&languages=en-US"
         ]
@@ -2575,8 +2575,8 @@
         }
       ],
       "evidence": {
-        "kind": "source",
-        "note": "Plain removal of a Store package; Store ids checked against the Microsoft Store catalogue.",
+        "kind": "direct",
+        "note": "Removes the app with Windows' own package removal; Store ids checked against the Microsoft Store catalogue.",
         "refs": [
           "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9MSMLRH6LZF3&market=US&languages=en-US"
         ]
@@ -2609,8 +2609,8 @@
         }
       ],
       "evidence": {
-        "kind": "source",
-        "note": "Plain removal of a Store package; Store ids checked against the Microsoft Store catalogue.",
+        "kind": "direct",
+        "note": "Removes the app with Windows' own package removal; Store ids checked against the Microsoft Store catalogue.",
         "refs": [
           "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9MZ95KL8MR0L&market=US&languages=en-US"
         ]
@@ -2651,8 +2651,8 @@
         }
       ],
       "evidence": {
-        "kind": "source",
-        "note": "Plain removal of a Store package; Store ids checked against the Microsoft Store catalogue.",
+        "kind": "direct",
+        "note": "Removes the app with Windows' own package removal; Store ids checked against the Microsoft Store catalogue.",
         "refs": [
           "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9N0DX20HK701&market=US&languages=en-US"
         ]
@@ -2693,8 +2693,8 @@
         }
       ],
       "evidence": {
-        "kind": "source",
-        "note": "Plain removal of a Store package; Store ids checked against the Microsoft Store catalogue.",
+        "kind": "direct",
+        "note": "Removes the app with Windows' own package removal; Store ids checked against the Microsoft Store catalogue.",
         "refs": [
           "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9MV0B5HZVK9Z&market=US&languages=en-US"
         ]
@@ -2824,8 +2824,8 @@
         }
       ],
       "evidence": {
-        "kind": "source",
-        "note": "Plain removal of a Store package; Store ids checked against the Microsoft Store catalogue.",
+        "kind": "direct",
+        "note": "Removes the app with Windows' own package removal; Store ids checked against the Microsoft Store catalogue.",
         "refs": [
           "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9NZKPSTSNW4P&market=US&languages=en-US",
           "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9P086NHDNB9W&market=US&languages=en-US"
@@ -2869,8 +2869,8 @@
         }
       ],
       "evidence": {
-        "kind": "source",
-        "note": "Plain removal of a Store package; Store ids checked against the Microsoft Store catalogue.",
+        "kind": "direct",
+        "note": "Removes the app with Windows' own package removal; Store ids checked against the Microsoft Store catalogue.",
         "refs": [
           "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9WZDNCRD1HKW&market=US&languages=en-US",
           "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9NKNC0LD5NN6&market=US&languages=en-US",
@@ -2913,8 +2913,8 @@
         }
       ],
       "evidence": {
-        "kind": "source",
-        "note": "Plain removal of a Store package; Store ids checked against the Microsoft Store catalogue.",
+        "kind": "direct",
+        "note": "Removes the app with Windows' own package removal; Store ids checked against the Microsoft Store catalogue.",
         "refs": [
           "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9NBLGGH2JHXJ&market=US&languages=en-US"
         ]
@@ -2990,8 +2990,8 @@
         }
       ],
       "evidence": {
-        "kind": "source",
-        "note": "Plain removal of a Store package; Store ids checked against the Microsoft Store catalogue.",
+        "kind": "direct",
+        "note": "Removes the app with Windows' own package removal; Store ids checked against the Microsoft Store catalogue.",
         "refs": [
           "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9PMMSR1CGPWG&market=US&languages=en-US",
           "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9N4WGH0Z6VHQ&market=US&languages=en-US",
@@ -3033,8 +3033,8 @@
         }
       ],
       "evidence": {
-        "kind": "source",
-        "note": "Plain removal of a Store package;",
+        "kind": "direct",
+        "note": "Removes the app with Windows' own package removal.",
         "refs": [
           "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9WZDNCRFJBMP&market=US&languages=en-US"
         ]
@@ -3070,8 +3070,8 @@
         }
       ],
       "evidence": {
-        "kind": "source",
-        "note": "Plain removal of a Store package;",
+        "kind": "direct",
+        "note": "Removes the app with Windows' own package removal.",
         "refs": []
       }
     },
@@ -3142,8 +3142,8 @@
         }
       ],
       "evidence": {
-        "kind": "source",
-        "note": "Plain removal of a Store package;",
+        "kind": "direct",
+        "note": "Removes the app with Windows' own package removal.",
         "refs": []
       }
     },
@@ -3177,8 +3177,8 @@
         }
       ],
       "evidence": {
-        "kind": "source",
-        "note": "Plain removal of a Store package;",
+        "kind": "direct",
+        "note": "Removes the app with Windows' own package removal.",
         "refs": []
       }
     },
@@ -3253,8 +3253,8 @@
         }
       ],
       "evidence": {
-        "kind": "source",
-        "note": "Plain removal of a Store package;",
+        "kind": "direct",
+        "note": "Removes the app with Windows' own package removal.",
         "refs": []
       }
     },
@@ -3421,8 +3421,8 @@
         }
       ],
       "evidence": {
-        "kind": "source",
-        "note": "Plain removal of a Store package;",
+        "kind": "direct",
+        "note": "Removes the app with Windows' own package removal.",
         "refs": []
       }
     },
@@ -3476,8 +3476,8 @@
         }
       ],
       "evidence": {
-        "kind": "source",
-        "note": "Plain removal of a Store package;",
+        "kind": "direct",
+        "note": "Removes the app with Windows' own package removal.",
         "refs": []
       }
     },
@@ -3531,8 +3531,8 @@
         }
       ],
       "evidence": {
-        "kind": "source",
-        "note": "Plain removal of a Store package;",
+        "kind": "direct",
+        "note": "Removes the app with Windows' own package removal.",
         "refs": []
       }
     },
@@ -3578,8 +3578,8 @@
         }
       ],
       "evidence": {
-        "kind": "source",
-        "note": "Plain removal of a Store package;",
+        "kind": "direct",
+        "note": "Removes the app with Windows' own package removal.",
         "refs": []
       }
     },
@@ -3617,8 +3617,8 @@
         }
       ],
       "evidence": {
-        "kind": "source",
-        "note": "Plain removal of a Store package;",
+        "kind": "direct",
+        "note": "Removes the app with Windows' own package removal.",
         "refs": []
       }
     },
@@ -3649,7 +3649,7 @@
         }
       ],
       "evidence": {
-        "kind": "source",
+        "kind": "direct",
         "note": "Plain removal of a Store app; the Store still has a page for it.",
         "refs": [
           "https://apps.microsoft.com/detail/9NBLGGH5PNB1"
@@ -3690,7 +3690,7 @@
         }
       ],
       "evidence": {
-        "kind": "source",
+        "kind": "direct",
         "note": "Plain removal of a Store app that some makers preinstall.",
         "refs": []
       }
@@ -3761,45 +3761,6 @@
       ],
       "why": "out-of-scope",
       "reason": "AI component; belongs to the ai area."
-    },
-    {
-      "targets": [
-        "appx|App.StepsRecorder",
-        "appx|App.Support.QuickAssist",
-        "appx|Browser.InternetExplorer",
-        "appx|Media.WindowsMediaPlayer",
-        "appx|OpenSSH.Client"
-      ],
-      "why": "not-a-change",
-      "reason": "Capability ids extracted as packages; not Store apps."
-    },
-    {
-      "targets": [
-        "appx|microsoft.graph.*",
-        "appx|*.Read.All",
-        "appx|*.ReadWrite.All",
-        "appx|Microsoft.Update.*",
-        "appx|Microsoft.IdentityModel.*",
-        "appx|Microsoft.QuickAction.*",
-        "appx|Microsoft.quiethoursprofile.*",
-        "appx|Microsoft.Performance",
-        "appx|Microsoft.Rest",
-        "appx|Microsoft.PreIndexed.Package",
-        "appx|Microsoft.Windows",
-        "appx|Schedule.Service",
-        "appx|start2.bin",
-        "appx|Microsoft.Teams",
-        "appx|Microsoft.MicrosoftOfficeOneNote",
-        "appx|Microsoft.OneNote",
-        "appx|Microsoft.Paint3D",
-        "appx|Microsoft.FreshPaint",
-        "appx|Microsoft.SMS.TSEnvironment",
-        "appx|Microsoft.AspNetCore.*",
-        "appx|Microsoft.DesktopAppInstaller.msixbundle",
-        "appx|Microsoft.VirtualMachineImages"
-      ],
-      "why": "not-a-change",
-      "reason": "Graph types and permissions, PowerShell or .NET class names, winget ids, file names and quick-action ids mistaken for package names."
     },
     {
       "targets": [

@@ -447,7 +447,7 @@
         }
       ],
       "evidence": {
-        "kind": "source",
+        "kind": "direct",
         "note": "Removal of a data collector; the separate Resolver task, which warns about failing disks, is not touched.",
         "refs": []
       }
@@ -1095,7 +1095,7 @@
         }
       ],
       "evidence": {
-        "kind": "source",
+        "kind": "direct",
         "note": "Removal of a local feature (OSPolicy.admx AllowClipboardHistory).",
         "refs": []
       },
@@ -1817,114 +1817,6 @@
   "rejected": [
     {
       "targets": [
-        "reg|HKCU\\SOFTWARE\\Microsoft\\Siuf\\Rules|hasLabel",
-        "reg|HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\DataCollection|hasLabel",
-        "reg|HKCU\\SOFTWARE\\Policies\\Microsoft\\InputPersonalization|hasLabel",
-        "reg|HKCU\\SOFTWARE\\Policies\\Microsoft\\Windows\\AdvertisingInfo|hasLabel",
-        "reg|HKCU\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppCompat|hasLabel",
-        "reg|HKCU\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy|hasLabel",
-        "reg|HKCU\\SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection|hasLabel",
-        "reg|HKCU\\SOFTWARE\\Policies\\Microsoft\\Windows\\LocationAndSensors|hasLabel",
-        "reg|HKCU\\SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Error Reporting|hasLabel",
-        "reg|HKCU\\Software\\Microsoft\\Clipboard|hasLabel",
-        "reg|HKCU\\Software\\Microsoft\\InputPersonalization\\TrainedDataStore|hasLabel",
-        "reg|HKCU\\Software\\Microsoft\\InputPersonalization|hasLabel",
-        "reg|HKCU\\Software\\Microsoft\\Input\\TIPC|hasLabel",
-        "reg|HKCU\\Software\\Microsoft\\Speech_OneCore\\Settings\\OnlineSpeechPrivacy|hasLabel",
-        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\AdvertisingInfo|hasLabel",
-        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\AdvertisingInfo|valueName",
-        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\CPSS\\Store\\AdvertisingInfo|hasLabel",
-        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\CPSS\\Store\\ImproveInkingAndTyping|hasLabel",
-        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\CPSS\\Store\\InkingAndTypingPersonalization|hasLabel",
-        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\location|hasLabel",
-        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Diagnostics\\DiagTrack|hasLabel",
-        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\LocationAndSensors|valueName",
-        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Notifications\\Settings\\Windows.SystemToast.CapabilityAccess|hasLabel",
-        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Privacy|hasLabel",
-        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Privacy|valueName",
-        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\UserProfileEngagement|hasLabel",
-        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\UserProfileEngagement|valueName",
-        "reg|HKCU\\Software\\Microsoft|Clipboard",
-        "reg|HKCU\\Software\\Microsoft|Messaging",
-        "reg|HKLM\\SOFTWARE\\Classes\\Directory\\Background\\shell\\MemoryDiagnostic]\\r\\n\\r\\n[HKEY_LOCAL_MACHINE\\SOFTWARE\\Classes\\Directory\\Background\\shell\\RepairAndMaintenance\\shell\\08MemoryDiagnostic]\\r\\n\\u0022MUIVerb\\u0022|description",
-        "reg|HKLM\\SOFTWARE\\Classes\\Directory\\Background\\shell\\NetworkTools]\\r\\n\\r\\n[HKEY_LOCAL_MACHINE\\SOFTWARE\\Classes\\Directory\\Background\\shell\\Troubleshooting\\shell\\03NetworkTools]\\r\\n\\u0022MUIVerb\\u0022|description",
-        "reg|HKLM\\SOFTWARE\\Classes\\Directory\\Background\\shell\\RepairAndMaintenance\\shell\\08MemoryDiagnostic\\command]\\r\\n@|description",
-        "reg|HKLM\\SOFTWARE\\Classes\\Directory\\Background\\shell\\RepairAndMaintenance\\shell\\08MemoryDiagnostic]\\r\\n\\r\\n[-HKEY_LOCAL_MACHINE\\SOFTWARE\\Classes\\Directory\\Background\\shell\\MemoryDiagnostic]\\r\\n|description",
-        "reg|HKLM\\SOFTWARE\\Classes\\Directory\\Background\\shell\\RepairAndMaintenance\\shell\\08MemoryDiagnostic|hasLabel",
-        "reg|HKLM\\SOFTWARE\\Classes\\Directory\\Background\\shell\\Troubleshooting\\shell\\03NetworkTools\\shell\\001menu\\command]\\r\\n@|description",
-        "reg|HKLM\\SOFTWARE\\Classes\\Directory\\Background\\shell\\Troubleshooting\\shell\\03NetworkTools\\shell\\001menu]\\r\\n\\u0022HasLUAShield\\u0022|description",
-        "reg|HKLM\\SOFTWARE\\Classes\\Directory\\Background\\shell\\Troubleshooting\\shell\\03NetworkTools\\shell\\002menu\\command]\\r\\n@|description",
-        "reg|HKLM\\SOFTWARE\\Classes\\Directory\\Background\\shell\\Troubleshooting\\shell\\03NetworkTools\\shell\\002menu]\\r\\n\\u0022HasLUAShield\\u0022|description",
-        "reg|HKLM\\SOFTWARE\\Classes\\Directory\\Background\\shell\\Troubleshooting\\shell\\03NetworkTools\\shell\\003menu\\command]\\r\\n@|description",
-        "reg|HKLM\\SOFTWARE\\Classes\\Directory\\Background\\shell\\Troubleshooting\\shell\\03NetworkTools\\shell\\003menu]\\r\\n\\u0022HasLUAShield\\u0022|description",
-        "reg|HKLM\\SOFTWARE\\Classes\\Directory\\Background\\shell\\Troubleshooting\\shell\\03NetworkTools\\shell\\004menu\\command]\\r\\n@|description",
-        "reg|HKLM\\SOFTWARE\\Classes\\Directory\\Background\\shell\\Troubleshooting\\shell\\03NetworkTools\\shell\\004menu]\\r\\n\\u0022HasLUAShield\\u0022|description",
-        "reg|HKLM\\SOFTWARE\\Classes\\Directory\\Background\\shell\\Troubleshooting\\shell\\03NetworkTools]\\r\\n\\r\\n[-HKEY_LOCAL_MACHINE\\SOFTWARE\\Classes\\Directory\\Background\\shell\\NetworkTools]\\r\\n|description",
-        "reg|HKLM\\SOFTWARE\\Classes\\Directory\\Background\\shell\\Troubleshooting\\shell\\03NetworkTools|hasLabel",
-        "reg|HKLM\\SOFTWARE\\Microsoft\\Settings\\FindMyDevice|0",
-        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\appDiagnostics|hasLabel",
-        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\location|hasLabel",
-        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\microphone|hasLabel",
-        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\userAccountInformation|hasLabel",
-        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\webcam|hasLabel",
-        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\DataCollection|hasLabel",
-        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\FindMyDevice|0",
-        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\InputPersonalization|hasLabel",
-        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\AdvertisingInfo|hasLabel",
-        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppCompat|hasLabel",
-        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy|hasLabel",
-        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\DataCollection|hasLabel",
-        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\LocationAndSensors|hasLabel",
-        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\Windows Error Reporting|hasLabel",
-        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows|AppPrivacy",
-        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Services\\DiagTrack|hasLabel",
-        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Services\\MapsBroker|hasLabel",
-        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Services\\PcaSvc|hasLabel",
-        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Services\\SensorDataService|hasLabel",
-        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Services\\TextInputManagementService|hasLabel",
-        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Services\\WerSvc|hasLabel",
-        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Services\\lfsvc|hasLabel",
-        "reg|HKLM\\Software\\Microsoft\\PolicyManager\\default\\WiFi\\AllowAutoConnectToWiFiSenseHotspots|hasLabel",
-        "reg|HKLM\\Software\\Microsoft\\PolicyManager\\default\\WiFi\\AllowWiFiHotSpotReporting|hasLabel",
-        "reg|HKLM\\Software\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\location|valueName",
-        "reg|HKLM\\Software\\Microsoft\\Windows\\CurrentVersion\\SpeechOneCore\\Settings|hasLabel",
-        "reg|HKLM\\Software\\Policies\\Microsoft\\Windows|AdvertisingInfo",
-        "reg|HKLM\\Software\\Policies\\Microsoft\\Windows|DataCollection"
-      ],
-      "why": "not-a-change",
-      "reason": "Garbled extraction: a label, a description or a key name read as a value."
-    },
-    {
-      "targets": [
-        "task|\\Microsoft\\Windows\\Application Experience",
-        "task|\\Microsoft\\Windows\\Application Experience\\*",
-        "task|\\Microsoft\\Windows\\application experience\\aitagent",
-        "task|\\Microsoft\\Windows\\Application Experience\\CompatibilityAssistant",
-        "task|\\Microsoft\\Windows\\Application Experience\\MareBackup",
-        "task|\\Microsoft\\Windows\\Application Experience\\Microsoft Compatibility Appraiser",
-        "task|\\Microsoft\\Windows\\Application Experience\\Microsoft Compatibility Appraiser Exp",
-        "task|\\Microsoft\\Windows\\Application Experience\\PcaPatchDbTask",
-        "task|\\Microsoft\\Windows\\Application Experience\\ProgramDataUpdater",
-        "task|\\Microsoft\\Windows\\Application Experience\\SdbinstMergeDbTask",
-        "task|\\Microsoft\\Windows\\Application Experience\\StartupAppTask",
-        "task|\\Microsoft\\Windows\\Customer Experience Improvement Program",
-        "task|\\Microsoft\\Windows\\DiskDiagnostic",
-        "task|\\Microsoft\\Windows\\DiskDiagnostic\\*",
-        "task|\\Microsoft\\Windows\\DiskDiagnostic\\Microsoft-Windows-DiskDiagnosticDataCollector",
-        "task|\\Microsoft\\Windows\\DiskDiagnostic\\Microsoft-Windows-DiskDiagnosticResolver",
-        "task|\\Microsoft\\Windows\\Windows Error Reporting",
-        "task|\\Microsoft\\Windows\\Location",
-        "task|\\Microsoft\\Windows\\Speech",
-        "task|\\Microsoft\\Windows\\Network Shortcuts",
-        "task|\\Microsoft\\Windows\\CapabilityAccessManager\\CapabilityConsentStorage.db*",
-        "task|\\Microsoft\\Windows\\SettingSync\\metastore",
-        "task|\\Microsoft\\Windows\\SettingSync\\remotemetastore\\*"
-      ],
-      "why": "not-a-change",
-      "reason": "A task folder, not a task; the tasks inside are handled one by one."
-    },
-    {
-      "targets": [
         "reg|HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\DataCollection|AllowTelemetry",
         "reg|HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\DataCollection|MaxTelemetryAllowed",
         "reg|HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\DataCollection|MaxTelemetryAllowed",
@@ -2241,28 +2133,6 @@
     },
     {
       "targets": [
-        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\SpeechOneCore\\Settings|AgentActivationLastUsed",
-        "reg|HKLM\\SOFTWARE\\Microsoft\\SQMClient|MachineId",
-        "reg|HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\SettingSync|BackupPolicy",
-        "reg|HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\SettingSync|PriorLogons",
-        "reg|HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\SettingSync\\Groups\\Language|SettingsVersion",
-        "reg|HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\SettingSync\\WindowsSettingHandlers|A9HomeContentEnabled",
-        "reg|HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\CDP\\SettingsPage|BluetoothLastDisabledNearShare",
-        "reg|HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Privacy|ActivityHistoryEnabled",
-        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy|LetAppsAccessLocation_ForceAllowTheseApps",
-        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy|LetAppsAccessLocation_ForceDenyTheseApps",
-        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy|LetAppsAccessLocation_UserInControlOfTheseApps",
-        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy|LetAppsAccessPhone_ForceAllowTheseApps",
-        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy|LetAppsAccessPhone_ForceDenyTheseApps",
-        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\AppPrivacy|LetAppsAccessPhone_UserInControlOfTheseApps",
-        "reg|HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Applets\\Wordpad\\Recent File List|Clear network drive mapping history",
-        "reg|HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Map Network Drive MRU|Clear Windows Search history"
-      ],
-      "why": "not-a-change",
-      "reason": "Timestamps, identifiers, sync bookkeeping and per-app allow lists, not settings a user decides."
-    },
-    {
-      "targets": [
         "reg|HKLM\\SYSTEM\\CurrentControlSet\\Services\\nvlddmkm\\Global\\Startup|SendTelemetryData"
       ],
       "why": "out-of-scope",
@@ -2290,14 +2160,6 @@
       "refs": [
         "https://learn.microsoft.com/en-us/windows/privacy/configure-windows-diagnostic-data-in-your-organization"
       ]
-    },
-    {
-      "targets": [
-        "reg|HKLM\\SOFTWARE\\Microsoft\\Settings\\FindMyDevice|0",
-        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\FindMyDevice|0"
-      ],
-      "why": "not-a-change",
-      "reason": "Garbled extraction: a label, a description or a key name read as a value."
     },
     {
       "targets": [

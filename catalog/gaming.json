@@ -87,8 +87,8 @@
         }
       ],
       "evidence": {
-        "kind": "source",
-        "note": "Only removes the button shortcut;",
+        "kind": "direct",
+        "note": "Only removes the button shortcut, the controller switch of Game Bar in Settings. UseNexusForGameBarEnabled is named in SettingsHandlers_Gaming.dll of build 26300.",
         "refs": []
       }
     },
@@ -635,8 +635,8 @@
         }
       ],
       "evidence": {
-        "kind": "source",
-        "note": "Only removes the redirection of the key to Snipping Tool.",
+        "kind": "direct",
+        "note": "Only removes the redirection of the key to Snipping Tool. PrintScreenKeyForSnippingEnabled is named in SettingsHandlers_nt.dll and Taskbar.dll of build 26300.",
         "refs": []
       }
     },
@@ -665,8 +665,8 @@
         }
       ],
       "evidence": {
-        "kind": "source",
-        "note": "Removes a visual effect.",
+        "kind": "direct",
+        "note": "Removes a visual effect. EnableAeroPeek is named in SettingsHandlers_nt.dll of build 26300.",
         "refs": []
       }
     },
@@ -869,37 +869,13 @@
         }
       ],
       "evidence": {
-        "kind": "source",
+        "kind": "direct",
         "note": "Removes a data-collection task of the Customer Experience Improvement Program.",
         "refs": []
       }
     }
   ],
   "rejected": [
-    {
-      "targets": [
-        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion|GameDVR",
-        "reg|HKLM\\Software\\Microsoft\\Windows\\CurrentVersion|GameDVR",
-        "reg|HKLM\\System|GameConfigStore",
-        "reg|HKCU\\Software\\Microsoft\\Direct3D\\MostRecentApplication|Clear Windows Run command history",
-        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Class\\{driverRef}|DriverDesc",
-        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Keyboard Layouts|LabelValue =",
-        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power\\User\\PowerSchemes\\{_currentPowerGuid}|FriendlyName",
-        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power\\User\\PowerSchemes\\{candidate}|FriendlyName",
-        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power\\User\\PowerSchemes|ActiveSchemeValue) is string active && Guid.TryParse(active",
-        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Services\\Tcpip6\\Parameters\\Interfaces\\{adapter}|NameServer",
-        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Parameters\\Interfaces\\{adapter}|NameServer",
-        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Power|null)",
-        "task|\\Microsoft\\WINDOWS\\DWM",
-        "task|\\Microsoft\\Windows\\Power Efficiency Diagnostics",
-        "task|\\Microsoft\\Windows\\PowerShell",
-        "task|\\Microsoft\\Windows\\PowerShell\\CommandAnalysis",
-        "task|\\Microsoft\\Windows\\PowerShell\\PSReadline",
-        "task|\\Microsoft\\Windows\\PowerShell\\ScheduledJobs"
-      ],
-      "why": "not-a-change",
-      "reason": "Extraction noise, a label or code fragment, or a name that is not a real registry value."
-    },
     {
       "targets": [
         "reg|HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\GameDVR|AppCaptureEnabled",
@@ -958,19 +934,6 @@
       "refs": [
         "https://support.microsoft.com/en-us/topic/3f006843-2c7e-4ed0-9a5e-f9389e535952"
       ]
-    },
-    {
-      "targets": [
-        "reg|HKCU\\SOFTWARE\\Microsoft\\GameBar|ShowStartupPanel",
-        "reg|HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\GameDVR|AudioCaptureEnabled",
-        "reg|HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\GameDVR|CursorCaptureEnabled",
-        "reg|HKCU\\System\\GameConfigStore|Win32_AutoGameModeDefaultProfile",
-        "reg|HKCU\\System\\GameConfigStore|Win32_GameModeRelatedProcesses",
-        "reg|HKCU\\SOFTWARE\\Microsoft\\GameBar|GamePanelStartupTipIndex",
-        "reg|HKCU\\Software\\Microsoft\\GameBar|ShowGameModeNotifications"
-      ],
-      "why": "not-a-change",
-      "reason": "Data Windows writes for itself (game profiles), or a sub-setting of capture that no longer matters once recording is off."
     },
     {
       "targets": [
@@ -1231,46 +1194,10 @@
     },
     {
       "targets": [
-        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Explorer\\FlyoutMenuSettings|ShowHibernateOption",
-        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power|HibernateEnabled",
-        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Power|HibernateEnabled",
-        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power|HibernateEnabledDefault"
-      ],
-      "why": "not-a-change",
-      "reason": "Covered by the hibernation procedure (powercfg), which also handles hiberfil.sys and the Start menu option.",
-      "refs": [
-        "https://learn.microsoft.com/en-us/windows-hardware/design/device-experiences/powercfg-command-line-options"
-      ]
-    },
-    {
-      "targets": [
         "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power|PlatformAoAcOverride"
       ],
       "why": "harmful",
       "reason": "PlatformAoAcOverride is undocumented and forces a sleep mode the firmware may not be validated for: black screens and failed wake-ups. Change it in the firmware if your PC offers it."
-    },
-    {
-      "targets": [
-        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power\\PowerSettings\\54533251-82be-4824-96c1-47b60b740d00\\943c8cb6-6f93-4227-ad87-e9a3feec08d1|Attributes",
-        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power\\PowerSettings\\2a737441-1930-4402-8d77-b2bebba308a3\\0853a681-27c8-4100-a2fd-82013e970683|Attributes",
-        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power\\PowerSettings\\2a737441-1930-4402-8d77-b2bebba308a3\\d4e98f31-5ffe-4ce1-be31-1b38b384c009|Attributes",
-        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power\\PowerSettings\\4f971e89-eebd-4455-a8de-9e59040e7347\\5ca83367-6e45-459f-a27b-476b1d01c936|Attributes",
-        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power\\PowerSettings\\4f971e89-eebd-4455-a8de-9e59040e7347\\7648efa3-dd9c-4e3e-b566-50f929386280|Attributes",
-        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power\\PowerSettings\\4f971e89-eebd-4455-a8de-9e59040e7347\\96996bc0-ad50-47ec-923b-6f41874dd9eb|Attributes",
-        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power\\PowerSettings\\54533251-82be-4824-96c1-47b60b740d00\\06cadf0e-64ed-448a-8927-ce7bf90eb35d|Attributes",
-        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power\\PowerSettings\\54533251-82be-4824-96c1-47b60b740d00\\0cc5b647-c1df-4637-891a-dec35c318583|Attributes",
-        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power\\PowerSettings\\54533251-82be-4824-96c1-47b60b740d00\\12a0ab44-fe28-4fa9-b3bd-4b64f44960a6|Attributes",
-        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power\\PowerSettings\\54533251-82be-4824-96c1-47b60b740d00\\36687f9e-e3a5-4dbf-b1dc-15eb381c6863|Attributes",
-        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power\\PowerSettings\\54533251-82be-4824-96c1-47b60b740d00\\40fbefc7-2e9d-4d25-a185-0cfd8574bac6|Attributes",
-        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power\\PowerSettings\\54533251-82be-4824-96c1-47b60b740d00\\465e1f50-b610-473a-ab58-00d1077dc418|Attributes",
-        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power\\PowerSettings\\54533251-82be-4824-96c1-47b60b740d00\\94d3a615-a899-4ac5-ae2b-e4d8f634367f|Attributes",
-        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power\\PowerSettings\\54533251-82be-4824-96c1-47b60b740d00\\be337238-0d82-4146-a960-4f3749d470c7|Attributes",
-        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power\\PowerSettings\\54533251-82be-4824-96c1-47b60b740d00\\ea062031-0e34-4ff1-9b6d-eb1059334028|Attributes",
-        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power\\PowerSettings\\7516b95f-f776-4464-8c53-06167f40cc99\\8EC4B3A5-6868-48c2-BE75-4F3044BE88A7|Attributes",
-        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Power\\PowerSettings\\f15576e8-98b7-4186-b944-eafa664402d9|Attributes"
-      ],
-      "why": "not-a-change",
-      "reason": "Attributes only shows or hides an option in the Power Options window; it changes no power behaviour."
     },
     {
       "targets": [
@@ -1322,13 +1249,6 @@
       ],
       "why": "placebo",
       "reason": "Undocumented power-manager values with no published measurement."
-    },
-    {
-      "targets": [
-        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Session Manager\\Power|FwPOSTTime"
-      ],
-      "why": "not-a-change",
-      "reason": "A boot-time reading that tools only display."
     },
     {
       "targets": [
@@ -1514,13 +1434,6 @@
     },
     {
       "targets": [
-        "reg|HKCU\\SOFTWARE\\Microsoft\\Windows\\DWM|AlwaysHibernateThumbnails"
-      ],
-      "why": "not-a-change",
-      "reason": "0 is already the default."
-    },
-    {
-      "targets": [
         "reg|HKCU\\Software\\Microsoft\\Windows\\DWM|AccentColor",
         "reg|HKCU\\Software\\Microsoft\\Windows\\DWM|ColorPrevalence",
         "reg|HKCU\\Software\\Microsoft\\Windows\\DWM|CompositionPolicy",
@@ -1533,13 +1446,6 @@
       ],
       "why": "out-of-scope",
       "reason": "Personal appearance choices (colours, accent, window composition) that Settings already offers."
-    },
-    {
-      "targets": [
-        "reg|HKCU\\Control Panel\\Mouse|MouseSensitivity"
-      ],
-      "why": "not-a-change",
-      "reason": "10 is the default pointer speed; writing it only overrides the choice you made."
     },
     {
       "targets": [
@@ -1711,7 +1617,7 @@
         "task|\\Microsoft\\Windows\\Power Efficiency Diagnostics\\AnalyzeSystem"
       ],
       "why": "placebo",
-      "reason": "No measured cost and no visible effect;",
+      "reason": "No measured cost and no visible effect.",
       "refs": []
     },
     {

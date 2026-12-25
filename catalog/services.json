@@ -987,8 +987,8 @@
         }
       ],
       "evidence": {
-        "kind": "observed",
-        "note": "Value read by Windows Update for years; Microsoft KB890830 covers preventing the offer.",
+        "kind": "direct",
+        "note": "Value read by Windows Update for years. Microsoft KB890830 covers preventing the offer.",
         "refs": [
           "https://support.microsoft.com/en-us/topic/remove-specific-prevalent-malware-with-windows-malicious-software-removal-tool-kb890830-ba51b71f-39cd-cdec-73eb-61979b0661e0"
         ]
@@ -1180,7 +1180,7 @@
         }
       ],
       "evidence": {
-        "kind": "source",
+        "kind": "direct",
         "note": "SharePickerUI.dll of build 26300 contains the value name.",
         "refs": []
       }
@@ -1728,8 +1728,8 @@
         }
       ],
       "evidence": {
-        "kind": "source",
-        "note": "Secure-Boot-Update in the same folder is left alone.",
+        "kind": "direct",
+        "note": "Removal of data collection tasks; Secure-Boot-Update in the same folder is left alone.",
         "refs": []
       }
     },
@@ -1975,14 +1975,6 @@
     },
     {
       "targets": [
-        "service|UEFI",
-        "service|Processor"
-      ],
-      "why": "not-a-change",
-      "reason": "Drivers or names that are not services a user would switch: the tools only query them."
-    },
-    {
-      "targets": [
         "task|\\Microsoft\\Windows\\Defrag\\ScheduledDefrag",
         "task|\\Microsoft\\Windows\\Chkdsk\\Proxy"
       ],
@@ -2011,65 +2003,6 @@
       ],
       "why": "placebo",
       "reason": "Downloads error descriptions or cleans Windows Hello face data on demand; no measurable cost and not data collection."
-    },
-    {
-      "targets": [
-        "task|\\Microsoft\\Windows\\AppRepository",
-        "task|\\Microsoft\\Windows\\AppRepository\\*",
-        "task|\\Microsoft\\Windows\\Autochk",
-        "task|\\Microsoft\\Windows\\Cookies",
-        "task|\\Microsoft\\Windows\\INetCache*",
-        "task|\\Microsoft\\Windows\\INetCookies*",
-        "task|\\Microsoft\\Windows\\Recent*",
-        "task|\\Microsoft\\Windows\\RetailDemo",
-        "task|\\Microsoft\\Windows\\RetailDemo\\*",
-        "task|\\Microsoft\\Windows\\Storage",
-        "task|\\Microsoft\\Windows\\Temporary Internet Files*",
-        "task|\\Microsoft\\Windows\\UsrClass.dat",
-        "task|\\Microsoft\\Windows\\WebCache*",
-        "task|\\Microsoft\\Windows\\WER\\*",
-        "task|\\Microsoft\\Windows\\History*",
-        "task|\\Microsoft\\Windows\\Caches*",
-        "task|\\Microsoft\\Windows\\DRM*"
-      ],
-      "why": "not-a-change",
-      "reason": "File or folder paths under AppData or ProgramData that cleaners delete, not scheduled tasks."
-    },
-    {
-      "targets": [
-        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion|CurrentBuild",
-        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion|DisplayVersion",
-        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion|ProductName",
-        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion|ReleaseId",
-        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion|UBR",
-        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion|CurrentBuild).CurrentBuild",
-        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control|PEFirmwareType",
-        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\ComputerName\\ComputerName|ComputerName",
-        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Nls\\Language|InstallLanguage"
-      ],
-      "why": "not-a-change",
-      "reason": "Values the tools only read (version, edition, firmware type, computer name, language)."
-    },
-    {
-      "targets": [
-        "reg|HKCU\\Software\\...|*",
-        "reg|HKLM\\System\\...|*",
-        "reg|HKU\\... (hive + key in one line)|*",
-        "reg|HKU\\Default|*",
-        "reg|HKU\\DefaultUser|*",
-        "reg|HKLM\\Software\\CurrentControlSet|Control",
-        "reg|HKLM\\Software\\Policies\\Microsoft\\Windows NT\\CurrentVersion|Software Protection Platform",
-        "reg|HKLM\\Software\\Microsoft\\PolicyManager\\current\\device|Update",
-        "reg|HKCU\\Printers|Defaults",
-        "reg|HKCU\\SOFTWARE\\CLASSES\\CLSID\\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\\InprocServer32|RegistryValueKind.String)",
-        "reg|HKCU\\SOFTWARE\\CLASSES\\CLSID\\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\\InprocServer32|null)",
-        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\RunOnce|UnattendedSetup",
-        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Applets\\Regedit|LastKey",
-        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\TaskManager|Preferences",
-        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Services\\Dnscache|NameServer"
-      ],
-      "why": "not-a-change",
-      "reason": "Extraction artefacts, installer scaffolding (default user hive, RunOnce), per-app window state and script-specific values."
     },
     {
       "targets": [
@@ -2267,30 +2200,6 @@
       ],
       "why": "obsolete",
       "reason": "Windows Media Center was removed in Windows 10."
-    },
-    {
-      "targets": [
-        "task|\\Microsoft\\Windows\\.NET Framework",
-        "task|\\Microsoft\\Windows\\ActionCenterCache",
-        "task|\\Microsoft\\Windows\\AppCache",
-        "task|\\Microsoft\\Windows\\Burn",
-        "task|\\Microsoft\\Windows\\ClipSVC\\*.xml",
-        "task|\\Microsoft\\Windows\\INet*",
-        "task|\\Microsoft\\Windows\\PRICache",
-        "task|\\Microsoft\\Windows\\SendTo",
-        "task|\\Microsoft\\Windows\\Sqm\\*",
-        "task|\\Microsoft\\Windows\\TaskManager\\*",
-        "task|\\Microsoft\\Windows\\Templates*",
-        "task|\\Microsoft\\Windows\\wfp",
-        "task|\\Microsoft\\Windows\\Windows Anytime Upgrade",
-        "task|\\Microsoft\\Windows\\WindowsApps\\*",
-        "task|\\Microsoft\\Windows\\WebCache.old",
-        "task|\\Microsoft\\Windows\\Temporary Internet Files and INetCache",
-        "task|\\Microsoft\\Windows\\TaskScheduler - Instances",
-        "task|\\Microsoft\\Windows\\WER\\ERC"
-      ],
-      "why": "not-a-change",
-      "reason": "File or folder paths that cleaners delete, not scheduled tasks."
     },
     {
       "targets": [

@@ -51,8 +51,8 @@
         }
       ],
       "evidence": {
-        "kind": "observed",
-        "note": "Undocumented ContentDeliveryManager values, mapped to silent/pre-installed app delivery. Windows 10 and 11.",
+        "kind": "direct",
+        "note": "Undocumented ContentDeliveryManager values, mapped to silent/pre-installed app delivery. Windows 10 and 11. PreInstalledAppsEnabled is named in StartTileData.dll and twinui.pcshell.dll of build 26300.",
         "refs": []
       }
     },
@@ -155,8 +155,8 @@
         }
       ],
       "evidence": {
-        "kind": "observed",
-        "note": "SubscribedContent-338389 is the Settings tips toggle (Windows 10 and 11). DisableSoftLanding is the documented policy, Enterprise/Education only.",
+        "kind": "direct",
+        "note": "SubscribedContent-338389 is the Settings tips toggle (Windows 10 and 11). DisableSoftLanding is the documented policy, Enterprise/Education only. SoftLandingEnabled is named in SettingsHandlers_nt.dll and twinui.dll of build 26300.",
         "refs": [
           "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-experience"
         ]
@@ -187,8 +187,8 @@
         }
       ],
       "evidence": {
-        "kind": "observed",
-        "note": "Windows 10 and 11.",
+        "kind": "direct",
+        "note": "SubscribedContent-310093 is the \"Windows welcome experience\"; Windows 10 and 11.",
         "refs": []
       }
     },
@@ -217,8 +217,8 @@
         }
       ],
       "evidence": {
-        "kind": "observed",
-        "note": "Matches the \"Suggest ways to finish setting up this device\" toggle in Settings > System > Notifications. Windows 10 1903 and later.",
+        "kind": "direct",
+        "note": "Matches the \"Suggest ways to finish setting up this device\" toggle in Settings > System > Notifications. Windows 10 1903 and later. ScoobeSystemSettingEnabled is named in SettingsHandlers_nt.dll of build 26300.",
         "refs": []
       }
     },
@@ -261,8 +261,8 @@
         }
       ],
       "evidence": {
-        "kind": "observed",
-        "note": "The three values behind \"Show me suggested content in the Settings app\" (Windows 10 1803 and later).",
+        "kind": "direct",
+        "note": "The three values behind \"Show me suggested content in the Settings app\" (Windows 10 1803 and later). SubscribedContent-353696Enabled is named in AboutSettingsHandlers.dll and OSClient.UWP.dll of build 26300.",
         "refs": []
       }
     },
@@ -294,8 +294,8 @@
         }
       ],
       "evidence": {
-        "kind": "observed",
-        "note": "Value behind the Microsoft account notification switch in Settings. Windows 11.",
+        "kind": "direct",
+        "note": "Value behind the Microsoft account notification switch in Settings. Windows 11. EnableAccountNotifications is named in Taskbar.dll of build 26300.",
         "refs": []
       }
     },
@@ -331,8 +331,8 @@
         }
       ],
       "evidence": {
-        "kind": "observed",
-        "note": "The Windows 10 Start suggestions toggle. Harmless on Windows 11, where the switch is Start_IrisRecommendations.",
+        "kind": "direct",
+        "note": "The Windows 10 Start suggestions toggle. Harmless on Windows 11, where the switch is Start_IrisRecommendations. SystemPaneSuggestionsEnabled is named in ContentDeliveryManager.Background.dll and IsoSessionServer.dll of build 26300.",
         "refs": []
       }
     },
@@ -399,8 +399,8 @@
         }
       ],
       "evidence": {
-        "kind": "observed",
-        "note": "The \"Show account-related notifications\" toggle, Windows 11 22621.1928 and later.",
+        "kind": "direct",
+        "note": "The \"Show account-related notifications\" toggle, Windows 11 22621.1928 and later. Start_AccountNotifications is named in StartDocked.dll and StartTileData.dll of build 26300.",
         "refs": []
       }
     },
@@ -429,8 +429,8 @@
         }
       ],
       "evidence": {
-        "kind": "observed",
-        "note": "Same switch as Folder Options > View > Show sync provider notifications.",
+        "kind": "direct",
+        "note": "Same switch as Folder Options > View > Show sync provider notifications. ShowSyncProviderNotifications is named in shell32.dll of build 26300.",
         "refs": []
       }
     },
@@ -459,7 +459,7 @@
         }
       ],
       "evidence": {
-        "kind": "observed",
+        "kind": "direct",
         "note": "Per-sender notification switch, same as turning it off in Settings > Notifications.",
         "refs": []
       }
@@ -489,7 +489,7 @@
         }
       ],
       "evidence": {
-        "kind": "observed",
+        "kind": "direct",
         "note": "Per-sender notification switch.",
         "refs": []
       }
@@ -526,8 +526,8 @@
         }
       ],
       "evidence": {
-        "kind": "observed",
-        "note": "The lock screen tips toggle; 338387 is the content subscription behind it.",
+        "kind": "direct",
+        "note": "The lock screen tips toggle; 338387 is the content subscription behind it. RotatingLockScreenOverlayEnabled is named in SettingsHandlers_nt.dll and Taskbar.dll of build 26300.",
         "refs": []
       }
     },
@@ -559,7 +559,7 @@
         }
       ],
       "evidence": {
-        "kind": "observed",
+        "kind": "direct",
         "note": "Timeline was removed in Windows 11.",
         "refs": []
       }
@@ -628,7 +628,7 @@
         }
       ],
       "evidence": {
-        "kind": "observed",
+        "kind": "direct",
         "note": "Documented policy name in WindowsInkWorkspace.admx; the per-user value is the Settings toggle.",
         "refs": [
           "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-windowsinkworkspace"
@@ -878,8 +878,8 @@
         }
       ],
       "evidence": {
-        "kind": "observed",
-        "note": "",
+        "kind": "direct",
+        "note": "The search reads the Store's list from store.db, and is denied reading it.",
         "refs": []
       }
     },
@@ -1004,8 +1004,8 @@
         }
       ],
       "evidence": {
-        "kind": "observed",
-        "note": "The \"Search history in this device\" toggle.",
+        "kind": "direct",
+        "note": "The \"Search history in this device\" toggle. IsDeviceSearchHistoryEnabled is named in AppXDeploymentExtensions.desktop.dll and SearchUx.UI.dll of build 26300.",
         "refs": []
       }
     },
@@ -1355,8 +1355,8 @@
         }
       ],
       "evidence": {
-        "kind": "observed",
-        "note": "The \"Let Windows track app launches\" privacy toggle.",
+        "kind": "direct",
+        "note": "The \"Let Windows track app launches\" privacy toggle. Start_TrackProgs is named in StartDocked.dll and StartTileData.dll of build 26300.",
         "refs": []
       }
     },
@@ -1549,8 +1549,8 @@
         }
       ],
       "evidence": {
-        "kind": "observed",
-        "note": "0 category, 1 grid, 2 list. New Start menu of 25H2 (and late 24H2 updates).",
+        "kind": "direct",
+        "note": "0 category, 1 grid, 2 list. New Start menu of 25H2 (and late 24H2 updates). AllAppsViewMode is named in StartMenu.dll of build 26300.",
         "refs": []
       }
     },
@@ -1582,7 +1582,7 @@
         }
       ],
       "evidence": {
-        "kind": "observed",
+        "kind": "direct",
         "note": "Companion switch for the Phone Link package. Windows 11 24H2 and later.",
         "refs": []
       },
@@ -1627,8 +1627,8 @@
         }
       ],
       "evidence": {
-        "kind": "observed",
-        "note": "The Chat button was removed from later Windows 11 builds.",
+        "kind": "direct",
+        "note": "The Chat button was removed from later Windows 11 builds. TaskbarMn is named in Taskbar.dll of build 26300.",
         "refs": []
       }
     },
@@ -1674,8 +1674,8 @@
         }
       ],
       "evidence": {
-        "kind": "observed",
-        "note": "Policy value HideSCAMeetNow, Windows 10 20H2 and later.",
+        "kind": "direct",
+        "note": "Policy value HideSCAMeetNow, Windows 10 20H2 and later. HideSCAMeetNow is named in SHCore.dll of build 26300.",
         "refs": []
       }
     },
@@ -1736,8 +1736,8 @@
         }
       ],
       "evidence": {
-        "kind": "observed",
-        "note": "0 hidden, 1 icon, 2 box. One report says build 26300 refuses this write (UCPD); it succeeded on 26100.",
+        "kind": "direct",
+        "note": "0 hidden, 1 icon, 2 box. Build 26300 may refuse this write (UCPD); it succeeded on 26100. SearchboxTaskbarMode is named in SettingsHandlers_DesktopTaskbar.dll of build 26300.",
         "refs": []
       }
     },
@@ -1844,8 +1844,8 @@
         }
       ],
       "evidence": {
-        "kind": "observed",
-        "note": "The \"End task\" option in Settings > System > For developers. Windows 11 22631 and later.",
+        "kind": "direct",
+        "note": "The \"End task\" option in Settings > System > For developers. Windows 11 22631 and later. TaskbarEndTask is named in DeveloperOptionsSettingsHandlers.dll and JumpViewUI.dll of build 26300.",
         "refs": []
       }
     },
@@ -1874,8 +1874,8 @@
         }
       ],
       "evidence": {
-        "kind": "observed",
-        "note": "Taskbar behaviour toggle; on Windows 11 from 22621.1928.",
+        "kind": "direct",
+        "note": "Taskbar behaviour toggle; on Windows 11 from 22621.1928. ShowSecondsInSystemClock is named in SettingsHandlers_DesktopTaskbar.dll and Taskbar.dll of build 26300.",
         "refs": []
       }
     },
@@ -1904,8 +1904,8 @@
         }
       ],
       "evidence": {
-        "kind": "observed",
-        "note": "Windows 10 and Windows 11 21H2/22H2; later Windows 11 builds may ignore it.",
+        "kind": "direct",
+        "note": "Windows 10 and Windows 11 21H2/22H2; later Windows 11 builds may ignore it. EnableAutoTray is named in taskbarcpl.dll of build 26300.",
         "refs": []
       }
     },
@@ -1937,8 +1937,8 @@
         }
       ],
       "evidence": {
-        "kind": "observed",
-        "note": "My People was removed after Windows 10.",
+        "kind": "direct",
+        "note": "My People was removed after Windows 10. PeopleBand is named in PeopleBand.dll and windows.immersiveshell.serviceprovider.dll of build 26300.",
         "refs": []
       }
     },
@@ -1967,8 +1967,8 @@
         }
       ],
       "evidence": {
-        "kind": "observed",
-        "note": "Folder option \"Hide extensions for known file types\".",
+        "kind": "direct",
+        "note": "Folder option \"Hide extensions for known file types\". HideFileExt is named in ExplorerFrame.dll and StartMenu.dll of build 26300.",
         "refs": []
       }
     },
@@ -1997,7 +1997,7 @@
         }
       ],
       "evidence": {
-        "kind": "observed",
+        "kind": "direct",
         "note": "Folder option \"Show hidden files\".",
         "refs": []
       }
@@ -2027,8 +2027,8 @@
         }
       ],
       "evidence": {
-        "kind": "observed",
-        "note": "Folder option \"Hide protected operating system files\".",
+        "kind": "direct",
+        "note": "Folder option \"Hide protected operating system files\". ShowSuperHidden is named in shell32.dll and windows.storage.dll of build 26300.",
         "refs": []
       }
     },
@@ -2057,8 +2057,8 @@
         }
       ],
       "evidence": {
-        "kind": "observed",
-        "note": "1 This PC, 2 Home, 3 Downloads.",
+        "kind": "direct",
+        "note": "1 This PC, 2 Home, 3 Downloads. LaunchTo is named in ExplorerFrame.dll and shell32.dll of build 26300.",
         "refs": []
       }
     },
@@ -2090,8 +2090,8 @@
         }
       ],
       "evidence": {
-        "kind": "observed",
-        "note": "Windows 11 22H2 and later. Combine with \"This PC\" as start page.",
+        "kind": "direct",
+        "note": "Windows 11 22H2 and later. Combine with \"This PC\" as start page. System.IsPinnedToNameSpaceTree is named in shell32.dll of build 26300.",
         "refs": []
       }
     },
@@ -2123,8 +2123,8 @@
         }
       ],
       "evidence": {
-        "kind": "observed",
-        "note": "Gallery exists from Windows 11 22631.",
+        "kind": "direct",
+        "note": "Gallery exists from Windows 11 22631. System.IsPinnedToNameSpaceTree is named in shell32.dll of build 26300.",
         "refs": []
       }
     },
@@ -2153,8 +2153,8 @@
         }
       ],
       "evidence": {
-        "kind": "observed",
-        "note": "Personal OneDrive namespace entry.",
+        "kind": "direct",
+        "note": "Personal OneDrive namespace entry. System.IsPinnedToNameSpaceTree is named in shell32.dll of build 26300.",
         "refs": []
       }
     },
@@ -2186,7 +2186,7 @@
         }
       ],
       "evidence": {
-        "kind": "observed",
+        "kind": "direct",
         "note": "Windows 11 only. Undo removes the value that was added.",
         "refs": []
       }
@@ -2216,7 +2216,7 @@
         }
       ],
       "evidence": {
-        "kind": "observed",
+        "kind": "direct",
         "note": "Blocks the ModernSharing shell extension by CLSID instead of deleting its registration.",
         "refs": []
       }
@@ -2249,8 +2249,8 @@
         }
       ],
       "evidence": {
-        "kind": "observed",
-        "note": "Folder option \"Decrease space between items\".",
+        "kind": "direct",
+        "note": "Folder option \"Decrease space between items\". UseCompactMode is named in ExplorerFrame.dll and shell32.dll of build 26300.",
         "refs": []
       }
     },
@@ -2279,8 +2279,8 @@
         }
       ],
       "evidence": {
-        "kind": "observed",
-        "note": "Folder option \"Use check boxes to select items\".",
+        "kind": "direct",
+        "note": "Folder option \"Use check boxes to select items\". AutoCheckSelect is named in shell32.dll and windows.storage.dll of build 26300.",
         "refs": []
       }
     },
@@ -2309,7 +2309,7 @@
         }
       ],
       "evidence": {
-        "kind": "observed",
+        "kind": "direct",
         "note": "Folder option \"Display the full path in the title bar\".",
         "refs": []
       }
@@ -2353,8 +2353,8 @@
         }
       ],
       "evidence": {
-        "kind": "observed",
-        "note": "Folder Options > General privacy check boxes.",
+        "kind": "direct",
+        "note": "Folder Options > General privacy check boxes. ShowRecent is named in shell32.dll and windows.storage.dll of build 26300.",
         "refs": []
       }
     },
@@ -2386,8 +2386,8 @@
         }
       ],
       "evidence": {
-        "kind": "observed",
-        "note": "Explorer \"show recommendations\" option, Windows 11.",
+        "kind": "direct",
+        "note": "Explorer \"show recommendations\" option, Windows 11. ShowRecommendations is named in SettingsHandlers_DesktopTaskbar.dll and SystemSettings.DataModel.dll of build 26300.",
         "refs": []
       }
     },
@@ -2416,8 +2416,8 @@
         }
       ],
       "evidence": {
-        "kind": "observed",
-        "note": "Folder option.",
+        "kind": "direct",
+        "note": "Folder option. SeparateProcess is named in ExplorerFrame.dll and windows.storage.dll of build 26300.",
         "refs": []
       }
     },
@@ -2453,8 +2453,8 @@
         }
       ],
       "evidence": {
-        "kind": "observed",
-        "note": "Policies \"Turn off access to the Store\" and \"Turn off Internet File Association service\" (both in Microsoft ADMX).",
+        "kind": "direct",
+        "note": "Policies \"Turn off access to the Store\" and \"Turn off Internet File Association service\" (both in Microsoft ADMX). NoUseStoreOpenWith is named in SHCore.dll of build 26300.",
         "refs": [
           "https://learn.microsoft.com/en-us/windows/privacy/manage-connections-from-windows-operating-system-components-to-microsoft-services"
         ]
@@ -2570,8 +2570,8 @@
         }
       ],
       "evidence": {
-        "kind": "observed",
-        "note": "The lock screen notification toggles in Settings.",
+        "kind": "direct",
+        "note": "The lock screen notification toggles in Settings. NOC_GLOBAL_SETTING_ALLOW_TOASTS_ABOVE_LOCK is named in NotificationController.dll of build 26300.",
         "refs": []
       }
     },
@@ -2600,8 +2600,8 @@
         }
       ],
       "evidence": {
-        "kind": "observed",
-        "note": "Global notification sound toggle.",
+        "kind": "direct",
+        "note": "Global notification sound toggle. NOC_GLOBAL_SETTING_ALLOW_NOTIFICATION_SOUND is named in NotificationController.dll of build 26300.",
         "refs": []
       }
     },
@@ -2634,8 +2634,8 @@
         }
       ],
       "evidence": {
-        "kind": "observed",
-        "note": "Master \"Notifications\" switch.",
+        "kind": "direct",
+        "note": "Master \"Notifications\" switch. ToastEnabled is named in NotificationController.dll and SettingsHandlers_DesktopTaskbar.dll of build 26300.",
         "refs": []
       }
     },
@@ -2664,7 +2664,7 @@
         }
       ],
       "evidence": {
-        "kind": "observed",
+        "kind": "direct",
         "note": "Per-sender notification switch.",
         "refs": []
       }
@@ -2698,7 +2698,7 @@
         }
       ],
       "evidence": {
-        "kind": "observed",
+        "kind": "direct",
         "note": "Per-sender notification switch.",
         "refs": []
       }
@@ -2772,8 +2772,8 @@
         }
       ],
       "evidence": {
-        "kind": "observed",
-        "note": "The \"custom\" set of Performance Options. UserPreferencesMask bytes 90 12 03 80 10 00 00 00 turn the animation bits off.",
+        "kind": "direct",
+        "note": "The \"custom\" set of Performance Options. UserPreferencesMask bytes 90 12 03 80 10 00 00 00 turn the animation bits off. MinAnimate is named in Taskbar.dll of build 26300.",
         "refs": []
       }
     },
@@ -2880,8 +2880,8 @@
         }
       ],
       "evidence": {
-        "kind": "observed",
-        "note": "The \"Play Windows startup sound\" check box.",
+        "kind": "direct",
+        "note": "The \"Play Windows startup sound\" check box. DisableStartupSound is named in LogonController.dll and authui.dll of build 26300.",
         "refs": []
       }
     },
@@ -2910,8 +2910,8 @@
         }
       ],
       "evidence": {
-        "kind": "observed",
-        "note": "Windows re-encodes JPEG wallpapers at about 85 % unless this is set. Applies to wallpapers set afterwards.",
+        "kind": "direct",
+        "note": "Windows re-encodes JPEG wallpapers at about 85 % unless this is set. Applies to wallpapers set afterwards. JPEGImportQuality is named in shell32.dll of build 26300.",
         "refs": []
       }
     },
@@ -3014,8 +3014,8 @@
         }
       ],
       "evidence": {
-        "kind": "observed",
-        "note": "Settings > System > Multitasking > Snap windows. Windows 11.",
+        "kind": "direct",
+        "note": "Settings > System > Multitasking > Snap windows. Windows 11. EnableSnapAssistFlyout is named in SettingsHandlers_nt.dll and twinui.dll of build 26300.",
         "refs": []
       }
     },
@@ -3044,8 +3044,8 @@
         }
       ],
       "evidence": {
-        "kind": "observed",
-        "note": "Multitasking setting.",
+        "kind": "direct",
+        "note": "Multitasking setting. SnapAssist is named in SettingsHandlers_nt.dll of build 26300.",
         "refs": []
       }
     },
@@ -3074,8 +3074,8 @@
         }
       ],
       "evidence": {
-        "kind": "observed",
-        "note": "Multitasking setting.",
+        "kind": "direct",
+        "note": "Multitasking setting. DisallowShaking is named in SettingsHandlers_nt.dll and explorer.exe of build 26300.",
         "refs": []
       }
     },
@@ -3104,8 +3104,8 @@
         }
       ],
       "evidence": {
-        "kind": "observed",
-        "note": "3 = windows only.",
+        "kind": "direct",
+        "note": "3 = windows only. MultiTaskingAltTabFilter is named in SettingsHandlers_nt.dll of build 26300.",
         "refs": []
       }
     },
@@ -3162,8 +3162,8 @@
         }
       ],
       "evidence": {
-        "kind": "observed",
-        "note": "Defaults are 510 and 62; clearing bit 4 removes the shortcut (SKF_HOTKEYACTIVE).",
+        "kind": "direct",
+        "note": "Defaults are 510 and 62; clearing bit 4 removes the shortcut (SKF_HOTKEYACTIVE). Warning Sounds is named in SettingsHandlers_nt.dll and Taskbar.dll of build 26300.",
         "refs": [
           "https://learn.microsoft.com/en-us/windows/win32/api/winuser/ns-winuser-stickykeys"
         ]
@@ -3268,8 +3268,8 @@
         }
       ],
       "evidence": {
-        "kind": "observed",
-        "note": "",
+        "kind": "direct",
+        "note": "Value of the taskbar companion. TaskbarCompanion is named in Taskbar.dll and twinui.pcshell.dll of build 26300.",
         "refs": []
       }
     },
@@ -3330,7 +3330,7 @@
         }
       ],
       "evidence": {
-        "kind": "observed",
+        "kind": "direct",
         "note": "Banner present in the inbox notepad.exe of Windows 11.",
         "refs": []
       }
@@ -3363,8 +3363,8 @@
         }
       ],
       "evidence": {
-        "kind": "observed",
-        "note": "Settings > Accessibility > Visual effects > Always show scrollbars.",
+        "kind": "direct",
+        "note": "Settings > Accessibility > Visual effects > Always show scrollbars. DynamicScrollbars is named in StartDocked.dll and Taskbar.dll of build 26300.",
         "refs": []
       }
     },
@@ -3400,8 +3400,8 @@
         }
       ],
       "evidence": {
-        "kind": "observed",
-        "note": "Settings > Accessibility > Mouse pointer and touch.",
+        "kind": "direct",
+        "note": "Settings > Accessibility > Mouse pointer and touch. ContactVisualization is named in Taskbar.dll of build 26300.",
         "refs": []
       }
     },
@@ -3435,7 +3435,7 @@
         }
       ],
       "evidence": {
-        "kind": "observed",
+        "kind": "direct",
         "note": "Long-standing Explorer value.",
         "refs": []
       }
@@ -3465,8 +3465,8 @@
         }
       ],
       "evidence": {
-        "kind": "observed",
-        "note": "Explorer taskbar value.",
+        "kind": "direct",
+        "note": "Explorer taskbar value. LastActiveClick is named in Taskbar.dll of build 26300.",
         "refs": []
       }
     },
@@ -3578,7 +3578,7 @@
         }
       ],
       "evidence": {
-        "kind": "source",
+        "kind": "direct",
         "note": "Scheduled tasks named for Family Safety; disabling them stops their runs.",
         "refs": []
       }
@@ -3644,7 +3644,7 @@
         }
       ],
       "evidence": {
-        "kind": "observed",
+        "kind": "direct",
         "note": "Per-sender notification switch.",
         "refs": []
       }
@@ -3674,37 +3674,13 @@
         }
       ],
       "evidence": {
-        "kind": "observed",
-        "note": "Settings > Accounts > Sign-in options.",
+        "kind": "direct",
+        "note": "Settings > Accounts > Sign-in options. RestartApps is named in SettingsHandlers_User.dll and explorer.exe of build 26300.",
         "refs": []
       }
     }
   ],
   "rejected": [
-    {
-      "targets": [
-        "reg|*|hasLabel",
-        "reg|*|keyExistenceOnly",
-        "reg|*]\\r\\n*",
-        "reg|*|description*",
-        "reg|*\\u0027|*",
-        "reg|*\\u0022|*",
-        "reg|*|RegistryValueKind*",
-        "reg|*|*valueName*",
-        "reg|*|winreg.*",
-        "reg|*|null",
-        "reg|*|string.Empty*",
-        "reg|*|RunContext.User*",
-        "reg|*|*2>nul*",
-        "reg|HKCR\\...|*",
-        "reg|HKCU\\...*",
-        "reg|*{pair.Key}*",
-        "reg|*|state ? 1 : 0"
-      ],
-      "why": "not-a-change",
-      "reason": "Extraction artefacts: probe-manifest labels, escaped .reg text and code fragments, not registry values.",
-      "refs": []
-    },
     {
       "targets": [
         "reg|HKCR\\*\\shell\\*",
@@ -3724,7 +3700,7 @@
         "reg|HKLM\\*TakeOwnership*"
       ],
       "why": "out-of-scope",
-      "reason": "We add no menus of our own.",
+      "reason": "New context menu entries (take ownership, repair menus, elevated prompts). We add no menus.",
       "refs": []
     },
     {
@@ -3737,17 +3713,6 @@
       ],
       "why": "out-of-scope",
       "reason": "File associations and classic Photo Viewer registration: a choice of default apps, not debloating.",
-      "refs": []
-    },
-    {
-      "targets": [
-        "reg|HKCU\\Software\\ExplorerPatcher|*",
-        "reg|HKLM\\SOFTWARE\\FSLogix\\*",
-        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\RunOnce|*",
-        "reg|HKLM\\*\\RunOnce|*"
-      ],
-      "why": "out-of-scope",
-      "reason": "Tool-private settings or third-party products.",
       "refs": []
     },
     {
@@ -3812,15 +3777,6 @@
     },
     {
       "targets": [
-        "task|\\Microsoft\\Windows\\Explorer*",
-        "task|\\Microsoft\\Windows\\Themes\\*"
-      ],
-      "why": "not-a-change",
-      "reason": "Paths of files or folders that a script deletes or reads (icon cache, wallpaper cache, Start Menu shortcuts), mis-extracted as tasks.",
-      "refs": []
-    },
-    {
-      "targets": [
         "reg|HKCU\\*\\Explorer\\User Shell Folders|*",
         "reg|HKCU\\*\\Explorer\\Shell Folders|*",
         "reg|HKCU\\Software\\Classes\\Local Settings\\*",
@@ -3855,18 +3811,6 @@
       "refs": [
         "https://kolbi.cz/blog/2024/04/03/userchoice-protection-driver-ucpd-sys/"
       ]
-    },
-    {
-      "targets": [
-        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\ContentDeliveryManager|RemediationRequired",
-        "reg|*|SearchboxTaskbarModeCache",
-        "reg|*|AppliedDPI",
-        "reg|HKCU\\*\\Explorer\\RunMRU|*",
-        "reg|HKCU\\*\\Explorer\\SyncRootManager|*"
-      ],
-      "why": "not-a-change",
-      "reason": "Windows caches or internal state that it rewrites itself.",
-      "refs": []
     },
     {
       "targets": [
@@ -4012,14 +3956,6 @@
     },
     {
       "targets": [
-        "reg|HKLM\\*\\Explorer\\VolumeCaches\\*"
-      ],
-      "why": "not-a-change",
-      "reason": "Disk Cleanup profile flags set just before running cleanmgr; they are not a setting.",
-      "refs": []
-    },
-    {
-      "targets": [
         "reg|HKLM\\*\\Explorer\\VisualEffects\\*"
       ],
       "why": "placebo",
@@ -4145,17 +4081,6 @@
     },
     {
       "targets": [
-        "reg|HKCU\\Software\\Policies\\Microsoft\\Windows|CloudContent",
-        "reg|HKLM\\Software\\Microsoft\\Windows\\CurrentVersion|Search",
-        "reg|HKLM\\*\\Themes\\Personalize|AppsUseLightTheme",
-        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Search|BackgroundAppGlobalToggle"
-      ],
-      "why": "not-a-change",
-      "reason": "",
-      "refs": []
-    },
-    {
-      "targets": [
         "reg|*\\Policies\\Explorer|ClearRecentDocsOnExit",
         "reg|*\\Policies\\Explorer|NoRecentDocsHistory",
         "reg|*\\Policies\\Explorer|NoAutoTrayNotify",
@@ -4236,20 +4161,6 @@
       ],
       "why": "out-of-scope",
       "reason": "Narrator, accessibility configuration and startup sounds used during setup or by assistive technology.",
-      "refs": []
-    },
-    {
-      "targets": [
-        "reg|HKCU\\*\\Policies\\*|0",
-        "reg|HKCU\\*Search # HKCU key is needed|*",
-        "reg|*\\Browser Helper Objects|true)",
-        "reg|HKLM\\*\\WindowsFeatureCategories|*",
-        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\CurrentVersion|PushNotifications",
-        "reg|HKLM\\*\\Policies|Explorer",
-        "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows|CloudContent"
-      ],
-      "why": "not-a-change",
-      "reason": "Garbled extractions.",
       "refs": []
     },
     {

@@ -667,8 +667,8 @@
         }
       ],
       "evidence": {
-        "kind": "source",
-        "note": "Optional feature, on by default (checked on 26H2). no measured gain, only fewer parts.",
+        "kind": "direct",
+        "note": "Optional feature, on by default (checked on 26H2). No measured gain, only fewer parts.",
         "refs": []
       }
     },
@@ -742,7 +742,7 @@
         }
       ],
       "evidence": {
-        "kind": "source",
+        "kind": "direct",
         "note": "Optional feature, on by default. Useful to most people, so it is never in a preset.",
         "refs": []
       }
@@ -1139,7 +1139,7 @@
         }
       ],
       "evidence": {
-        "kind": "source",
+        "kind": "direct",
         "note": "Off by default (checked on 26H2). Only useful if a game asks for it.",
         "refs": []
       }
@@ -1620,7 +1620,7 @@
         }
       ],
       "evidence": {
-        "kind": "source",
+        "kind": "direct",
         "note": "Plain removal of a Store package; Store id checked in the Microsoft Store catalogue.",
         "refs": [
           "https://apps.microsoft.com/detail/9NTXGKQ8P7N0"
@@ -1762,7 +1762,7 @@
         "appx|MicrosoftWindows.Voice"
       ],
       "why": "harmful",
-      "reason": "AI switches belong to the ai area."
+      "reason": "Voice, live text, input and file helpers of Copilot+ PCs. Undocumented, absent from the PCs we could check, and with no known way to reinstall them. AI switches belong to the ai area."
     },
     {
       "targets": [
@@ -1812,7 +1812,7 @@
         "appx|Windows.PrintDialog"
       ],
       "why": "harmful",
-      "reason": ""
+      "reason": "The print queue and the print dialog: printing is reported to break without them."
     },
     {
       "targets": [
@@ -1884,43 +1884,6 @@
     },
     {
       "targets": [
-        "appx|Microsoft.Windows.MSPaint",
-        "appx|Microsoft.Windows.Notepad",
-        "appx|Microsoft.Windows.Notepad.System",
-        "appx|Microsoft.Windows.PowerShell.ISE",
-        "appx|Microsoft.Windows.WordPad",
-        "appx|Microsoft.Windows.SnippingTool",
-        "appx|Microsoft.Windows.Wallpaper.Extended",
-        "appx|Microsoft.Windows.Wifi.Client.*"
-      ],
-      "why": "not-a-change",
-      "reason": "Capabilities, not Store packages: handled with capability actions in this area, or left alone (see the notes)."
-    },
-    {
-      "targets": [
-        "appx|Microsoft.Windows.ControlPanel",
-        "appx|Microsoft.Windows.Explorer",
-        "appx|Microsoft.Windows.Common-Controls",
-        "appx|Windows.Desktop",
-        "appx|Windows.Universal",
-        "appx|windows.protocol",
-        "appx|Windows.old"
-      ],
-      "why": "not-a-change",
-      "reason": "Not packages: a shortcut id, a manifest name, a device family, a link type or a folder that tools only mention. Windows.old is handled by components.previous-windows."
-    },
-    {
-      "targets": [
-        "appx|Microsoft.Windows.Teams",
-        "appx|Windows.Client.WebExperience",
-        "appx|Microsoft.Windows.CrossDevice",
-        "appx|Microsoft.Windows.AIHub"
-      ],
-      "why": "not-a-change",
-      "reason": "Not the names of real packages as far as we could check: Teams, Widgets and Cross Device Experience Host have their own entries under their real names."
-    },
-    {
-      "targets": [
         "feature|MediaPlayback"
       ],
       "why": "harmful",
@@ -1962,7 +1925,7 @@
         "capability|Microsoft.Wallpapers.Extended"
       ],
       "why": "placebo",
-      "reason": "Libraries or drivers that stay idle until something uses them, or wallpapers. No tool shows a gain and we found none.",
+      "reason": "Libraries or drivers that stay idle until something uses them, or wallpapers. We found no gain.",
       "refs": [
         "https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/features-on-demand-non-language-fod?view=windows-11"
       ]

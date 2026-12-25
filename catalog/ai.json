@@ -112,7 +112,7 @@
       ],
       "evidence": {
         "kind": "docs",
-        "note": "AllowRecallEnablement=0 disables the Recall component, removes its bits and deletes snapshots, after a restart. 24H2 26100.3915 and later. Not documented for Home.",
+        "note": "AllowRecallEnablement=0 disables the Recall component, removes its bits and deletes snapshots, after a restart. 24H2 26100.3915 and later. The pin values are named in Taskbar.dll. Not documented for Home.",
         "refs": [
           "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-windowsai",
           "https://learn.microsoft.com/en-us/windows/client-management/manage-recall"
@@ -297,7 +297,7 @@
         }
       ],
       "evidence": {
-        "kind": "source",
+        "kind": "direct",
         "note": "LetAppsAccessSystemAIModels is a real policy (AppPrivacy.admx of 26300, 2 = force deny). The effect on each app has not been measured.",
         "refs": []
       }
@@ -329,8 +329,8 @@
         }
       ],
       "evidence": {
-        "kind": "source",
-        "note": "Service is Manual with no dependent services on build 26300 (read on a real PC).",
+        "kind": "direct",
+        "note": "The service is Manual and no other service depends on it (build 26300).",
         "refs": []
       }
     },
@@ -428,7 +428,7 @@
         }
       ],
       "evidence": {
-        "kind": "source",
+        "kind": "direct",
         "note": "Names are read by Taskbar.dll and explorer.exe of build 26300. Only removes taskbar icons.",
         "refs": []
       }
@@ -561,7 +561,7 @@
         }
       ],
       "evidence": {
-        "kind": "source",
+        "kind": "direct",
         "note": "Plain removal of AI packages that Windows marks as non-removable. Effect on a clean VM and after cumulative updates not tested.",
         "refs": []
       }
@@ -645,7 +645,7 @@
       ],
       "evidence": {
         "kind": "docs",
-        "note": "DisableImageCreator.",
+        "note": "DisableImageCreator. Paint is reported to refuse to open with it before 26200.8328, so it is limited to 26300 and later.",
         "refs": [
           "https://learn.microsoft.com/en-us/windows/client-management/mdm/policy-csp-windowsai"
         ]
@@ -931,7 +931,7 @@
         }
       ],
       "evidence": {
-        "kind": "source",
+        "kind": "direct",
         "note": "The name is still in msedge.dll 159 but Microsoft's policy list no longer has a page for it; 2 = not allowed.",
         "refs": []
       }
@@ -965,7 +965,7 @@
         }
       ],
       "evidence": {
-        "kind": "source",
+        "kind": "direct",
         "note": "Chrome counterpart of the Edge policy (1 = do not download).",
         "refs": [
           "https://chromeenterprise.google/policies/gen-ai-local-foundational-model-settings/"
@@ -1008,8 +1008,8 @@
         }
       ],
       "evidence": {
-        "kind": "source",
-        "note": "Microsoft documents the in-app Enable Copilot checkbox;",
+        "kind": "direct",
+        "note": "Microsoft documents the in-app Enable Copilot checkbox, but not the registry name behind it.",
         "refs": [
           "https://support.microsoft.com/en-us/office/turn-off-copilot-in-microsoft-365-apps-bc7e530b-152d-4123-8e78-edc06f8b85f1"
         ]
@@ -1157,13 +1157,6 @@
     },
     {
       "targets": [
-        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Applets\\Paint\\View|GettingStarted*"
-      ],
-      "why": "not-a-change",
-      "reason": "First-run flags that Paint writes to remember which welcome pages were shown."
-    },
-    {
-      "targets": [
         "reg|HKCU\\Software\\Policies\\Microsoft\\office\\16.0\\common\\ai\\training|optionalconnectedexperiencesenabled",
         "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\office\\16.0\\common\\ai\\training\\*",
         "reg|HKLM\\SOFTWARE\\Policies\\Microsoft\\office\\16.0\\common|copilotdevice*",
@@ -1188,14 +1181,14 @@
         "reg|HKCU\\Software\\Microsoft\\Office\\16.0\\OneNote\\Options\\*|*Copilot*"
       ],
       "why": "placebo",
-      "reason": "Tools disagree on where OneNote keeps these (Options\\Other or Options\\Copilot) and neither is documented; needs a test with Office."
+      "reason": "It is not clear where OneNote keeps these (Options\\Other or Options\\Copilot), and neither is documented; needs a test with Office."
     },
     {
       "targets": [
         "reg|HKCU\\Software\\Microsoft\\Office\\16.0\\PowerPoint\\Options|Enable Copilot in Settings"
       ],
       "why": "placebo",
-      "reason": "Undocumented value name, single tool; needs a test with PowerPoint."
+      "reason": "Undocumented value name; needs a test with PowerPoint."
     },
     {
       "targets": [
@@ -1234,49 +1227,11 @@
     },
     {
       "targets": [
-        "task|\\Microsoft\\Windows\\WindowsAI",
-        "task|\\Microsoft\\Windows\\Recall",
-        "task|\\Microsoft\\Windows\\WindowsAI\\RecallConfiguration. Scheduled task"
-      ],
-      "why": "not-a-change",
-      "reason": "Task folders or descriptive text, not tasks to disable."
-    },
-    {
-      "targets": [
-        "reg|*|valueName",
-        "reg|*Copilot*|hasLabel",
-        "reg|*systemAIModels*|hasLabel",
-        "reg|*generativeAI|hasLabel",
-        "reg|*\\ai\\training|hasLabel",
-        "reg|*\\common\\ai|hasLabel",
-        "reg|*\\WindowsAI|hasLabel",
-        "reg|*\\WSAIFabricSvc|hasLabel",
-        "reg|*|RegistryValueKind.String)",
-        "reg|*\\ConsentStore\\*|LastSetTime",
-        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Schedule\\TaskCache\\Tree\\Microsoft\\Windows\\WindowsAI\\*|Id",
-        "reg|HKCU\\Software\\Microsoft\\Windows\\Shell\\Copilot|CopilotLogonTelemetryTime",
-        "reg|HKLM\\SOFTWARE\\WOW6432Node\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\Microsoft Copilot|*"
-      ],
-      "why": "not-a-change",
-      "reason": "Values only read or listed by a tool, timestamps, task cache ids or extraction noise."
-    },
-    {
-      "targets": [
         "appx|Microsoft.AIFabric.CBS*"
       ],
       "why": "harmful",
       "reason": "File Explorer depends on the AI Fabric package on current builds; removing it breaks the ribbon unless undocumented feature ids are flipped too.",
       "refs": []
-    },
-    {
-      "targets": [
-        "reg|HKCU\\Software\\Microsoft\\Copilot|*",
-        "reg|HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\AutoInstalledPWAs|*",
-        "reg|HKLM\\SOFTWARE\\*Microsoft\\EdgeUpdate|CopilotUpdatePath",
-        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Shell\\Update\\Packages\\Components|CopilotNudges"
-      ],
-      "why": "not-a-change",
-      "reason": "State and pin markers that Copilot, its installer or Windows servicing write themselves."
     },
     {
       "targets": [

@@ -2,7 +2,7 @@
 .SYNOPSIS
 Every check that needs no test machine, at once. Changes nothing in Windows. Run it before every commit; GitHub runs it on every push.
 .DESCRIPTION
-Rewrites the generated docs (TESTED.md, GAINS.md) and fails if they were out of date: commit them then.
+Rewrites the generated docs (docs/TESTED.md, docs/GAINS.md) and fails if they were out of date: commit them then.
 Exit code: number of checks that failed.
 #>
 #Requires -Version 7
@@ -14,7 +14,7 @@ $checks = [ordered]@{
     'generated docs are up to date' = {
         $docs = 'docs/TESTED.md', 'docs/GAINS.md', 'README.md', 'README.es.md'; $bad = 0
         $was = $docs | ForEach-Object { [IO.File]::ReadAllText("$PWD/$_") -replace "`r" }
-        foreach ($p in 'tested', 'gains') { $o = python "tools/coverage/$p.py" 2>&1; if ($LASTEXITCODE) { $bad++; $o } }
+        foreach ($p in 'tested', 'gains') { $o = python "tools/data/$p.py" 2>&1; if ($LASTEXITCODE) { $bad++; $o } }
         for ($i = 0; $i -lt $docs.Count; $i++) { if (([IO.File]::ReadAllText("$PWD/$($docs[$i])") -replace "`r") -cne $was[$i]) { $bad++; "$($docs[$i]) was out of date; it is rewritten now, commit it" } }
         $n = @(Get-ChildItem catalog/*.json | ForEach-Object { (Get-Content $_ -Raw | ConvertFrom-Json).entries }).Count   # the figure written by hand in the headers
         foreach ($f in 'README.md', 'README.es.md', 'CHANGELOG.md') { if ((Get-Content $f -Raw) -notmatch "\b$n (changes|cambios|entries)") { $bad++; "$f does not say $n entries" } }

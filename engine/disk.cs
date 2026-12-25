@@ -1,5 +1,5 @@
 // The disk part that needs speed or Windows calls. Compiled by disk.ps1 with the compiler of Windows PowerShell, so C# 5.
-// What was learnt from others, and from whom: docs/research/disk.md. No code of theirs is here.
+// Facts it rests on: docs/research/disk.md.
 using System; using System.Collections.Generic; using System.IO; using System.Linq; using System.Runtime.InteropServices; using System.Security.Cryptography; using System.Threading; using Microsoft.Win32.SafeHandles;
 namespace Winshear {
 
