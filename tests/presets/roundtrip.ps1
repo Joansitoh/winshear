@@ -17,14 +17,19 @@ if ($again) { $fail++; Say "FAIL: a second run changed something: $($again.Id -j
 Start-Sleep 5; $h1 = Health; $m1 = Get-WinshearMeasure
 Say "health after: $(($h1.GetEnumerator() | ForEach-Object { "$($_.Key)=$($_.Value)" }) -join ' ')"
 $lost = @($h0.Keys | Where-Object { $h0[$_] -and -not $h1[$_] }); if ($lost) { $(if ($Set -ne 'optional') { $fail++; 'FAIL' } else { 'note' }) + ": lost $($lost -join ', ')" }
+$made = @(Get-Content "$env:ProgramData\winshear\journal.jsonl" -Encoding UTF8 | ForEach-Object { ConvertFrom-Json $_ } | Where-Object { $_.before } | ForEach-Object { $_.before.created; $_.before.group | ForEach-Object { $_.before.created } } | Where-Object { $_ } | Select-Object -Unique)
+if (-not $made) { $fail++; Say 'FAIL: the journal does not say which keys were made' }
 $u = @(Invoke-WinshearUndo)
 Say "undone: $(($u | Group-Object Status | ForEach-Object { "$($_.Count) $($_.Name)" }) -join ', ')"
 $u | Where-Object { $_.Status -notin 'restored', 'already' } | ForEach-Object { "       $($_.Status) $($_.Entry) $(Get-ActionText $_.Action): $($_.Error)" }
 $now = Picture; $diff = @($was.Keys + $now.Keys | Select-Object -Unique | Where-Object { [string]$was[$_] -cne [string]$now[$_] -and $_ -notlike '*|LegacyDefaultPrinterMode' -and $_ -notlike '*\Software\Classes\ms-gamebar*' -and $_ -notin 'key|HKLM\SOFTWARE\Policies\Microsoft\Windows Defender', 'key|HKLM\SOFTWARE\Policies\Microsoft\Dsh' })   # The Game Bar that comes back is newer and registers ms-gamebar itself; Windows itself turns LegacyDefaultPrinterMode from -1 into 0, the same thing; Defender adds a "Policy Manager" key to the first; UCPD does not let the second go, empty
-# Windows makes keys of its own meanwhile. One with values inside is in use: ours are looked at one by one, so it is not something left behind. An empty one is
+# Windows makes keys of its own meanwhile, some of them empty. The journal says whose a key is: before each change the engine writes there which ones it has to make.
+# One that it did not make, or that has values inside (ours are looked at one by one), is not something left behind
 $theirs = @($diff | Where-Object { $_ -like 'key|*' -and [string]$was[$_] -eq 'False' -and [string]$now[$_] -eq 'True' } | Where-Object {
+    $sub = $_ -replace '^key\|[^\\]+\\'; $ours = @($made | Where-Object { "$sub\".StartsWith("$_\", 'OrdinalIgnoreCase') }).Count
     $k = Get-Item -LiteralPath "Registry::$($_.Substring(4) -replace '^HKU\\', 'HKEY_USERS\' -replace '^HKLM\\', 'HKEY_LOCAL_MACHINE\')" -ErrorAction SilentlyContinue
-    $in = @(@($k) + @(if ($k) { Get-ChildItem -LiteralPath $k.PSPath -Recurse -ErrorAction SilentlyContinue }) | Where-Object { $_.ValueCount } | ForEach-Object { "$($_.PSChildName): $($_.Property -join ', ')" }); if ($in) { Say "note: Windows made and uses $_ ($($in[0..4] -join '; '))"; $true } })
+    $in = @(@($k) + @(if ($k) { Get-ChildItem -LiteralPath $k.PSPath -Recurse -ErrorAction SilentlyContinue }) | Where-Object { $_.ValueCount } | ForEach-Object { "$($_.PSChildName): $($_.Property -join ', ')" })
+    Write-Host (Say "note: new key $_, made by $(if ($ours) { 'winshear' } else { 'Windows' }), values: $(if ($in) { $in[0..4] -join '; ' } else { 'none' })"); -not $ours -or $in })
 $diff = @($diff | Where-Object { $_ -notin $theirs })
 if ($diff) { $fail++; Say "FAIL: $($diff.Count) targets differ after undo"; $diff | Select-Object -First 25 | ForEach-Object { "       $_`: [$($was[$_] -replace '\s+', ' ')] -> [$($now[$_] -replace '\s+', ' ')]" } } else { Say "identical after undo: all $($was.Count) targets" }
 $h2 = Health; $lost = @($h0.Keys | Where-Object { $h0[$_] -and -not $h2[$_] }); if ($lost) { $fail++; Say "FAIL: after undo still lost $($lost -join ', ')" }
