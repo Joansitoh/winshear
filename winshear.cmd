@@ -2,8 +2,6 @@
 rem Double-click this file. It asks for administrator and opens the window. With WINSHEAR_NO_APPLY set it never elevates
 rem (an elevated process would lose the variable) and the window is read-only.
 setlocal DisableDelayedExpansion
-rem Its old name: sessions opened before the rename still carry it.
-if defined WINSHEAR_NO_APPLY set "WINSHEAR_NO_APPLY=1"
 set "WINSHEAR_ROOT=%~dp0"
 if not exist "%~dp0engine\winshear.psm1" (
   echo Extrae primero la carpeta entera y vuelve a abrir este archivo.

@@ -4,6 +4,6 @@ $ErrorActionPreference = 'Stop'
 $guest = [string](Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Virtual Machine\Guest\Parameters' -ErrorAction SilentlyContinue).VirtualMachineName
 $throwaway = [Security.Principal.WindowsIdentity]::GetCurrent().User.Value -match '-504$' -or ($guest -like 'winshear-test*' -and (Test-Path 'C:\winshear-test-machine')) -or
     ($env:RUNNER_ENVIRONMENT -eq 'github-hosted' -and $env:USERNAME -eq 'runneradmin' -and $env:GITHUB_REPOSITORY -like '*/winshear*' -and (Test-Path 'C:\winshear-test-machine'))
-if (-not $throwaway -or -not (Test-Path 'C:\repo') -or $env:WINSHEAR_NO_APPLY -or $env:WINSHEAR_NO_APPLY) {
+if (-not $throwaway -or -not (Test-Path 'C:\repo') -or $env:WINSHEAR_NO_APPLY) {
     throw 'Refusing: this only runs inside the sandbox or a test machine.'   # throw, not exit: from here, exit would let the test go on
 }

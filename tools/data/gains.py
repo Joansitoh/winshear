@@ -17,6 +17,8 @@ if len(sys.argv) > 1:
 cat = {e['id']: e for f in (root / 'catalog').glob('*.json') for e in json.loads(f.read_text('utf8'))['entries']}
 order = ['safe', 'balanced', 'strong', 'extreme']
 apps = [a for a in m['apps']['apps'] if a['removed'] and a['id'] in cat and a['mb'] >= 0.1]
+sums = {}
+for a in apps: sums[a['id']] = sums.get(a['id'], 0) + a['mb']   # an entry may take out two packages
 befores = [r['before'] for r in m['runs']]   # the same Windows before each level: their spread is the noise
 def rng(v): v = sorted(v); return f'{v[0]}' if v[0] == v[-1] else f'{v[0]} to {v[-1]}'
 def row(s):
@@ -34,7 +36,7 @@ def table(l):
     for name, k, u in zip(t['l'], ('applied', 'disk', 'apps', 'proc', 'svc', 'task'), ('', ' MB', '', '', '', '')):
         o.append(f'| {name} | ' + ' | '.join(t['to'].join(num(int(x), l) for x in str(r[k]).split(' to ')) + u for r in rows.values()) + ' |')
     return o
-big = sorted(apps, key=lambda a: -a['mb'])
+big = [{'id': i, 'mb': v} for i, v in sorted(sums.items(), key=lambda x: -x[1])]
 def sizes(l, n):
     o = ['| app | MB | nivel |' if l == 'es' else '| app | MB | level |', '|---|---:|---|']
     for a in big[:n]:

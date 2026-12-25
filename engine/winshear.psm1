@@ -11,7 +11,6 @@ if ([Environment]::Is64BitOperatingSystem -and -not [Environment]::Is64BitProces
 
 $script:Root = Split-Path $PSScriptRoot
 $script:Cache = @{}
-if ($env:WINSHEAR_NO_APPLY) { $env:WINSHEAR_NO_APPLY = '1' }   # its old name: sessions opened before the rename still carry it
 $script:Notes = $null      # warnings of the action being processed
 $script:Ctx = $null; $script:Said = ""
 

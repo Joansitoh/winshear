@@ -8,7 +8,7 @@ Thanks for helping. The rules are in [AGENTS.md](AGENTS.md), and they are short;
 Three things enforce it, and none of them may be removed or worked around:
 
 - `WINSHEAR_NO_APPLY=1` makes the engine refuse to apply or undo. Set it in every shell you work from: `$env:WINSHEAR_NO_APPLY = 1`.
-- `tests/guard.ps1`, first line of every test that loads the engine, stops unless it is inside the sandbox or a machine called `winshear-test`.
+- `tests/guard.ps1`, first line of every test that loads the engine, stops unless it is inside the sandbox, a machine called `winshear-test` or one of GitHub's.
 - `tools/Check.ps1` fails if a test lacks that line.
 
 ## What you need
@@ -82,7 +82,7 @@ table in `docs/TESTING.md`. What you could not test goes to "Not tested", in the
 
 `Invoke-Sandbox.ps1` starts a clean Windows, shares the repo as `C:\repo` (read-only) and `C:\out` (results), runs the scripts, brings the logs to `out/` and throws it away.
 
-- **One at a time** on the whole PC. The runner queues, and waits up to 30 minutes for one it did not start. Never close somebody else's.
+- **One at a time** on the whole PC. The runner queues, and waits up to 30 minutes for one it did not start. Do not close one you did not start.
 - Several scripts in one call run in parallel in the same sandbox, so they must not touch the same state. The engine tests share the journal: `all.ps1` runs them in order.
 - `-As User` has a desktop and is elevated; `-As System` needs no session.
 - It is Windows 11 Enterprise 24H2 in the language of your PC, with network and **without Store apps** (`store-apps.tests.ps1` shows how to install winget and real ones).
@@ -107,11 +107,12 @@ Restart-TestVm
 - Official ISO: Microsoft's Evaluation Center (Windows 11 Enterprise, 90 days). Never an ISO from anywhere else.
 - `Invoke-TestVm` sends what git knows about: **`git add` new files first**. `-Arguments` passes parameters, `-Keep` leaves the results of earlier steps in `C:\out`.
 - Any command of the tool can be tried there: `Invoke-TestVm -Script winshear.ps1 -Arguments 'apply','-Preset','extreme','-Yes'`.
+- What the timer value of `gaming.global-timer-resolution` does: `tests/vm/Measure-Timer.ps1`.
 - Heavy clean-ups: `tests/engine/disk-heavy.tests.ps1`. Windows Update after a preset: `tests/vm/windows-update.ps1`, restart, and again until nothing is left.
 - Two things at once: `-Name winshear-test-2` in every function makes and uses a second machine from the same base (4 GB of memory each). `Remove-TestVm` when done.
 - What depends on the country the PC was set up in (Edge): `tests/vm/region.ps1`.
 - Everything is in `C:\winshear-vm`, or where `WINSHEAR_VM_DIR` says.
-- User `tester`; its random password is next to the machine's files. Nothing personal goes in there.
+- User `tester`; its random password is next to the machine's files.
 
 ## Adding a tweak
 

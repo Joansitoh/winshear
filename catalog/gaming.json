@@ -449,7 +449,7 @@
       ],
       "evidence": {
         "kind": "observed",
-        "note": "Published measurement on Windows 11 22H2: with the value, a program that did not raise the timer itself sleeps about 1.5 ms instead of 15.6 ms while another one holds it at 0.5 ms; the effect stops if that other program is minimised.",
+        "note": "Measured by us on build 26300 (tests/vm/Measure-Timer.ps1): while another program holds the timer at 1 ms, Sleep(1) in a program that asks for nothing takes 1.75 ms with the value and 15.4 ms without it. With no other program, 15.8 ms either way.",
         "refs": [
           "https://learn.microsoft.com/en-us/windows/win32/api/timeapi/nf-timeapi-timebeginperiod"
         ]
@@ -956,9 +956,10 @@
       "targets": [
         "reg|HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Multimedia\\SystemProfile|NetworkThrottlingIndex"
       ],
-      "why": "harmful",
-      "reason": "NetworkThrottlingIndex only limits network processing while audio or video plays. A published xperf measurement found network driver latency (DPC) clearly worse with it disabled.",
+      "why": "placebo",
+      "reason": "NetworkThrottlingIndex limits how many packets are processed while audio or video plays, so that the sound does not stutter. We found no published measurement that shows a gain in games without it.",
       "refs": [
+        "https://learn.microsoft.com/en-us/archive/blogs/markrussinovich/vista-multimedia-playback-and-network-throughput",
         "https://learn.microsoft.com/en-us/windows/win32/procthread/multimedia-class-scheduler-service"
       ]
     },

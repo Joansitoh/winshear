@@ -1210,8 +1210,8 @@
         }
       ],
       "evidence": {
-        "kind": "observed",
-        "note": "Value behind the \"Typing insights\" switch in Settings.",
+        "kind": "direct",
+        "note": "The \"Typing insights\" switch in Settings. On build 26300 its page (SettingsHandlers_InputPersonalization.dll) and InputService.dll name the value.",
         "refs": []
       }
     },
@@ -1244,9 +1244,12 @@
         }
       ],
       "evidence": {
-        "kind": "observed",
-        "note": "Value behind the Narrator option for online image descriptions, page titles and popular links.",
-        "refs": []
+        "kind": "direct",
+        "note": "The \"Get image descriptions, page titles, and popular links\" switch of Narrator in Settings. On build 26300 SettingsHandlers_nt.dll and Narrator's SRH.dll name the value.",
+        "refs": [
+          "https://support.microsoft.com/en-us/topic/frequently-asked-questions-about-rich-image-descriptions-9e3825cb-935a-4a1f-99f3-9f96d7355b11",
+          "https://support.microsoft.com/en-us/accessibility/windows/narrator/chapter-5-navigation"
+        ]
       }
     },
     {

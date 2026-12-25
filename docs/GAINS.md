@@ -41,7 +41,7 @@ Disk is what Windows reports as used on C:. A new Windows has none of the backgr
 | Copilot app | 311 | Balanced |
 | Get Help | 272 | Strong |
 | Phone Link | 178 | Strong |
-| Widgets | 161 | Strong |
+| Widgets | 165 | Strong |
 | Dev Home / Advanced settings | 156 | Strong |
 | Feedback Hub | 82 | Balanced |
 | New Outlook | 76 | Strong |
@@ -58,10 +58,8 @@ Disk is what Windows reports as used on C:. A new Windows has none of the backgr
 | Bing search app | 21 | Balanced |
 | Windows Terminal | 18 | Extreme |
 | Sound Recorder | 10 | Strong |
-| Widgets | 4 | Strong |
 | Quick Assist | 3 | Strong |
 | Family Safety | 1 | Balanced |
-| Xbox Game Bar | 1 | Strong |
 
 Microsoft Edge took 2324 MB in the sandbox.
 

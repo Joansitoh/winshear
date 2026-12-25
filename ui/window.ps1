@@ -12,7 +12,7 @@ $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, System.Xaml
 
 try {
-$readOnly = [bool]($env:WINSHEAR_NO_APPLY + $env:WINSHEAR_NO_APPLY)   # the second is its old name
+$readOnly = [bool]$env:WINSHEAR_NO_APPLY
 $self = $PSCommandPath
 $engine = Join-Path (Split-Path $PSScriptRoot) 'engine\winshear.psm1'
 Import-Module $engine
