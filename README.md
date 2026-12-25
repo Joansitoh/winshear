@@ -145,8 +145,8 @@ It downloads the latest version, checks it, installs it in `C:\Program Files\win
 From then on it is an app like any other: search for **winshear** in Start.
 Then pick a level, go through the list and press **Review changes**. Nothing changes until you confirm.
 
-**Updates**: when it opens, it asks GitHub whether there is a newer version and, if so, shows an **Update** button. It never updates by itself, and sends nothing about you or your PC.
-To stop it from asking, set the environment variable `WINSHEAR_NO_UPDATE_CHECK` to `1`.
+**Updates**: when it opens, it asks GitHub whether there is a newer version and, if so, shows an **Update** button. It never updates by itself. It only asks for the number of the last version; GitHub sees your IP address, as when you open any page.
+To stop it from asking, make a system environment variable `WINSHEAR_NO_UPDATE_CHECK` with the value `1`.
 
 **Uninstall**: in *Settings > Apps*, like the rest. Undo first what you want back. [`get.ps1`](get.ps1) is short: read it before pasting the line if you like.
 

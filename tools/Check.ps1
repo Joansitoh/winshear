@@ -51,6 +51,11 @@ $checks = [ordered]@{
         if ($r -match 'went on' -or $r -notmatch 'Refusing') { $bad++; 'guard.ps1 does not stop this PC' }
         $bad
     }
+    'nothing running as administrator is opened through the registry of the person' = {
+        # Start-Process looks there for how to open even an .exe. Asking for administrator needs it, and there nothing is elevated yet
+        $hits = @(git grep -nE --untracked 'Start-Process|Invoke-Item' -- engine ui get.ps1 uninstall.ps1 | Where-Object { $_ -notmatch '-Verb RunAs|:\s*#' }); if ($LASTEXITCODE -notin 0, 1) { 'git could not look'; return 1 }
+        $hits; $hits.Count
+    }
     'no personal data in the files' = {
         $hits = @(git grep -nIiE --untracked 'C:[\\/]+Users[\\/]+[a-z0-9._-]+|[a-z0-9._%+-]+@(gmail|outlook|hotmail|yahoo|live|icloud)\.[a-z]+|S-1-5-21-[0-9]{6,}|gh[pousr]_[A-Za-z0-9]{20,}|BEGIN [A-Z ]*PRIVATE KEY' -- . | Where-Object { $_ -notmatch 'Users[\\/]+(Public|Default|tester|you)\b' -and $_ -notmatch '^tools/Check\.ps1' })
         if ($LASTEXITCODE -notin 0, 1) { 'git could not look'; return 1 }

@@ -99,7 +99,7 @@ function Invoke-EdgeSetup([scriptblock]$find, [string[]]$arguments) {
     }
     # 93 and 532: it only obeys Windows Settings, and only in Europe (docs/research/edge-removal.md)
     if ($code -in 93, 532) {
-        Start-Process 'ms-settings:appsfeatures'
+        $i = New-Object Diagnostics.ProcessStartInfo "$env:SystemRoot\explorer.exe", 'ms-settings:appsfeatures'; $i.UseShellExecute = $false; [void][Diagnostics.Process]::Start($i)   # see Start-Program in the window
         throw 'Edge only lets Windows Settings remove it. The list of apps is open now: Microsoft Edge > ... > Uninstall. If Uninstall is grey, Microsoft does not allow it in the region of this PC.'
     }
 }

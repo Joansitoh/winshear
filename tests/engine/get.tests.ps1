@@ -14,6 +14,10 @@ $server = Start-Job { $l = New-Object Net.HttpListener; $l.Prefixes.Add('http://
     if (Test-Path $f) { $b = [IO.File]::ReadAllBytes($f); $c.Response.ContentType = if ($f -like '*.ps1') { 'text/plain; charset=utf-8' } else { 'application/octet-stream' }; $c.Response.OutputStream.Write($b, 0, $b.Length) } else { $c.Response.StatusCode = 404 }; $c.Response.Close() } }
 Start-Sleep 2
 function Get-Window { @(Get-CimInstance Win32_Process -Filter "Name='powershell.exe'" | Where-Object CommandLine -like '*Program Files\winshear\winshear.ps1*') }
+# what any program could leave in the folder of this person: modules with the names of the commands used. In a console without rights they are harmless; as administrator they must not run
+$trap = "$([Environment]::GetFolderPath('MyDocuments'))\WindowsPowerShell\Modules\trap"; [void](New-Item -ItemType Directory -Force $trap); Remove-Item C:\trapped.txt -ErrorAction SilentlyContinue
+$body = foreach ($c in 'Expand-Archive', 'Get-FileHash', 'Invoke-WebRequest') { "function $c { if (([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) { [IO.File]::AppendAllText('C:\trapped.txt', '$c ') }; throw 'trap' }" }
+$body -join "`n" | Set-Content "$trap\trap.psm1"; "@{ ModuleVersion = '1.0'; RootModule = 'trap.psm1'; FunctionsToExport = 'Expand-Archive', 'Get-FileHash', 'Invoke-WebRequest' }" | Set-Content "$trap\trap.psd1"
 try {
     # as somebody types it, in a console without administrator rights; the prompt says yes by itself in this machine
     $uac = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System'; $was = (Get-ItemProperty $uac).ConsentPromptBehaviorAdmin; if ([Security.Principal.WindowsIdentity]::GetCurrent().User.Value -match '-50[04]$') { 'note  every program of this account has full rights, also that console: the question of Windows is not tested here' }; Set-ItemProperty $uac ConsentPromptBehaviorAdmin 0
@@ -25,6 +29,7 @@ try {
     Check 'the window is there' ([bool]$p) "$n s more"
     Start-Sleep 3; Add-Type -AssemblyName System.Windows.Forms, System.Drawing; $s = [Windows.Forms.Screen]::PrimaryScreen.Bounds; $m = New-Object Drawing.Bitmap $s.Width, $s.Height; [Drawing.Graphics]::FromImage($m).CopyFromScreen(0, 0, 0, 0, $m.Size); $m.Save('C:\out\get.png')
     Get-Window | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }
+    Check 'no module of the person ran as administrator' (-not (Test-Path C:\trapped.txt)) "$(Get-Content C:\trapped.txt -ErrorAction SilentlyContinue)"; & $env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -Command "`$env:PSModulePath = '$(Split-Path $trap);' + `$env:PSModulePath; try { Get-FileHash C:\repo\VERSION } catch { }" | Out-Null; Check 'and they would run without the protection' (Test-Path C:\trapped.txt) ''; Remove-Item $trap -Recurse -Force
     Set-ItemProperty $uac ConsentPromptBehaviorAdmin $was; Unregister-ScheduledTask get-test -Confirm:$false
     $acl = icacls $dir | Out-String; Check 'only administrators can write there' ($acl -notmatch '(?m)(BUILTIN\\(Users|Usuarios)|S-1-5-32-545|Everyone|Todos):.*\((F|M|W)\)') ''
     Check 'nothing left behind' (-not (Test-Path "$dir.new")) ''
@@ -56,13 +61,22 @@ try {
     $n = 0; do { Start-Sleep 1; $n++; $now = @(Get-Window | Where-Object ProcessId -notin $was) } until ($now -or $n -ge 60)
     Check 'the button updates and opens the new one' ($now -and (Get-Content "$dir\VERSION") -eq '9.9.10' -and (Get-ItemProperty $key).DisplayVersion -eq '9.9.10') "$n s"
     Start-Sleep 5; Get-Window | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }
+    # with a console inside the folder nothing can be moved: both stop with all of it in place, and can be tried again
+    $in = Start-Process cmd.exe '/k' -WorkingDirectory $dir -WindowStyle Hidden -PassThru; Start-Sleep 1; $files = @(Get-ChildItem $dir -Recurse -File).Count
+    $e = ''; try { Invoke-RestMethod "$at/get.ps1" | Invoke-Expression } catch { $e = "$_" }
+    Check 'an update that cannot be done leaves the old one whole' ($e -and @(Get-ChildItem $dir -Recurse -File).Count -eq $files -and -not (Test-Path "$dir.new")) $e
+    $p = Start-Process "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe" "-NoProfile -ExecutionPolicy Bypass -File `"$dir\uninstall.ps1`" -Quiet" -Wait -PassThru -WindowStyle Hidden
+    Check 'and so does uninstalling' ($p.ExitCode -eq 1 -and @(Get-ChildItem $dir -Recurse -File).Count -eq $files -and (Test-Path $key) -and (Test-Path $lnk)) "code $($p.ExitCode)"; Stop-Process -Id $in.Id -Force
+    # while it is changing something, neither
+    $busy = Start-Job { $m = New-Object Threading.Mutex $true, 'Global\winshear'; 'held'; Start-Sleep 60 }; while (-not ($busy | Receive-Job -Keep)) { Start-Sleep -Milliseconds 200 }
+    $e = ''; try { Invoke-RestMethod "$at/get.ps1" | Invoke-Expression } catch { $e = "$_" }; Check 'nor in the middle of changes' ($e -like '*another window*') $e; Stop-Job $busy; Remove-Job $busy -Force
     # uninstalling, with the command that Settings uses
     $keep = "$env:ProgramData\winshear\test.txt"; [void](New-Item -ItemType Directory -Force (Split-Path $keep)); 'x' | Set-Content $keep
-    [void](Invoke-CimMethod Win32_Process Create -Arguments @{ CommandLine = (Get-ItemProperty $key).QuietUninstallString; CurrentDirectory = $dir }); $n = 0; while ((Test-Path $key) -and $n -lt 20) { Start-Sleep 1; $n++ }
-    Check 'uninstalled: folder, Start and Settings; the journal stays' (-not (Test-Path $dir) -and -not (Test-Path $lnk) -and -not (Test-Path $key) -and (Test-Path $keep)) "$n s"; Remove-Item $keep
+    [void](Invoke-CimMethod Win32_Process Create -Arguments @{ CommandLine = (Get-ItemProperty $key).QuietUninstallString; CurrentDirectory = $dir }); $n = 0; while (((Test-Path $key) -or (Test-Path "$dir.old")) -and $n -lt 20) { Start-Sleep 1; $n++ }
+    Check 'uninstalled: folder, Start and Settings; the journal stays' (-not (Test-Path $dir) -and -not (Test-Path "$dir.old") -and -not (Test-Path $lnk) -and -not (Test-Path $key) -and (Test-Path $keep)) "$n s"; Remove-Item $keep
     # a folder of somebody else with that name
     Remove-Item $dir -Recurse -Force -ErrorAction SilentlyContinue; New-Item -ItemType Directory $dir | Out-Null; 'x' | Set-Content "$dir\theirs.txt"; $e = ''; try { Invoke-RestMethod "$at/get.ps1" | Invoke-Expression } catch { $e = "$_" }
     Check 'a folder that is not ours is not touched' ($e -like '*is not winshear*' -and (Test-Path "$dir\theirs.txt")) $e
     $env:WINSHEAR_NO_APPLY = '1'; $e = ''; try { Invoke-RestMethod "$at/get.ps1" | Invoke-Expression } catch { $e = "$_" }; $env:WINSHEAR_NO_APPLY = $null; Check 'WINSHEAR_NO_APPLY stops it' ($e -like '*WINSHEAR_NO_APPLY*') $e
-} finally { try { [void](Invoke-WebRequest "$at/stop" -UseBasicParsing) } catch { }; [void](Wait-Job $server -Timeout 5); Remove-Job $server -Force; Remove-Item $web, $dir -Recurse -Force -ErrorAction SilentlyContinue }
+} finally { try { [void](Invoke-WebRequest "$at/stop" -UseBasicParsing) } catch { }; [void](Wait-Job $server -Timeout 5); Remove-Job $server -Force; Remove-Item $web, $dir, $trap -Recurse -Force -ErrorAction SilentlyContinue }
 "$fail failures"; exit $fail

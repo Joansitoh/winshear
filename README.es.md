@@ -145,8 +145,8 @@ Descarga la última versión, la comprueba, la instala en `C:\Program Files\wins
 Desde entonces es una app más: busca **winshear** en Inicio.
 Después elige un nivel, repasa la lista y pulsa **Revisar cambios**. Nada cambia hasta que lo confirmas.
 
-**Actualizaciones**: al abrirse pregunta a GitHub si hay una versión más nueva y, si la hay, enseña un botón **Actualizar**. Nunca se actualiza solo, y no envía nada sobre ti ni sobre tu PC.
-Para que no pregunte, pon la variable de entorno `WINSHEAR_NO_UPDATE_CHECK` a `1`.
+**Actualizaciones**: al abrirse pregunta a GitHub si hay una versión más nueva y, si la hay, enseña un botón **Actualizar**. Nunca se actualiza solo. Solo pregunta el número de la última versión; GitHub ve tu dirección IP, como al abrir cualquier página.
+Para que no pregunte, crea una variable de entorno del sistema `WINSHEAR_NO_UPDATE_CHECK` con el valor `1`.
 
 **Desinstalar**: en *Configuración > Aplicaciones*, como las demás. Deshaz antes lo que quieras recuperar. [`get.ps1`](get.ps1) es corto: léelo antes de pegar la línea si quieres.
 
