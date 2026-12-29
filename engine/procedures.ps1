@@ -108,6 +108,24 @@ function Read-UserValue([string]$sid, [string]$path, [string]$name) {
     $k = [Microsoft.Win32.Registry]::Users.OpenSubKey("$sid\$path"); if ($k) { try { [string]$k.GetValue($name, $null, 'DoNotExpandEnvironmentNames') } finally { $k.Close() } }
 }
 
+# Windows 11 gives .log, .ini and .inf only to the Notepad of the Store; .txt also belongs to the old one, with this class.
+$TextClass = 'txtfilelegacy'
+function Get-TypeClass([string]$type) { $k = [Microsoft.Win32.Registry]::LocalMachine.OpenSubKey("SOFTWARE\Classes\$type"); if ($k) { try { [string]$k.GetValue('') } finally { $k.Close() } } else { '' } }
+function Test-OpenedBy([string]$type, [string]$sid) {
+    # Many programs only add themselves to this list, and Windows opens the type with them when nothing else is set. AppX: a Store app, such as the Notepad
+    foreach ($h in @([Microsoft.Win32.Registry]::LocalMachine, 'SOFTWARE\Classes'), @([Microsoft.Win32.Registry]::Users, "$sid\Software\Classes")) {
+        $k = $h[0].OpenSubKey("$($h[1])\$type\OpenWithProgids"); if (-not $k) { continue }
+        try { foreach ($n in $k.GetValueNames()) { if ($n -and $n -notlike 'AppX*' -and $n -ne $TextClass -and (Get-TypeKey "$n\shell" $sid)) { return $true } } } finally { $k.Close() }
+    }
+    $false
+}
+function Get-TypeKey([string]$name, [string]$sid) { foreach ($k in [Microsoft.Win32.Registry]::LocalMachine.OpenSubKey("SOFTWARE\Classes\$name"), [Microsoft.Win32.Registry]::Users.OpenSubKey("$sid\Software\Classes\$name")) { if ($k) { $k.Close(); $true } } }
+function Get-FreeTextType($s) {
+    # Of the two values of each type, those of the types that no other program had taken in that state
+    $all = @($s.group); $taken = @($all | Where-Object { $v = [string]$_.before.core.value; -not $_.action.name -and ($v -notin '', $TextClass -or (-not $v -and ($_.action.path -replace '.*\\') -in $s.others)) } | ForEach-Object { $_.action.path })
+    $all | Where-Object { $_.action.path -notin $taken }
+}
+
 function Get-UserProfile([string]$sid) { [string](Get-ItemProperty "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\ProfileList\$sid" -ErrorAction SilentlyContinue).ProfileImagePath }
 
 function Get-OneDriveInstall([string]$sid) {
@@ -285,6 +303,28 @@ $script:Procedures = @{
         Test = { param($x, $s) if (@($s.group | Where-Object { (& $RegistryType.Test $_.action $_.before) -ne 'on' }).Count) { 'off' } else { 'on' } }
         Set  = { param($x, $s, $sid) foreach ($g in $s.group) { & $RegistryType.Set $g.action $g.before $sid } }
         Undo = { param($x, $s, $sid) Undo-RegGroup $s $sid }
+    }
+
+    'text-files' = @{   # args: { types: [".log", ...] }: kinds of text file that nobody else opens go to the old Notepad, the way .txt already does
+        Read = { param($x, $sid) Read-RegGroup @(foreach ($t in $x.types) { New-RegAction "HKLM\SOFTWARE\Classes\$t" '' 'String' $TextClass; New-RegAction "HKLM\SOFTWARE\Classes\$t" 'PerceivedType' 'String' 'text' }) $sid | Add-Member -PassThru others @($x.types | Where-Object { Test-OpenedBy $_ $sid }) }
+        Test = {
+            param($x, $s)
+            $mine = @(Get-FreeTextType $s)
+            if (-not $mine.Count -or (Get-TypeClass '.txt') -ne $TextClass -or -not (Test-Path "$env:SystemRoot\System32\notepad.exe")) { 'absent' }   # the old Notepad is not there to take them
+            elseif (@($mine | Where-Object { (& $RegistryType.Test $_.action $_.before) -ne 'on' }).Count) { 'off' } else { 'on' }
+        }
+        Set  = { param($x, $s, $sid) foreach ($g in Get-FreeTextType $s) { & $RegistryType.Set $g.action $g.before $sid } }
+        Undo = {
+            param($x, $s, $sid)
+            foreach ($g in Get-FreeTextType $s) { if ((Get-TypeClass ($g.action.path -replace '.*\\')) -in '', $TextClass) { & $RegistryType.Undo $g.action $g.before $sid } }
+        }
+        Back = {
+            param($x, $s, $now)
+            # What some other program had, or took meanwhile, is not ours to put back
+            $then = @(Get-FreeTextType $s | ForEach-Object { $_.action.path }); $free = @(Get-FreeTextType $now | Where-Object { $_.action.path -in $then } | ForEach-Object { "$($_.action.path)|$($_.action.name)" })
+            for ($i = 0; $i -lt @($s.core.values).Count; $i++) { $v = $s.core.values[$i]; if ($v.name -in $free -and -not (Test-SameState ([pscustomobject]@{ core = $v }) ([pscustomobject]@{ core = $now.core.values[$i] }))) { return $false } }
+            $true
+        }
     }
 
     'pause-updates' = @{   # args: { days: 1..35 }

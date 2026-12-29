@@ -31,7 +31,7 @@ Write what your PC has in `LOCAL.md`: [AGENTS.md](AGENTS.md) says what goes in i
 | `engine/winshear.psm1` | Detects, applies, records and undoes |
 | `engine/procedures.ps1` | The few things data cannot express, with detect, apply and undo |
 | `engine/disk.ps1`, `disk.cs`, `leftovers.json`; `engine/usage.ps1` | Disk health, scanner, duplicates, compression, and the folders that come back by themselves; what uses memory and processor |
-| `ui/`, `winshear.ps1`, `winshear.cmd` | Window, command line, double-click start. All texts in English and Spanish |
+| `ui/`, `winshear.ps1`, `winshear.cmd` | Window, command line, double-click start. All texts in English and Spanish. `ui/guide.json` groups the entries by topic for guided mode; what matches none goes to the last topic |
 | `tests/` | `sandbox/` and `vm/` run things; `engine/`, `presets/`, `ui/` are the tests |
 | `tools/data/` | Looks values up in Microsoft's definitions and in Windows' files; writes TESTED and GAINS |
 | `docs/DECISIONS.md` | Why things are the way they are, known limits and what comes next |
@@ -110,6 +110,7 @@ Restart-TestVm
 - What the timer value of `gaming.global-timer-resolution` does: `tests/vm/Measure-Timer.ps1`.
 - Heavy clean-ups: `tests/engine/disk-heavy.tests.ps1`. Windows Update after a preset: `tests/vm/windows-update.ps1`, restart, and again until nothing is left.
 - Two things at once: `-Name winshear-test-2` in every function makes and uses a second machine from the same base (4 GB of memory each). `Remove-TestVm` when done.
+- The icons of the desktop after a level and a restart: `tests/vm/desktop-icons.ps1`, with `prepare`, `check` and `undone` around the apply, the restarts and the undo.
 - What depends on the country the PC was set up in (Edge): `tests/vm/region.ps1`.
 - Everything is in `C:\winshear-vm`, or where `WINSHEAR_VM_DIR` says.
 - User `tester`; its random password is next to the machine's files.

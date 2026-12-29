@@ -39,6 +39,7 @@
 Ads, telemetry, AI features, preinstalled apps, Edge, OneDrive and services that work on their own: winshear takes out what you never asked for, as far as you want to go.
 
 - 🧹 **467 changes in four levels**, from the harmless to the extreme, and single choices apart.
+- 🧭 **Guided mode**: thing by thing (Edge, Camera, Xbox...), with a meter of what your list changes and what you lose.
 - ↩️ **Undo puts back your value**, the one that was there, not a guessed "default".
 - 🔍 **It checks itself**: after each change it reads Windows again, and says so if it did not work.
 - 📚 **Evidence in every entry**: no placebo. What we leave out is written down with the reason.
@@ -143,7 +144,9 @@ irm https://raw.githubusercontent.com/Joansitoh/winshear/main/get.ps1 | iex
 
 It downloads the latest version, checks it, installs it in `C:\Program Files\winshear` and opens the window. Windows asks for administrator permission.
 From then on it is an app like any other: search for **winshear** in Start.
-Then pick a level, go through the list and press **Review changes**. Nothing changes until you confirm.
+Then pick a level, or press **Guide me** to choose thing by thing, go through the list and press **Review changes**. Nothing changes until you confirm.
+
+![Guided mode: Edge, Chrome, Brave... with three buttons each, and the meter below](docs/img/guide-en.png)
 
 **Updates**: when it opens, it asks GitHub whether there is a newer version and, if so, shows an **Update** button. It never updates by itself. It only asks for the number of the last version; GitHub sees your IP address, as when you open any page.
 To stop it from asking, make a system environment variable `WINSHEAR_NO_UPDATE_CHECK` with the value `1`.

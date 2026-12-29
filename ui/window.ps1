@@ -40,7 +40,9 @@ namespace WinshearUi {
     public string Spoken { get { return CanTick && On != "" ? (Checked ? On : Off) + ". " + About : About; } }
     public Row[] Lines { get; set; } public Row[] Parts { get; set; } public string[] Links { get; set; } public object Data { get; set; }
     public Geometry Gone { get; set; } public Geometry Kept { get; set; }
-    public Row() { Id = Title = Desc = Breaks = BreaksTitle = Undo = UndoTitle = Level = LevelText = State = StateText = Icon = Tone = Header = HeaderNote = Proof = Find = About = On = Off = ""; }
+    // A topic of the guided page: which of its buttons is on, and which it has. Take: how many apps, services and tasks an entry takes away here
+    public string Choice { get; set; } public bool Soft { get; set; } public bool Hard { get; set; } public object Take { get; set; }
+    public Row() { Id = Title = Desc = Breaks = BreaksTitle = Undo = UndoTitle = Level = LevelText = State = StateText = Icon = Tone = Header = HeaderNote = Proof = Find = About = On = Off = Choice = ""; }
     public override string ToString() { return Title; }
   }
   public static class Native {
@@ -212,7 +214,8 @@ $work = {
                     $s = $e | Get-WinshearStatus
                     # What it would free here; only entries that delete something are worth the look
                     $b = if ($s.Status -in 'available', 'partial', 'unknown' -and @($e.actions | Where-Object { $_.type -in 'appx', 'procedure' }).Count) { $e | Get-WinshearSpace } else { 0 }
-                    Send @{ t = 'status'; id = $s.Id; status = $s.Status; space = $b }
+                    $off = @($s.Details | Where-Object { $_.State -eq 'off' } | ForEach-Object { [string]$_.Action.type })
+                    Send @{ t = 'status'; id = $s.Id; status = $s.Status; space = $b; take = @{ apps = @($off -eq 'appx').Count; back = @($off | Where-Object { $_ -in 'service', 'task' }).Count } }
                 }
             }
             'disks' { Send @{ t = 'disks'; items = @(Get-WinshearDisk) } }
@@ -259,7 +262,7 @@ function Receive-Work {
         switch ($m.t) {
             'entries' { Add-Entries $m.items; $n = 60 }   # one batch at a time, so the window stays quick
             'catalog' { Complete-Catalog; $touched = $true }
-            'status' { $r = $rowById[$m.id]; $r.State = $m.status; $r.Space = $m.space; Set-StateLook $r; $r.Changed(); $script:scanned++; $touched = $true }
+            'status' { $r = $rowById[$m.id]; $r.State = $m.status; $r.Space = $m.space; $r.Take = $m.take; Set-StateLook $r; $r.Changed(); $script:scanned++; $touched = $true }
             'history' { $script:history = @($m.items); Show-History }
             'step' { Add-Step $m }
             'finished' { Show-Finished $m; $script:disksAt = [DateTime]::MinValue }   # there may be more room now
@@ -274,7 +277,7 @@ function Receive-Work {
             'usage' { $script:usage = $m.usage; $script:usageState = 'done'; if ($page -eq 'Use') { Show-Usage; Send-Live $ui.UseText } }
             'end' {
                 $l = Get-Lane $m.verb; $l.job = $null; $touched = $true
-                if ($m.verb -eq 'scan') { $script:scanTotal = 0 }
+                if ($m.verb -eq 'scan') { $script:scanTotal = 0; if ((Test-Guide) -and -not @($topics | Where-Object { $_.Open }).Count) { Show-List } }   # now it is known which topics have nothing here
                 if ($l.worker) { $l.worker.Dispose(); $l.worker = $null }
                 if ($l.waiting.Count) { $next = $l.waiting.Dequeue(); Start-Work $next[0] $next[1] }
             }
@@ -329,7 +332,7 @@ function Add-Entries($items) {
     $script:loaded += @(foreach ($e in $items) { $r = New-Object WinshearUi.Row; $r.Id = $e.id; $r.Level = $e.level; $r.State = 'pending'; $r.Data = $e; Set-RowText $r; $rowById[$e.id] = $r; $r })
 }
 function Complete-Catalog {
-    $script:rows = $loaded
+    $script:rows = $loaded; Complete-Guide
     Show-Menu
     $script:scanTotal = $rows.Count; $script:scanned = 0
     Start-Work 'scan' @($rows | ForEach-Object { $_.Id })
@@ -378,12 +381,14 @@ $page = 'Start'; $filling = $false; $from = 'start'
 
 . "$PSScriptRoot\disk.ps1"
 . "$PSScriptRoot\usage.ps1"
+. "$PSScriptRoot\guide.ps1"
 
 function Show-Menu {
     $keep = if ($ui.Nav.SelectedItem) { $ui.Nav.SelectedItem.Id } elseif ($page -eq 'Start') { 'start' } else { '' }
     $items = @(
         , @('start', (Get-Text 'nav.start'), 'E80F', '')
         if ($rows) {
+            , @('guide', (Get-Text 'nav.guide'), 'E82D', '')
             , @('all', (Get-Text 'nav.all'), 'E8FD', '')
             , @('use', (Get-Text 'nav.use'), 'EC4A', '')
             $gap = 'gap'
@@ -410,6 +415,7 @@ function Show-Bar {
     # the lists of what can go and of duplicates have a bar of their own
     $bar = if ($page -in 'Review', 'Run') { $page } elseif ($page -eq 'List' -and (Test-Picking)) { 'Space' } else { 'Pick' }
     foreach ($b in 'Pick', 'Space', 'Review', 'Run') { $ui["Bar$b"].Visibility = if ($b -eq $bar) { 'Visible' } else { 'Collapsed' } }
+    Update-Meter
 }
 function Show-Page([string]$name, [switch]$Focus) {
     if ($name -in 'Review', 'Run') { if ($ui.Nav.SelectedItem) { $script:from = $ui.Nav.SelectedItem.Id }; Select-Menu '' }   # not a place in the menu
@@ -434,6 +440,12 @@ function Show-List {
     [Windows.Automation.AutomationProperties]::SetName($ui.List, $ui.HeadList.Text)
     if ((Show-DiskTab) -ne 'clean') { $ui.Empty.Visibility = 'Collapsed'; Update-ListText; return }
     $terms = @((ConvertTo-Plain $ui.Search.Text).Split(' ') | Where-Object { $_ })
+    $guided = $id -eq 'guide'; $ui.List.ItemTemplate = $window.FindResource($(if ($guided) { 'TopicRow' } else { 'EntryRow' }))
+    if ($guided) {
+        $found = @(Show-Guide $terms); Set-Rows $ui.List $found
+        $ui.Empty.Visibility = if ($found) { 'Collapsed' } else { 'Visible' }; $ui.SearchAll.Visibility = 'Visible'; $ui.EmptyText.Text = Get-Text 'empty' $ui.Search.Text
+        Update-ListText; Update-Meter; return
+    }
     $found = @(foreach ($r in $inList) { $ok = $true; foreach ($t in $terms) { if (-not $r.Find.Contains($t)) { $ok = $false; break } }; if ($ok) { $r } })
     $found = @($found | Sort-Object { if ($all) { $_.Data.areaTitle.$Lang } }, { $levels.IndexOf($_.Level) }, { -not $_.CanTick }, Title)   # what can still be done comes first
     $last = ''
@@ -451,6 +463,7 @@ function Show-List {
 }
 function Update-ListText {
     $t = Get-DiskTab; if ($t -ne 'clean') { $ui.ListText.Text = Get-DiskText $t; return }
+    if (Test-Guide) { $ui.ListText.Text = Get-Text 'guide.text'; return }
     $can = 0; $did = 0; foreach ($r in $inList) { if ($r.State -eq 'applied') { $did++ } elseif ($r.CanTick) { $can++ } }
     $ui.ListText.Text = if ($ui.Nav.SelectedItem.Id -eq 'security') { Get-Text 'security.text' } else { Get-Text 'list.text' $can $did }
 }
@@ -474,6 +487,7 @@ function Update-Counts {
         $ui.ScanBar.Maximum = [Math]::Max(1, $scanTotal); $ui.ScanBar.Value = $scanned
         $ui.ScanText.Text = if (-not $rows) { Get-Text 'scan' } else { Get-Text $(if ($scanTotal - $scanned -lt 12) { 'scan.slow' } else { 'scan.n' }) $scanned $scanTotal }
     }
+    $ui.GoGuide.IsEnabled = [bool]$rows
     $ui.Review.IsEnabled = $n -gt 0 -and -not $busy
     $ui.Clear.IsEnabled = $n -gt 0; $ui.Save.IsEnabled = $n -gt 0; $ui.Load.IsEnabled = [bool]$rows
     $ui.PcText.Text = if ($busy) { '' } else { Get-Text 'pc' "$(if ($pc.Build -ge 22000) { 11 } else { 10 }) $($pc.Version)" $pc.Build $did $can }
@@ -485,6 +499,8 @@ function Update-Counts {
         $p.Changed()
     }
     if ($page -eq 'List') { Update-ListText } elseif ($page -eq 'Review') { Update-Facts }
+    if (Test-Guide) { Update-Guide }
+    Update-Meter
 }
 
 function Set-Language([string]$to) {
@@ -674,6 +690,7 @@ $onClick = [Windows.RoutedEventHandler] {
     if ($b -is [Windows.Controls.CheckBox]) { if ($list -eq $ui.SpaceList) { Set-SpacePick $d ([bool]$b.IsChecked) } else { Set-Tick $d ([bool]$b.IsChecked) }; return }
     switch ([string]$b.Tag) {
         'fold' { Switch-Row $d }
+        { $_ -like 'topic-*' } { Set-Topic $d $_.Substring(6) }
         # Through Explorer, so the browser does not inherit administrator rights.
         'link' { Start-Program 'explorer.exe' "`"$d`"" }
         'undo-run' { Start-Undo (Get-Text 'undo.ask') @(Get-UndoText $d) @{ run = $d.Id } (Get-Text 'undo.yes') }
@@ -715,6 +732,7 @@ $ui.Clear.add_Click({ foreach ($b in $ui.Presets.Children) { $b.IsChecked = $fal
 $ui.Save.add_Click({ $d = New-Object Microsoft.Win32.SaveFileDialog; $d.Filter = "$(Get-Text 'file')|*.json"; $d.FileName = Get-Text 'file.name'; if ($d.ShowDialog($window)) { Save-Selection $d.FileName } })
 $ui.Load.add_Click({ $d = New-Object Microsoft.Win32.OpenFileDialog; $d.Filter = "$(Get-Text 'file')|*.json"; if ($d.ShowDialog($window)) { Open-Selection $d.FileName } })
 $ui.Review.add_Click({ Show-Review })
+$ui.GoGuide.add_Click({ Select-Menu 'guide'; Show-Selected; [void]$ui.HeadList.Focus() })
 $ui.Back.add_Click({ Select-Menu $from; Show-Selected })
 $ui.Elevate.add_Click({ Restart-Elevated })
 $ui.Apply.add_Click({
@@ -804,6 +822,9 @@ function Save-Tour([string]$tag) {
     # one language, one look
     foreach ($b in $ui.Presets.Children) { $b.IsChecked = $b.DataContext.Id -eq 'balanced' }; Set-Preset 'balanced'
     Select-Menu 'start'; Show-Selected; Save-Picture "$tag-1-start"
+    Test-GuidePage; Set-Preset 'balanced'; Select-Menu 'guide'; Show-Selected; Save-Picture "$tag-1b-guide"
+    $t = @($ui.List.Items | Where-Object { $_.Id -eq 'topic:edge' })[0]; Set-Topic $t 'hard'; Switch-Row $t; Save-Picture "$tag-1c-guide-open"; Switch-Row $t
+    $ui.Search.Text = Get-Text 'guide.try'; Save-Picture "$tag-1d-guide-search"; $ui.Search.Text = ''; Set-Preset 'balanced'
     Select-Menu 'area:apps'; Show-Selected; Save-Picture "$tag-2-area"
     Select-Menu 'area:telemetry'; Show-Selected; Switch-Row $ui.List.Items[0]; Save-Picture "$tag-3-details"; $ui.List.Items[0].Open = $false
     Select-Menu 'security'; Show-Selected; Save-Picture "$tag-4-security"
@@ -885,10 +906,11 @@ function Invoke-Capture {
         # 200 % on a small screen, and the high contrast colours
         $window.Width = 960; $window.Height = 540; Select-Menu 'start'; Show-Selected; Save-Picture 'small-start' $ui.Root 2
         $script:newest = [version]'99.0.0'; $script:installed = $true; Update-VersionNotice; Save-Picture 'small-update' $ui.Root 2; $script:newest = $null; Update-VersionNotice
+        Select-Menu 'guide'; Show-Selected; Save-Picture 'small-guide' $ui.Root 2
         Select-Menu 'area:shell'; Show-Selected; Save-Picture 'small-area' $ui.Root 2
         Set-DiskTab 'health'; Save-Picture 'small-disk-health' $ui.Root 2; Set-DiskTab 'space'; Save-Picture 'small-disk-space' $ui.Root 2
         Set-Preset 'strong'; Show-Review; Save-Picture 'small-review' $ui.Root 2
-        Set-Appearance 'contrast'; $window.Width = 1160; $window.Height = 800; Select-Menu 'area:apps'; Show-Selected; Save-Picture 'contrast'
+        Set-Appearance 'contrast'; $window.Width = 1160; $window.Height = 800; Select-Menu 'guide'; Show-Selected; Save-Picture 'contrast-guide'; Select-Menu 'area:apps'; Show-Selected; Save-Picture 'contrast'
         Set-DiskTab 'health'; Save-Picture 'contrast-disk-health'; Set-DiskTab 'space'; Save-Picture 'contrast-disk-space'
     }
     $window.Close()
