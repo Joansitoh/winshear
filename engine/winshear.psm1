@@ -444,7 +444,11 @@ function Invoke-AsSystem([string]$exe, [string]$arguments, [string]$user, [int]$
         $end = [DateTime]::UtcNow.AddSeconds($seconds)
         do { Start-Sleep -Milliseconds 200; $r = $t.LastTaskResult } while ([DateTime]::UtcNow -lt $end -and ($t.State -eq 4 -or $r -in 267011, 267009))
         if ($r -ne 0) { throw "As $(if ($user) { 'the signed-in user' } else { 'SYSTEM' }), $exe ended with code $r" }
-    } finally { $root.DeleteTask($name, 0) }
+    } finally {
+        # Deleting a task does not end what it runs: left alone, a slow one would make its change after we had written down that nothing changed
+        if ($t.State -eq 4) { try { $t.Stop(0) } catch { }; for ($i = 0; $i -lt 50 -and $t.State -eq 4; $i++) { Start-Sleep -Milliseconds 200 } }
+        $root.DeleteTask($name, 0)
+    }
 }
 
 function Set-TaskEnabled([string]$path, [string]$name, [bool]$enabled) {

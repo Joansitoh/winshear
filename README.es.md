@@ -190,7 +190,7 @@ También dice lo que está bien, y qué ganas o arriesgas con cada cosa.
 
 ![Qué frena los juegos, con datos de ejemplo](docs/img/games-es.png)
 
-Los ajustes para juegos son pocos a propósito. La mayoría de los «trucos de FPS» que circulan no los ha medido nadie, o no hacen nada en el Windows de hoy: se quedan fuera, con el motivo. Los nuestros aún no los hemos medido en juegos, y cada uno dice lo poco que promete.
+Los ajustes para juegos son pocos a propósito. La mayoría de los «trucos de FPS» que circulan no los ha medido nadie, o no hacen nada en el Windows de hoy: se quedan fuera, con el motivo. En nuestras primeras medidas, en Fortnite, dos de los nuestros no dieron una mejora que se pueda demostrar ([qué medimos](docs/TESTING.md), en inglés); el resto aún no lo hemos medido. Cada uno dice lo poco que promete.
 
 ## Qué consume
 

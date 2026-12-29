@@ -373,6 +373,7 @@
     { "match": "^Close these browsers and try again: (.+)$", "en": "These browsers are open, so their cache stays. Close them and try again: $1", "es": "Estos navegadores están abiertos, así que su caché se queda. Ciérralos y prueba otra vez: $1" },
     { "match": "^The recycle bin belongs to the signed-in user", "en": "The recycle bin belongs to the person signed in. Open {app} from that account.", "es": "La papelera es de la persona que tiene la sesión iniciada. Abre {app} desde esa cuenta." },
     { "match": "^Windows could not optimize every drive\\. (.+)$", "en": "Windows could not optimize every drive. It says: $1", "es": "Windows no ha podido optimizar todas las unidades. Dice: $1" },
+    { "match": "^That person is not signed in$", "en": "That person is not signed in to this PC. Do it again when they are.", "es": "Esa persona no tiene la sesión iniciada en este PC. Repítelo cuando la tenga." },
     { "match": "^Its shortcut stays on the desktop$", "en": "Its shortcut could not be deleted from the desktop. Delete it yourself.", "es": "No se ha podido borrar su acceso directo del escritorio. Bórralo tú." },
     { "match": "^Its shortcut could not be put back on the desktop$", "en": "Its shortcut could not be put back on the desktop. Drag the app there from Start.", "es": "No se ha podido devolver su acceso directo al escritorio. Arrastra la app desde Inicio." },
     { "match": "^There is no folder (.+)$", "en": "This folder or drive cannot be found: $1", "es": "No se encuentra esta carpeta o unidad: $1" }
