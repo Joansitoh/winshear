@@ -396,7 +396,7 @@
               IsTabStop="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}"/>
     <Button x:Name="enter" Grid.Column="1" Tag="enter" AutomationProperties.Name="{Binding Title}" Focusable="False" Cursor="Hand" Foreground="{DynamicResource Text}"><Button.Template><ControlTemplate TargetType="Button"><Border Background="Transparent"><ContentPresenter/></Border></ControlTemplate></Button.Template>
       <Grid MinHeight="42" Margin="16,5,6,6"><Grid.ColumnDefinitions><ColumnDefinition Width="30"/><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto" MinWidth="92"/><ColumnDefinition Width="24"/></Grid.ColumnDefinitions>
-        <TextBlock Style="{StaticResource StateIcon}" Foreground="{DynamicResource Sec}"/>
+        <TextBlock x:Name="sign" Style="{StaticResource StateIcon}" Foreground="{DynamicResource Sec}"/>
         <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,14,0"><TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Title}"/><TextBlock x:Name="sub" Text="{Binding Desc}" Style="{StaticResource Small}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" ToolTip="{Binding Desc}"/></StackPanel>
         <ContentPresenter x:Name="bar" Grid.Column="2" Width="150" VerticalAlignment="Center" Content="{Binding}" ContentTemplate="{StaticResource PartBar}"/>
         <StackPanel Grid.Column="3" VerticalAlignment="Center"><TextBlock Text="{Binding StateText}" FontWeight="SemiBold" TextAlignment="Right"/><TextBlock Text="{Binding LevelText}" Style="{StaticResource Small}" TextAlignment="Right"/></StackPanel>
@@ -409,6 +409,9 @@
       <DataTrigger Binding="{Binding CanTick}" Value="False"><Setter TargetName="enter" Property="IsHitTestVisible" Value="False"/><Setter TargetName="in" Property="Visibility" Value="Hidden"/></DataTrigger>
       <DataTrigger Binding="{Binding Part}" Value="-1"><Setter TargetName="bar" Property="Visibility" Value="Collapsed"/></DataTrigger>
       <DataTrigger Binding="{Binding Id}" Value=""><Setter TargetName="show" Property="Visibility" Value="Hidden"/></DataTrigger>
+      <DataTrigger Binding="{Binding Level}" Value="tip"><Setter TargetName="sub" Property="TextWrapping" Value="Wrap"/><Setter TargetName="sub" Property="TextTrimming" Value="None"/></DataTrigger>
+      <MultiDataTrigger><MultiDataTrigger.Conditions><Condition Binding="{Binding Level}" Value="tip"/><Condition Binding="{Binding Tone}" Value="warn"/></MultiDataTrigger.Conditions><Setter TargetName="sign" Property="Foreground" Value="{DynamicResource Warn}"/></MultiDataTrigger>
+      <MultiDataTrigger><MultiDataTrigger.Conditions><Condition Binding="{Binding Level}" Value="tip"/><Condition Binding="{Binding Tone}" Value="good"/></MultiDataTrigger.Conditions><Setter TargetName="sign" Property="Foreground" Value="{DynamicResource Good}"/></MultiDataTrigger>
       <DataTrigger Binding="{Binding Level}" Value="pick"><Setter TargetName="box" Property="Visibility" Value="Visible"/><Setter TargetName="in" Property="Visibility" Value="Collapsed"/></DataTrigger>
     </DataTemplate.Triggers>
   </DataTemplate>

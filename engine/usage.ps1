@@ -1,4 +1,4 @@
-# What uses memory and processor, by program, and what starts with Windows. Loaded by winshear.psm1. Only reads.
+# What uses memory and processor, by program, and what starts with Windows, and what holds games back. Loaded by winshear.psm1. Only reads.
 
 $script:Titles = @{}
 
@@ -58,6 +58,54 @@ function Get-StartupItem {
     }
 }
 
+function Get-GameCheck {
+    # What holds games back in this PC, or does not: only what can be read, and only what somebody has measured or the maker documents.
+    # Id: words in ui/strings.json, games.<id>. State: warn (worth changing), info (your choice), good.
+    $say = { param($id, $state, $of) [pscustomobject]@{ Id = $id; State = $state; Of = @($of) } }
+    $sid = (Get-WinshearContext).UserSid; $cv = 'Software\Microsoft\Windows\CurrentVersion'
+    if (-not ('Winshear.Screens' -as [type])) {
+        Add-Type -TypeDefinition @"
+using System; using System.Collections.Generic; using System.Runtime.InteropServices;
+namespace Winshear { public static class Screens {
+  [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)] struct Device { public int Size; [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)] public string Name; [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 128)] public string Text; public int Flags; [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 128)] public string Id; [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 128)] public string Key; }
+  [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)] struct Mode { [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)] public string Name; public short Spec, Driver, Size, Extra; public int Fields, X, Y, Turn, Fixed; public short Color, Duplex, YRes, TT, Collate; [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 32)] public string Form; public short Pixels; public int Bits, Width, Height, Flags, Hz, a, b, c, d, e, f, g, h; }
+  [DllImport("user32", CharSet = CharSet.Unicode)] static extern bool EnumDisplayDevices(string of, int i, ref Device d, int flags);
+  [DllImport("user32", CharSet = CharSet.Unicode)] static extern bool EnumDisplaySettings(string of, int i, ref Mode m);
+  [DllImport("user32")] static extern IntPtr SetThreadDpiAwarenessContext(IntPtr c);
+  static Mode New() { Mode m = new Mode(); m.Size = (short)Marshal.SizeOf(typeof(Mode)); return m; }
+  public static int[][] Read() {   // for each screen in use: width, height, now and the most it can do at that size
+    IntPtr was = SetThreadDpiAwarenessContext((IntPtr)(-4)); try { return All(); } finally { SetThreadDpiAwarenessContext(was); } }   // without this, sizes come divided by the scale
+  static int[][] All() {
+    var l = new List<int[]>(); Device d = new Device(); d.Size = Marshal.SizeOf(typeof(Device));
+    for (int i = 0; EnumDisplayDevices(null, i, ref d, 0); i++) {
+      if ((d.Flags & 1) == 0) continue;
+      Mode now = New(); if (!EnumDisplaySettings(d.Name, -1, ref now)) continue;
+      int top = now.Hz; Mode m = New();
+      for (int j = 0; EnumDisplaySettings(d.Name, j, ref m); j++) if (m.Width == now.Width && m.Height == now.Height && (m.Flags & 2) == 0 && m.Hz > top) top = m.Hz;
+      l.Add(new int[] { now.Width, now.Height, now.Hz, top }); }
+    return l.ToArray(); }
+} }
+"@
+    }
+    # Where the figures come from: one module, Tom's Hardware "Single-DIMM DDR5 gaming" (4.2 % with a 9800X3D, 7.9 % with a 14600K); memory integrity, computerbase.de/2023-03 (5800X, 14 games at 720p: 6 % on average, 8 % in the slowest frames).
+    foreach ($check in @(
+        { foreach ($s in [Winshear.Screens]::Read()) { if ($s[2] -gt 1) { & $say 'screen' $(if ($s[3] - $s[2] -gt 2) { 'warn' } else { 'good' }) $s } } }   # 0 and 1 mean "whatever the screen does"; 59 is 60
+        {
+            $ram = @(Get-CimInstance Win32_PhysicalMemory); if ($ram.Count) { & $say 'sticks' $(if ($ram.Count -eq 1) { 'warn' } else { 'good' }) $ram.Count }
+            $slow = @($ram | Where-Object { $_.ConfiguredClockSpeed -and $_.Speed - $_.ConfiguredClockSpeed -gt 50 } | Sort-Object ConfiguredClockSpeed)[0]
+            if ($slow -and (Get-CimInstance Win32_ComputerSystem).PCSystemType -ne 2) { & $say 'speed' 'warn' @($slow.ConfiguredClockSpeed, $slow.Speed) }   # a laptop's maker decides it
+        }
+        { Get-PowerApi; $top = [Winshear.Power]::Read([Winshear.Power]::Active(), '54533251-82be-4824-96c1-47b60b740d00', 'bc5038f7-23e0-4960-96da-33abaf5935ec'); if ($top) { & $say 'plan' $(if ($top[0] -lt 100 -or "$([Winshear.Power]::Active())" -eq 'a1841308-3541-4fab-bc81-f71556f20b4a') { 'warn' } else { 'good' }) } }   # maximum processor state, plugged in
+        { & $say 'mode' $(if ((Read-UserValue $sid 'Software\Microsoft\GameBar' 'AutoGameModeEnabled') -eq '0') { 'warn' } else { 'good' }) }
+        { & $say 'record' $(if ((Read-UserValue $sid "$cv\GameDVR" 'HistoricalCaptureEnabled') -eq '1') { 'warn' } else { 'good' }) }
+        { & $say 'windowed' $(if ([string](Read-UserValue $sid $DxPath $DxName) -match '(^|;)SwapEffectUpgradeEnable=1') { 'good' } else { 'info' }) }
+        { if (2 -in (Get-CimInstance -Namespace root\Microsoft\Windows\DeviceGuard Win32_DeviceGuard).SecurityServicesRunning) { & $say 'integrity' 'info' } }
+        { $net = @([Net.NetworkInformation.NetworkInterface]::GetAllNetworkInterfaces() | Where-Object { $_.OperationalStatus -eq 'Up' -and @($_.GetIPProperties().GatewayAddresses).Count }); if ($net -and -not @($net | Where-Object { $_.NetworkInterfaceType -ne 'Wireless80211' }).Count) { & $say 'wifi' 'info' } }
+        # Two groups of cores, one with more cache: Windows sends games to that one with the help of Game Bar
+        { if ([string]@(Get-CimInstance Win32_Processor)[0].Name -match '\b[79]9[05]0X3D') { $who = if ((Get-WinshearContext).Elevated) { @{ User = $sid } } else { @{} }; if (-not @(Get-AppxPackage Microsoft.XboxGamingOverlay @who).Count) { & $say 'x3d' 'warn' } } }
+    )) { try { & $check } catch { } }   # one that cannot be read is left out, and the rest are still there
+}
+
 function Get-WinshearUsage {
     <# Memory and processor by program, over a few seconds, and what starts with Windows. Reads only.
        Memory is what a program has for itself (private working set): what several share is counted for none, so the parts never add up to "in use". #>
@@ -88,5 +136,6 @@ function Get-WinshearUsage {
         Total = [long]$os.TotalVisibleMemorySize * 1KB; InUse = ([long]$os.TotalVisibleMemorySize - $os.FreePhysicalMemory) * 1KB; Compressed = $squeezed; Seconds = $Seconds
         Windows = [long](@($by.Values | Where-Object Windows) | Measure-Object Memory -Sum).Sum; Programs = [long](@($by.Values | Where-Object { -not $_.Windows }) | Measure-Object Memory -Sum).Sum
         Items = @($by.Values | Sort-Object Memory -Descending); Startup = @(Get-StartupItem | Sort-Object { -not $_.On }, Name)
+        Games = @(Get-GameCheck | Sort-Object { [array]::IndexOf(@('warn', 'info', 'good'), $_.State) })
     }
 }

@@ -38,12 +38,13 @@
 
 Anuncios, telemetría, funciones de IA, apps de serie, Edge, OneDrive y servicios que trabajan solos: winshear quita lo que no pediste, hasta donde tú quieras llegar.
 
-- 🧹 **467 cambios en cuatro niveles**, del inofensivo al extremo, y opciones sueltas aparte.
+- 🧹 **471 cambios en cuatro niveles**, del inofensivo al extremo, y opciones sueltas aparte.
 - 🧭 **Modo guiado**: cosa por cosa (Edge, Cámara, Xbox...), con un medidor de lo que cambia tu lista y de lo que pierdes.
 - ↩️ **Deshacer pone tu valor**, el que había, no uno «por defecto» supuesto.
 - 🔍 **Se comprueba a sí mismo**: tras cada cambio vuelve a leer Windows, y si no ha funcionado lo dice.
 - 📚 **Pruebas en cada ajuste**: nada de placebo. Lo que dejamos fuera está escrito, con el motivo.
 - 💽 **Una sección entera de disco**: estado, qué ocupa espacio en segundos, restos, repetidos, compresión y limpiezas.
+- 🎮 **Juegos**: qué los frena en tu PC, de la pantalla a la memoria, y solo ajustes con algo detrás.
 - 📊 **Qué consume**: memoria y procesador por programa, y qué arranca con Windows.
 - 🛡️ **Claro con la seguridad**: lo que la baja no está en ningún nivel y te avisa sin rodeos.
 - 📦 **Sin dependencias**: Windows PowerShell y archivos JSON que cualquiera puede leer.
@@ -181,6 +182,15 @@ Desde la terminal, en la carpeta de winshear:
 ```
 
 Con `-Json` sirve para automatizar. Códigos de salida: 0 bien, 1 algo falló, 2 uso incorrecto o rechazado.
+
+## Juegos
+
+La página mira lo que de verdad frena los juegos: una pantalla a menos Hz de los que puede, un solo módulo de memoria, memoria por debajo de su velocidad, un plan de energía que frena el procesador, grabación en segundo plano.
+También dice lo que está bien, y qué ganas o arriesgas con cada cosa.
+
+![Qué frena los juegos, con datos de ejemplo](docs/img/games-es.png)
+
+Los ajustes para juegos son pocos a propósito. La mayoría de los «trucos de FPS» que circulan no los ha medido nadie, o no hacen nada en el Windows de hoy: se quedan fuera, con el motivo. Los nuestros aún no los hemos medido en juegos, y cada uno dice lo poco que promete.
 
 ## Qué consume
 

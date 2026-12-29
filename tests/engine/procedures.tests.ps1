@@ -1,4 +1,4 @@
-﻿# Procedures that can run in the sandbox: apply, verify, undo. Sandbox only, -As User.
+# Procedures that can run in the sandbox: apply, verify, undo. Sandbox only, -As User.
 . "$PSScriptRoot\..\guard.ps1"
 Import-Module C:\repo\engine\winshear.psm1
 $ctx = Get-WinshearContext; $fail = 0

@@ -78,6 +78,7 @@ try {
             "`n$($w.'use.memory')"; $u.Items | Select-Object -First 15 | ForEach-Object { '{0,10}  {1}{2}' -f (Get-Size $_.Memory), (& $n $_), $(if ($_.Windows) { "  ($($w.'use.windows'))" }) }
             "`n$($w.'use.cpu')"; $u.Items | Sort-Object Cpu, CpuSeconds -Descending | Select-Object -First 10 | ForEach-Object { '{0,8:n1} %  {1}{2}' -f $_.Cpu, (& $n $_), $(if ($_.Windows) { "  ($($w.'use.windows'))" }) }
             "`n$($w.'use.startup')"; $u.Startup | ForEach-Object { '{0,10}  {1}' -f $(if ($_.On) { $w.'use.on' } else { $w.'use.off' }), $_.Name }
+            "`n$($w.'nav.games')"; $u.Games | ForEach-Object { '{0,16}  {1}' -f $w."games.$($_.State)", ($w."games.$($_.Id)" -f $_.Of); if ($_.State -ne 'good') { '{0,16}  {1}' -f '', ($w."games.$($_.Id).$($_.State)" -f $_.Of) } }
             exit 0
         }
         'disk' {
