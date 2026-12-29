@@ -528,7 +528,37 @@ function Install-StoreApp([string]$id) {
     $code
 }
 
-function Clear-AppxCache { $script:Cache.Remove('Appx'); $script:Cache.Remove('Prov') }
+function Clear-AppxCache { $script:Cache.Remove('Appx'); $script:Cache.Remove('Prov'); $script:Cache.Remove('Links') }
+
+# A shortcut on the desktop to a Store app that is gone does nothing, and from the next restart Windows draws it as a blank page.
+# Such a shortcut goes with its app, its content goes to the journal, and undo writes it again. Both with the person's own rights.
+function Get-AppLink([string]$sid) {
+    # A shortcut to a Store app has the family name of the app and a "!" inside. Read as bytes: nothing in it is opened or followed
+    if ($null -eq $script:Cache.Links) {
+        $home0 = Get-UserProfile $sid; $desk = (Read-UserValue $sid 'Software\Microsoft\Windows\CurrentVersion\Explorer\User Shell Folders' 'Desktop') -replace '(?i)%USERPROFILE%', $home0.Replace('$', '$$')
+        $files = @(if ($desk -match '^[A-Za-z]:\\') { try { (New-Object IO.DirectoryInfo $desk).GetFiles('*.lnk') } catch { } })   # not on the network: this may be another account, an administrator
+        $script:Cache.Links = @(foreach ($f in $files) {
+            if ($f.Length -lt 2 -or $f.Length -gt 8KB -or [int]$f.Attributes -band 0x441000) { continue }   # 8 KB: it has to fit in a command line, twice encoded. 0x441000: only in the cloud
+            try {
+                if ($f.Attributes -band [IO.FileAttributes]::ReparsePoint -and (Get-Item -LiteralPath $f.FullName -Force).LinkType) { continue }   # OneDrive marks its files this way too, and those are not links
+                $b = [IO.File]::ReadAllBytes($f.FullName)
+                [pscustomobject]@{ path = $f.FullName; data = [Convert]::ToBase64String($b); text = [Text.Encoding]::Unicode.GetString($b) + [Text.Encoding]::Unicode.GetString($b, 1, $b.Length - 1) }   # the name may start at an odd byte
+            } catch { }
+        })
+    }
+    $script:Cache.Links
+}
+function ConvertTo-Quoted([string]$s) { "'$([Management.Automation.Language.CodeGeneration]::EscapeSingleQuotedStringContent($s))'" }   # PowerShell also takes typographic quotes as the end of a text
+function Remove-AppLink($links, [string]$sid) {
+    if (-not @($links | Where-Object { $_ }).Count) { return }
+    foreach ($l in $links) { try { Invoke-AsUser "[IO.File]::Delete($(ConvertTo-Quoted $l.path))" $sid } catch { Add-Note 'Its shortcut stays on the desktop' } }
+    $script:Cache.Remove('Links')
+}
+function Restore-AppLink($links, [string]$sid) {
+    $bad = $null
+    foreach ($l in @($links | Where-Object { $_ })) { try { Invoke-AsUser "`$f = $(ConvertTo-Quoted $l.path); if (-not [IO.File]::Exists(`$f)) { [IO.File]::WriteAllBytes(`$f, [Convert]::FromBase64String($(ConvertTo-Quoted $l.data))) }" $sid } catch { $bad = $_ } }
+    $script:Cache.Remove('Links'); if ($bad) { throw $bad }   # after trying them all
+}
 
 function Remove-SystemApp($p) {
     # Windows refuses to remove its own apps unless the package is marked as at the end of its life for that user.
@@ -541,30 +571,33 @@ function Remove-SystemApp($p) {
 
 $AppxType = @{
     Read = {
-        param($a)
+        param($a, $sid)
         $c = Get-AppxCache
         $apps = @($c.Appx | Where-Object { $_.Name -like $a.name -and @($_.Users).Count })
         $prov = @($c.Prov | Where-Object { $_.Name -like $a.name })
         [pscustomobject]@{
             core     = [pscustomobject][ordered]@{ apps = @($apps | ForEach-Object { $_.Family } | Sort-Object -Unique); provisioned = @($prov | ForEach-Object { $_.Name } | Sort-Object -Unique) }
             packages = $apps; prov = $prov
+            links = @(if ($apps) { foreach ($l in Get-AppLink $sid) { if (@($apps | Where-Object { $l.text.IndexOf("$($_.Family)!", [StringComparison]::OrdinalIgnoreCase) -ge 0 }).Count) { [pscustomobject]@{ path = $l.path; data = $l.data } } } })
         }
     }
     Test = { param($a, $s) if (@($s.core.apps).Count + @($s.core.provisioned).Count) { 'off' } else { 'on' } }
     Set  = {
-        param($a, $s)
+        param($a, $s, $sid)
         try {
             foreach ($p in $s.prov) { Remove-AppxProvisionedPackage -Online -PackageName $p.Full | Out-Null }
             foreach ($p in $s.packages) { if ($p.Kept -and $a.system) { Remove-SystemApp $p } else { Remove-AppxPackage -Package $p.Full -AllUsers } }
         } finally { Clear-AppxCache }
+        if (-not @((Get-AppxCache).Appx | Where-Object { $_.Family -in $s.core.apps -and @($_.Users).Count }).Count) { Remove-AppLink $s.links $sid }
     }
     Undo = {
-        param($a, $s)
-        if (-not (Get-WinshearContext).SameUser) { throw 'Apps can only be put back from the account that uses them: sign in with it, or reinstall them from the Store.' }
+        param($a, $s, $sid)
+        $left = @()   # what only the person can do; said at the end, so one app does not keep the others from coming back
+        try { Restore-AppLink $s.links $sid } catch { $left += 'Its shortcut could not be put back on the desktop' }   # first: it works again once the app is there, whoever installs it
+        $here = @((Get-AppxCache).Appx | Where-Object { @($_.Users).Count } | ForEach-Object { $_.Family })
+        if (-not (Get-WinshearContext).SameUser -and @($s.packages | Where-Object { $_.Family -notin $here }).Count) { throw 'Apps can only be put back from the account that uses them: sign in with it, or reinstall them from the Store.' }
         $link = if ($a.storeId) { "https://apps.microsoft.com/detail/$($a.storeId)" } else { 'the Store' }
         try {
-            $here = @((Get-AppxCache).Appx | Where-Object { @($_.Users).Count } | ForEach-Object { $_.Family })
-            $left = @()   # what only the person can do; said at the end, so one app does not keep the others from coming back
             foreach ($p in $s.packages) {
                 try { [Microsoft.Win32.Registry]::LocalMachine.DeleteSubKeyTree("$AppxStore\Deprovisioned\$($p.Family)", $false) } catch { Add-Note "$($p.Name): Windows still remembers it as removed" }
                 foreach ($u in @($p.Users) + 'S-1-5-18') { try { [Microsoft.Win32.Registry]::LocalMachine.DeleteSubKeyTree("$AppxStore\EndOfLife\$u\$($p.Full)", $false) } catch { } }
@@ -999,7 +1032,8 @@ function Invoke-WinshearUndo {
                 } else { $gone = $false }
                 $now = if (-not $gone) { & $t.Read $a $sid }
                 $oldest = $list[-1].before
-                if ($gone -or (Test-SameState $oldest $now) -or ($t.Drift -and (& $t.Test $a $now) -eq 'absent')) { $r.Status = if ($asked -and $a.type -eq 'capability') { 'restored' } else { 'already' } }   # back, or the thing itself is gone
+                $links = @($list | ForEach-Object { $_.before.links } | Where-Object { $_ -and -not [IO.File]::Exists($_.path) }).Count   # the person installed the app again, but not its shortcut
+                if ($gone -or ((Test-SameState $oldest $now) -and -not $links) -or ($t.Drift -and (& $t.Test $a $now) -eq 'absent')) { $r.Status = if ($asked -and $a.type -eq 'capability') { 'restored' } else { 'already' } }   # back, or the thing itself is gone
                 elseif ($t.Drift -and -not $Force -and $last.is -eq 'done' -and (& $t.Test $a $now) -eq 'off') {
                     $r.Status = 'changed-since'; $r.Error = 'Something else changed it after winshear did, so it is left alone.'
                 } else {

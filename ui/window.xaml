@@ -201,6 +201,59 @@
     </DataTemplate.Triggers>
   </DataTemplate>
 
+  <!-- guided page: a thing with a name, three buttons, and inside, the entries about it -->
+  <Style x:Key="Choice" TargetType="Button" BasedOn="{StaticResource Btn}">
+    <Setter Property="Margin" Value="6,0,0,0"/><Setter Property="Padding" Value="12,5"/><Setter Property="IsTabStop" Value="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}"/>
+    <Setter Property="AutomationProperties.HelpText" Value="{Binding Title}"/>
+  </Style>
+  <DataTemplate x:Key="TopicEntry"><Border BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Padding="16,11,18,12"><Grid>
+    <Grid.ColumnDefinitions><ColumnDefinition Width="36"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+    <CheckBox x:Name="box" VerticalAlignment="Top" IsChecked="{Binding Checked, Mode=TwoWay}" AutomationProperties.Name="{Binding Title}" AutomationProperties.HelpText="{Binding Desc}"
+              IsTabStop="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}"/>
+    <TextBlock x:Name="mark" Style="{StaticResource StateIcon}" VerticalAlignment="Top" Margin="2,2,0,0" Visibility="Collapsed"/>
+    <StackPanel Grid.Column="1">
+      <TextBlock Text="{Binding Title}" TextWrapping="Wrap" LineHeight="20"/><TextBlock Text="{Binding Desc}" Style="{StaticResource SecText}" FontSize="13" LineHeight="19"/>
+      <TextBlock x:Name="lose" FontSize="13" TextWrapping="Wrap" LineHeight="19" Margin="0,3,0,0"><Run Text="{Binding BreaksTitle, Mode=OneWay}" FontWeight="SemiBold" Foreground="{DynamicResource Warn}"/> <Run Text="{Binding Breaks, Mode=OneWay}"/></TextBlock>
+      <TextBlock x:Name="undo" FontSize="13" TextWrapping="Wrap" LineHeight="19" Margin="0,3,0,0"><Run Text="{Binding UndoTitle, Mode=OneWay}" FontWeight="SemiBold" Foreground="{DynamicResource Warn}"/> <Run Text="{Binding Undo, Mode=OneWay}"/></TextBlock>
+    </StackPanel>
+    <TextBlock Grid.Column="2" Text="{Binding LevelText}" Style="{StaticResource Small}" Margin="16,2,0,0"/>
+  </Grid></Border>
+    <DataTemplate.Triggers>
+      <DataTrigger Binding="{Binding CanTick}" Value="False"><Setter TargetName="box" Property="Visibility" Value="Collapsed"/><Setter TargetName="mark" Property="Visibility" Value="Visible"/></DataTrigger>
+      <DataTrigger Binding="{Binding Breaks}" Value=""><Setter TargetName="lose" Property="Visibility" Value="Collapsed"/></DataTrigger>
+      <DataTrigger Binding="{Binding UndoTitle}" Value=""><Setter TargetName="undo" Property="Visibility" Value="Collapsed"/></DataTrigger>
+    </DataTemplate.Triggers>
+  </DataTemplate>
+  <DataTemplate x:Key="TopicRow"><StackPanel>
+    <StackPanel Style="{StaticResource RowHead}"><TextBlock Text="{Binding Header}" Style="{StaticResource H2}"/></StackPanel>
+    <Border Style="{StaticResource RowCard}"><Grid>
+      <Grid.ColumnDefinitions><ColumnDefinition Width="56"/><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="44"/></Grid.ColumnDefinitions><Grid.RowDefinitions><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+      <TextBlock Style="{StaticResource Icon}" Text="{Binding Icon}" FontSize="22" HorizontalAlignment="Center" Foreground="{DynamicResource Sec}"/>
+      <StackPanel Grid.Column="1" Margin="0,12,12,13" VerticalAlignment="Center">
+        <TextBlock Text="{Binding Title}" TextWrapping="Wrap" FontWeight="SemiBold" LineHeight="20"/>
+        <TextBlock Text="{Binding Desc}" Style="{StaticResource SecText}" FontSize="13" LineHeight="18"/>
+        <TextBlock x:Name="state" Text="{Binding StateText}" Style="{StaticResource Small}" Margin="0,3,0,0"/>
+      </StackPanel>
+      <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,6,0">
+        <Button x:Name="keep" Style="{StaticResource Choice}" Tag="topic-keep" Content="{DynamicResource s.guide.keep}"/>
+        <Button x:Name="soft" Style="{StaticResource Choice}" Tag="topic-soft" Content="{DynamicResource s.guide.soft}" ToolTip="{DynamicResource s.guide.soft.tip}"/>
+        <Button x:Name="hard" Style="{StaticResource Choice}" Tag="topic-hard" Content="{DynamicResource s.guide.hard}" ToolTip="{DynamicResource s.guide.hard.tip}"/>
+      </StackPanel>
+      <Button Grid.Column="3" Style="{StaticResource Fold}" VerticalAlignment="Center" Margin="0,0,6,0" AutomationProperties.Name="{DynamicResource s.guide.open}" ToolTip="{DynamicResource s.guide.open}"/>
+      <ItemsControl x:Name="more" Grid.Row="1" Grid.ColumnSpan="4" ItemsSource="{Binding Parts}" ItemTemplate="{StaticResource TopicEntry}" Focusable="False" Visibility="Collapsed"/>
+    </Grid></Border></StackPanel>
+    <DataTemplate.Triggers>
+      <DataTrigger Binding="{Binding Soft}" Value="False"><Setter TargetName="soft" Property="Visibility" Value="Collapsed"/></DataTrigger>
+      <DataTrigger Binding="{Binding Hard}" Value="False"><Setter TargetName="hard" Property="Visibility" Value="Collapsed"/></DataTrigger>
+      <MultiDataTrigger><MultiDataTrigger.Conditions><Condition Binding="{Binding Soft}" Value="False"/><Condition Binding="{Binding Hard}" Value="False"/></MultiDataTrigger.Conditions><Setter TargetName="keep" Property="Visibility" Value="Collapsed"/></MultiDataTrigger>
+      <DataTrigger Binding="{Binding Choice}" Value="keep"><Setter TargetName="keep" Property="BorderBrush" Value="{DynamicResource Accent}"/><Setter TargetName="keep" Property="FontWeight" Value="SemiBold"/></DataTrigger>
+      <DataTrigger Binding="{Binding Choice}" Value="soft"><Setter TargetName="soft" Property="Background" Value="{DynamicResource Accent}"/><Setter TargetName="soft" Property="Foreground" Value="{DynamicResource OnAccent}"/><Setter TargetName="soft" Property="FontWeight" Value="SemiBold"/></DataTrigger>
+      <DataTrigger Binding="{Binding Choice}" Value="hard"><Setter TargetName="hard" Property="Background" Value="{DynamicResource Accent}"/><Setter TargetName="hard" Property="Foreground" Value="{DynamicResource OnAccent}"/><Setter TargetName="hard" Property="FontWeight" Value="SemiBold"/></DataTrigger>
+      <DataTrigger Binding="{Binding Tone}" Value="good"><Setter TargetName="state" Property="Foreground" Value="{DynamicResource Good}"/></DataTrigger>
+      <DataTrigger Binding="{Binding Open}" Value="True"><Setter TargetName="more" Property="Visibility" Value="Visible"/></DataTrigger>
+    </DataTemplate.Triggers>
+  </DataTemplate>
+
   <!-- one result of a run -->
   <DataTemplate x:Key="ResultRow"><StackPanel>
     <StackPanel Style="{StaticResource RowHead}"><TextBlock Text="{Binding Header}" Style="{StaticResource H2}"/><TextBlock Text="{Binding HeaderNote}" Style="{StaticResource SecText}" FontSize="13" Margin="0,2,0,0"/></StackPanel>
@@ -376,7 +429,7 @@
       <TextBlock Text="{DynamicResource s.app}" FontSize="16" FontWeight="SemiBold" Margin="13,0,0,1" VerticalAlignment="Center"/>
     </StackPanel>
     <Button x:Name="Language" DockPanel.Dock="Bottom" Style="{StaticResource Quiet}" HorizontalAlignment="Left" Margin="2,8,0,0" Content="{DynamicResource s.otherLanguage}"/>
-    <ListBox x:Name="Nav" ScrollViewer.VerticalScrollBarVisibility="Auto" Style="{StaticResource Rows}" Padding="0" ItemTemplate="{StaticResource NavRow}" ItemContainerStyle="{StaticResource NavItem}" AutomationProperties.Name="{DynamicResource s.menu}"/>
+    <ListBox x:Name="Nav" ScrollViewer.VerticalScrollBarVisibility="Auto" Style="{StaticResource Rows}" Padding="0" ItemTemplate="{StaticResource NavRow}" ItemContainerStyle="{StaticResource NavItem}" AutomationProperties.Name="{DynamicResource s.menu}"><ListBox.ItemsPanel><ItemsPanelTemplate><StackPanel/></ItemsPanelTemplate></ListBox.ItemsPanel></ListBox>
   </DockPanel>
 
   <Grid Grid.Column="1"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
@@ -397,6 +450,11 @@
     <ScrollViewer x:Name="PageStart" Grid.Row="1" VerticalScrollBarVisibility="Visible" Focusable="False"><StackPanel Margin="28,20,14,20">
       <TextBlock x:Name="HeadStart" Style="{StaticResource H1}" Focusable="True" Text="{DynamicResource s.start.title}"/>
       <TextBlock Style="{StaticResource SecText}" Text="{DynamicResource s.start.sub}" Margin="0,4,0,18"/>
+      <Border Style="{StaticResource CardBox}" CornerRadius="8" Margin="0,0,0,16" Padding="18,12,14,12"><DockPanel>
+        <TextBlock Style="{StaticResource Icon}" Text="&#xE82D;" FontSize="22" Foreground="{DynamicResource Accent}" Margin="0,0,18,0"/>
+        <Button x:Name="GoGuide" DockPanel.Dock="Right" Style="{StaticResource Main}" Content="{DynamicResource s.guide.go}" Margin="16,0,0,0" VerticalAlignment="Center"/>
+        <StackPanel VerticalAlignment="Center"><TextBlock Text="{DynamicResource s.guide.ask}" FontWeight="SemiBold" TextWrapping="Wrap"/><TextBlock Text="{DynamicResource s.guide.what}" Style="{StaticResource SecText}" FontSize="13" LineHeight="19"/></StackPanel>
+      </DockPanel></Border>
       <StackPanel x:Name="Presets"><RadioButton Style="{StaticResource Preset}"/><RadioButton Style="{StaticResource Preset}"/><RadioButton Style="{StaticResource Preset}"/><RadioButton Style="{StaticResource Preset}"/></StackPanel>
       <TextBlock x:Name="PcText" Style="{StaticResource SecText}" FontSize="13" Margin="2,10,0,0" AutomationProperties.LiveSetting="Polite"/>
     </StackPanel></ScrollViewer>
@@ -487,7 +545,17 @@
     </DockPanel>
 
     <!-- bottom bar -->
-    <Border Grid.Row="2" BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Padding="28,11,28,11"><Grid MinHeight="38">
+    <Border Grid.Row="2" BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Padding="28,11,28,11"><StackPanel>
+      <!-- the meter: what is ticked, against everything Extreme would do here -->
+      <StackPanel x:Name="MeterBox" Margin="0,0,0,10" Visibility="Collapsed">
+        <ItemsControl x:Name="Meter" Focusable="False" AutomationProperties.Name="{DynamicResource s.meter}"><ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate><DataTemplate><StackPanel Margin="0,0,18,0" Background="Transparent" ToolTip="{Binding Desc}" AutomationProperties.Name="{Binding About}">
+            <DockPanel><TextBlock Style="{StaticResource StateIcon}" FontSize="14" Margin="0,0,7,0"/><TextBlock Text="{Binding StateText}" FontSize="15" FontWeight="SemiBold"/></DockPanel>
+            <TextBlock Text="{Binding Title}" Style="{StaticResource Small}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
+            <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource PartBar}" Margin="0,3,0,0"/>
+          </StackPanel></DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
+      </StackPanel>
+      <Grid MinHeight="38">
       <DockPanel x:Name="BarPick">
         <Button x:Name="Review" DockPanel.Dock="Right" Style="{StaticResource Main}" Content="{DynamicResource s.review}" VerticalAlignment="Center"/>
         <Button x:Name="Save" DockPanel.Dock="Right" Style="{StaticResource Quiet}" Content="{DynamicResource s.save}" ToolTip="{DynamicResource s.save.tip}" Margin="0,0,10,0" VerticalAlignment="Center"/>
@@ -512,7 +580,7 @@
         <Button x:Name="Force" DockPanel.Dock="Right" Style="{StaticResource Btn}" Margin="0,0,8,0" VerticalAlignment="Center"/>
         <TextBlock x:Name="WaitText" Style="{StaticResource SecText}" TextWrapping="Wrap" MaxWidth="820" Text="{DynamicResource s.wait}" VerticalAlignment="Center"/>
       </DockPanel>
-    </Grid></Border>
+    </Grid></StackPanel></Border>
   </Grid>
 </Grid>
 </Window>

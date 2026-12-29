@@ -108,6 +108,12 @@ foreach ($f in Get-ChildItem $Dir -Filter *.json) {
         foreach ($t in $r.targets) { if ($t -notmatch '^(reg|service|task|appx|capability|feature|other)\|.') { Bad $f.Name "rejected target '$t'" } }
     }
 }
+# The guided page: every pattern still names something that the page may show
+$plain = @(Get-ChildItem "$PSScriptRoot\..\catalog\*.json" | ForEach-Object { (Get-Content $_ -Raw -Encoding utf8 | ConvertFrom-Json).entries } | Where-Object { -not $_.security } | ForEach-Object { $_.id })
+foreach ($t in (Get-Content "$PSScriptRoot\..\ui\guide.json" -Raw -Encoding utf8 | ConvertFrom-Json).groups.topics) {
+    foreach ($l in 'en', 'es') { if (-not $t.title.$l -or -not $t.desc.$l) { Bad 'guide.json' "$($t.id) has no title or description in '$l'" } }
+    foreach ($p in $t.entries) { if (-not @($plain -like $p).Count) { Bad 'guide.json' "$($t.id): nothing is called '$p', or it lowers security" } }
+}
 $show = if ($Area) { $errors | Where-Object { $e = $_; $Area | Where-Object { $e -match "^'?$_[. ]" } } } else { $errors }
 $show
 "$count entries, $($targets.Count) actions, $rejected rejected groups, $(@($show).Count) problems"

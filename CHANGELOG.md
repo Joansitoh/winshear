@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.11.0
+
+- **Guided mode**: your PC thing by thing (Edge, Camera, Xbox, OneDrive...), each with three buttons: leave as is, recommended or maximum. It ticks the same changes as the levels.
+- **A meter** above the review button: how much disk, how many apps and how much background work go with what you have ticked, and how many things you lose.
+- **Blank icons after Extreme**: Windows 11 gives `.log`, `.ini` and `.inf` files only to the Notepad of the Store, and without it they had no icon and no program. They now go to the old Notepad. If you already applied it, apply "Notepad" again.
+- **Shortcuts on the desktop** to apps that are removed go away with them instead of staying blank, and undo puts them back.
+- Music and video files stay with a blank icon after removing Media Player until you choose another program. It says so before you apply it.
+
 ## 0.10.1
 
 - **Clearer results**: after applying or undoing, the totals are cards with an icon, a colour and a number, and notices have a card of their own.

@@ -2217,8 +2217,8 @@
       "security": false,
       "undo": "partial",
       "breaks": {
-        "en": "Audio and video files have no modern player until you install one.",
-        "es": "Te quedas sin reproductor moderno de audio y vídeo hasta que instales otro."
+        "en": "No modern player for audio and video. After a restart, their files show a blank icon until you choose the program that opens them.",
+        "es": "Te quedas sin reproductor moderno de audio y vídeo. Tras reiniciar, sus archivos salen con el icono en blanco hasta que elijas con qué programa se abren."
       },
       "restart": "none",
       "actions": [
@@ -2563,8 +2563,8 @@
         "es": "La app se puede reinstalar, pero lo que estaba guardado solo en este PC no vuelve."
       },
       "breaks": {
-        "en": "Text files may stop opening until you pick another editor; unsaved tabs are lost.",
-        "es": "Los archivos de texto pueden no abrirse hasta que elijas otro editor; las pestañas sin guardar se pierden."
+        "en": "Text files open in the old Notepad, and scripts (.ps1) in nothing until you choose a program. Unsaved tabs are lost.",
+        "es": "Los archivos de texto se abren con el Bloc de notas antiguo, y los scripts (.ps1) con nada hasta que elijas un programa. Las pestañas sin guardar se pierden."
       },
       "restart": "none",
       "actions": [
@@ -2572,12 +2572,20 @@
           "type": "appx",
           "name": "Microsoft.WindowsNotepad",
           "storeId": "9MSMLRH6LZF3"
+        },
+        {
+          "type": "procedure",
+          "name": "text-files",
+          "args": {
+            "types": [".log", ".ini", ".inf"]
+          }
         }
       ],
       "evidence": {
         "kind": "direct",
-        "note": "Removes the app with Windows' own package removal; Store ids checked against the Microsoft Store catalogue.",
+        "note": "Removes the app with Windows' own package removal; Store ids checked against the Microsoft Store catalogue. On 26300 only this app opens .log, .ini and .inf: without it they had a blank icon and no program, so they go to the old Notepad, like .txt.",
         "refs": [
+          "https://learn.microsoft.com/en-us/windows/win32/shell/fa-perceivedtypes",
           "https://displaycatalog.mp.microsoft.com/v7.0/products?bigIds=9MSMLRH6LZF3&market=US&languages=en-US"
         ]
       }

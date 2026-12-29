@@ -39,6 +39,7 @@
 Anuncios, telemetría, funciones de IA, apps de serie, Edge, OneDrive y servicios que trabajan solos: winshear quita lo que no pediste, hasta donde tú quieras llegar.
 
 - 🧹 **467 cambios en cuatro niveles**, del inofensivo al extremo, y opciones sueltas aparte.
+- 🧭 **Modo guiado**: cosa por cosa (Edge, Cámara, Xbox...), con un medidor de lo que cambia tu lista y de lo que pierdes.
 - ↩️ **Deshacer pone tu valor**, el que había, no uno «por defecto» supuesto.
 - 🔍 **Se comprueba a sí mismo**: tras cada cambio vuelve a leer Windows, y si no ha funcionado lo dice.
 - 📚 **Pruebas en cada ajuste**: nada de placebo. Lo que dejamos fuera está escrito, con el motivo.
@@ -143,7 +144,9 @@ irm https://raw.githubusercontent.com/Joansitoh/winshear/main/get.ps1 | iex
 
 Descarga la última versión, la comprueba, la instala en `C:\Program Files\winshear` y abre la ventana. Windows pide permiso de administrador.
 Desde entonces es una app más: busca **winshear** en Inicio.
-Después elige un nivel, repasa la lista y pulsa **Revisar cambios**. Nada cambia hasta que lo confirmas.
+Después elige un nivel, o pulsa **Guíame** para elegir cosa por cosa, repasa la lista y pulsa **Revisar cambios**. Nada cambia hasta que lo confirmas.
+
+![Modo guiado: Edge, Chrome, Brave... con tres botones cada uno, y el medidor debajo](docs/img/guide-es.png)
 
 **Actualizaciones**: al abrirse pregunta a GitHub si hay una versión más nueva y, si la hay, enseña un botón **Actualizar**. Nunca se actualiza solo. Solo pregunta el número de la última versión; GitHub ve tu dirección IP, como al abrir cualquier página.
 Para que no pregunte, crea una variable de entorno del sistema `WINSHEAR_NO_UPDATE_CHECK` con el valor `1`.
