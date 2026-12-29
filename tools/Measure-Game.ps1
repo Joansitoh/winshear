@@ -27,6 +27,7 @@ function Get-RunFigures([string]$csv) {
     [pscustomobject]@{
         Fps = 1000 / (& $mean $ms); Low1 = 1000 / (& $mean $ms[-$slow..-1])   # the slowest 1 % of the frames, averaged by time
         GpuBusy = & $mean (& $num 'GPUBusy'); Display = & $mean (& $num 'DisplayLatency'); Click = & $mean (& $num 'ClickToPhotonLatency')
+        Mode = [string]($rows | Group-Object PresentMode | Sort-Object Count -Descending | Select-Object -First 1).Name   # how frames reach the screen: a copy, or straight (flip)
     }
 }
 
@@ -56,7 +57,7 @@ if ($SelfTest) {
 if ($Compare) {
     # Runs are named 01-A.csv, 02-B.csv...: the first A goes with the first B, and so on
     $runs = foreach ($f in Get-ChildItem $Dir -Filter '*-[AB].csv' | Sort-Object Name) { Get-RunFigures $f.FullName | Select-Object @{ n = 'Run'; e = { $f.BaseName } }, * }
-    $runs | Format-Table Run, @{ n = 'FPS'; e = { '{0:n1}' -f $_.Fps } }, @{ n = 'Slowest 1 %'; e = { '{0:n1}' -f $_.Low1 } }, @{ n = 'GPU busy ms'; e = { '{0:n2}' -f $_.GpuBusy } }, @{ n = 'To screen ms'; e = { '{0:n2}' -f $_.Display } }, @{ n = 'Click to screen ms'; e = { '{0:n1}' -f $_.Click } } -AutoSize
+    $runs | Format-Table Run, @{ n = 'FPS'; e = { '{0:n1}' -f $_.Fps } }, @{ n = 'Slowest 1 %'; e = { '{0:n1}' -f $_.Low1 } }, @{ n = 'GPU busy ms'; e = { '{0:n2}' -f $_.GpuBusy } }, @{ n = 'To screen ms'; e = { '{0:n2}' -f $_.Display } }, @{ n = 'Click to screen ms'; e = { '{0:n1}' -f $_.Click } }, Mode -AutoSize
     foreach ($what in 'Fps', 'Low1', 'Display', 'Click') {
         $a = @($runs | Where-Object Run -like '*-A').$what; $b = @($runs | Where-Object Run -like '*-B').$what; if (@($a + $b) -contains [double]::NaN) { continue }
         $c = Compare-Pairs $a $b; '{0,-8} {1,6:n2} %   95 % between {2:n2} and {3:n2}   {4}' -f $what, $c.Change, $c.From, $c.To, $(if ($c.Proof) { 'there is a difference' } else { 'no proof of a difference' })
