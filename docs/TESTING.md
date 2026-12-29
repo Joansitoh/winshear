@@ -81,7 +81,7 @@ The clean-up freed 3.3 GB right after a monthly update.
 - **Copilot+ hardware**: Recall, Click to Do and the on-device models.
 - **Maker software, several accounts on one PC, work accounts, and signing in with a Microsoft account and PIN.**
 - **Printing on a real printer, Bluetooth.**
-- **FPS and delay in real games**: `Measure-Game.ps1` is ready and was checked with made-up figures and with a window that is not a game. No setting for games has been measured by us.
+- **FPS and delay in real games**: one comparison so far, with `Measure-Game.ps1`: the "High performance" power plan against "Balanced", the same 45 seconds of a Fortnite replay, 7 pairs, on one desktop PC. 406 and 400 FPS on average; the difference, -1.5 %, is between -3.4 % and +0.4 % (95 %), so there is no proof that either is faster. A replay is not an online match, and the delay of the mouse was not measured. None of the settings for games in the catalogue has been measured by us.
 - **Interrupt moderation and Energy Efficient Ethernet on a real network card**, and how long Wi-Fi takes to come back.
 - **A real previous Windows** (`Windows.old`): the test machine has none.
 - **Seeing each effect on screen**, beyond the pictures in the README. The tests prove that values change, stay and come back; that every ad or button really disappears rests on Microsoft's documentation or on the

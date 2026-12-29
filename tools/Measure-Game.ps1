@@ -19,6 +19,9 @@ pwsh tools/Measure-Game.ps1 -SelfTest
 param([string]$PresentMon, [string]$Process, [ValidateSet('A', 'B')][string]$Label, [int]$Seconds = 90, [int]$Delay = 5, [string]$Dir = '.', [switch]$Compare, [switch]$SelfTest)
 $ErrorActionPreference = 'Stop'; $inv = [cultureinfo]::InvariantCulture
 
+# -Filter does not understand [AB]: it finds nothing, and every run would write over the first
+function Get-Runs([string]$dir) { Get-ChildItem $dir -Filter '*.csv' | Where-Object Name -match '^\d+-[AB]\.csv$' | Sort-Object { [int]($_.Name -split '-')[0] } }
+
 function Get-RunFigures([string]$csv) {
     $rows = @(Import-Csv $csv)
     $num = { param($name) , [double[]]@(foreach ($r in $rows) { $v = 0.0; if ([double]::TryParse([string]$r.$name, 'Float', $inv, [ref]$v)) { $v } }) }
@@ -48,6 +51,7 @@ if ($SelfTest) {
         & $ok 'average and slowest 1 %' ([Math]::Abs($r.Fps - 1000 / 10.4) -lt .001 -and [Math]::Abs($r.Low1 - 20) -lt .001)
         & $ok 'what is NA does not count' ($r.Click -eq 30 -and $r.Display -eq 20)
     } finally { Remove-Item $f }
+    $d = Join-Path ([IO.Path]::GetTempPath()) ([guid]::NewGuid()); try { [void](New-Item -ItemType Directory $d); '01-A', '02-B', '100-A', 'other' | ForEach-Object { [void](New-Item (Join-Path $d "$_.csv")) }; & $ok 'the runs of a folder are found, in order' ((@(Get-Runs $d).BaseName -join ' ') -eq '01-A 02-B 100-A') } finally { Remove-Item $d -Recurse }
     & $ok 'a change of 5 % is seen' ((Compare-Pairs @(100, 101, 99, 100, 102, 98) @(105, 106.1, 104, 105, 107, 103)).Proof)
     & $ok 'noise is not' (-not (Compare-Pairs @(100, 104, 97, 101, 103, 98) @(103, 99, 100, 98, 105, 99)).Proof)
     $c = Compare-Pairs @(100, 100, 100) @(101, 102, 103); & $ok 'the interval is the one of the table' ([Math]::Abs($c.To - 4.484) -lt .01)
@@ -56,7 +60,7 @@ if ($SelfTest) {
 
 if ($Compare) {
     # Runs are named 01-A.csv, 02-B.csv...: the first A goes with the first B, and so on
-    $runs = foreach ($f in Get-ChildItem $Dir -Filter '*-[AB].csv' | Sort-Object Name) { Get-RunFigures $f.FullName | Select-Object @{ n = 'Run'; e = { $f.BaseName } }, * }
+    $runs = foreach ($f in Get-Runs $Dir) { Get-RunFigures $f.FullName | Select-Object @{ n = 'Run'; e = { $f.BaseName } }, * }
     $runs | Format-Table Run, @{ n = 'FPS'; e = { '{0:n1}' -f $_.Fps } }, @{ n = 'Slowest 1 %'; e = { '{0:n1}' -f $_.Low1 } }, @{ n = 'GPU busy ms'; e = { '{0:n2}' -f $_.GpuBusy } }, @{ n = 'To screen ms'; e = { '{0:n2}' -f $_.Display } }, @{ n = 'Click to screen ms'; e = { '{0:n1}' -f $_.Click } }, Mode -AutoSize
     foreach ($what in 'Fps', 'Low1', 'Display', 'Click') {
         $a = @($runs | Where-Object Run -like '*-A').$what; $b = @($runs | Where-Object Run -like '*-B').$what; if (@($a + $b) -contains [double]::NaN) { continue }
@@ -67,7 +71,7 @@ if ($Compare) {
 
 if (-not ($PresentMon -and $Process -and $Label)) { throw 'Give -PresentMon, -Process and -Label, or -Compare, or -SelfTest.' }
 if ((Get-AuthenticodeSignature $PresentMon).Status -ne 'Valid') { throw "$PresentMon has no valid signature: download it again from its GitHub page." }
-[void](New-Item -ItemType Directory -Force $Dir); $n = 1 + @(Get-ChildItem $Dir -Filter '*-[AB].csv').Count; $out = Join-Path (Resolve-Path $Dir) ('{0:d2}-{1}.csv' -f $n, $Label)
+[void](New-Item -ItemType Directory -Force $Dir); $n = 1 + @(Get-Runs $Dir).Count; $out = Join-Path (Resolve-Path $Dir) ('{0:d2}-{1}.csv' -f $n, $Label)
 "Run $n, $Label`: $Seconds seconds of $Process, starting in $Delay"
 & $PresentMon --process_name $Process --output_file $out --delay $Delay --timed $Seconds --terminate_after_timed --stop_existing_session --no_console_stats --v2_metrics
 if (-not (Test-Path $out)) { throw "Nothing was measured: is $Process running?" }
