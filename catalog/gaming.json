@@ -417,6 +417,162 @@
       }
     },
     {
+      "id": "gaming.windowed-games",
+      "title": {
+        "en": "Less delay in games played in a window",
+        "es": "Menos retraso en los juegos en ventana"
+      },
+      "desc": {
+        "en": "Turns on \"Optimizations for windowed games\": DirectX 10 and 11 games in a window, or borderless, reach the screen by the shorter way that full screen uses. Restart the game to notice it.",
+        "es": "Activa «Optimizaciones para juegos en ventana»: los juegos de DirectX 10 y 11 en ventana, o sin bordes, llegan a la pantalla por el camino corto que usa la pantalla completa. Reinicia el juego para notarlo."
+      },
+      "level": "optional",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "breaks": {
+        "en": "Without vertical sync, a game that makes more frames than the screen shows may look torn. Turn vertical sync on or limit its frames.",
+        "es": "Sin sincronización vertical, un juego que da más fotogramas de los que muestra la pantalla puede verse cortado. Activa esa sincronización o limita sus fotogramas."
+      },
+      "builds": {
+        "min": 22621
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "procedure",
+          "name": "directx-setting",
+          "args": {
+            "name": "SwapEffectUpgradeEnable",
+            "value": "1"
+          }
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Microsoft: it moves games from the old blt model to the flip model, \"reducing frame latency\". It gives no figure. The value is the one the switch in Settings writes. DirectX 12 games already work that way.",
+        "refs": [
+          "https://support.microsoft.com/en-us/topic/3f006843-2c7e-4ed0-9a5e-f9389e535952",
+          "https://devblogs.microsoft.com/directx/updates-in-graphics-and-gaming/"
+        ]
+      }
+    },
+    {
+      "id": "gaming.network-interrupts",
+      "title": {
+        "en": "Network adapter: deliver each packet at once",
+        "es": "Tarjeta de red: entregar cada paquete al momento"
+      },
+      "desc": {
+        "en": "Turns off interrupt moderation, which holds packets for a moment to hand over several together. It is a matter of microseconds: do not expect the ping of a game to change by much.",
+        "es": "Desactiva la moderación de interrupciones, que retiene los paquetes un instante para entregar varios juntos. Son microsegundos: no esperes que el ping de un juego cambie mucho."
+      },
+      "level": "optional",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "breaks": {
+        "en": "The network drops for a few seconds when it is applied. Fast downloads use more processor.",
+        "es": "La red se corta unos segundos al aplicarlo. Las descargas rápidas gastan más procesador."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "procedure",
+          "name": "network-adapter",
+          "args": {
+            "keyword": "*InterruptModeration",
+            "value": "0"
+          }
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Microsoft: \"Disable the Interrupt Moderation setting for network card drivers that require the lowest possible latency\", at the cost of more processor time. We found no measurement in games.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows-server/networking/technologies/network-subsystem/net-sub-performance-tuning-nics",
+          "https://learn.microsoft.com/en-us/windows-hardware/drivers/network/interrupt-moderation"
+        ]
+      }
+    },
+    {
+      "id": "gaming.network-energy",
+      "title": {
+        "en": "Network cable: do not let the link doze",
+        "es": "Cable de red: que la conexión no se adormezca"
+      },
+      "desc": {
+        "en": "Turns off Energy Efficient Ethernet, which puts the link to sleep between packets and has to wake it for the next one.",
+        "es": "Desactiva Energy Efficient Ethernet, que duerme la conexión entre paquetes y tiene que despertarla para el siguiente."
+      },
+      "level": "optional",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "breaks": {
+        "en": "The network drops for a few seconds when it is applied. It uses a little more power.",
+        "es": "La red se corta unos segundos al aplicarlo. Gasta un poco más de luz."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "procedure",
+          "name": "network-adapter",
+          "args": {
+            "keyword": "*EEE",
+            "value": "0"
+          }
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "Intel: waking the link adds a little latency; it gives no figure. The keyword is one of Microsoft's standard ones. We found no measurement in games.",
+        "refs": [
+          "https://edc.intel.com/content/www/us/en/design/products/ethernet/adapters-and-devices-user-guide/other-power-options",
+          "https://learn.microsoft.com/en-us/windows-hardware/drivers/network/enumeration-keywords"
+        ]
+      }
+    },
+    {
+      "id": "gaming.wake-timers",
+      "title": {
+        "en": "Nothing wakes the PC by itself",
+        "es": "Que nada despierte el PC por su cuenta"
+      },
+      "desc": {
+        "en": "Turns off wake timers in every power plan: Windows, its updates and other programs can no longer turn on a sleeping PC. The keyboard, the mouse and the power button still do.",
+        "es": "Desactiva los temporizadores de activación en todos los planes de energía: Windows, sus actualizaciones y otros programas ya no pueden encender un PC dormido. El teclado, el ratón y el botón de encendido sí."
+      },
+      "level": "optional",
+      "risk": "low",
+      "security": false,
+      "undo": "full",
+      "breaks": {
+        "en": "Recordings, backups or alarms set for a time when the PC sleeps will not run until you wake it.",
+        "es": "Las grabaciones, copias o alarmas puestas para cuando el PC duerme no se hacen hasta que lo despiertas."
+      },
+      "restart": "none",
+      "actions": [
+        {
+          "type": "procedure",
+          "name": "power-setting",
+          "args": {
+            "group": "238c9fa8-0aad-41ed-83f4-97be242c8f20",
+            "setting": "bd3b718a-0680-4d9d-8ab2-e1d2b4ac806d",
+            "ac": 0,
+            "dc": 0
+          }
+        }
+      ],
+      "evidence": {
+        "kind": "docs",
+        "note": "The setting \"Allow wake timers\" of the advanced power options, which Microsoft documents.",
+        "refs": [
+          "https://learn.microsoft.com/en-us/windows-hardware/customize/power-settings/sleep-settings-automatically-wake-for-tasks"
+        ]
+      }
+    },
+    {
       "id": "gaming.global-timer-resolution",
       "title": {
         "en": "Let one program raise the timer precision for the whole system",
@@ -1630,6 +1786,48 @@
       "refs": [
         "https://learn.microsoft.com/en-us/windows-hardware/drivers/devtest/bcdedit--set"
       ]
+    },
+    {
+      "targets": [
+        "other|power setting CPMINCORES (core parking)"
+      ],
+      "why": "placebo",
+      "reason": "On a desktop, plugged in, Balanced and High performance already keep the cores awake. No measurement shows a gain in games."
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Image File Execution Options\\*\\PerfOptions|CpuPriorityClass",
+        "reg|HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Image File Execution Options\\*\\PerfOptions|IoPriority"
+      ],
+      "why": "placebo",
+      "reason": "Gives a game more priority than the rest. Windows already favours the window in front, and we found no measurement of a gain."
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Enum\\PCI\\*\\MessageSignaledInterruptProperties|MSISupported",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Enum\\PCI\\*\\Affinity Policy|DevicePriority"
+      ],
+      "why": "harmful",
+      "reason": "The driver of each device decides it, and current graphics drivers already use it. Forced on one that does not support it, the device can stop working."
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers|TdrDelay",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers|TdrDdiDelay",
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\GraphicsDrivers|TdrLevel"
+      ],
+      "why": "harmful",
+      "reason": "It is how long Windows waits before restarting a graphics card that hangs. Microsoft: \"End users shouldn't manipulate these registry keys\". It adds no FPS: a hang lasts longer.",
+      "refs": [
+        "https://learn.microsoft.com/en-us/windows-hardware/drivers/display/tdr-registry-keys"
+      ]
+    },
+    {
+      "targets": [
+        "reg|HKLM\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}\\*|EnableUlps"
+      ],
+      "why": "obsolete",
+      "reason": "Puts a second AMD graphics card to sleep when it is not used. It only matters with two in one PC, which games no longer use."
     }
   ]
 }

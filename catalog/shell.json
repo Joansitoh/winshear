@@ -1886,8 +1886,8 @@
         "es": "Mostrar todos los iconos junto al reloj"
       },
       "desc": {
-        "en": "Nothing hides behind the arrow.",
-        "es": "Nada se esconde tras la flecha."
+        "en": "Nothing hides behind the arrow. In Windows 11 an icon that appears later starts hidden: apply it again then.",
+        "es": "Nada se esconde tras la flecha. En Windows 11, un icono que aparezca después empieza escondido: aplícalo otra vez entonces."
       },
       "level": "optional",
       "risk": "low",
@@ -1900,12 +1900,23 @@
           "path": "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer",
           "name": "EnableAutoTray",
           "kind": "DWord",
-          "value": 0
+          "value": 0,
+          "builds": {
+            "max": 22621
+          }
+        },
+        {
+          "type": "procedure",
+          "name": "tray-icons",
+          "args": null,
+          "builds": {
+            "min": 22621
+          }
         }
       ],
       "evidence": {
         "kind": "direct",
-        "note": "Windows 10 and Windows 11 21H2/22H2; later Windows 11 builds may ignore it. EnableAutoTray is named in taskbarcpl.dll of build 26300.",
+        "note": "Up to Windows 11 22H2, EnableAutoTray. From then on Windows keeps one switch for each icon, the ones in Settings > Personalization > Taskbar.",
         "refs": []
       }
     },

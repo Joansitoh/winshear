@@ -2010,7 +2010,6 @@
     {
       "targets": [
         "reg|HKCU\\Control Panel\\Colors|Background",
-        "reg|HKCU\\Control Panel\\NotifyIconSettings|IsPromoted",
         "reg|HKCU\\Software\\Classes\\Local Settings\\Software\\Microsoft\\Windows\\CurrentVersion\\TrayNotify|SystemTrayChevronVisibility",
         "reg|HKCU\\SOFTWARE\\Microsoft\\Multimedia\\Audio|UserDuckingPreference",
         "reg|HKCU\\Software\\Microsoft\\Narrator\\NoRoam|DuckAudio",

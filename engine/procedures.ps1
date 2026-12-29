@@ -126,6 +126,71 @@ function Get-FreeTextType($s) {
     $all | Where-Object { $_.action.path -notin $taken }
 }
 
+# ---- power plans, network adapters, DirectX and the icons next to the clock ----
+# Their state is a list of { name, was }: one for each plan, adapter or icon there is. What came or went since then is not ours to put back.
+function New-ValueState($values) { [pscustomobject]@{ core = [pscustomobject]@{ values = @($values | Where-Object { $_ } | Sort-Object name) } } }
+function Get-OursLeft($s, $now, [string]$ours) {
+    # What undo has to put back: what still has the value we gave it. What the person changed after us stays as they left it
+    foreach ($v in $s.core.values) { if ([string]$v.was -cne $ours -and @($now.core.values | Where-Object { $_.name -eq $v.name -and [string]$_.was -ceq $ours }).Count) { $v } }
+}
+function Get-PowerApi {
+    if (-not ('Winshear.Power' -as [type])) {
+        Add-Type -TypeDefinition @"
+using System; using System.Collections.Generic; using System.ComponentModel; using System.Runtime.InteropServices;
+namespace Winshear { public static class Power {
+  [DllImport("powrprof")] static extern uint PowerEnumerate(IntPtr root, IntPtr plan, IntPtr group, uint what, uint i, ref Guid buffer, ref uint size);
+  [DllImport("powrprof")] static extern uint PowerReadACValueIndex(IntPtr root, ref Guid plan, ref Guid group, ref Guid setting, out uint v);
+  [DllImport("powrprof")] static extern uint PowerReadDCValueIndex(IntPtr root, ref Guid plan, ref Guid group, ref Guid setting, out uint v);
+  [DllImport("powrprof")] static extern uint PowerWriteACValueIndex(IntPtr root, ref Guid plan, ref Guid group, ref Guid setting, uint v);
+  [DllImport("powrprof")] static extern uint PowerWriteDCValueIndex(IntPtr root, ref Guid plan, ref Guid group, ref Guid setting, uint v);
+  [DllImport("powrprof")] static extern uint PowerGetActiveScheme(IntPtr root, out IntPtr plan);
+  [DllImport("powrprof")] static extern uint PowerSetActiveScheme(IntPtr root, ref Guid plan);
+  [DllImport("kernel32")] static extern IntPtr LocalFree(IntPtr p);
+  static void Check(uint e) { if (e != 0) throw new Win32Exception((int)e); }
+  public static Guid Active() { IntPtr p; Check(PowerGetActiveScheme(IntPtr.Zero, out p)); try { return (Guid)Marshal.PtrToStructure(p, typeof(Guid)); } finally { LocalFree(p); } }
+  public static Guid[] Plans() { var l = new List<Guid>(); for (uint i = 0; ; i++) { Guid g = Guid.Empty; uint n = 16; if (PowerEnumerate(IntPtr.Zero, IntPtr.Zero, IntPtr.Zero, 16, i, ref g, ref n) != 0) return l.ToArray(); l.Add(g); } }
+  public static uint[] Read(Guid plan, Guid group, Guid setting) { uint a, d; return PowerReadACValueIndex(IntPtr.Zero, ref plan, ref group, ref setting, out a) == 0 && PowerReadDCValueIndex(IntPtr.Zero, ref plan, ref group, ref setting, out d) == 0 ? new uint[] { a, d } : null; }
+  public static void Write(Guid plan, Guid group, Guid setting, uint ac, uint dc) { Check(PowerWriteACValueIndex(IntPtr.Zero, ref plan, ref group, ref setting, ac)); Check(PowerWriteDCValueIndex(IntPtr.Zero, ref plan, ref group, ref setting, dc)); }
+  public static void Refresh() { Guid g = Active(); Check(PowerSetActiveScheme(IntPtr.Zero, ref g)); }   // a change in the active plan waits for this
+} }
+"@
+    }
+}
+$NetClass = 'SYSTEM\CurrentControlSet\Control\Class\{4d36e972-e325-11ce-bfc1-08002be10318}'
+function Get-AdapterSetting([string]$keyword) {
+    # Of the real network adapters whose driver offers it. Windows remembers the ones that are no longer plugged in, and those cannot be changed
+    $here = $null; $c = [Microsoft.Win32.Registry]::LocalMachine.OpenSubKey($NetClass); if (-not $c) { return }
+    try {
+        foreach ($n in $c.GetSubKeyNames() -match '^\d{4}$') {
+            $k = $c.OpenSubKey($n); if (-not $k) { continue }
+            try {
+                $offers = $k.OpenSubKey("Ndi\params\$keyword"); if (-not $offers) { continue }; $offers.Close()
+                $v = $k.GetValue($keyword); if ($null -eq $v -or -not ([int]$k.GetValue('Characteristics') -band 4)) { continue }
+                if ($null -eq $here) { $here = @(Get-NetAdapter -IncludeHidden | Where-Object Status -ne 'Not Present' | ForEach-Object InterfaceGuid) }
+                $id = [string]$k.GetValue('NetCfgInstanceId'); if ($id -in $here) { [pscustomobject]@{ name = $id; was = [string]$v } }
+            } finally { $k.Close() }
+        }
+    } finally { $c.Close() }
+}
+function Set-AdapterSetting([string]$id, [string]$keyword, [string]$value) {
+    # This restarts the adapter, so what comes next waits until there is network again
+    $a = @(Get-NetAdapter -IncludeHidden | Where-Object InterfaceGuid -eq $id)[0]; if (-not $a) { return }
+    $was = $a.Status; Set-NetAdapterAdvancedProperty -InputObject (Get-NetAdapterAdvancedProperty -InterfaceDescription $a.InterfaceDescription -IncludeHidden | Where-Object RegistryKeyword -eq $keyword) -RegistryValue $value   # -RegistryKeyword would take the * of the name for "anything"
+    $end = [DateTime]::UtcNow.AddSeconds(30); while ($was -eq 'Up' -and (Get-NetAdapter -IncludeHidden | Where-Object InterfaceGuid -eq $id).Status -ne 'Up' -and [DateTime]::UtcNow -lt $end) { Start-Sleep 1 }
+}
+$DxPath = 'Software\Microsoft\DirectX\UserGpuPreferences'; $DxName = 'DirectXUserGlobalSettings'
+function Set-DirectXSetting([string]$sid, [string]$name, $value) {
+    # One text holds all the settings: "A=1;B=0;". Only ours changes; $null takes it out
+    $rest = @([string](Read-UserValue $sid $DxPath $DxName) -split ';' | Where-Object { $_.Trim() -and $_ -notlike "$name=*" }); if ($null -ne $value) { $rest += "$name=$value" }
+    $k = Open-RegKey (Resolve-RegPath "HKCU\$DxPath" $sid) $true
+    try { if ($rest) { $k.SetValue($DxName, "$($rest -join ';');", 'String') } else { $k.DeleteValue($DxName, $false) } } finally { $k.Close() }
+}
+$TrayPath = 'Control Panel\NotifyIconSettings'
+function Set-TrayIcon([string]$sid, [string]$id, $value) {
+    $k = [Microsoft.Win32.Registry]::Users.OpenSubKey("$sid\$TrayPath\$id", $true); if (-not $k) { return }
+    try { if ($null -eq $value) { $k.DeleteValue('IsPromoted', $false) } else { $k.SetValue('IsPromoted', [int]$value, 'DWord') } } finally { $k.Close() }
+}
+
 function Get-UserProfile([string]$sid) { [string](Get-ItemProperty "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\ProfileList\$sid" -ErrorAction SilentlyContinue).ProfileImagePath }
 
 function Get-OneDriveInstall([string]$sid) {
@@ -325,6 +390,44 @@ $script:Procedures = @{
             for ($i = 0; $i -lt @($s.core.values).Count; $i++) { $v = $s.core.values[$i]; if ($v.name -in $free -and -not (Test-SameState ([pscustomobject]@{ core = $v }) ([pscustomobject]@{ core = $now.core.values[$i] }))) { return $false } }
             $true
         }
+    }
+
+    'power-setting' = @{   # args: { group, setting, ac, dc }: in every power plan, so that changing plan does not bring it back
+        Read = { param($x) Get-PowerApi; New-ValueState @(foreach ($p in [Winshear.Power]::Plans()) { $v = [Winshear.Power]::Read($p, $x.group, $x.setting); if ($v) { [pscustomobject]@{ name = "$p"; was = "$($v[0]),$($v[1])" } } }) }
+        Test = { param($x, $s) if (-not @($s.core.values).Count) { 'absent' } elseif (@($s.core.values | Where-Object { $_.was -ne "$($x.ac),$($x.dc)" }).Count) { 'off' } else { 'on' } }
+        Set  = { param($x, $s) foreach ($v in $s.core.values) { [Winshear.Power]::Write($v.name, $x.group, $x.setting, $x.ac, $x.dc) }; [Winshear.Power]::Refresh() }
+        Undo = { param($x, $s) foreach ($v in @(Get-OursLeft $s (& $Procedures['power-setting'].Read $x) "$($x.ac),$($x.dc)")) { $ac, $dc = $v.was.Split(','); [Winshear.Power]::Write($v.name, $x.group, $x.setting, $ac, $dc) }; [Winshear.Power]::Refresh() }
+        Back = { param($x, $s, $now) -not @(Get-OursLeft $s $now "$($x.ac),$($x.dc)").Count }
+    }
+
+    'network-adapter' = @{   # args: { keyword: "*InterruptModeration", value: "0" }: one of Microsoft's standard keywords, in the adapters that offer it
+        Read = { param($x) New-ValueState (Get-AdapterSetting $x.keyword) }
+        Test = { param($x, $s) if (-not @($s.core.values).Count) { 'absent' } elseif (@($s.core.values | Where-Object { $_.was -ne $x.value }).Count) { 'off' } else { 'on' } }
+        Set  = { param($x, $s) foreach ($v in $s.core.values) { if ($v.was -ne $x.value) { Set-AdapterSetting $v.name $x.keyword $x.value } } }
+        Undo = { param($x, $s) foreach ($v in @(Get-OursLeft $s (& $Procedures['network-adapter'].Read $x) $x.value)) { Set-AdapterSetting $v.name $x.keyword $v.was } }
+        Back = { param($x, $s, $now) -not @(Get-OursLeft $s $now $x.value).Count }
+    }
+
+    'directx-setting' = @{   # args: { name: "SwapEffectUpgradeEnable", value: "1" }: one of the switches of Settings > Display > Graphics
+        PerUser = $true
+        Read = { param($x, $sid) $v = $null; if ([string](Read-UserValue $sid $DxPath $DxName) -match "(?:^|;)$([regex]::Escape($x.name))=([^;]*)") { $v = $Matches[1] }; [pscustomobject]@{ core = [pscustomobject]@{ value = $v } } }
+        Test = { param($x, $s) if ($s.core.value -eq $x.value) { 'on' } else { 'off' } }
+        Set  = { param($x, $s, $sid) Set-DirectXSetting $sid $x.name $x.value }
+        Undo = { param($x, $s, $sid) if ((& $Procedures['directx-setting'].Read $x $sid).core.value -eq $x.value) { Set-DirectXSetting $sid $x.name $s.core.value } }
+        Back = { param($x, $s, $now) $now.core.value -ne $x.value -or $s.core.value -eq $x.value }
+    }
+
+    'tray-icons' = @{   # Windows 11 keeps for each icon next to the clock whether it is shown or behind the arrow
+        PerUser = $true
+        Read = {
+            param($x, $sid)
+            $k = [Microsoft.Win32.Registry]::Users.OpenSubKey("$sid\$TrayPath"); if (-not $k) { return New-ValueState }
+            try { New-ValueState @(foreach ($n in $k.GetSubKeyNames()) { $i = $k.OpenSubKey($n); if ($i) { [pscustomobject]@{ name = $n; was = $i.GetValue('IsPromoted') }; $i.Close() } }) } finally { $k.Close() }
+        }
+        Test = { param($x, $s) if (-not @($s.core.values).Count) { 'absent' } elseif (@($s.core.values | Where-Object { $_.was -ne 1 }).Count) { 'off' } else { 'on' } }
+        Set  = { param($x, $s, $sid) foreach ($v in $s.core.values) { Set-TrayIcon $sid $v.name 1 } }
+        Undo = { param($x, $s, $sid) foreach ($v in @(Get-OursLeft $s (& $Procedures['tray-icons'].Read $x $sid) '1')) { Set-TrayIcon $sid $v.name $v.was } }
+        Back = { param($x, $s, $now) -not @(Get-OursLeft $s $now '1').Count }
     }
 
     'pause-updates' = @{   # args: { days: 1..35 }

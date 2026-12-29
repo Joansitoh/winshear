@@ -18,24 +18,26 @@ function Complete-Guide {
     $row = & $new $guide.rest @($plain | Where-Object { -not $named[$_.Id] }); $row.Data.group = $guide.groups[-1]
     $script:topics += $row
 }
+# Which button ticks an entry: soft, hard, or none for a matter of taste. A topic may name some of those as its own: what it is about.
+function Get-Reach($t, $r) { if ($r.Id -in $t.Data.topic.soft -or $r.Level -in 'safe', 'balanced') { 'soft' } elseif ($r.Id -in $t.Data.topic.hard -or $r.Level -ne 'optional') { 'hard' } else { '' } }
 function Get-TopicPick($t, [string]$choice) {
     # the entries that a button of the topic ticks
     if ($choice -eq 'keep') { return }
-    foreach ($r in $t.Data.rows) { if ($r.CanTick -and $r.Level -in $(if ($choice -eq 'soft') { 'safe', 'balanced' } else { 'safe', 'balanced', 'strong', 'extreme' })) { $r } }
+    foreach ($r in $t.Data.rows) { if ($r.CanTick -and (Get-Reach $t $r) -in $(if ($choice -eq 'soft') { , 'soft' } else { 'soft', 'hard' })) { $r } }
 }
 function Set-Topic($t, [string]$choice) {
     # Like a level on the start page: matters of taste stay as they were, except when everything is left alone.
     $pick = @(Get-TopicPick $t $choice)
-    foreach ($r in $t.Data.rows) { if ($r.Level -ne 'optional' -or $choice -eq 'keep') { $r.Checked = $r -in $pick } }
+    foreach ($r in $t.Data.rows) { if ((Get-Reach $t $r) -or $choice -eq 'keep') { $r.Checked = $r -in $pick } }
     Update-Counts
 }
 function Update-Topic($t) {
     $here = @($t.Data.rows | Where-Object { $_.State -notin 'absent', 'unsupported' }); $can = 0; $soft = 0; $hard = 0; $on = 0; $onSoft = 0; $onOther = 0; $lose = 0
     foreach ($r in $here) {
         if (-not $r.CanTick) { continue }
-        $can++; $isSoft = $r.Level -in 'safe', 'balanced'
-        if ($isSoft) { $soft++ } elseif ($r.Level -ne 'optional') { $hard++ }
-        if ($r.Checked) { $on++; if ($r.Breaks) { $lose++ }; if ($r.Level -eq 'optional') { $onOther++ } elseif ($isSoft) { $onSoft++ } }
+        $can++; $reach = Get-Reach $t $r; $isSoft = $reach -eq 'soft'
+        if ($isSoft) { $soft++ } elseif ($reach) { $hard++ }
+        if ($r.Checked) { $on++; if ($r.Breaks) { $lose++ }; if (-not $reach) { $onOther++ } elseif ($isSoft) { $onSoft++ } }
     }
     $strong = $on - $onSoft - $onOther
     $choice = if (-not $on) { 'keep' } elseif ($onOther -or $onSoft -ne $soft) { 'own' } elseif (-not $strong) { 'soft' } elseif ($strong -eq $hard) { 'hard' } else { 'own' }
@@ -91,16 +93,17 @@ $meterKey = ''
 function Test-GuidePage {
     # with -Capture: the buttons tick what they say and leave alone the rest
     Select-Menu 'guide'; Show-Selected
-    foreach ($r in $rows) { $r.Checked = $false }; $taste = @($rows | Where-Object { $_.CanTick -and $_.Level -eq 'optional' -and -not $_.Data.security })[0]; $taste.Checked = $true
+    foreach ($r in $rows) { $r.Checked = $false }; $own = @($topics | ForEach-Object { $_.Data.topic.soft; $_.Data.topic.hard } | Where-Object { $_ }); $taste = @($rows | Where-Object { $_.CanTick -and $_.Level -eq 'optional' -and -not $_.Data.security -and $_.Id -notin $own })[0]; $taste.Checked = $true
     $lost = @($rows | Where-Object { -not $_.Data.security -and $_ -notin @($topics | ForEach-Object { $_.Data.rows }) }); if ($lost) { throw "In no topic: $($lost.Id -join ', ')" }
     if (@($topics | ForEach-Object { $_.Data.rows } | Where-Object { $_.Data.security }).Count) { throw 'The guided page has something that lowers security' }
     foreach ($c in 'soft', 'hard') {
         foreach ($t in $topics) { Set-Topic $t $c }
         $want = @($rows | Where-Object { $_.CanTick -and -not $_.Data.security -and $_.Level -in $(if ($c -eq 'soft') { 'safe', 'balanced' } else { 'safe', 'balanced', 'strong', 'extreme' }) })
-        $got = @($rows | Where-Object { $_.Checked -and $_ -ne $taste })
+        $got = @($rows | Where-Object { $_.Checked -and $_ -ne $taste -and $_.Id -notin $own })
         if ((@($want.Id | Sort-Object) -join ' ') -ne (@($got.Id | Sort-Object) -join ' ')) { throw "Every topic at '$c' does not tick the same as its level" }
         if (-not $taste.Checked) { throw 'A button of the guided page touched a matter of taste' }
     }
+    $mine = @($rows | Where-Object { $_.CanTick -and $_.Id -in $own }); if (@($mine | Where-Object { -not $_.Checked }).Count) { throw 'A topic does not tick what it recommends' }; foreach ($r in $mine) { $r.Checked = $false }; Update-Counts
     if (@($ui.Meter.ItemsSource | Where-Object { $_.StateText -notin '0', '0 MB' -and $_.Part -ne 1 }).Count) { throw 'With everything ticked the meter is not full' }
     Set-Preset 'balanced'; $lose = @($ui.Meter.ItemsSource | Where-Object { $_.Id -eq 'lose' })[0]; if ($lose.Part -le 0 -or $lose.Part -ge 1) { throw 'With half of it ticked the meter is empty or full' }
     foreach ($t in $topics) { Set-Topic $t 'keep' }

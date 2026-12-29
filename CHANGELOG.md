@@ -4,6 +4,10 @@
 
 - **Guided mode**: your PC thing by thing (Edge, Camera, Xbox, OneDrive...), each with three buttons: leave as is, recommended or maximum. It ticks the same changes as the levels.
 - **A meter** above the review button: how much disk, how many apps and how much background work go with what you have ticked, and how many things you lose.
+- **Games page**: looks at the PC and says what holds games back and what does not: a screen below the Hz it can do, a single memory module, memory below its speed, a power plan that slows it down, recording in the background.
+- **Settings for games**, few and documented by who makes them, not measured by us in games yet: less delay for games in a window, and a network adapter that delivers packets at once and does not doze. Each one says how much, or how little, to expect. 471 entries now.
+- **Nothing wakes the PC by itself**: wake timers off in every power plan.
+- **Show all the icons next to the clock** works on current Windows 11 too.
 - **Blank icons after Extreme**: Windows 11 gives `.log`, `.ini` and `.inf` files only to the Notepad of the Store, and without it they had no icon and no program. They now go to the old Notepad. If you already applied it, apply "Notepad" again.
 - **Shortcuts on the desktop** to apps that are removed go away with them instead of staying blank, and undo puts them back.
 - Music and video files stay with a blank icon after removing Media Player until you choose another program. It says so before you apply it.

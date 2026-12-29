@@ -8,7 +8,7 @@ On real PCs only what looks and changes nothing was tried. Entry by entry: [TEST
 
 | what | how | result |
 |---|---|---|
-| Presets up to `extreme` | `tests/presets/extreme.ps1`: apply 276 entries, check, apply again, undo; Windows' own tools (`reg`, `sc`, scheduled tasks) take a picture before and after | 539 targets identical after undo; the second run changed nothing |
+| Presets up to `extreme` | `tests/presets/extreme.ps1`: apply every entry of the level, check, apply again, undo; Windows' own tools (`reg`, `sc`, scheduled tasks) take a picture before and after | 580 targets identical after undo; the second run changed nothing |
 | `balanced`, `strong` and `extreme` (twice) with real restarts | `tests/sandbox/Test-Restart.ps1` | Windows starts and signs in with each one applied; desktop, Start, DNS, HTTPS, sound, print service, firewall and update service work; after undo and another restart every target is identical (381, 507 and 539). |
 | Every `optional` entry at once, security ones included | `tests/presets/optional.ps1` | 368 targets identical after undo. Only printing and updates stop meanwhile, which is what two of the entries are for |
 | Undo in hard cases | `tests/engine/engine.tests.ps1` | Every registry type; keys created, shared and nested; Windows or the user changing the value in between; an interrupted change; a torn journal line; a locked key; services, per-user services and tasks that refuse administrators; a journal planted by someone else |
@@ -32,6 +32,9 @@ On real PCs only what looks and changes nothing was tried. Entry by entry: [TEST
 | One program raising the timer precision for all | `tests/vm/Measure-Timer.ps1` on 26300, before and after a restart | While another program holds the timer at 1 ms, `Sleep(1)` goes from 15.4 to 1.75 ms. Alone it stays at 15.8 ms |
 | Icons of the desktop after `extreme` and a restart | `tests/vm/desktop-icons.ps1` in the full Windows, with Firefox, VLC, Discord, Steam and 7-Zip installed | No program or shortcut loses its icon; shortcuts to removed apps go. `.mp3` and `.mp4` stay blank until another program is chosen |
 | Kinds of text file and shortcuts of apps | `procedures.tests.ps1` | Types that another program has are left alone, before and after; shortcuts come back byte by byte |
+| Power plans, DirectX switches, icons next to the clock, network adapter keywords | `values.tests.ps1` in the sandbox and in the full Windows | Every plan changes and comes back; the other DirectX switches in the same text stay; what the person changed, added or removed after applying is left. The network adapter was tried with another keyword (`*LsoV2IPv4`), the only kind a virtual adapter offers. On 26100 the icons came out next to the clock at once |
+| `balanced` and `safe`, with restarts, and the desktop | `tests/vm/desktop-icons.ps1` in the full Windows | No icon lost, and the desktop as it was after undo |
+| The Games page | `ui/window.ps1 -Capture out/use -Part use` on a real PC, without administrator (it only looks) | Two screens, memory and plan read right, in 2 seconds |
 | Game Bar links | by hand on 26300 | Without the entry Windows asks for an app to open them; with it, nothing appears |
 | Code planted by a program without administrator rights | `engine.tests.ps1` in both | Modules left in the person's folder do not run |
 | Edge | `edge-onedrive.tests.ps1` in the full Windows, with a European and a US region | Refuses when it is the only browser. US: removed, also while open, and back with undo. Europe: Microsoft only lets Settings do it; the tool opens Settings, says what to press and leaves Edge working. Pressing it there removed Edge in a second ([details](research/edge-removal.md)) |
@@ -76,7 +79,9 @@ The clean-up freed 3.3 GB right after a monthly update.
 - **Strong, Extreme, a restart and the window on ARM64.**
 - **Copilot+ hardware**: Recall, Click to Do and the on-device models.
 - **Maker software, several accounts on one PC, work accounts, and signing in with a Microsoft account and PIN.**
-- **Printing on a real printer, Bluetooth, games.**
+- **Printing on a real printer, Bluetooth.**
+- **FPS and delay in real games**: `Measure-Game.ps1` is ready and was checked with made-up figures and with a window that is not a game. No setting for games has been measured by us.
+- **Interrupt moderation and Energy Efficient Ethernet on a real network card**, and how long Wi-Fi takes to come back.
 - **A real previous Windows** (`Windows.old`): the test machine has none.
 - **Seeing each effect on screen**, beyond the pictures in the README. The tests prove that values change, stay and come back; that every ad or button really disappears rests on Microsoft's documentation or on the
   observations each entry links.

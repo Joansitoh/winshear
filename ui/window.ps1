@@ -265,7 +265,7 @@ function Receive-Work {
             'status' { $r = $rowById[$m.id]; $r.State = $m.status; $r.Space = $m.space; $r.Take = $m.take; Set-StateLook $r; $r.Changed(); $script:scanned++; $touched = $true }
             'history' { $script:history = @($m.items); Show-History }
             'step' { Add-Step $m }
-            'finished' { Show-Finished $m; $script:disksAt = [DateTime]::MinValue }   # there may be more room now
+            'finished' { Show-Finished $m; $script:disksAt = [DateTime]::MinValue; if ($usageState -ne 'now') { $script:usageState = 'none' } }   # there may be more room now, and other programs running
             'disks' { $script:disks = @($m.items); $script:disksError = ''; if ((Get-DiskTab) -eq 'health') { Show-Disks }; $touched = $true }
             'space' { $script:scan = $m.scan; $script:scanState = 'running'; if ($scanStopped) { $scan.Stop() } }
             'check' { Complete-Check $m }
@@ -390,6 +390,7 @@ function Show-Menu {
         if ($rows) {
             , @('guide', (Get-Text 'nav.guide'), 'E82D', '')
             , @('all', (Get-Text 'nav.all'), 'E8FD', '')
+            , @('games', (Get-Text 'nav.games'), 'E7FC', '')
             , @('use', (Get-Text 'nav.use'), 'EC4A', '')
             $gap = 'gap'
             foreach ($g in $rows | Where-Object { -not $_.Data.security } | Group-Object { $_.Data.area } | Sort-Object { $_.Group[0].Data.areaTitle.$Lang }) {
@@ -425,7 +426,7 @@ function Show-Page([string]$name, [switch]$Focus) {
     if ($Focus) { [void]$ui["Head$name"].Focus() }
 }
 function Show-Selected {
-    switch ($ui.Nav.SelectedItem.Id) { 'start' { Show-Page 'Start' } 'undo' { Show-Page 'Undo' } 'use' { Show-Page 'Use'; Show-Usage } default { Show-Page 'List'; Show-List } }
+    switch ($ui.Nav.SelectedItem.Id) { 'start' { Show-Page 'Start' } 'undo' { Show-Page 'Undo' } { $_ -in 'use', 'games' } { Show-Page 'Use'; Show-Usage } default { Show-Page 'List'; Show-List } }
 }
 
 function Set-Rows($box, $items) {
@@ -715,7 +716,7 @@ foreach ($l in $ui.List, $ui.ReviewList, $ui.UndoList, $ui.RunList, $ui.DiskList
 }
 
 foreach ($b in $ui.UseTabs.Children) { $b.add_Click({ param($s) $script:useTab = [string]$s.Tag; Show-Usage }) }
-$ui.UseGo.add_Click({ if ($useTab -eq 'startup') { Start-Program 'explorer.exe' 'ms-settings:startupapps' } else { Start-Usage } })
+$ui.UseGo.add_Click({ if ($useTab -eq 'startup') { Start-Program 'explorer.exe' 'ms-settings:startupapps' } elseif ($useTab -eq 'games') { Select-Menu 'guide'; Show-Selected; $ui.Search.Text = @($topics | Where-Object Id -eq 'topic:fps')[0].Title; [void]$ui.HeadList.Focus() } else { Start-Usage } })
 foreach ($b in $ui.DiskTabs.Children) { $b.add_Click({ param($s) $script:tab = [string]$s.Tag; Show-List }) }
 $ui.ScanGo.add_Click({ if ($scanState -in 'starting', 'running') { Stop-Scan } else { Start-Scan } })
 foreach ($n in 'ViewFolders', 'ViewFiles', 'ViewLeft', 'ViewTwins') { $ui[$n].add_Click({ Show-Space }) }

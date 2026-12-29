@@ -38,12 +38,13 @@
 
 Ads, telemetry, AI features, preinstalled apps, Edge, OneDrive and services that work on their own: winshear takes out what you never asked for, as far as you want to go.
 
-- 🧹 **467 changes in four levels**, from the harmless to the extreme, and single choices apart.
+- 🧹 **471 changes in four levels**, from the harmless to the extreme, and single choices apart.
 - 🧭 **Guided mode**: thing by thing (Edge, Camera, Xbox...), with a meter of what your list changes and what you lose.
 - ↩️ **Undo puts back your value**, the one that was there, not a guessed "default".
 - 🔍 **It checks itself**: after each change it reads Windows again, and says so if it did not work.
 - 📚 **Evidence in every entry**: no placebo. What we leave out is written down with the reason.
 - 💽 **A whole disk section**: health, what takes up space in seconds, leftovers, duplicates, compression and clean-ups.
+- 🎮 **Games**: what holds them back on your PC, from the screen to the memory, and only settings with something behind them.
 - 📊 **What uses resources**: memory and processor by program, and what starts with Windows.
 - 🛡️ **Honest about security**: what weakens it is in no level, and warns you in plain words.
 - 📦 **No dependencies**: Windows PowerShell and JSON files that anyone can read.
@@ -181,6 +182,15 @@ From a terminal, in the folder of winshear:
 ```
 
 `-Json` makes it scriptable. Exit codes: 0 fine, 1 something failed, 2 wrong use or refused.
+
+## Games
+
+The page looks at what really holds games back: a screen running below the Hz it can do, a single memory module, memory below its speed, a power plan that slows the processor down, recording in the background.
+It says what is fine too, and what you gain or risk with each thing.
+
+![What holds games back, with sample data](docs/img/games-en.png)
+
+The settings for games are few on purpose. Most of the "FPS tweaks" around have nobody who measured them, or do nothing on today's Windows: those are left out, with the reason. We have not measured ours in games yet, and each one says what little it promises.
 
 ## What uses resources
 
