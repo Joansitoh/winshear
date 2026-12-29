@@ -275,7 +275,7 @@ function Remove-UserFiles([string[]]$patterns, [int]$days, [string]$sid) {
     Invoke-AsSystem "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe" "-NoProfile -NonInteractive -WindowStyle Hidden -EncodedCommand $code" $sid 900
 }
 
-function Invoke-AsUser([string]$code, [string]$sid, [int]$seconds = 60) {
+function Invoke-AsUser([string]$code, [string]$sid, [int]$seconds = 300) {   # it takes one second; while Defender updated itself, more than a minute was seen
     # In a person's own folders we work with that person's rights: a folder swapped for a link gains nobody anything
     $code = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes("`$ErrorActionPreference = 'Stop'; try { $code } catch { exit 1 }"))
     Invoke-AsSystem "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe" "-NoProfile -NonInteractive -WindowStyle Hidden -EncodedCommand $code" $sid $seconds

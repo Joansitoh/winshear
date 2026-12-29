@@ -58,6 +58,7 @@ Only seen on the full Windows:
 - WebView2 cannot be uninstalled in any region we tried: the entry was dropped.
 - `DisableWidgetsBoard` can be written and the widget stays in the taskbar: it stays rejected.
 - Stopping the telemetry service switches its AutoLogger back on: services go before registry values now.
+- While Defender updated itself, a command run as the person took more than a minute instead of one second, and undo gave it up: it waits up to five minutes now.
 - App Installer (winget) is part of Windows in 26H2 and is what brings apps back: its removal was dropped. Text to speech cannot be removed in 26H2 either.
 - After undoing the update block, Windows Update went on refusing for a while: it is started again.
 - The winget of a new Windows expects a certificate the Store no longer uses, so no app came back: undo now turns on winget's own setting for that while it lasts.
