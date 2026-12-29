@@ -190,7 +190,7 @@ It says what is fine too, and what you gain or risk with each thing.
 
 ![What holds games back, with sample data](docs/img/games-en.png)
 
-The settings for games are few on purpose. Most of the "FPS tweaks" around have nobody who measured them, or do nothing on today's Windows: those are left out, with the reason. We have not measured ours in games yet, and each one says what little it promises.
+The settings for games are few on purpose. Most of the "FPS tweaks" around have nobody who measured them, or do nothing on today's Windows: those are left out, with the reason. In our first measurements, in Fortnite, two of ours showed no provable gain ([what we measured](docs/TESTING.md)); the rest we have not measured yet. Each one says what little it promises.
 
 ## What uses resources
 

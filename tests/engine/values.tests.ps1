@@ -4,6 +4,11 @@ Import-Module C:\repo\engine\winshear.psm1
 $ctx = Get-WinshearContext; $fail = 0
 function Act($id, $a) { [pscustomobject]@{ id = "test.$id"; level = 'safe'; restart = 'none'; actions = @([pscustomobject]$a) } }
 function Check($name, $ok, $more) { "{0,-5} {1}  {2}" -f $(if ($ok) { 'ok' } else { $script:fail++; 'FAIL' }), $name, $more }
+# A command run as the person that goes past its limit must not make its change later, when nobody is writing it down any more
+$late = "$env:PUBLIC\winshear-late.txt"; $said = & (Get-Module winshear) { param($f, $s) try { Invoke-AsUser "Start-Sleep 6; [IO.File]::WriteAllText('$f', 'x')" $s 3; 'no error' } catch { $_.Exception.Message } } $late $ctx.UserSid
+Start-Sleep 8; Check 'a command past its limit is stopped, not left to finish later' ($said -ne 'no error' -and -not (Test-Path $late)) $said; Remove-Item $late -ErrorAction SilentlyContinue
+$said = & (Get-Module winshear) { $t = [Diagnostics.Stopwatch]::StartNew(); try { Invoke-AsUser 'exit 0' 'S-1-5-21-1-1-1-9999' 20 } catch { }; $t.Elapsed.TotalSeconds }; Check 'somebody who is not signed in is not waited for' ($said -lt 5) $said
+
 $wake = @{ group = '238c9fa8-0aad-41ed-83f4-97be242c8f20'; setting = 'bd3b718a-0680-4d9d-8ab2-e1d2b4ac806d' }
 function Plans { & (Get-Module winshear) { param($w) Get-PowerApi; @(foreach ($p in [Winshear.Power]::Plans()) { [Winshear.Power]::Read($p, $w.group, $w.setting) -join ',' }) -join ' ' } $wake }
 $was = Plans; $e = Act 'power' @{ type = 'procedure'; name = 'power-setting'; args = [pscustomobject]($wake + @{ ac = 0; dc = 0 }) }
